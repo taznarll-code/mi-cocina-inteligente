@@ -8,7 +8,8 @@
 - [x] Avisos identificados.
 - [x] Pruebas automáticas del nuevo código y publicación confirmadas (commit 6670043a6558700090a0fbc75d5eaa3d2c6930df).
 - [x] Prueba física en iPhone: temporizadores y controles confirmados por Thor.
-- [ ] Alarmas visuales y auditivas: usuario informa de ausencia de ambas; corrección 14.4.1.2 implementada, pendiente de pruebas y validación física.
+- [x] Alarmas visuales y auditivas: funcionamiento confirmado por Thor en 14.4.1.2 con la aplicación abierta.
+- [ ] Mejora posterior antes de v15: selector de sonidos (clásico, sirena potente, campana, voz), ajuste de volumen y prueba previa. Delimitar las restricciones de iOS con pantalla bloqueada o app cerrada.
 
 ## Siguientes puntos (en orden)
 - [ ] 14.4.2 Recuperar preparación y conservar ingredientes marcados.
