@@ -21,3 +21,7 @@ No nuevas funcionalidades ni ampliaciones sociales hasta era 15.1 o posterior. N
 ## 14.5.6.1 — Cuentas (parcial)
 - Auth.users: 0 registrados, 0 confirmados. Registro ahora usa PKCE y redirect explícito; errores de enlace visibles, contraseña limpiada, renovación concurrente unificada. Sintaxis y prueba simulada de tres renovaciones simultáneas correctas.
 - Pendiente: verificar configuración SMTP y redirect en panel, registro/confirmación/login/recuperación/logout reales, proveedores externos. Conector no expone configuración Auth. No desactivar confirmación de correo ni contratar servicios. No cerrar fase 2.
+
+## 14.5.6.2–14.5.6.3 — Autenticación (parcial)
+- Site URL y Redirect URLs configuradas según capturas; registro por correo confirmado en Supabase (1 cuenta registrada, confirmada y con acceso). Correo de recuperación recibido, pero el cambio de contraseña falla al volver en otra pestaña; alternativa token hash programada, plantilla no editable sin SMTP personalizado. SMTP2GO rechazó correos personales; SMTP aplazado por decisión del propietario, que prioriza OAuth.
+- Google OAuth creado y habilitado en Supabase según captura. Frontend habilitado en 14.5.6.3, caché actualizada, sintaxis comprobada y archivos releídos. Pendiente comprobar despliegue, acceso real y público objetivo de Google; no declarar cerrado el bloque. Facebook/Microsoft/Apple pendientes; no contratar servicios.
