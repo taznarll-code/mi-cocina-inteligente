@@ -138,3 +138,15 @@ assert.ok(gain(25)<gain(50)/7.9);
 assert.ok(gain(50)<gain(100)/7.9);
 assert.ok(gain(75)>gain(50));
 console.log('PASS: nonlinear alarm volume response and bounded gain');
+
+const auditContext=vm.createContext({db:{}});
+const recipeStart=main.indexOf('const recipes=['),recipeEnd=main.indexOf("const app=document.getElementById('app')",recipeStart);
+vm.runInContext(main.slice(recipeStart,recipeEnd)+'\nthis.auditRecipes=recipes;',auditContext);
+vm.runInContext(main.slice(main.indexOf('function recipeAuditReport('),main.indexOf('function recipeAuditScreen(')),auditContext);
+const recipeAudit=auditContext.recipeAuditReport(auditContext.auditRecipes);
+assert.equal(recipeAudit.total,261);
+assert.equal(recipeAudit.inventory.filter(r=>r.flags.includes('estructura')).length,0);
+assert.equal(recipeAudit.similar.length,0);
+assert.equal(recipeAudit.counts.categories.Postre,1);
+assert.ok(main.includes("if(tab==='auditoria')html=recipeAuditScreen()"));
+console.log('PASS: full effective recipe inventory',JSON.stringify({total:recipeAudit.total,origins:recipeAudit.counts.origins,categories:recipeAudit.counts.categories,brief:recipeAudit.inventory.filter(r=>r.flags.includes('instrucciones breves')).length,repeated:recipeAudit.inventory.filter(r=>r.flags.includes('ingrediente repetido')).length}));

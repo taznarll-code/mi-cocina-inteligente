@@ -15,7 +15,10 @@
 ## Siguientes puntos (en orden)
 - [x] 14.4.2 Recuperación de preparación, pasos, ingredientes y temporizadores: pruebas automáticas, publicación y nueve comprobaciones físicas confirmadas por Thor en 14.4.2.1.
 - [x] 14.4.3 Personalización de alarmas: acceso directo, sonidos e intensidad corregida confirmados por Thor en 14.4.3.3; CI y publicación aprobadas. Preferencias locales y pruebas incorporadas. Limitaciones de iOS en segundo plano conservadas como pendiente técnico; comprobación específica de persistencia y alarma seleccionada al vencer no comunicada por separado.
-- [ ] 14.5 Recetas: inventario, duplicados, fotografías, instrucciones, recetas propias.
+- [ ] 14.5.1 Inventario y auditoría: 261 recetas integradas, 0 nombres exactos duplicados activos, 0 defectos básicos de estructura; panel y exportación implementados, pendiente CI y validación física. No incluye recetas importadas privadas.
+- [ ] 14.5.2 Fotografías y atribución.
+- [ ] 14.5.3 Revisión culinaria de ingredientes, instrucciones, tiempos y temperaturas; clasificación y equilibrio de categorías.
+- [ ] 14.5.4 Recetas propias.
 - [ ] 14.6 Comparador: cobertura, Mallorca, formatos, cesta, actualización e histórico.
 - [ ] 14.7 Inventario: escáner, fotografía, tickets, unidades y reposición.
 - [ ] 14.8 Cuentas: sincronización, permisos, proveedores viables, exportación/restauración/eliminación.
