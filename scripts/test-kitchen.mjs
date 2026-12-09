@@ -116,3 +116,9 @@ assert.equal(soundContext.guideAlarmNormalize(null).volume,65);
 for(const sound of ['classic','siren','bell'])for(const n of soundContext.guideAlarmPattern(sound)){assert.ok(n.at+n.duration<4);assert.ok(n.level<=1);assert.ok(n.from>0&&n.to>0)}
 assert.equal(soundContext.guideAlarmPattern('siren')[0].to,1000);
 console.log('PASS: alarm selection, volume boundaries and sound timing');
+
+assert.ok(main.includes('html=settingsAlarmScreen()+html+backupScreen()+pwaScreen()'));
+assert.ok(main.includes('onclick="settingsAlarmPreview()"'));
+assert.ok(main.includes('onclick="settingsAlarmStopPreview()"'));
+assert.ok(main.includes("tab!=='ajustes'"));
+console.log('PASS: standalone alarm preview in settings');
