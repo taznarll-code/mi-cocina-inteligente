@@ -81,3 +81,8 @@ No nuevas funcionalidades ni ampliaciones sociales hasta era 15.1 o posterior. N
 - Creación de hogar con nombre únicamente correcta; ID explícito rechazado por permisos de columna (esperado). Prueba de invitación detectó recursión RLS 42P17.
 - Migración break_household_invite_policy_recursion aplicada: helper booleano de propiedad en esquema privado, SECURITY DEFINER con search_path vacío, acceso restringido a authenticated y verificación de auth.uid y no anónimo. Política invite_create conserva requisitos de propietario e invitación no aceptada. Documentación oficial RLS consultada.
 - Repetición transaccional: creación e invitación correctas, antes de aceptar 0 hogares visibles, después 1, edición compartida 1 fila, tras abandonar 0. Rollback confirmado: 0 hogares y 0 invitaciones persistentes. Asesor de seguridad conserva únicamente advertencia de contraseñas filtradas. Pendiente comprobar UI real, revocación por propietario, invitaciones vencidas y concurrencia. No se modifica frontend ni versión PWA.
+
+## 14.5.8.8 — Validación familiar avanzada
+- Transacción de prueba con dos identidades existentes simuladas: edición con versión vigente 1 fila, versión obsoleta 0, aceptación caducada 0, vigente 1, revocación por propietario 1, lectura y escritura tras revocación 0. Rollback confirmado: 0 hogares e invitaciones. Pruebas secuenciales, no concurrencia real.
+- Cliente: confirmación explícita de respuesta de invitación (hogar, destinatario y estado pendiente) y bloqueo de autoinvitación insensible a mayúsculas. Cuatro pruebas aisladas correctas, sintaxis y caché verificadas.
+- Pendiente uso real entre dispositivos, moderación y canje, sesión persistente y pruebas de cámara/voz. Sin cambios en datos personales ni permisos en esta fase.
