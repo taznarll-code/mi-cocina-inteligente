@@ -244,3 +244,9 @@ familyPermissionContext.family.invites[0].accepted=false;
 assert.equal(familyPermissionContext.familyCanEdit(permissionHome,'can_pantry'),false);
 assert.equal(familyPermissionContext.familyCanEdit({id:'other',owner_id:'other'},'can_pantry'),false);
 console.log('PASS: household permission UI guards');
+
+const memberNameContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function familyMemberName('),main.indexOf('function familyPermissionForm(')),memberNameContext);
+assert.equal(memberNameContext.familyMemberName({member_name:' Natalia '}),'Natalia');
+assert.equal(memberNameContext.familyMemberName({member_name:''}),'Familiar sin nombre');
+console.log('PASS: household member display names');
