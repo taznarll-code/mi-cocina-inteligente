@@ -211,3 +211,14 @@ assert.equal(leaderTest.leaderboardRank(leaderRows,'monthly',leaderDate)[0].nick
 assert.equal(leaderTest.leaderboardRank(leaderRows,'total',leaderDate)[0].score,500);
 assert.ok(main.includes("if(tab==='clasificacion')html=leaderboardScreen()"));
 console.log('PASS: leaderboard period boundaries and ranks');
+
+const culinaryTest=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('const culinaryLevels='),main.indexOf('function culinaryProgressMarkup(')),culinaryTest);
+for(const [n,level,next] of [[0,null,'Aprendiz'],[1,'Aprendiz','Cocinero'],[5,'Cocinero','Chef'],[25,'Chef','Chef experto'],[50,'Chef experto','Maestro culinario'],[100,'Maestro culinario',null]]){const p=culinaryTest.culinaryProgress(n);assert.equal(p.level?.name||null,level);assert.equal(p.next?.name||null,next)}
+assert.equal(culinaryTest.culinaryProgress(3).progress,50);
+assert.equal(culinaryTest.culinaryProgress(101).progress,100);
+const badgeRows=[{user_id:'a',status:'pending',points:100,recipe:'X'},{user_id:'b',status:'approved',points:100,recipe:'Y'},{user_id:'a',status:'approved',points:30,recipe:'Z'}];
+assert.equal(culinaryTest.culinaryBadges(badgeRows,'a').find(b=>b.name==='Pionero fotográfico').earned,false);
+assert.equal(culinaryTest.culinaryBadges(badgeRows,'a').find(b=>b.name==='Ojo culinario').earned,true);
+assert.ok(main.includes("if(tab==='insignias')html=culinaryScreen()"));
+console.log('PASS: culinary levels, progress and approved-only badges');
