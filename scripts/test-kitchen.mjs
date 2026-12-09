@@ -9,7 +9,7 @@ console.log('PASS: all inline scripts parse');
 const main=scripts.find(x=>x.includes('function safeWebLink('));
 assert.ok(main);
 const helpers=main.slice(main.indexOf('function safeWebLink('),main.indexOf('function render(){'));
-const context=vm.createContext({URL,esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))});
+const context=vm.createContext({URL,window:{addEventListener(){}},esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))});
 vm.runInContext(helpers,context);
 const {safeWebLink,safeInlineId,validKitchenData}=context;
 assert.equal(safeWebLink('javascript:alert(1)'),'https://www.themealdb.com/');
