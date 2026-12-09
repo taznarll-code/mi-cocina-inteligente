@@ -99,3 +99,8 @@ assert.equal(draftContext.guideDraftValidate(draft,[{...recipe,steps:'Otra recet
 assert.equal(draftContext.guideDraftValidate({...draft,extras:[draft.extras[0],draft.extras[0]]},[recipe],120000),null);
 assert.ok(main.includes("window.addEventListener('pagehide',guideDraftSave)"));
 console.log('PASS: draft validation, recipe identity, paused and expired timer recovery inputs');
+
+assert.ok(main.includes('guide-draft-highlight'));
+assert.ok(main.includes('html=guideDraftCard()+html'));
+assert.ok(main.includes('localStorage.getItem(guideSessionKey)!==serialized'));
+console.log('PASS: visible recovery card and verified persistence');
