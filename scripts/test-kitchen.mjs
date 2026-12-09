@@ -120,5 +120,9 @@ console.log('PASS: alarm selection, volume boundaries and sound timing');
 assert.ok(main.includes('html=settingsAlarmScreen()+html+backupScreen()+pwaScreen()'));
 assert.ok(main.includes('onclick="settingsAlarmPreview()"'));
 assert.ok(main.includes('onclick="settingsAlarmStopPreview()"'));
-assert.ok(main.includes("tab!=='ajustes'"));
+assert.ok(main.includes("['ajustes','alarmas'].includes(tab)"));
 console.log('PASS: standalone alarm preview in settings');
+
+assert.ok(html.includes('data-tab="alarmas"'));
+assert.ok(main.includes("if(tab==='alarmas')html=settingsAlarmScreen()"));
+console.log('PASS: dedicated alarm menu and route');
