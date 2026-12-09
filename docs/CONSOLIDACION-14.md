@@ -127,3 +127,7 @@ No nuevas funcionalidades ni ampliaciones sociales hasta era 15.1 o posterior. N
 ## Diagnóstico — retención programada
 - pg_cron 1.6.4 habilitado; job kitchen-diagnostics-retention activo, 17 3 * * * (hora del servidor). Elimina exclusivamente eventos de diagnóstico de más de 30 días. No elimina registro administrativo ni datos de cocina. Primera ejecución programada aún no comprobada.
 - Prueba reversible del filtro temporal: evento de 31 días eliminado y de 29 días retenido; sin residuos de prueba. Pendiente clasificación de gravedad, panel, alertas, correlación entre versiones y comprobación de ejecución cron. No se contrató servicio nuevo ni cambió versión frontend.
+
+## Diagnóstico — prioridad automática y vigilancia
+- Migración diagnostic_incident_priority aplicada: vista privada security_invoker con niveles critical/high/medium/low por código, cuentas afectadas, frecuencia y reapertura. Prueba reversible confirma runtime_error en 3 cuentas critical, sync_failed high, manual_camera medium, manual_general low; cero eventos tras rollback.
+- Trabajo de retención sigue activo. Intento de crear vigilancia horaria independiente rechazado por límite de cinco automatizaciones activas. No se modifican tareas existentes; pendiente integración autorizada o alternativa. Panel visual y correlación transversal de versiones pendientes. Versión frontend sin cambios 14.5.8.11.
