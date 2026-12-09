@@ -222,3 +222,11 @@ assert.equal(culinaryTest.culinaryBadges(badgeRows,'a').find(b=>b.name==='Pioner
 assert.equal(culinaryTest.culinaryBadges(badgeRows,'a').find(b=>b.name==='Ojo culinario').earned,true);
 assert.ok(main.includes("if(tab==='insignias')html=culinaryScreen()"));
 console.log('PASS: culinary levels, progress and approved-only badges');
+
+const rewardTest=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function rewardBalance('),main.indexOf('function rewardScope(')),rewardTest);
+assert.equal(rewardTest.rewardBalance(500,[{cost:150},{cost:300}]),50);
+assert.equal(rewardTest.rewardBalance(10,[{cost:150}]),0);
+assert.ok(main.includes("if(tab==='recompensas')html=rewardScreen()"));
+assert.ok(main.includes("JSON.stringify({reward_code:item.code})"));
+console.log('PASS: reward balance, route and server-controlled cost');
