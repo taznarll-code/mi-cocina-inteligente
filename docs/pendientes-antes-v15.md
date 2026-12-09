@@ -6,7 +6,7 @@
 - [x] Temporizadores independientes con nombre y controles.
 - [x] Creación y control por voz; conservación entre pasos.
 - [x] Avisos identificados.
-- [ ] Pruebas automáticas del nuevo código y publicación confirmadas.
+- [x] Pruebas automáticas del nuevo código y publicación confirmadas (commit 6670043a6558700090a0fbc75d5eaa3d2c6930df).
 - [ ] Prueba física en iPhone: dos temporizadores, pausa/reanudación, cambio de paso, avisos y cancelación.
 
 ## Siguientes puntos (en orden)
