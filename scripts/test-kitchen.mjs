@@ -46,3 +46,24 @@ for(const [command,expected] of [
 ])assert.equal(parseDuration(command),expected,command);
 assert.ok(Number.isNaN(parseDuration('pon un temporizador de muchos minutos')));
 console.log('PASS: spoken timer duration parser');
+
+
+const extraCode=main.slice(main.indexOf('function guideExtraKey('),main.indexOf('function guideExtraFormat('));
+const extraContext=vm.createContext({});
+vm.runInContext(extraCode,extraContext);
+const {guideExtraCreate,guideExtraRemaining,guideExtraTransition,guideExtraExpire}=extraContext;
+const rows=[],now=100000;
+const oven=guideExtraCreate(rows,'Horno',120,now,1),pasta=guideExtraCreate(rows,'Pasta',60,now,2);
+assert.ok(oven&&pasta);
+assert.equal(guideExtraCreate(rows,' horno ',60,now,3),null);
+assert.equal(guideExtraCreate(rows,'Corto',10,now,3),null);
+assert.equal(guideExtraRemaining(oven,now+20000),100);
+assert.equal(guideExtraTransition(pasta,'pause',now+20000),true);
+assert.equal(guideExtraRemaining(pasta,now+50000),40);
+assert.equal(guideExtraTransition(pasta,'resume',now+50000),true);
+assert.equal(guideExtraRemaining(oven,now+50000),70);
+assert.equal(JSON.stringify(guideExtraExpire(rows,now+90000)),JSON.stringify(['Pasta']));
+assert.equal(JSON.stringify(guideExtraExpire(rows,now+120000)),JSON.stringify(['Horno']));
+assert.equal(guideExtraExpire(rows,now+130000).length,0);
+assert.ok(!main.slice(main.indexOf('function guideMove('),main.indexOf('function guideTick(')).includes('guideStop()'));
+console.log('PASS: independent timers, pause/resume, expiry and step navigation guard');
