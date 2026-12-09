@@ -55,3 +55,8 @@ No nuevas funcionalidades ni ampliaciones sociales hasta era 15.1 o posterior. N
 ## 14.5.8.3 — Voz y economía
 - Corregidos decimales con coma en dictado, meses fuera de rango y cesta vacía presentada como total cero. Diez pruebas aisladas correctas: cantidad decimal, segundo alimento, medio litro, mes inválido, comparación de periodos equivalentes, total de ticket, totales ambiguos, exclusión de total en líneas de ticket, cesta vacía y compra mixta. Sintaxis correcta.
 - Pendientes micrófono real, OCR de fotografías, temporizadores en iPhone, verificación externa de precios, hogar y pruebas de seguridad. No se modifican datos ni esquema.
+
+## 14.5.8.4 — Misiones y recompensas
+- Auditoría de servidor: 261 misiones, 6 premios activos, 0 aportaciones y 0 canjes. Revisados triggers de envío, revisión y canje, restricciones únicas de usuario/receta, primera foto y usuario/premio, y bloqueos transaccionales. 12/12 tablas públicas con RLS. Sin cambios de esquema ni datos.
+- Cliente: comprueba que la retirada devuelve exactamente el ID solicitado. Ocho pruebas aisladas correctas de saldo, límites, niveles y exclusión de aportaciones pendientes o ajenas. Sintaxis correcta, versión y caché releídas.
+- Pendiente validar realmente moderación, concurrencia, canjes, consentimiento y publicación con cuentas autorizadas. RLS y triggers revisados no sustituyen pruebas negativas reales. No cerrar fase.
