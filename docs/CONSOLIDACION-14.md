@@ -17,3 +17,7 @@ Fecha: 2026-12-09. Base: 14.5.5.7, blob index.html 6e8fbad914be03bd6f6ba879b587d
 9. Estabilidad: publicación, móvil, PWA, offline y regresiones.
 ## Reglas
 No nuevas funcionalidades ni ampliaciones sociales hasta era 15.1 o posterior. No borrar funciones ni datos, ni contratar servicios sin autorización. Era 15.0 solo tras pruebas de aceptación. Registrar evidencia, bloqueo y resultado por incidencia. No declarar operativa una función solamente porque exista código.
+
+## 14.5.6.1 — Cuentas (parcial)
+- Auth.users: 0 registrados, 0 confirmados. Registro ahora usa PKCE y redirect explícito; errores de enlace visibles, contraseña limpiada, renovación concurrente unificada. Sintaxis y prueba simulada de tres renovaciones simultáneas correctas.
+- Pendiente: verificar configuración SMTP y redirect en panel, registro/confirmación/login/recuperación/logout reales, proveedores externos. Conector no expone configuración Auth. No desactivar confirmación de correo ni contratar servicios. No cerrar fase 2.
