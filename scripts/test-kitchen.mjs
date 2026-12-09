@@ -188,3 +188,14 @@ assert.equal(missionServerTest.missionServerPoints([{user_id:'a',status:'approve
 assert.ok(main.includes('/rest/v1/kitchen_photo_contributions'));
 assert.ok(main.includes("missionServerOwner!==(personal.user||'')"));
 console.log('PASS: contribution server integration and scoped points display');
+
+const communityTest=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function communityValidImage('),main.indexOf('async function communityPublicRequest(')),communityTest);
+assert.equal(communityTest.communityValidImage('data:image/jpeg;base64,/9j/AAAA'),true);
+assert.equal(communityTest.communityValidImage('data:image/svg+xml;base64,AAAA'),false);
+assert.equal(communityTest.communityValidImage('https://example.com/image.jpg'),false);
+assert.equal(communityTest.communityValidImage('data:image/jpeg;base64,/9j/'+ 'A'.repeat(700000)),false);
+assert.ok(main.includes('/rest/v1/kitchen_photo_publication_consent'));
+assert.ok(main.includes("function missionPublish()"));
+assert.ok(main.includes("communityHas(r.name))return communityPhotoMarkup(r)"));
+console.log('PASS: public photo validation, consent and publication integration');
