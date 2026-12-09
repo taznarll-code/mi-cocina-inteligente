@@ -153,7 +153,7 @@ console.log('PASS: full effective recipe inventory',JSON.stringify({total:recipe
 
 const photoContext=vm.createContext({});
 vm.runInContext(main.slice(main.indexOf('const dishPhotos='),main.indexOf('function dishPhoto('))+'\nthis.photos=dishPhotos;this.verified=verifiedDishPhotoMetadata;',photoContext);
-vm.runInContext(main.slice(main.indexOf('function photoAuditReport('),main.indexOf('let photoBatchRunning=')),photoContext);
+vm.runInContext(main.slice(main.indexOf('function photoFileKey('),main.indexOf('let photoBatchRunning=')),photoContext);
 const photoRows=photoContext.photoAuditReport(auditContext.auditRecipes,photoContext.photos,photoContext.verified);
 assert.equal(photoRows.length,261);
 assert.equal(photoRows.filter(r=>r.file).length,107);
@@ -163,6 +163,7 @@ assert.ok(photoRows.filter(r=>r.file).every(r=>r.author&&r.license));
 console.log('PASS: photo inventory, attribution and reused images');
 
 const candidateContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function photoFileKey('),main.indexOf('function photoReviewQueue(')),candidateContext);
 vm.runInContext(main.slice(main.indexOf('function photoCandidateLicense('),main.indexOf('function photoBatchMarkup(')),candidateContext);
 assert.equal(candidateContext.photoCandidateLicense('CC BY-SA 4.0'),'CC BY-SA 4.0');
 assert.equal(candidateContext.photoCandidateLicense('CC BY-NC 4.0'),null);
@@ -230,3 +231,16 @@ assert.equal(rewardTest.rewardBalance(10,[{cost:150}]),0);
 assert.ok(main.includes("if(tab==='recompensas')html=rewardScreen()"));
 assert.ok(main.includes("JSON.stringify({reward_code:item.code})"));
 console.log('PASS: reward balance, route and server-controlled cost');
+
+const familyPermissionContext=vm.createContext({personal:{user:'owner'},family:{invites:[]}});
+vm.runInContext(main.slice(main.indexOf('function familyCanEdit('),main.indexOf('function familyScreen(')),familyPermissionContext);
+const permissionHome={id:'house',owner_id:'owner'};
+assert.equal(familyPermissionContext.familyCanEdit(permissionHome,'can_pantry'),true);
+familyPermissionContext.personal.user='member';
+familyPermissionContext.family.invites=[{household_id:'house',invitee_id:'member',accepted:true,can_pantry:true,can_budget:false}];
+assert.equal(familyPermissionContext.familyCanEdit(permissionHome,'can_pantry'),true);
+assert.equal(familyPermissionContext.familyCanEdit(permissionHome,'can_budget'),false);
+familyPermissionContext.family.invites[0].accepted=false;
+assert.equal(familyPermissionContext.familyCanEdit(permissionHome,'can_pantry'),false);
+assert.equal(familyPermissionContext.familyCanEdit({id:'other',owner_id:'other'},'can_pantry'),false);
+console.log('PASS: household permission UI guards');
