@@ -1,0 +1,30 @@
+name: Market catalog audit and history
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '25 6 * * 1'
+permissions:
+  contents: write
+concurrency:
+  group: market-catalog-history
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Validate and archive catalog
+        run: python3 scripts/archive-market-catalog.py
+      - name: Save new snapshot
+        run: |
+          git add data/history/
+          if git diff --cached --quiet; then
+            echo "No catalog changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Archive validated supermarket catalog"
+          git push origin HEAD:main
