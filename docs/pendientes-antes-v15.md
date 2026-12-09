@@ -9,11 +9,12 @@
 - [x] Pruebas automáticas del nuevo código y publicación confirmadas (commit 6670043a6558700090a0fbc75d5eaa3d2c6930df).
 - [x] Prueba física en iPhone: temporizadores y controles confirmados por Thor.
 - [x] Alarmas visuales y auditivas: funcionamiento confirmado por Thor en 14.4.1.2 con la aplicación abierta.
-- [ ] Mejora posterior antes de v15: selector de sonidos (clásico, sirena potente, campana, voz), ajuste de volumen y prueba previa. Delimitar las restricciones de iOS con pantalla bloqueada o app cerrada.
+- [x] Selector de sonidos, intensidad y prueba previa implementados en 14.4.3.
+- [ ] Delimitar las restricciones de iOS con pantalla bloqueada o app cerrada (14.9).
 
 ## Siguientes puntos (en orden)
 - [x] 14.4.2 Recuperación de preparación, pasos, ingredientes y temporizadores: pruebas automáticas, publicación y nueve comprobaciones físicas confirmadas por Thor en 14.4.2.1.
-- [ ] 14.4.3 Personalización de alarmas: selector, sirena, campana, voz, intensidad de tonos y prueba implementados. Acceso directo al menú 14.4.3.2 confirmado por Thor. CI y publicación aprobadas. Thor confirma acceso y sonidos, pero diferencia de intensidad insuficiente. 14.4.3.3 incorpora curva cúbica de ganancia y máximo digital acotado. Pendiente verificar intensidad, persistencia y alarma al vencer. Las limitaciones de iOS en segundo plano siguen registradas.
+- [x] 14.4.3 Personalización de alarmas: acceso directo, sonidos e intensidad corregida confirmados por Thor en 14.4.3.3; CI y publicación aprobadas. Preferencias locales y pruebas incorporadas. Limitaciones de iOS en segundo plano conservadas como pendiente técnico; comprobación específica de persistencia y alarma seleccionada al vencer no comunicada por separado.
 - [ ] 14.5 Recetas: inventario, duplicados, fotografías, instrucciones, recetas propias.
 - [ ] 14.6 Comparador: cobertura, Mallorca, formatos, cesta, actualización e histórico.
 - [ ] 14.7 Inventario: escáner, fotografía, tickets, unidades y reposición.
