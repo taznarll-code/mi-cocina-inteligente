@@ -148,3 +148,9 @@ No nuevas funcionalidades ni ampliaciones sociales hasta era 15.1 o posterior. N
 
 ## Validación real — diagnóstico y autorización
 - iPhone confirmó interfaz 14.5.8.13 mediante enlace con parámetro; icono instalado anteriormente permanecía en 14.5.8.1. Primer informe manual_general iOS recibido 2026-12-09 18:44:27 UTC. Se autoriza exclusivamente cuenta Google emisora, coincidente con cuenta original de pruebas, tras petición de continuar; un mantenedor verificado, sin publicar identificadores. Pendiente prueba visual y gestión real desde iPhone, actualización del icono y captura automática real.
+
+## 14.5.8.14 — Descubrimiento seguro de actualizaciones
+- Ciclo manual real de diagnóstico confirmado en iPhone: informe general recibido, consulta administrativa, investigación y cierre con versión 14.5.8.13. No representa reparación de un fallo real.
+- Corregido el entorno de pruebas de regresión: stub de window.addEventListener; ejecución GitHub Actions 48376989269 concluida correctamente.
+- Nuevo version.json 14.5.8.14, detección de versiones mediante consulta de red con parámetro temporal y sin caché, al iniciar, regresar a primer plano, recuperar conexión y manualmente en Ajustes. Actualización explícita con confirmación; bloqueada con operaciones personales/familiares pendientes o preparación activa. Cinco pruebas aisladas de comparación de versiones y sintaxis de scripts correctas. Código, caché y marcador verificados en repositorio.
+- Pendiente comprobar despliegue web y actualización en PWA iOS real; clientes anteriores a 14.5.8.14 necesitan recibir primero esta versión. No se afirma actualización automática integral; detección automática y aplicación voluntaria. Sin cambios en datos ni servicios de pago. Captura automática real, cron y otras pruebas de aceptación 15.0 pendientes.
