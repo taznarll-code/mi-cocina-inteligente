@@ -1,6 +1,6 @@
 # Próxima fase: comparador de supermercados
 
-Prioridad: después de completar y verificar las fotografías del 100 % del recetario.
+Prioridad: desarrollo paralelo a la cobertura fotográfica, sin retrasar el objetivo del 100 %.
 
 Requisito del propietario: cuando falte un ingrediente, mostrar dónde comprarlo más barato con precios actuales de cada supermercado.
 
@@ -11,3 +11,6 @@ Requisito del propietario: cuando falte un ingrediente, mostrar dónde comprarlo
 - Presupuesto adicional 0 EUR salvo autorización expresa.
 - Integrar con despensa, ingredientes faltantes y lista de compra sin romper funciones existentes.
 - Validar equivalencias de producto, cantidades, gastos de envío y cobertura antes de publicar.
+
+## Primera implementación
+Preparar enlaces de búsqueda por ingrediente y supermercado, diferenciados de ofertas verificadas. Añadir adaptadores de fuentes de precios progresivamente, con estado de disponibilidad y fecha de consulta. No mostrar importes ficticios ni afirmar cobertura en tiempo real sin verificación.
