@@ -13,7 +13,14 @@ canonical = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(","
 digest = hashlib.sha256(canonical.encode()).hexdigest()
 folder = root / "data/history"
 folder.mkdir(parents=True, exist_ok=True)
-if list(folder.glob("*-" + digest + ".json")):
+def same_snapshot(path):
+    try:
+        existing = json.loads(path.read_text(encoding="utf-8"))
+        return existing == data
+    except (OSError, ValueError):
+        return False
+
+if any(same_snapshot(p) for p in folder.glob("*.json")):
     print("Catalog already archived")
 else:
     day = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
