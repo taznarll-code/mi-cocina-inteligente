@@ -51,3 +51,7 @@ No nuevas funcionalidades ni ampliaciones sociales hasta era 15.1 o posterior. N
 - Motor de cantidades: 5 pruebas aisladas correctas (kg/g, incompatibilidad g/ml, faltantes por raciones, caducidad, asignación sin doble cómputo). Escáner: validación checksum antes de aceptar; formato de envase cero/no finito sustituido por valor manual inicial válido. Verificación de sintaxis y lectura posterior.
 - Recetario: 261 recetas finales, 0 incidencias de estructura, 0 duplicados normalizados, 0 instrucciones breves, 0 ingredientes repetidos. No implica validación culinaria individual.
 - Pendientes pruebas reales de cámara, voz, hogar entre cuentas, sesión persistente, economía, recompensas y regresiones. No declarar 70% alcanzado.
+
+## 14.5.8.3 — Voz y economía
+- Corregidos decimales con coma en dictado, meses fuera de rango y cesta vacía presentada como total cero. Diez pruebas aisladas correctas: cantidad decimal, segundo alimento, medio litro, mes inválido, comparación de periodos equivalentes, total de ticket, totales ambiguos, exclusión de total en líneas de ticket, cesta vacía y compra mixta. Sintaxis correcta.
+- Pendientes micrófono real, OCR de fotografías, temporizadores en iPhone, verificación externa de precios, hogar y pruebas de seguridad. No se modifican datos ni esquema.
