@@ -123,3 +123,7 @@ No nuevas funcionalidades ni ampliaciones sociales hasta era 15.1 o posterior. N
 - Límite diario validado en transacción: 20 informes aceptados y 21.º bloqueado; rollback sin residuos.
 - Migración private_diagnostic_incident_register aplicada: tabla privada de estados y vista security_invoker agregada por código, versión y plataforma; ventana de 30 días. Sin acceso de esquema para anon/authenticated. Estados pendiente, investigación, reparado y reabierto calculado cuando hay un informe posterior a la reparación en el mismo grupo. La vista no expone IDs de cuentas.
 - Prueba reversible confirma los cuatro estados, recuento y aislamiento de esquema. Cero eventos e incidencias persistentes tras la prueba. No prueba reaparición entre versiones diferentes; queda pendiente correlación transversal de versiones, panel visual, alertas y purga programada. Sin cambios frontend; versión 14.5.8.11.
+
+## Diagnóstico — retención programada
+- pg_cron 1.6.4 habilitado; job kitchen-diagnostics-retention activo, 17 3 * * * (hora del servidor). Elimina exclusivamente eventos de diagnóstico de más de 30 días. No elimina registro administrativo ni datos de cocina. Primera ejecución programada aún no comprobada.
+- Prueba reversible del filtro temporal: evento de 31 días eliminado y de 29 días retenido; sin residuos de prueba. Pendiente clasificación de gravedad, panel, alertas, correlación entre versiones y comprobación de ejecución cron. No se contrató servicio nuevo ni cambió versión frontend.
