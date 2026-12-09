@@ -171,3 +171,13 @@ const sample={title:'File:Example.jpg',imageinfo:[{mime:'image/jpeg',thumburl:'h
 assert.equal(candidateContext.photoCandidateFromPage(sample,new Set(['Example.jpg'])).shared,true);
 assert.equal(candidateContext.photoCandidateFromPage({...sample,imageinfo:[{...sample.imageinfo[0],thumburl:'https://other.invalid/example.jpg'}]},new Set()),null);
 console.log('PASS: photo candidate licensing, attribution, duplicate and image host checks');
+
+const missionContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('const missionRewards='),main.indexOf('function missionKey(')),missionContext);
+const missions=missionContext.missionList(auditContext.auditRecipes,photoContext.photos,{});
+assert.equal(missions.length,154);
+assert.ok(missions.every(r=>r.points===100&&!photoContext.photos[r.name]));
+assert.equal(missionContext.missionList([{name:'Example'}],{}, {Example:'local.jpg'}).length,0);
+assert.ok(main.includes("if(tab==='misiones')html=missionScreen()"));
+assert.ok(main.includes("const draft={id:"));
+console.log('PASS: photo missions derived from missing photos and local draft route');
