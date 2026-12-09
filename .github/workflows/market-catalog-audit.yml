@@ -17,14 +17,20 @@ jobs:
           ref: main
       - name: Validate and archive catalog
         run: python3 scripts/archive-market-catalog.py
+      - name: Generate historical comparison
+        run: python3 scripts/compare-market-history.py
+      - name: Check publication sources
+        run: python3 scripts/watch-market-sources.py
+        continue-on-error: true
       - name: Save new snapshot
         run: |
-          git add data/history/
+          git add data/history/ data/market-history-report.json
+          if [ -f data/market-source-status.json ]; then git add data/market-source-status.json; fi
           if git diff --cached --quiet; then
             echo "No catalog changes"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Archive validated supermarket catalog"
+          git commit -m "Update market history and publication status"
           git push origin HEAD:main
