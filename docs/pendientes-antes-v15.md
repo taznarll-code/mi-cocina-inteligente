@@ -12,8 +12,8 @@
 - [ ] Mejora posterior antes de v15: selector de sonidos (clásico, sirena potente, campana, voz), ajuste de volumen y prueba previa. Delimitar las restricciones de iOS con pantalla bloqueada o app cerrada.
 
 ## Siguientes puntos (en orden)
-- [ ] 14.4.2 Recuperar preparación y conservar ingredientes marcados: implementado; tarjeta destacada 14.4.2.1 confirmada por Thor. CI y publicación aprobadas. Pendiente confirmar recuperación exacta de pasos, ingredientes, temporizadores pausados/vencidos y eliminación al finalizar.
-- [ ] 14.4.3 Personalización de alarmas: selector, sirena, volumen y prueba.
+- [x] 14.4.2 Recuperación de preparación, pasos, ingredientes y temporizadores: pruebas automáticas, publicación y nueve comprobaciones físicas confirmadas por Thor en 14.4.2.1.
+- [ ] 14.4.3 Personalización de alarmas: selector, sirena, campana, voz, intensidad de tonos y prueba implementados; pendiente CI, publicación y validación física. Las limitaciones de iOS en segundo plano siguen registradas.
 - [ ] 14.5 Recetas: inventario, duplicados, fotografías, instrucciones, recetas propias.
 - [ ] 14.6 Comparador: cobertura, Mallorca, formatos, cesta, actualización e histórico.
 - [ ] 14.7 Inventario: escáner, fotografía, tickets, unidades y reposición.

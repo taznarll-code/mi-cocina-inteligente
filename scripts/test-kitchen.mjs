@@ -77,7 +77,7 @@ assert.ok(guideExtraCreate(rows,'Salsa',120,now,4));
 console.log('PASS: second named timer and explicit validation reasons');
 
 
-const alarmCode=main.slice(main.indexOf('function guideAlarmMerge('),main.indexOf('function guideAlarmStatus('));
+const alarmCode=main.slice(main.indexOf('function guideAlarmMerge('),main.indexOf('const guideAlarmOptions='));
 const alarmContext=vm.createContext({});
 vm.runInContext(alarmCode,alarmContext);
 assert.equal(JSON.stringify(alarmContext.guideAlarmMerge(['Pasta'],['Pasta','Salsa'])),JSON.stringify(['Pasta','Salsa']));
@@ -104,3 +104,15 @@ assert.ok(main.includes('guide-draft-highlight'));
 assert.ok(main.includes('html=guideDraftCard()+html'));
 assert.ok(main.includes('localStorage.getItem(guideSessionKey)!==serialized'));
 console.log('PASS: visible recovery card and verified persistence');
+
+const alarmPrefsCode=main.slice(main.indexOf('const guideAlarmOptions='),main.indexOf('function guideAlarmPrefs()'));
+const patternCode=main.slice(main.indexOf('function guideAlarmPattern('),main.indexOf('function guideAlarmSettingsMarkup('));
+const soundContext=vm.createContext({});
+vm.runInContext(alarmPrefsCode+patternCode,soundContext);
+assert.equal(soundContext.guideAlarmNormalize({sound:'bad',volume:500}).sound,'classic');
+assert.equal(soundContext.guideAlarmNormalize({sound:'siren',volume:500}).volume,100);
+assert.equal(soundContext.guideAlarmNormalize({sound:'bell',volume:-20}).volume,0);
+assert.equal(soundContext.guideAlarmNormalize(null).volume,65);
+for(const sound of ['classic','siren','bell'])for(const n of soundContext.guideAlarmPattern(sound)){assert.ok(n.at+n.duration<4);assert.ok(n.level<=1);assert.ok(n.from>0&&n.to>0)}
+assert.equal(soundContext.guideAlarmPattern('siren')[0].to,1000);
+console.log('PASS: alarm selection, volume boundaries and sound timing');
