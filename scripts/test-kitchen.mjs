@@ -250,3 +250,18 @@ vm.runInContext(main.slice(main.indexOf('function familyMemberName('),main.index
 assert.equal(memberNameContext.familyMemberName({member_name:' Natalia '}),'Natalia');
 assert.equal(memberNameContext.familyMemberName({member_name:''}),'Familiar sin nombre');
 console.log('PASS: household member display names');
+
+const profilesContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('const familyPermissionFields='),main.indexOf('function familyMemberName(')),profilesContext);
+assert.equal(profilesContext.familyPermissionProfile({}),'invitado');
+assert.equal(profilesContext.familyPermissionProfile({can_shopping:true}),'infantil');
+assert.equal(profilesContext.familyPermissionProfile({can_pantry:true}),'personalizado');
+assert.equal(profilesContext.familyPermissionProfile({can_pantry:true,can_shopping:true,can_budget:true,can_expenses:true,can_usage:true}),'adulto');
+const controls=Object.fromEntries(['can_pantry','can_shopping','can_budget','can_expenses','can_usage'].map(k=>[k,{checked:true}]));
+const select={value:'infantil',form:{elements:{namedItem:k=>controls[k]}}};
+profilesContext.familyApplyPermissionProfile(select);
+assert.equal(controls.can_shopping.checked,true);
+assert.equal(controls.can_budget.checked,false);
+select.value='personalizado';profilesContext.familyApplyPermissionProfile(select);assert.equal(controls.can_shopping.checked,true);
+assert.ok(profilesContext.familyPermissionProfileMarkup({}).includes('Invitado'));
+console.log('PASS: permission presets and preservation of custom permissions');
