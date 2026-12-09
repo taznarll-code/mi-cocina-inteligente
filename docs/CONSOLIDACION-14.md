@@ -1,0 +1,19 @@
+# 14.5.6.0 — Registro de consolidación
+Fecha: 2026-12-09. Base: 14.5.5.7, blob index.html 6e8fbad914be03bd6f6ba879b587d5385fdc122b.
+## 1. Auditoría inicial
+- Verificado: 2 bloques JavaScript válidos sintácticamente; 24 destinos de navegación con ramas de renderizado; 401 declaraciones de funciones detectadas. No equivale a pruebas de navegador.
+- Supabase: 12 tablas públicas con RLS habilitado; 261 misiones y 6 recompensas; las otras 10 tablas están vacías. Asesor de seguridad sin alertas; rendimiento: 13 políticas con reevaluación por fila, 1 FK sin índice, 3 índices sin uso. No eliminar índices por falta de actividad en un proyecto nuevo.
+- OAuth Google, Apple, Microsoft y Facebook desactivados explícitamente. Eliminación definitiva de cuenta y gestión de proveedores pendientes. Reconocimiento de alimentos e importación de recetas experimentales.
+- Manifest presente; publicación y pruebas en dispositivos reales no verificadas.
+## Orden de trabajo y criterios de cierre
+1. Auditoría: inventario inicial y registro de incidencias (realizados); ampliar con pruebas funcionales durante los siguientes bloques.
+2. Cuentas: registro, confirmación, acceso, recuperación, cierre, proveedores; comprobar con cuentas de prueba autorizadas, sin credenciales en repositorio.
+3. Sincronización: persistencia, aislamiento, conflictos, recuperación entre dispositivos.
+4. Hogar: invitación, aceptación, permisos, revocación y separación de datos.
+5. Cocina: inventario, recetas, escáner, reconocimiento, voz y temporizadores; errores y alternativas manuales.
+6. Economía: tickets, gastos, comparativas e histórico; fuentes y fechas reales.
+7. Recompensas: moderación, puntos, canje, propiedad y persistencia; comprobar saldo insuficiente, duplicados y concurrencia.
+8. Seguridad: revisar políticas efectivas, permisos, privacidad y optimización RLS/FK; no considerar el asesor como prueba exhaustiva.
+9. Estabilidad: publicación, móvil, PWA, offline y regresiones.
+## Reglas
+No nuevas funcionalidades ni ampliaciones sociales hasta era 15.1 o posterior. No borrar funciones ni datos, ni contratar servicios sin autorización. Era 15.0 solo tras pruebas de aceptación. Registrar evidencia, bloqueo y resultado por incidencia. No declarar operativa una función solamente porque exista código.
