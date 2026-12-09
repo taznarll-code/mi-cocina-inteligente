@@ -70,3 +70,8 @@ No nuevas funcionalidades ni ampliaciones sociales hasta era 15.1 o posterior. N
 - Se conserva el refresh token de sessionStorage ante desconexión o fallo temporal de servidor; respuesta HTTP 400/401/403 invalida la sesión. Botón de reintento en bienvenida. Cuatro pruebas aisladas correctas. No se amplía persistencia a localStorage; cierre completo sigue pendiente.
 - Migración reward_redemptions_fk_index aplicada y verificada mediante pg_indexes: índice kitchen_reward_redemptions_reward_code_idx sobre reward_code. No modifica permisos ni filas. Pendiente reejecutar asesores y validar políticas initplan antes de alterarlas.
 - Código y caché 14.5.8.6 releídos. Pendientes publicación real, pruebas de red en iPhone, hogar, moderación, cámara, voz y sincronización multidispositivo. Avance estimado, no certificación.
+
+## 14.5.8.7 — Aislamiento y guardado al salir de primer plano
+- Pruebas SQL de lectura bajo rol authenticated con claims simulados dentro de transacciones revertidas: propietario ve 1 fila, otra cuenta 0, identidad anónima 0. No se devuelven datos personales ni se modifican filas. No equivale a prueba de escritura ni de acceso real entre dispositivos.
+- Guardado: reinicia contador de reintentos ante nuevas modificaciones e intenta enviar cambios pendientes al ocultar la app, si hay red, sesión y no existe conflicto ni petición en curso. Seis pruebas aisladas correctas de condiciones de ejecución. No garantiza persistencia si iOS suspende la petición ni si se cierra offline.
+- Sintaxis correcta, código/caché releídos. Pendientes pruebas reales PWA y hogar, persistencia tras cierre completo, optimización de políticas y pruebas de moderación. No se modifican datos ni permisos.
