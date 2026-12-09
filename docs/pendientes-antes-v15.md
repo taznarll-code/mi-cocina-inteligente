@@ -7,7 +7,8 @@
 - [x] Creación y control por voz; conservación entre pasos.
 - [x] Avisos identificados.
 - [x] Pruebas automáticas del nuevo código y publicación confirmadas (commit 6670043a6558700090a0fbc75d5eaa3d2c6930df).
-- [ ] Prueba física en iPhone: dos temporizadores, pausa/reanudación, cambio de paso, avisos y cancelación.
+- [x] Prueba física en iPhone: temporizadores y controles confirmados por Thor.
+- [ ] Alarmas visuales y auditivas: usuario informa de ausencia de ambas; corrección 14.4.1.2 implementada, pendiente de pruebas y validación física.
 
 ## Siguientes puntos (en orden)
 - [ ] 14.4.2 Recuperar preparación y conservar ingredientes marcados.

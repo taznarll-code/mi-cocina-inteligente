@@ -75,3 +75,14 @@ assert.match(extraContext.guideExtraError(rows,'',120),/nombre/);
 assert.match(extraContext.guideExtraError(rows,'Salsa',0),/duración/);
 assert.ok(guideExtraCreate(rows,'Salsa',120,now,4));
 console.log('PASS: second named timer and explicit validation reasons');
+
+
+const alarmCode=main.slice(main.indexOf('function guideAlarmMerge('),main.indexOf('function guideAlarmStatus('));
+const alarmContext=vm.createContext({});
+vm.runInContext(alarmCode,alarmContext);
+assert.equal(JSON.stringify(alarmContext.guideAlarmMerge(['Pasta'],['Pasta','Salsa'])),JSON.stringify(['Pasta','Salsa']));
+assert.ok(main.includes("guideAlarmRaise(['Temporizador principal'])"));
+assert.ok(main.includes('guideAlarmRaise(done)'));
+assert.ok(main.includes('guideAlarmRender();d.scrollTop=0'));
+assert.ok(main.includes('guideAlarmStopSound()'));
+console.log('PASS: alarm aggregation, main and additional timer triggers');
