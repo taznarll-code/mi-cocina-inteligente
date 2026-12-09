@@ -181,3 +181,10 @@ assert.equal(missionContext.missionList([{name:'Example'}],{}, {Example:'local.j
 assert.ok(main.includes("if(tab==='misiones')html=missionScreen()"));
 assert.ok(main.includes("const draft={id:"));
 console.log('PASS: photo missions derived from missing photos and local draft route');
+
+const missionServerTest=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function missionServerPoints('),main.indexOf('function missionServerPanel(')),missionServerTest);
+assert.equal(missionServerTest.missionServerPoints([{user_id:'a',status:'approved',points:100},{user_id:'a',status:'pending',points:0},{user_id:'b',status:'approved',points:30}],'a'),100);
+assert.ok(main.includes('/rest/v1/kitchen_photo_contributions'));
+assert.ok(main.includes("missionServerOwner!==(personal.user||'')"));
+console.log('PASS: contribution server integration and scoped points display');
