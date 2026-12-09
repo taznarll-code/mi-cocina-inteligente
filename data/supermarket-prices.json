@@ -1,0 +1,216 @@
+{
+  "schema": 1,
+  "region": "Mallorca (sin confirmar)",
+  "offers": [
+    [
+      "Tomate",
+      "Aldi",
+      "Tomate en rama",
+      1.85,
+      1,
+      "2026-12-13",
+      "https://www.aldi.es/ofertas.html",
+      "2026-12-09"
+    ],
+    [
+      "Tomate",
+      "Carrefour",
+      "Tomate rama Carrefour",
+      1.99,
+      1,
+      "2026-12-09",
+      "https://www.carrefour.es/supermercado/productoscrf-alcachofa-tomate/F-1kc6vZ139qZ12pp/g",
+      "2026-12-09"
+    ],
+    [
+      "Manzana",
+      "Aldi",
+      "Manzana",
+      1.99,
+      1.5,
+      "2026-12-13",
+      "https://www.aldi.es/ofertas.html",
+      "2026-12-09"
+    ],
+    [
+      "Judías verdes",
+      "Aldi",
+      "Judía verde plana",
+      1.95,
+      0.5,
+      "2026-12-13",
+      "https://www.aldi.es/ofertas.html",
+      "2026-12-09"
+    ],
+    [
+      "Coliflor",
+      "Aldi",
+      "Coliflor",
+      1.69,
+      1,
+      "2026-12-13",
+      "https://www.aldi.es/ofertas.html",
+      "2026-12-09"
+    ],
+    [
+      "Tomate",
+      "Eroski",
+      "Tomate de pera, bandeja",
+      2.15,
+      0.5,
+      "2026-12-09",
+      "https://supermercado.eroski.es/es/supermercado/2059698-frescos/2059710-verduras-y-hortalizas/2059714-tomates-y-pimientos/?pageNumber=2",
+      "2026-12-09"
+    ],
+    [
+      "Tomate triturado",
+      "Eroski",
+      "Eroski basic, lata",
+      1,
+      0.8,
+      "2026-12-09",
+      "https://supermercado.eroski.es/es/supermercado/2059806-alimentacion/2060001-conservas-vegetales/2060003-tomate-natural/",
+      "2026-12-09"
+    ],
+    [
+      "Tomate triturado",
+      "Eroski",
+      "Eroski basic, lata",
+      0.55,
+      0.4,
+      "2026-12-09",
+      "https://supermercado.eroski.es/es/supermercado/2059806-alimentacion/2060001-conservas-vegetales/2060003-tomate-natural/",
+      "2026-12-09"
+    ],
+    [
+      "Patata",
+      "Eroski",
+      "Patata buti, malla",
+      2.99,
+      1,
+      "2026-12-09",
+      "https://supermercado.eroski.es/es/supermercado/eroskinatur/2059698-frische-produkte/2059710-gemuse/",
+      "2026-12-09"
+    ],
+    [
+      "Cebolla",
+      "Eroski",
+      "Cebolla dulce, bandeja",
+      2.49,
+      0.5,
+      "2026-12-09",
+      "https://supermercado.eroski.es/es/supermercado/eroskinatur/2059698-frische-produkte/2059710-gemuse/",
+      "2026-12-09"
+    ],
+    [
+      "Pimiento",
+      "Eroski",
+      "Pimiento amarillo, compra mínima",
+      1.5,
+      0.5,
+      "2026-12-09",
+      "https://supermercado.eroski.es/es/supermercado/2059698-frescos/2059710-verduras-y-hortalizas/2059714-tomates-y-pimientos/?pageNumber=2",
+      "2026-12-09"
+    ],
+    [
+      "Pechuga de pollo",
+      "Eroski",
+      "Pechuga fileteada campera, peso aproximado",
+      7.1,
+      0.55,
+      "2026-12-09",
+      "https://supermercado.eroski.es/es/supermercado/eroskinatur/2059698-fresh/",
+      "2026-12-09"
+    ],
+    [
+      "Tomate",
+      "Lidl",
+      "Tomate pera granel",
+      1.39,
+      1,
+      "2026-12-09",
+      "https://www.lidl.es/c/store/ofertas-semanales/a10089449",
+      "2026-12-09"
+    ],
+    [
+      "Brócoli",
+      "Lidl",
+      "Brócoli",
+      1.09,
+      0.5,
+      "2026-12-09",
+      "https://www.lidl.es/c/store/descubre-las-ofertas/a10105984",
+      "2026-12-09"
+    ],
+    [
+      "Champiñones",
+      "Lidl",
+      "Champiñón laminado",
+      1.55,
+      0.25,
+      "2026-12-09",
+      "https://www.lidl.es/c/store/descubre-las-ofertas/a10105984",
+      "2026-12-09"
+    ],
+    [
+      "Patata",
+      "Lidl",
+      "Patata para freír",
+      3.47,
+      2.5,
+      "2026-12-09",
+      "https://www.lidl.es/c/store/descubre-las-ofertas/a10105984",
+      "2026-12-09"
+    ],
+    [
+      "Cebolla",
+      "Lidl",
+      "Cebolla malla",
+      2.59,
+      2,
+      "2026-12-09",
+      "https://www.lidl.es/c/store/descubre-las-ofertas/a10105984",
+      "2026-12-09"
+    ],
+    [
+      "Tomate",
+      "Alcampo",
+      "Tomate pera al peso",
+      2.08,
+      1,
+      "2026-12-09",
+      "https://www.compraonline.alcampo.es/categories/frescos/verduras-y-hortalizas/tomates-pepinos-y-pimientos/OC170207",
+      "2026-12-09"
+    ],
+    [
+      "Pimiento",
+      "Alcampo",
+      "Pimientos tricolor",
+      1.77,
+      0.5,
+      "2026-12-09",
+      "https://www.compraonline.alcampo.es/categories/frescos/verduras-y-hortalizas/tomates-pepinos-y-pimientos/OC170207",
+      "2026-12-09"
+    ],
+    [
+      "Pepino",
+      "Alcampo",
+      "Pepino malla",
+      1.79,
+      1,
+      "2026-12-09",
+      "https://www.compraonline.alcampo.es/categories/frescos/verduras-y-hortalizas/tomates-pepinos-y-pimientos/OC170207",
+      "2026-12-09"
+    ],
+    [
+      "Tomate",
+      "Mercadona",
+      "Tomate pera pieza aprox. (referencia península)",
+      0.28,
+      0.14,
+      "2026-12-09",
+      "https://radarsuper.com/mercadona/p/tomate-pera-pieza",
+      "2026-12-09"
+    ]
+  ]
+}
