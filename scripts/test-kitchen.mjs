@@ -150,3 +150,14 @@ assert.equal(recipeAudit.similar.length,0);
 assert.equal(recipeAudit.counts.categories.Postre,1);
 assert.ok(main.includes("if(tab==='auditoria')html=recipeAuditScreen()"));
 console.log('PASS: full effective recipe inventory',JSON.stringify({total:recipeAudit.total,origins:recipeAudit.counts.origins,categories:recipeAudit.counts.categories,brief:recipeAudit.inventory.filter(r=>r.flags.includes('instrucciones breves')).length,repeated:recipeAudit.inventory.filter(r=>r.flags.includes('ingrediente repetido')).length}));
+
+const photoContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('const dishPhotos='),main.indexOf('function dishPhoto('))+'\nthis.photos=dishPhotos;this.verified=verifiedDishPhotoMetadata;',photoContext);
+vm.runInContext(main.slice(main.indexOf('function photoAuditReport('),main.indexOf('function photoAuditScreen(')),photoContext);
+const photoRows=photoContext.photoAuditReport(auditContext.auditRecipes,photoContext.photos,photoContext.verified);
+assert.equal(photoRows.length,261);
+assert.equal(photoRows.filter(r=>r.file).length,104);
+assert.equal(photoRows.filter(r=>r.verified).length,3);
+assert.equal(photoRows.filter(r=>r.shared).length,4);
+assert.ok(photoRows.filter(r=>r.file).every(r=>r.author&&r.license));
+console.log('PASS: photo inventory, attribution and reused images');
