@@ -25,3 +25,8 @@ No nuevas funcionalidades ni ampliaciones sociales hasta era 15.1 o posterior. N
 ## 14.5.6.2–14.5.6.3 — Autenticación (parcial)
 - Site URL y Redirect URLs configuradas según capturas; registro por correo confirmado en Supabase (1 cuenta registrada, confirmada y con acceso). Correo de recuperación recibido, pero el cambio de contraseña falla al volver en otra pestaña; alternativa token hash programada, plantilla no editable sin SMTP personalizado. SMTP2GO rechazó correos personales; SMTP aplazado por decisión del propietario, que prioriza OAuth.
 - Google OAuth creado y habilitado en Supabase según captura. Frontend habilitado en 14.5.6.3, caché actualizada, sintaxis comprobada y archivos releídos. Pendiente comprobar despliegue, acceso real y público objetivo de Google; no declarar cerrado el bloque. Facebook/Microsoft/Apple pendientes; no contratar servicios.
+
+## 14.5.7.0 — Sincronización (parcial)
+- Google validado: una identidad Google y una email en auth.identities, dos cuentas confirmadas. Facebook/Microsoft/Apple y SMTP aplazados por el propietario; acceso público Google no comprobado.
+- RLS personal: SELECT/INSERT/UPDATE autenticados, propietario auth.uid(), excluye anónimos. Antes de pruebas: cero perfiles guardados.
+- Guardado: reintentos limitados 2/4/8 s, reanudación online y protección ante respuesta de conflicto. No se añade persistencia local de datos privados; cerrar pestaña sin guardar sigue siendo riesgo. Pruebas simuladas: correctas (éxito, fallo red, conflicto, offline). Pendiente: despliegue, guardado real, aislamiento entre cuentas y recuperación en otro dispositivo. No cerrar fase.
