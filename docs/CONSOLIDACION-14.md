@@ -86,3 +86,8 @@ No nuevas funcionalidades ni ampliaciones sociales hasta era 15.1 o posterior. N
 - Transacción de prueba con dos identidades existentes simuladas: edición con versión vigente 1 fila, versión obsoleta 0, aceptación caducada 0, vigente 1, revocación por propietario 1, lectura y escritura tras revocación 0. Rollback confirmado: 0 hogares e invitaciones. Pruebas secuenciales, no concurrencia real.
 - Cliente: confirmación explícita de respuesta de invitación (hogar, destinatario y estado pendiente) y bloqueo de autoinvitación insensible a mayúsculas. Cuatro pruebas aisladas correctas, sintaxis y caché verificadas.
 - Pendiente uso real entre dispositivos, moderación y canje, sesión persistente y pruebas de cámara/voz. Sin cambios en datos personales ni permisos en esta fase.
+
+## Auditoría transaccional de misiones y recompensas (14.5.8.8)
+- Catálogo: 261 misiones (154 sin foto asignada, 107 con foto) y 6 premios activos. Permisos por columna impiden asignar puntos o coste desde el cliente.
+- Pruebas SQL revertidas, con dos identidades simuladas y moderador temporal: dos aportaciones pendientes con cero puntos; canje sin saldo rechazado; autoaprobación sin filas; moderación autorizada asigna 200 puntos; canje legítimo cuesta 150. Segunda prueba: sexta aportación pendiente rechazada, canje duplicado rechazado, gasto superior al saldo rechazado y saldo final 350 tras ganar 500 y gastar 150.
+- Verificación posterior: cero contribuciones, canjes y moderadores persistentes. Se usaron cadenas de imagen sintéticas para probar permisos y contabilidad, no fotografías reales. No se prueba decodificación JPEG, publicación, concurrencia real ni UI. No se cambian código, esquema ni versión PWA.
