@@ -35,3 +35,8 @@ No nuevas funcionalidades ni ampliaciones sociales hasta era 15.1 o posterior. N
 - Propietario confirma instalación PWA iPhone y seis pruebas: apertura desde icono, Google, recuperación de siete alimentos, alta de producto en lista de compra, modificación de nombre de perfil, cierre y reapertura de aplicación.
 - Supabase verificado en lectura: cuenta Google, siete alimentos, un producto de compra, nombre visible no vacío, versión 8 (anterior 6), guardado 17:32:13 UTC, último inicio 17:32:29 UTC. No se consultan nombres ni correos.
 - Persistencia básica PWA aprobada por usuario y corroborada en servidor. Pendientes: sincronización real entre dos dispositivos, aislamiento funcional de cuentas y cierre offline con cambios pendientes. Continuar con hogar familiar sin dar por cerradas estas pruebas restantes.
+
+## 14.5.8.0 — Hogar familiar (en validación)
+- Auditoría: hogares e invitaciones vacíos; RLS restringe hogares a propietario/miembros aceptados y las invitaciones a emisor/destinatario. UPDATE por columna: no permite cambiar propietario ni identificadores; presupuesto y datos compartidos editables por miembros. No se modifican políticas ni datos personales.
+- Frontend: confirma creación mediante respuesta del servidor, selecciona nuevo hogar, avisa de invitación duplicada y explicita separación de datos personales/compartidos. Sintaxis comprobada y caché actualizada.
+- Pendiente validar despliegue, creación, invitación, aceptación, edición compartida y revocación entre dos cuentas reales; actualización por sondeo cada 15 segundos con pantalla familiar visible. No cerrar fase.
