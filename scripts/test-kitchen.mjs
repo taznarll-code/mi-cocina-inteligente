@@ -153,7 +153,7 @@ console.log('PASS: full effective recipe inventory',JSON.stringify({total:recipe
 
 const photoContext=vm.createContext({});
 vm.runInContext(main.slice(main.indexOf('const dishPhotos='),main.indexOf('function dishPhoto('))+'\nthis.photos=dishPhotos;this.verified=verifiedDishPhotoMetadata;',photoContext);
-vm.runInContext(main.slice(main.indexOf('function photoAuditReport('),main.indexOf('function photoAuditScreen(')),photoContext);
+vm.runInContext(main.slice(main.indexOf('function photoAuditReport('),main.indexOf('let photoBatchRunning=')),photoContext);
 const photoRows=photoContext.photoAuditReport(auditContext.auditRecipes,photoContext.photos,photoContext.verified);
 assert.equal(photoRows.length,261);
 assert.equal(photoRows.filter(r=>r.file).length,107);
@@ -161,3 +161,13 @@ assert.equal(photoRows.filter(r=>r.verified).length,9);
 assert.equal(photoRows.filter(r=>r.shared).length,4);
 assert.ok(photoRows.filter(r=>r.file).every(r=>r.author&&r.license));
 console.log('PASS: photo inventory, attribution and reused images');
+
+const candidateContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function photoCandidateLicense('),main.indexOf('function photoBatchMarkup(')),candidateContext);
+assert.equal(candidateContext.photoCandidateLicense('CC BY-SA 4.0'),'CC BY-SA 4.0');
+assert.equal(candidateContext.photoCandidateLicense('CC BY-NC 4.0'),null);
+assert.equal(candidateContext.photoCandidateLicense('All rights reserved'),null);
+const sample={title:'File:Example.jpg',imageinfo:[{mime:'image/jpeg',thumburl:'https://upload.wikimedia.org/example.jpg',extmetadata:{Artist:{value:'<b>Author</b>'},LicenseShortName:{value:'CC BY 4.0'}}}]};
+assert.equal(candidateContext.photoCandidateFromPage(sample,new Set(['Example.jpg'])).shared,true);
+assert.equal(candidateContext.photoCandidateFromPage({...sample,imageinfo:[{...sample.imageinfo[0],thumburl:'https://other.invalid/example.jpg'}]},new Set()),null);
+console.log('PASS: photo candidate licensing, attribution, duplicate and image host checks');

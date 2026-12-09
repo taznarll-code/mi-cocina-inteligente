@@ -16,7 +16,7 @@
 - [x] 14.4.2 Recuperación de preparación, pasos, ingredientes y temporizadores: pruebas automáticas, publicación y nueve comprobaciones físicas confirmadas por Thor en 14.4.2.1.
 - [x] 14.4.3 Personalización de alarmas: acceso directo, sonidos e intensidad corregida confirmados por Thor en 14.4.3.3; CI y publicación aprobadas. Preferencias locales y pruebas incorporadas. Limitaciones de iOS en segundo plano conservadas como pendiente técnico; comprobación específica de persistencia y alarma seleccionada al vencer no comunicada por separado.
 - [x] 14.5.1 Inventario y auditoría: 261 recetas integradas, CI y publicación aprobadas; cinco pruebas físicas confirmadas por Thor.
-- [ ] 14.5.2 Fotografías y atribución: CI y publicación 14.5.2.1 aprobadas. 14.5.2.2: 107 referencias asignadas, 9 fichas contrastadas, 154 sin imagen. Nuevas fotos orientativas de tofu con brócoli y ensalada de patata y atún. Pendiente comprobar carga efectiva, correspondencia visual y completar cobertura.
+- [ ] 14.5.2 Fotografías y atribución: 107 referencias asignadas, 9 fichas contrastadas, 154 sin imagen. 14.5.2.3 añade búsqueda por lotes (3/5/10), filtro de licencias, candidatos y exportación JSON; sin asignación automática. Pendiente comprobar funcionamiento real de la API, carga visual y completar cobertura.
 - [ ] 14.5.3 Revisión culinaria de ingredientes, instrucciones, tiempos y temperaturas; clasificación y equilibrio de categorías.
 - [ ] 14.5.4 Recetas propias.
 - [ ] 14.6 Comparador: cobertura, Mallorca, formatos, cesta, actualización e histórico.
