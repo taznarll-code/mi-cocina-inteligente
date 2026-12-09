@@ -45,3 +45,9 @@ No nuevas funcionalidades ni ampliaciones sociales hasta era 15.1 o posterior. N
 - PWA 14.5.8.0 confirmada por captura, recuperación de 7 alimentos y 1 compra tras Google. Propietario solicita pantalla inicial separada.
 - Añadida bienvenida, recuperación de sesión antes de mostrar cocina, Google, acceso/registro por correo con diálogo existente y modo invitado explícito. Tras salir vuelve a bienvenida. Se conserva almacenamiento de sesión actual; no se promete recordar sesión tras cierre completo. No se modifican datos ni esquema.
 - Verificación de sintaxis y pruebas simuladas de estados inicial, autenticado, salida e invitado: correctas. Pendiente prueba visual PWA y acceso real, y pruebas familiares.
+
+## 14.5.8.2 — Auditoría de cocina, primera pasada
+- Propietario confirma pantalla de acceso 14.5.8.1. Hogares e invitaciones todavía 0; estado personal 1. No se crean hogares ni cuentas de prueba sin intervención del propietario.
+- Motor de cantidades: 5 pruebas aisladas correctas (kg/g, incompatibilidad g/ml, faltantes por raciones, caducidad, asignación sin doble cómputo). Escáner: validación checksum antes de aceptar; formato de envase cero/no finito sustituido por valor manual inicial válido. Verificación de sintaxis y lectura posterior.
+- Recetario: 261 recetas finales, 0 incidencias de estructura, 0 duplicados normalizados, 0 instrucciones breves, 0 ingredientes repetidos. No implica validación culinaria individual.
+- Pendientes pruebas reales de cámara, voz, hogar entre cuentas, sesión persistente, economía, recompensas y regresiones. No declarar 70% alcanzado.
