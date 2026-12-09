@@ -67,3 +67,11 @@ assert.equal(JSON.stringify(guideExtraExpire(rows,now+120000)),JSON.stringify(['
 assert.equal(guideExtraExpire(rows,now+130000).length,0);
 assert.ok(!main.slice(main.indexOf('function guideMove('),main.indexOf('function guideTick(')).includes('guideStop()'));
 console.log('PASS: independent timers, pause/resume, expiry and step navigation guard');
+
+
+assert.equal(extraContext.guideExtraError([], 'Salsa',120),'');
+assert.match(extraContext.guideExtraError(rows,'PASTA',120),/Ya existe/);
+assert.match(extraContext.guideExtraError(rows,'',120),/nombre/);
+assert.match(extraContext.guideExtraError(rows,'Salsa',0),/duración/);
+assert.ok(guideExtraCreate(rows,'Salsa',120,now,4));
+console.log('PASS: second named timer and explicit validation reasons');
