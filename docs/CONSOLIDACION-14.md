@@ -40,3 +40,8 @@ No nuevas funcionalidades ni ampliaciones sociales hasta era 15.1 o posterior. N
 - Auditoría: hogares e invitaciones vacíos; RLS restringe hogares a propietario/miembros aceptados y las invitaciones a emisor/destinatario. UPDATE por columna: no permite cambiar propietario ni identificadores; presupuesto y datos compartidos editables por miembros. No se modifican políticas ni datos personales.
 - Frontend: confirma creación mediante respuesta del servidor, selecciona nuevo hogar, avisa de invitación duplicada y explicita separación de datos personales/compartidos. Sintaxis comprobada y caché actualizada.
 - Pendiente validar despliegue, creación, invitación, aceptación, edición compartida y revocación entre dos cuentas reales; actualización por sondeo cada 15 segundos con pantalla familiar visible. No cerrar fase.
+
+## 14.5.8.1 — Pantalla de acceso
+- PWA 14.5.8.0 confirmada por captura, recuperación de 7 alimentos y 1 compra tras Google. Propietario solicita pantalla inicial separada.
+- Añadida bienvenida, recuperación de sesión antes de mostrar cocina, Google, acceso/registro por correo con diálogo existente y modo invitado explícito. Tras salir vuelve a bienvenida. Se conserva almacenamiento de sesión actual; no se promete recordar sesión tras cierre completo. No se modifican datos ni esquema.
+- Verificación de sintaxis y pruebas simuladas de estados inicial, autenticado, salida e invitado: correctas. Pendiente prueba visual PWA y acceso real, y pruebas familiares.
