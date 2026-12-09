@@ -202,3 +202,12 @@ console.log('PASS: public photo validation, consent and publication integration'
 
 assert.ok(main.includes('r.id===communityPublishId'));
 assert.ok(main.includes('communityObserver.observe(el.parentElement)'));
+
+const leaderTest=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function leaderboardPeriods('),main.indexOf('function leaderboardScope(')),leaderTest);
+const date=Date.UTC(2026,11,9),rows=[{nickname:'Chef_A',week_start:'2026-12-07',month_start:'2026-12-01',weekly:100,monthly:200,total:300},{nickname:'Chef_B',week_start:'2026-11-30',month_start:'2026-12-01',weekly:500,monthly:500,total:500}];
+assert.equal(leaderTest.leaderboardRank(rows,'weekly',date).length,1);
+assert.equal(leaderTest.leaderboardRank(rows,'monthly',date)[0].nickname,'Chef_B');
+assert.equal(leaderTest.leaderboardRank(rows,'total',date)[0].score,500);
+assert.ok(main.includes("if(tab==='clasificacion')html=leaderboardScreen()"));
+console.log('PASS: leaderboard period boundaries and ranks');
