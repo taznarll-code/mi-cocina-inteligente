@@ -30,3 +30,8 @@ No nuevas funcionalidades ni ampliaciones sociales hasta era 15.1 o posterior. N
 - Google validado: una identidad Google y una email en auth.identities, dos cuentas confirmadas. Facebook/Microsoft/Apple y SMTP aplazados por el propietario; acceso público Google no comprobado.
 - RLS personal: SELECT/INSERT/UPDATE autenticados, propietario auth.uid(), excluye anónimos. Antes de pruebas: cero perfiles guardados.
 - Guardado: reintentos limitados 2/4/8 s, reanudación online y protección ante respuesta de conflicto. No se añade persistencia local de datos privados; cerrar pestaña sin guardar sigue siendo riesgo. Pruebas simuladas: correctas (éxito, fallo red, conflicto, offline). Pendiente: despliegue, guardado real, aislamiento entre cuentas y recuperación en otro dispositivo. No cerrar fase.
+
+### Validación real — 09/12/2026
+- Propietario confirma instalación PWA iPhone y seis pruebas: apertura desde icono, Google, recuperación de siete alimentos, alta de producto en lista de compra, modificación de nombre de perfil, cierre y reapertura de aplicación.
+- Supabase verificado en lectura: cuenta Google, siete alimentos, un producto de compra, nombre visible no vacío, versión 8 (anterior 6), guardado 17:32:13 UTC, último inicio 17:32:29 UTC. No se consultan nombres ni correos.
+- Persistencia básica PWA aprobada por usuario y corroborada en servidor. Pendientes: sincronización real entre dos dispositivos, aislamiento funcional de cuentas y cierre offline con cambios pendientes. Continuar con hogar familiar sin dar por cerradas estas pruebas restantes.
