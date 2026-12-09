@@ -13,7 +13,7 @@
 
 ## Siguientes puntos (en orden)
 - [x] 14.4.2 Recuperación de preparación, pasos, ingredientes y temporizadores: pruebas automáticas, publicación y nueve comprobaciones físicas confirmadas por Thor en 14.4.2.1.
-- [ ] 14.4.3 Personalización de alarmas: selector, sirena, campana, voz, intensidad de tonos y prueba implementados. Acceso directo al menú 14.4.3.2 confirmado por Thor. CI y publicación aprobadas. Pendiente confirmar los cuatro sonidos, intensidad, persistencia y alarma al vencer. Las limitaciones de iOS en segundo plano siguen registradas.
+- [ ] 14.4.3 Personalización de alarmas: selector, sirena, campana, voz, intensidad de tonos y prueba implementados. Acceso directo al menú 14.4.3.2 confirmado por Thor. CI y publicación aprobadas. Thor confirma acceso y sonidos, pero diferencia de intensidad insuficiente. 14.4.3.3 incorpora curva cúbica de ganancia y máximo digital acotado. Pendiente verificar intensidad, persistencia y alarma al vencer. Las limitaciones de iOS en segundo plano siguen registradas.
 - [ ] 14.5 Recetas: inventario, duplicados, fotografías, instrucciones, recetas propias.
 - [ ] 14.6 Comparador: cobertura, Mallorca, formatos, cesta, actualización e histórico.
 - [ ] 14.7 Inventario: escáner, fotografía, tickets, unidades y reposición.

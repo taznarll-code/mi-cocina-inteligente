@@ -126,3 +126,15 @@ console.log('PASS: standalone alarm preview in settings');
 assert.ok(html.includes('data-tab="alarmas"'));
 assert.ok(main.includes("if(tab==='alarmas')html=settingsAlarmScreen()"));
 console.log('PASS: dedicated alarm menu and route');
+
+const gainContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function guideAlarmGain('),main.indexOf('function guideAlarmBeep(')),gainContext);
+const gain=gainContext.guideAlarmGain;
+assert.equal(gain(0),0);
+assert.equal(gain(100),.55);
+assert.equal(gain(150),.55);
+assert.equal(gain(-10),0);
+assert.ok(gain(25)<gain(50)/7.9);
+assert.ok(gain(50)<gain(100)/7.9);
+assert.ok(gain(75)>gain(50));
+console.log('PASS: nonlinear alarm volume response and bounded gain');
