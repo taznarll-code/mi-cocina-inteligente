@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Mi Cocina Inteligente",
+  "short_name": "Mi Cocina",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f5ed",
+  "theme_color": "#354b35",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
