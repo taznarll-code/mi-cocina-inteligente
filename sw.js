@@ -1,4 +1,4 @@
-const CACHE='mi-cocina-shell-14.5.8.35';
+const CACHE='mi-cocina-shell-14.5.8.36';
 const ROOT=new URL('./',self.registration.scope).href;
 const SHELL=new URL('index.html',ROOT).href;
 const ASSETS=[SHELL,new URL('manifest.webmanifest',ROOT).href,new URL('assets/icon.svg',ROOT).href];

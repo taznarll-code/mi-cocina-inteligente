@@ -265,3 +265,10 @@ assert.equal(controls.can_budget.checked,false);
 select.value='personalizado';profilesContext.familyApplyPermissionProfile(select);assert.equal(controls.can_shopping.checked,true);
 assert.ok(profilesContext.familyPermissionProfileMarkup({}).includes('Invitado'));
 console.log('PASS: permission presets and preservation of custom permissions');
+
+const activityContext=vm.createContext({personal:{user:'owner'},card:x=>x});
+vm.runInContext(main.slice(main.indexOf('const familyActivityLabels='),main.indexOf('async function familyActivityLoad(')),activityContext);
+assert.ok(activityContext.familyActivityScreen({owner_id:'other'}).includes('reservado'));
+assert.ok(activityContext.familyActivityScreen({owner_id:'owner'}).includes('Consultar actividad'));
+assert.ok(main.includes("familySection==='activity'"));
+console.log('PASS: household activity administrator screen');
