@@ -199,3 +199,6 @@ assert.ok(main.includes('/rest/v1/kitchen_photo_publication_consent'));
 assert.ok(main.includes("function missionPublish()"));
 assert.ok(main.includes("communityHas(r.name))return communityPhotoMarkup(r)"));
 console.log('PASS: public photo validation, consent and publication integration');
+
+assert.ok(main.includes('r.id===communityPublishId'));
+assert.ok(main.includes('communityObserver.observe(el.parentElement)'));
