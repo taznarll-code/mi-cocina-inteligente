@@ -1,0 +1,248 @@
+{
+  "schema": 1,
+  "source": "index.html embedded recipes",
+  "source_sha": "769ea4d75614c0708dfa8c3aa0a94531bdede157",
+  "region": "Mallorca (sin confirmar)",
+  "ingredients": [
+    {
+      "ingredient": "Aceite de oliva",
+      "unit": "ml",
+      "uses": 174,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Patata",
+      "unit": "g",
+      "uses": 76,
+      "has_catalog_reference": true
+    },
+    {
+      "ingredient": "Cebolla",
+      "unit": "g",
+      "uses": 65,
+      "has_catalog_reference": true
+    },
+    {
+      "ingredient": "Tomate",
+      "unit": "g",
+      "uses": 49,
+      "has_catalog_reference": true
+    },
+    {
+      "ingredient": "Ajo",
+      "unit": "g",
+      "uses": 26,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Pimiento",
+      "unit": "g",
+      "uses": 16,
+      "has_catalog_reference": true
+    },
+    {
+      "ingredient": "Zanahoria",
+      "unit": "g",
+      "uses": 16,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Espinaca",
+      "unit": "g",
+      "uses": 15,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Calabacín",
+      "unit": "g",
+      "uses": 15,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Berenjena",
+      "unit": "g",
+      "uses": 15,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Brócoli",
+      "unit": "g",
+      "uses": 15,
+      "has_catalog_reference": true
+    },
+    {
+      "ingredient": "Judía verde",
+      "unit": "g",
+      "uses": 15,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Alcachofa",
+      "unit": "g",
+      "uses": 15,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Coliflor",
+      "unit": "g",
+      "uses": 15,
+      "has_catalog_reference": true
+    },
+    {
+      "ingredient": "Huevo",
+      "unit": "ud",
+      "uses": 14,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Champiñón",
+      "unit": "g",
+      "uses": 14,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Garbanzo cocido",
+      "unit": "g",
+      "uses": 13,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Arroz",
+      "unit": "g",
+      "uses": 13,
+      "has_catalog_reference": true
+    },
+    {
+      "ingredient": "Pasta seca",
+      "unit": "g",
+      "uses": 13,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Lenteja cocida",
+      "unit": "g",
+      "uses": 12,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Alubia cocida",
+      "unit": "g",
+      "uses": 12,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Merluza",
+      "unit": "g",
+      "uses": 11,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Pollo",
+      "unit": "g",
+      "uses": 10,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Pavo",
+      "unit": "g",
+      "uses": 10,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Salmón",
+      "unit": "g",
+      "uses": 10,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Tofu",
+      "unit": "g",
+      "uses": 10,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Puerro",
+      "unit": "g",
+      "uses": 9,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Calabaza",
+      "unit": "g",
+      "uses": 9,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Yogur natural",
+      "unit": "g",
+      "uses": 6,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Avena",
+      "unit": "g",
+      "uses": 6,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Pan integral",
+      "unit": "g",
+      "uses": 6,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Queso fresco",
+      "unit": "g",
+      "uses": 6,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Manzana",
+      "unit": "g",
+      "uses": 2,
+      "has_catalog_reference": true
+    },
+    {
+      "ingredient": "Pera",
+      "unit": "g",
+      "uses": 2,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Plátano",
+      "unit": "g",
+      "uses": 2,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Fresa",
+      "unit": "g",
+      "uses": 2,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Naranja",
+      "unit": "g",
+      "uses": 2,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Melocotón",
+      "unit": "g",
+      "uses": 2,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Atún en conserva",
+      "unit": "g",
+      "uses": 1,
+      "has_catalog_reference": false
+    },
+    {
+      "ingredient": "Lenteja seca",
+      "unit": "g",
+      "uses": 1,
+      "has_catalog_reference": false
+    }
+  ]
+}
