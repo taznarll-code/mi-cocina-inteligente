@@ -60,3 +60,8 @@ No nuevas funcionalidades ni ampliaciones sociales hasta era 15.1 o posterior. N
 - Auditoría de servidor: 261 misiones, 6 premios activos, 0 aportaciones y 0 canjes. Revisados triggers de envío, revisión y canje, restricciones únicas de usuario/receta, primera foto y usuario/premio, y bloqueos transaccionales. 12/12 tablas públicas con RLS. Sin cambios de esquema ni datos.
 - Cliente: comprueba que la retirada devuelve exactamente el ID solicitado. Ocho pruebas aisladas correctas de saldo, límites, niveles y exclusión de aportaciones pendientes o ajenas. Sintaxis correcta, versión y caché releídas.
 - Pendiente validar realmente moderación, concurrencia, canjes, consentimiento y publicación con cuentas autorizadas. RLS y triggers revisados no sustituyen pruebas negativas reales. No cerrar fase.
+
+## 14.5.8.5 — Temporizadores y asesores
+- Nueve pruebas aisladas de temporizadores adicionales correctas (inicio, tiempo restante, nombre duplicado, duración mínima, pausa, reanudación, vencimiento, aviso único, formato). Corregida carrera al pausar temporizador principal vencido; prueba aislada correcta. Sintaxis y versiones comprobadas.
+- Asesores actuales: 1 alerta de protección de contraseñas filtradas desactivada, 13 avisos initplan (varias políticas ya contienen SELECT; no modificar automáticamente), 1 FK sin índice y 3 índices familiares sin uso. No se eliminan índices ni se alteran políticas sin pruebas de equivalencia. Pendiente optimización FK y verificación de coste/configuración de protección de contraseñas.
+- Pendiente comprobar alarmas reales en iPhone, funcionamiento tras bloqueo de pantalla, y regresiones. No se garantizan avisos con app cerrada. Sin modificaciones de datos ni esquema.
