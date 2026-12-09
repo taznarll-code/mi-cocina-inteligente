@@ -156,8 +156,8 @@ vm.runInContext(main.slice(main.indexOf('const dishPhotos='),main.indexOf('funct
 vm.runInContext(main.slice(main.indexOf('function photoAuditReport('),main.indexOf('function photoAuditScreen(')),photoContext);
 const photoRows=photoContext.photoAuditReport(auditContext.auditRecipes,photoContext.photos,photoContext.verified);
 assert.equal(photoRows.length,261);
-assert.equal(photoRows.filter(r=>r.file).length,105);
-assert.equal(photoRows.filter(r=>r.verified).length,7);
+assert.equal(photoRows.filter(r=>r.file).length,107);
+assert.equal(photoRows.filter(r=>r.verified).length,9);
 assert.equal(photoRows.filter(r=>r.shared).length,4);
 assert.ok(photoRows.filter(r=>r.file).every(r=>r.author&&r.license));
 console.log('PASS: photo inventory, attribution and reused images');
