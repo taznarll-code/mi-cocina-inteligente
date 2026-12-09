@@ -30,3 +30,19 @@ assert.ok(main.includes("if(cloud.household)return alert('Cierra primero la sesi
 assert.ok(main.includes("if(cloud.household)throw Error('Cierra primero la sesión del hogar"));
 assert.ok(scripts.some(x=>x.includes('if(!validKitchenData(incoming))throw Error(')));
 console.log('PASS: shared-state guards present (static checks)');
+
+
+const durationCode=main.slice(main.indexOf('const guideNumberWords='),main.indexOf('function guideIndicator'));
+const durationContext=vm.createContext({});
+vm.runInContext(durationCode,durationContext);
+const parseDuration=durationContext.guideParseDuration;
+for(const [command,expected] of [
+ ['pon un temporizador de doce minutos',720],
+ ['programa un temporizador de cuarenta segundos',40],
+ ['pon un temporizador de 1,5 horas',5400],
+ ['inicia un temporizador de treinta y cinco minutos',2100],
+ ['pon un temporizador de 30 segundos',30],
+ ['siguiente paso',null]
+])assert.equal(parseDuration(command),expected,command);
+assert.ok(Number.isNaN(parseDuration('pon un temporizador de muchos minutos')));
+console.log('PASS: spoken timer duration parser');
