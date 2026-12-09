@@ -65,3 +65,8 @@ No nuevas funcionalidades ni ampliaciones sociales hasta era 15.1 o posterior. N
 - Nueve pruebas aisladas de temporizadores adicionales correctas (inicio, tiempo restante, nombre duplicado, duración mínima, pausa, reanudación, vencimiento, aviso único, formato). Corregida carrera al pausar temporizador principal vencido; prueba aislada correcta. Sintaxis y versiones comprobadas.
 - Asesores actuales: 1 alerta de protección de contraseñas filtradas desactivada, 13 avisos initplan (varias políticas ya contienen SELECT; no modificar automáticamente), 1 FK sin índice y 3 índices familiares sin uso. No se eliminan índices ni se alteran políticas sin pruebas de equivalencia. Pendiente optimización FK y verificación de coste/configuración de protección de contraseñas.
 - Pendiente comprobar alarmas reales en iPhone, funcionamiento tras bloqueo de pantalla, y regresiones. No se garantizan avisos con app cerrada. Sin modificaciones de datos ni esquema.
+
+## 14.5.8.6 — Recuperación de sesión y rendimiento
+- Se conserva el refresh token de sessionStorage ante desconexión o fallo temporal de servidor; respuesta HTTP 400/401/403 invalida la sesión. Botón de reintento en bienvenida. Cuatro pruebas aisladas correctas. No se amplía persistencia a localStorage; cierre completo sigue pendiente.
+- Migración reward_redemptions_fk_index aplicada y verificada mediante pg_indexes: índice kitchen_reward_redemptions_reward_code_idx sobre reward_code. No modifica permisos ni filas. Pendiente reejecutar asesores y validar políticas initplan antes de alterarlas.
+- Código y caché 14.5.8.6 releídos. Pendientes publicación real, pruebas de red en iPhone, hogar, moderación, cámara, voz y sincronización multidispositivo. Avance estimado, no certificación.
