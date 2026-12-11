@@ -298,3 +298,10 @@ assert.equal(priorityContext.familyNoticePriority({id:'budget:2026-12:near'}),2)
 assert.equal(priorityContext.familyNoticePriority({id:'shopping:s'}),1);
 assert.ok(main.includes('resolution=ignore-duplicates'));
 console.log('PASS: notification priorities and idempotent read synchronization');
+
+const expiryContext=vm.createContext({Date});
+vm.runInContext(main.slice(main.indexOf('function familyExpiryLevel('),main.indexOf('function familyExpiryChoices(')),expiryContext);
+for(const [date,expected] of [['2026-12-10','past'],['2026-12-11','today'],['2026-12-14','soon'],['2026-12-15','later'],['','unknown']])assert.equal(expiryContext.familyExpiryLevel({expiry:date},'2026-12-11'),expected);
+assert.equal(expiryContext.familyExpiryScore({alloc:[{i:0,qty:1},{i:0,qty:2},{i:1,qty:1}]},[{expiry:'2026-12-12'},{expiry:'2026-12-10'}],'2026-12-11'),1);
+assert.ok(main.includes("familySection==='expiry'"));
+console.log('PASS: expiry date boundaries and unique priority lots');
