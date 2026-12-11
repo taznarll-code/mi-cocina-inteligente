@@ -342,3 +342,10 @@ vm.runInContext(main.slice(main.indexOf('function familyBasketCoverage('),main.i
 const coverageRows=coverageContext.familyBasketCoverage([{offers:[{store:'A',cost:2},{store:'B',cost:1}]},{offers:[{store:'A',cost:3}]}],['A','B','C']);
 assert.equal(coverageRows[0].complete,true);assert.equal(coverageRows[0].cents,500);assert.equal(coverageRows[1].complete,false);assert.equal(coverageRows[1].covered,1);assert.equal(coverageRows[2].covered,0);
 console.log('PASS: complete basket coverage, partial subtotal and missing stores');
+
+const historicalContext=vm.createContext({ingredientKey:x=>x.toLowerCase()});
+vm.runInContext(main.slice(main.indexOf('function marketHistoricalReference('),main.indexOf('function marketBubbleMarkup(')),historicalContext);
+assert.equal(historicalContext.marketHistoricalReference([{store:'Alcampo',ingredient:'Arroz',price:1,kg:1}],'Arroz','Alcampo','kg').price,1);
+assert.equal(historicalContext.marketHistoricalReference([],'Arroz','Alcampo','kg'),null);
+assert.ok(main.includes("state:'historical'"));
+console.log('PASS: archived price fallback remains separate from current offers');

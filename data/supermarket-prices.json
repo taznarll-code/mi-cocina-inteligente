@@ -412,5 +412,271 @@
       "https://supermercado.eroski.es/es/supermercado/eroski/2059806-alimentacion/2060029-legumbres-arroz-y-pasta/?pageNumber=1",
       "2026-12-09"
     ]
+  ],
+  "historicalOffers": [
+    {
+      "ingredient": "Arroz",
+      "store": "Alcampo",
+      "name": "largo económico",
+      "price": 1.09,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/arroz/arroz-para-cocinar/OCArrozSInPreparar",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Arroz",
+      "store": "Alcampo",
+      "name": "largo marca propia",
+      "price": 1.2,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/arroz/arroz-para-cocinar/OCArrozSInPreparar",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Arroz",
+      "store": "Alcampo",
+      "name": "SOS redondo",
+      "price": 1.88,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/arroz/arroz-para-cocinar/OCArrozSInPreparar",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Arroz",
+      "store": "Alcampo",
+      "name": "redondo extra",
+      "price": 1.2,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/arroz/arroz-para-cocinar/OCArrozSInPreparar",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Arroz",
+      "store": "Alcampo",
+      "name": "redondo económico",
+      "price": 1.09,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/arroz/arroz-para-cocinar/OCArrozSInPreparar",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Arroz",
+      "store": "Alcampo",
+      "name": "vaporizado marca propia",
+      "price": 1.55,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/arroz/arroz-para-cocinar/OCArrozSInPreparar",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Arroz",
+      "store": "Alcampo",
+      "name": "basmati marca propia",
+      "price": 1.05,
+      "kg": 0.5,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/arroz/arroz-para-cocinar/OCArrozSInPreparar",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Arroz",
+      "store": "Alcampo",
+      "name": "integral marca propia",
+      "price": 1.62,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/arroz/arroz-para-cocinar/OCArrozSInPreparar",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Arroz",
+      "store": "Alcampo",
+      "name": "Tilda basmati",
+      "price": 3.39,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/arroz/arroz-para-cocinar/OCArrozSInPreparar",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Arroz",
+      "store": "Alcampo",
+      "name": "Brillante vaporizado",
+      "price": 1.98,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/arroz/arroz-para-cocinar/OCArrozSInPreparar",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Arroz",
+      "store": "Alcampo",
+      "name": "SOS integral",
+      "price": 1.99,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/arroz/arroz-para-cocinar/OCArrozSInPreparar",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Arroz",
+      "store": "Alcampo",
+      "name": "largo marca propia",
+      "price": 0.6,
+      "kg": 0.5,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/arroz/arroz-para-cocinar/OCArrozSInPreparar",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Lentejas",
+      "store": "Alcampo",
+      "name": "pardina marca propia",
+      "price": 0.98,
+      "kg": 0.5,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/legumbres/legumbres-secas/lentejas/OC100504003",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Lentejas",
+      "store": "Alcampo",
+      "name": "Luengo pardina",
+      "price": 1.95,
+      "kg": 0.5,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/legumbres/legumbres-secas/lentejas/OC100504003",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Lentejas",
+      "store": "Alcampo",
+      "name": "Luengo pardina",
+      "price": 3.47,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/legumbres/legumbres-secas/lentejas/OC100504003",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Lentejas",
+      "store": "Alcampo",
+      "name": "Rubio García pardina",
+      "price": 1.69,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/legumbres/legumbres-secas/lentejas/OC100504003",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Lentejas",
+      "store": "Alcampo",
+      "name": "extra marca propia",
+      "price": 1.85,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/legumbres/legumbres-secas/lentejas/OC100504003",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Lentejas",
+      "store": "Alcampo",
+      "name": "La Cochura roja",
+      "price": 2.28,
+      "kg": 0.5,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/legumbres/legumbres-secas/lentejas/OC100504003",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Lentejas",
+      "store": "Alcampo",
+      "name": "extra marca propia",
+      "price": 0.93,
+      "kg": 0.5,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/legumbres/legumbres-secas/lentejas/OC100504003",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Lentejas",
+      "store": "Alcampo",
+      "name": "parda marca propia",
+      "price": 1.95,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/legumbres/legumbres-secas/lentejas/OC100504003",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Lentejas",
+      "store": "Alcampo",
+      "name": "Rubio García castellana",
+      "price": 1.69,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/legumbres/legumbres-secas/lentejas/OC100504003",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Lentejas",
+      "store": "Alcampo",
+      "name": "Collection pardina",
+      "price": 3.29,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/legumbres/legumbres-secas/lentejas/OC100504003",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Lentejas",
+      "store": "Alcampo",
+      "name": "ecológica pardina",
+      "price": 1.67,
+      "kg": 0.5,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/legumbres/legumbres-secas/lentejas/OC100504003",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Lentejas",
+      "store": "Alcampo",
+      "name": "Luengo extra",
+      "price": 3.58,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/arroz-y-legumbres/legumbres/legumbres-secas/lentejas/OC100504003",
+      "retrieved": "2026-12-11",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    }
   ]
 }
