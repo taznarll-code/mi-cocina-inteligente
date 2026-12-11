@@ -336,3 +336,9 @@ assert.equal(bubbleSortContext.marketBubbleOrderValue('net',10,3,0.25),11.5);
 assert.equal(bubbleSortContext.marketBubbleOrderValue('net',10,undefined,0.25),Infinity);
 assert.equal(bubbleSortContext.marketBubbleOrderValue('distance',NaN,2,0.25),2);
 console.log('PASS: supermarket ordering and explicitly approximate round-trip cost');
+
+const coverageContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function familyBasketCoverage('),main.indexOf('function familyBasketMarkup(')),coverageContext);
+const coverageRows=coverageContext.familyBasketCoverage([{offers:[{store:'A',cost:2},{store:'B',cost:1}]},{offers:[{store:'A',cost:3}]}],['A','B','C']);
+assert.equal(coverageRows[0].complete,true);assert.equal(coverageRows[0].cents,500);assert.equal(coverageRows[1].complete,false);assert.equal(coverageRows[1].covered,1);assert.equal(coverageRows[2].covered,0);
+console.log('PASS: complete basket coverage, partial subtotal and missing stores');
