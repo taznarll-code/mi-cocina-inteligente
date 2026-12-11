@@ -355,3 +355,11 @@ vm.runInContext(main.slice(main.indexOf('const quickFoodFormats='),main.indexOf(
 assert.equal(quickContext.quickFoodFind('lech')[0][0],'Leche');assert.equal(quickContext.quickFoodFind('huevos')[0][2][0][0],6);assert.equal(quickContext.quickFoodFind('zzzz').length,0);
 assert.ok(main.includes('app.innerHTML=html;quickFoodBind();'));
 console.log('PASS: common food formats and autocomplete');
+
+const commercialContext=vm.createContext({ingredientKey:x=>String(x).toLowerCase().replace(/^patatas$/,'patata')});
+vm.runInContext(main.slice(main.indexOf('const quickCommercialFoods='),main.indexOf('function quickCommercialMarkup(')),commercialContext);
+const potatoFormats=commercialContext.quickCommercialFind('patatas');
+assert.ok(potatoFormats.some(x=>x.name==='Patatas fritas congeladas'&&x.qty===1&&x.unit==='kg'&&x.place==='Congelador'));
+assert.ok(potatoFormats.some(x=>x.name==='Patatas frescas en malla'&&x.qty===5&&x.unit==='kg'));
+assert.equal(commercialContext.quickCommercialFind('zzzz').length,0);
+console.log('PASS: commercial food variants and package formats');
