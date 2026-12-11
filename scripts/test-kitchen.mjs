@@ -290,3 +290,11 @@ assert.ok(alerts.some(x=>x.id==='expiry:p:2026-12-12:false'));
 assert.equal(notificationContext.familyNotificationRows(null,[],'u',notificationDate).length,0);
 assert.ok(main.includes("familySection==='notifications'"));
 console.log('PASS: family notification date, shopping and budget boundaries');
+
+const priorityContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('const familyNoticeTypes='),main.indexOf('function familyNoticeScope(')),priorityContext);
+assert.equal(priorityContext.familyNoticePriority({id:'expiry:p:2026-12-10:true'}),3);
+assert.equal(priorityContext.familyNoticePriority({id:'budget:2026-12:near'}),2);
+assert.equal(priorityContext.familyNoticePriority({id:'shopping:s'}),1);
+assert.ok(main.includes('resolution=ignore-duplicates'));
+console.log('PASS: notification priorities and idempotent read synchronization');
