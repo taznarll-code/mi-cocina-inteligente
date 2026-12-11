@@ -329,3 +329,10 @@ assert.equal(geoBubbleContext.marketNearestChain(geoBubblePlaces,{lat:0,lon:0},'
 assert.equal(geoBubbleContext.marketNearestChain(geoBubblePlaces,{lat:0,lon:0},'Aldi'),null);
 assert.equal(geoBubbleContext.marketNearestChain(geoBubblePlaces,null,'Lidl'),null);
 console.log('PASS: nearest supermarket per chain, missing location and radius');
+
+const bubbleSortContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function marketBubbleOrderValue('),main.indexOf('function marketBubbleControls(')),bubbleSortContext);
+assert.equal(bubbleSortContext.marketBubbleOrderValue('net',10,3,0.25),11.5);
+assert.equal(bubbleSortContext.marketBubbleOrderValue('net',10,undefined,0.25),Infinity);
+assert.equal(bubbleSortContext.marketBubbleOrderValue('distance',NaN,2,0.25),2);
+console.log('PASS: supermarket ordering and explicitly approximate round-trip cost');
