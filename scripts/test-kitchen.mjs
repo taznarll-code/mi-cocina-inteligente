@@ -305,3 +305,13 @@ for(const [date,expected] of [['2026-12-10','past'],['2026-12-11','today'],['202
 assert.equal(expiryContext.familyExpiryScore({alloc:[{i:0,qty:1},{i:0,qty:2},{i:1,qty:1}]},[{expiry:'2026-12-12'},{expiry:'2026-12-10'}],'2026-12-11'),1);
 assert.ok(main.includes("familySection==='expiry'"));
 console.log('PASS: expiry date boundaries and unique priority lots');
+
+const restockContext=vm.createContext({Date,familyValidItems:x=>x||[],familyUsageRows:h=>h.food_usage||[],ingredientKey:x=>x.toLowerCase(),unitFactor:(a,b)=>a===b?1:a==='kg'&&b==='g'?1000:0});
+vm.runInContext(main.slice(main.indexOf('function familyPlanGroup('),main.indexOf('function familyPlanGroup('))+main.slice(main.indexOf('function familyPlanGroup('),main.indexOf('function familyPlanGroup('))+main.slice(main.indexOf('function familyRestockRows('),main.indexOf('function familyRestockKey(')),restockContext);
+vm.runInContext('function familyPlanGroup(items){const m=new Map();for(const x of items){const unit=x.unit==="kg"?"g":x.unit,key=ingredientKey(x.name)+"|"+unit;if(!m.has(key))m.set(key,{name:x.name,unit,qty:0});m.get(key).qty+=x.qty*unitFactor(x.unit,unit)}return [...m.values()]} function familyFoodQty(items,name,unit){return items.filter(x=>ingredientKey(x.name)===ingredientKey(name)).reduce((a,x)=>a+x.qty*unitFactor(x.unit,unit),0)}',restockContext);
+const restockHome={pantry:[{name:'Arroz',unit:'g',qty:100}],shopping:[{name:'Arroz',unit:'g',qty:50,done:false}],food_usage:[{name:'Arroz',unit:'g',qty:300,kind:'used',date:'2026-12-01'},{name:'Arroz',unit:'g',qty:300,kind:'used',date:'2026-12-02'},{name:'Arroz',unit:'g',qty:300,kind:'used',date:'2026-12-03'}]};
+const restock=restockContext.familyRestockRows(restockHome,{},new Date(2026,11,11,12))[0];
+assert.equal(restock.rate,30);assert.equal(restock.suggested,60);
+assert.equal(restockContext.familyRestockRows({...restockHome,food_usage:[]},{},new Date(2026,11,11,12))[0].rate,null);
+assert.ok(main.includes("familySection==='restock'"));
+console.log('PASS: recorded consumption, pending purchase subtraction and insufficient history');
