@@ -321,3 +321,11 @@ vm.runInContext(main.slice(main.indexOf('function marketBubbleReferences('),main
 const bubbleRows=bubbleContext.marketBubbleReferences('Tomate',1,'kg',['Aldi','Lidl','Eroski'],[['Tomate','Aldi','Tomate',2,1,'2026-12-13','https://aldi.es','2026-12-09'],['Tomate','Lidl','Tomate',1,1,'2026-12-09','https://lidl.es','2026-12-09']],'2026-12-11',()=>null);
 assert.equal(bubbleRows.length,3);assert.equal(bubbleRows[0].state,'current');assert.equal(bubbleRows[1].state,'old');assert.equal(bubbleRows[2].state,'missing');
 console.log('PASS: all stores retained, expired references distinguished');
+
+const geoBubbleContext=vm.createContext({marketGeoChain:(n,b)=>b||n,marketGeoDistance:(a,b,c,d)=>Math.abs(a-c)+Math.abs(b-d)});
+vm.runInContext(main.slice(main.indexOf('function marketNearestChain('),main.indexOf('function marketBubbleDistances(')),geoBubbleContext);
+const geoBubblePlaces=[{name:'Sucursal A',brand:'Lidl',lat:2,lon:0},{name:'Sucursal B',brand:'Lidl',lat:1,lon:0},{name:'Sucursal C',brand:'Aldi',lat:7,lon:0}];
+assert.equal(geoBubbleContext.marketNearestChain(geoBubblePlaces,{lat:0,lon:0},'Lidl').name,'Sucursal B');
+assert.equal(geoBubbleContext.marketNearestChain(geoBubblePlaces,{lat:0,lon:0},'Aldi'),null);
+assert.equal(geoBubbleContext.marketNearestChain(geoBubblePlaces,null,'Lidl'),null);
+console.log('PASS: nearest supermarket per chain, missing location and radius');
