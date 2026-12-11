@@ -349,3 +349,9 @@ assert.equal(historicalContext.marketHistoricalReference([{store:'Alcampo',ingre
 assert.equal(historicalContext.marketHistoricalReference([],'Arroz','Alcampo','kg'),null);
 assert.ok(main.includes("state:'historical'"));
 console.log('PASS: archived price fallback remains separate from current offers');
+
+const quickContext=vm.createContext({ingredientKey:x=>String(x).toLowerCase()});
+vm.runInContext(main.slice(main.indexOf('const quickFoodFormats='),main.indexOf('function quickFoodScope(')),quickContext);
+assert.equal(quickContext.quickFoodFind('lech')[0][0],'Leche');assert.equal(quickContext.quickFoodFind('huevos')[0][2][0][0],6);assert.equal(quickContext.quickFoodFind('zzzz').length,0);
+assert.ok(main.includes('app.innerHTML=html;quickFoodBind();'));
+console.log('PASS: common food formats and autocomplete');
