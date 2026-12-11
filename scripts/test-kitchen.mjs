@@ -277,3 +277,16 @@ assert.ok(activityContext.familyActivityScreen({owner_id:'other'}).includes('res
 assert.ok(activityContext.familyActivityScreen({owner_id:'owner'}).includes('Consultar actividad'));
 assert.ok(main.includes("familySection==='activity'"));
 console.log('PASS: household activity administrator screen');
+
+const notificationContext=vm.createContext({familyValidItems:x=>x||[],familyExpenseRows:h=>h.expenses||[],familyPermissionFields:[['can_pantry'],['can_shopping']],Date});
+vm.runInContext(main.slice(main.indexOf('function familyNotificationRows('),main.indexOf('function familyNotificationKey(')),notificationContext);
+const notificationDate=new Date(2026,11,11,12);
+const notificationHome={id:'h',pantry:[{id:'p',name:'Leche',expiry:'2026-12-12'}],shopping:[{id:'s',name:'Pan',done:false}],expenses:[{date:'2026-12-10',cents:8500}],budget_cents:10000};
+const alerts=notificationContext.familyNotificationRows(notificationHome,[],'u',notificationDate);
+assert.equal(alerts.length,3);
+assert.ok(alerts.some(x=>x.id==='budget:2026-12:near'));
+assert.ok(alerts.some(x=>x.id==='shopping:s'));
+assert.ok(alerts.some(x=>x.id==='expiry:p:2026-12-12:false'));
+assert.equal(notificationContext.familyNotificationRows(null,[],'u',notificationDate).length,0);
+assert.ok(main.includes("familySection==='notifications'"));
+console.log('PASS: family notification date, shopping and budget boundaries');
