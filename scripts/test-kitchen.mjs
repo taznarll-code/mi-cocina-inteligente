@@ -315,3 +315,9 @@ assert.equal(restock.rate,30);assert.equal(restock.suggested,60);
 assert.equal(restockContext.familyRestockRows({...restockHome,food_usage:[]},{},new Date(2026,11,11,12))[0].rate,null);
 assert.ok(main.includes("familySection==='restock'"));
 console.log('PASS: recorded consumption, pending purchase subtraction and insufficient history');
+
+const bubbleContext=vm.createContext({ingredientKey:x=>x.toLowerCase(),Date});
+vm.runInContext(main.slice(main.indexOf('function marketBubbleReferences('),main.indexOf('function marketBubbleMarkup(')),bubbleContext);
+const bubbleRows=bubbleContext.marketBubbleReferences('Tomate',1,'kg',['Aldi','Lidl','Eroski'],[['Tomate','Aldi','Tomate',2,1,'2026-12-13','https://aldi.es','2026-12-09'],['Tomate','Lidl','Tomate',1,1,'2026-12-09','https://lidl.es','2026-12-09']],'2026-12-11',()=>null);
+assert.equal(bubbleRows.length,3);assert.equal(bubbleRows[0].state,'current');assert.equal(bubbleRows[1].state,'old');assert.equal(bubbleRows[2].state,'missing');
+console.log('PASS: all stores retained, expired references distinguished');
