@@ -1,10 +1,10 @@
 {
   "date": "2026-12-12",
-  "scope": "Static inline ingredient arrays in index.html; excludes user imports; conservative equivalences; no local verification",
+  "scope": "Static inline ingredient arrays in index.html; excludes user imports; conservative equivalences; no local verification; includes typed historical observations; complete recipe count unchanged because no new current references",
   "counts": {
     "recipes": 286,
     "ingredients": 145,
-    "any": 19,
+    "any": 20,
     "current": 3,
     "complete": 0
   },
@@ -14,7 +14,10 @@
       "basis": "l",
       "recipes": 247,
       "key": "aceite de oliva|l",
-      "stores": [],
+      "stores": [
+        "Carrefour",
+        "Alcampo"
+      ],
       "currentStores": []
     },
     {
@@ -1229,6 +1232,39 @@
       "key": "sal gruesa|kg",
       "stores": [],
       "currentStores": []
+    }
+  ],
+  "marketRecords": 175,
+  "byStore": [
+    {
+      "store": "Mercadona",
+      "any": 2,
+      "current": 0
+    },
+    {
+      "store": "Lidl",
+      "any": 5,
+      "current": 0
+    },
+    {
+      "store": "Aldi",
+      "any": 3,
+      "current": 3
+    },
+    {
+      "store": "Carrefour",
+      "any": 8,
+      "current": 0
+    },
+    {
+      "store": "Eroski",
+      "any": 14,
+      "current": 0
+    },
+    {
+      "store": "Alcampo",
+      "any": 6,
+      "current": 0
     }
   ]
 }
