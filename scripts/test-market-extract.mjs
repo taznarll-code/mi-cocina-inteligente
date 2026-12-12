@@ -110,3 +110,15 @@ assert.equal(marketHistoricalChanges([identified,{...newer,territory:{...newer.t
 assert.equal(marketHistoricalChanges([identified,{...newer,productCode:null}]).length,0);
 assert.equal(marketHistoricalChanges([identified,newer,{...newer,id:126,price:3}]).length,0);
 console.log('PASS: historical comparisons require identical product, format, branch and unambiguous date');
+
+const {historicalSavingsLeads}=await import('./market-memory.mjs');
+const leadOpts={today:'2026-12-12'};
+assert.equal(historicalSavingsLeads(changes,leadOpts).length,1);
+assert.equal(historicalSavingsLeads(changes,leadOpts)[0].potentialSavingPerPack,.5);
+assert.equal(historicalSavingsLeads(changes,{...leadOpts,minSaving:.75}).length,0);
+assert.equal(historicalSavingsLeads(changes,{...leadOpts,minPercent:50}).length,0);
+assert.equal(historicalSavingsLeads(changes,{today:'2027-01-01'}).length,0);
+assert.equal(historicalSavingsLeads(changes,{today:'2026-12-01'}).length,0);
+assert.equal(historicalSavingsLeads([{...changes[0],direction:'up'}],leadOpts).length,0);
+assert.equal(historicalSavingsLeads([{...changes[0],status:'verified'}],leadOpts).length,0);
+console.log('PASS: historical savings lead thresholds, age and status');
