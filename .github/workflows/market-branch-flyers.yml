@@ -1,0 +1,23 @@
+name: Market branch flyer review
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 5 * * *'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/test-market-branch-flyers.mjs
+      - run: node scripts/check-market-branch-flyers.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: market-branch-flyer-review
+          path: data/market-branch-flyer-review.json
+          retention-days: 30
