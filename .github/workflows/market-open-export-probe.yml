@@ -34,5 +34,5 @@ jobs:
         with:
           name: open-export-report
           path: open-export-report.json
-          retention-days: 7
+          retention-days: 30
           if-no-files-found: error
