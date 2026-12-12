@@ -11,3 +11,14 @@ const cases=[
  {name:'minimum savings threshold',rows:[row('a',1,[200,300]),row('b',1,[null,100])],count:2,cost:.25,options:{minSavings:2},total:550}
 ];
 for(const c of cases){const result=optimize(c.rows,c.count,c.cost,{maxStores:5,...c.options});assert.equal(result.best?.total??null,c.total,c.name);if(result.best){assert.equal(result.best.lines.length,c.count);assert.equal(result.best.total,result.best.subtotal+result.best.travel);assert.ok(result.best.lines.every(x=>x.offer.cents>0));}console.log('PASS: '+c.name);}
+
+assert.equal(optimize(null,2,.25),null);
+assert.equal(optimize([null,{branch:{id:'bad'},distance:0,lines:[null,null]}],2,.25).best,null);
+assert.equal(optimize([row('a',1,[Number.MAX_SAFE_INTEGER,100])],2,.25).best,null);
+assert.equal(optimize([row('a',1e100,[100])],1,.25).best,null);
+assert.equal(optimize([row('a',1,[100])],1,.25,{requireRoad:true,route:()=>({})}).best,null);
+const tied=[row('b',2,[100]),row('a',1,[100])];
+assert.equal(optimize(tied,1,0).best.stores[0].id,'a');
+assert.equal(optimize(tied.slice().reverse(),1,0).best.stores[0].id,'a');
+assert.equal(optimize([row('a',1,[100,null]),row('b',1,[null,100])],2,0,{maxStores:0}).best,null);
+console.log('PASS: malformed inputs, overflow, invalid routes, deterministic ties and store limit');
