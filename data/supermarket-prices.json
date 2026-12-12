@@ -1817,5 +1817,98 @@
       "valid": "2026-12-14",
       "source": "https://www.compraonline.alcampo.es/categories/Leche-Huevos-L%C3%A1cteos-Yogures-y-Bebidas-vegetales/Leche/Leche-entera/OCEntera"
     }
+  ],
+  "historicalProductOffers": [
+    {
+      "name": "Aceite de oliva",
+      "store": "Alcampo",
+      "description": "Saeta suave",
+      "amount": 1,
+      "basis": "l",
+      "price": 3.69,
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "valid": null,
+      "region": "No confirmada",
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/aceite-y-vinagre/aceites/aceite-de-oliva-suave/OC23014"
+    },
+    {
+      "name": "Aceite de oliva",
+      "store": "Alcampo",
+      "description": "Producto Alcampo suave",
+      "amount": 1,
+      "basis": "l",
+      "price": 3.79,
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "valid": null,
+      "region": "No confirmada",
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/aceite-y-vinagre/aceites/aceite-de-oliva-suave/OC23014"
+    },
+    {
+      "name": "Aceite de oliva",
+      "store": "Alcampo",
+      "description": "La Masía suave",
+      "amount": 1,
+      "basis": "l",
+      "price": 4.04,
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "valid": null,
+      "region": "No confirmada",
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/aceite-y-vinagre/aceites/aceite-de-oliva-suave/OC23014"
+    },
+    {
+      "name": "Aceite de oliva",
+      "store": "Alcampo",
+      "description": "Producto Alcampo suave",
+      "amount": 5,
+      "basis": "l",
+      "price": 17.72,
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "valid": null,
+      "region": "No confirmada",
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/aceite-y-vinagre/aceites/aceite-de-oliva-suave/OC23014"
+    },
+    {
+      "name": "Aceite de oliva",
+      "store": "Carrefour",
+      "description": "Carrefour suave 0,4º",
+      "amount": 1,
+      "basis": "l",
+      "price": 3.79,
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "valid": null,
+      "region": "No confirmada",
+      "source": "https://www.carrefour.es/supermercado/la-despensa/aceites-y-vinagres-carrefour/F-1y9wiZ10si/c"
+    },
+    {
+      "name": "Aceite de oliva",
+      "store": "Carrefour",
+      "description": "Carrefour Classic virgen",
+      "amount": 1,
+      "basis": "l",
+      "price": 4.2,
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "valid": null,
+      "region": "No confirmada",
+      "source": "https://www.carrefour.es/supermercado/la-despensa/aceites-y-vinagres-carrefour/F-1y9wiZ10si/c"
+    },
+    {
+      "name": "Aceite de oliva",
+      "store": "Carrefour",
+      "description": "Carrefour Extra virgen extra",
+      "amount": 1,
+      "basis": "l",
+      "price": 4.7,
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "valid": null,
+      "region": "No confirmada",
+      "source": "https://www.carrefour.es/supermercado/la-despensa/aceites-y-vinagres-carrefour/F-1y9wiZ10si/c"
+    }
   ]
 }
