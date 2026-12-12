@@ -1924,6 +1924,72 @@
       "retrieved": "2026-12-12",
       "snapshotAge": "aprox. 4 meses",
       "region": "No confirmada"
+    },
+    {
+      "ingredient": "Cebolla",
+      "store": "Alcampo",
+      "name": "Cebolla malla",
+      "price": 2.99,
+      "kg": 2,
+      "source": "https://www.compraonline.alcampo.es/categories/frescos/verduras-y-hortalizas/patatas-boniatos-ajos-y-cebollas/OCPatataAjoCebolla",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Patata",
+      "store": "Alcampo",
+      "name": "Patatas malla",
+      "price": 2.19,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/frescos/verduras-y-hortalizas/patatas-boniatos-ajos-y-cebollas/OCPatataAjoCebolla",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Patata",
+      "store": "Alcampo",
+      "name": "Patatas para freír",
+      "price": 3.89,
+      "kg": 2,
+      "source": "https://www.compraonline.alcampo.es/categories/frescos/verduras-y-hortalizas/patatas-boniatos-ajos-y-cebollas/OCPatataAjoCebolla",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Ajo",
+      "store": "Alcampo",
+      "name": "Ajo morado",
+      "price": 3.69,
+      "kg": 0.5,
+      "source": "https://www.compraonline.alcampo.es/categories/frescos/verduras-y-hortalizas/patatas-boniatos-ajos-y-cebollas/OCPatataAjoCebolla",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Zanahoria",
+      "store": "Alcampo",
+      "name": "Zanahoria bolsa",
+      "price": 1.18,
+      "kg": 1,
+      "source": "https://www.compraonline.alcampo.es/categories/frescos/verduras-y-hortalizas/zanahorias-y-puerros/OC170208009",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 6 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Zanahoria",
+      "store": "Alcampo",
+      "name": "Zanahorias bolsa",
+      "price": 0.79,
+      "kg": 0.5,
+      "source": "https://www.compraonline.alcampo.es/categories/frescos/verduras-y-hortalizas/zanahorias-y-puerros/OC170208009",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 6 meses",
+      "region": "No confirmada"
     }
   ],
   "productOffers": [
