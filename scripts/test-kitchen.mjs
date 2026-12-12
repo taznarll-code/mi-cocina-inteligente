@@ -435,9 +435,28 @@ console.log('PASS: photo cancellation and model recovery guards');
 
 // Explicitly regional offers must not enter the general shopping pool.
 const regionContext=vm.createContext({});
-vm.runInContext(main.slice(main.indexOf('function marketUnrestrictedRegion('),main.indexOf('function marketScopeLabel(')),regionContext);
+vm.runInContext(main.slice(main.indexOf('function marketUnrestrictedRegion('),main.indexOf('function marketRegionalReferences(')),regionContext);
 for(const value of [undefined,null,'No confirmada','Nacional','España',' national '])assert.equal(regionContext.marketUnrestrictedRegion(value),true,String(value));
 for(const value of ['Galicia','Mallorca','Madrid','Península','Sucursal 123'])assert.equal(regionContext.marketUnrestrictedRegion(value),false,value);
 assert.ok(main.includes('marketProductOffers=uniqueProducts.filter(x=>marketUnrestrictedRegion(x.region))'));
 assert.ok(main.includes('[...marketProductOffers,...marketRegionalProductOffers]'));
 console.log('PASS: regional price isolation from general shopping pool');
+
+const regionalEvidenceContext=vm.createContext({marketValidDate:x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x),marketGeoChain:(n,b)=>b||n,marketGeoDistance:(a,b,c,d)=>Math.abs(a-c)+Math.abs(b-d)});
+vm.runInContext(main.slice(main.indexOf('function marketRegionalReferences('),main.indexOf('function marketScopeLabel(')),regionalEvidenceContext);
+const regionalOffer={store:'Eroski',region:'Mallorca',checked:'2026-12-12',valid:'2026-12-15'};
+const balearicOffer={...regionalOffer,region:'Illes Balears'};
+const galicianOffer={...regionalOffer,region:'Galicia'};
+const nearBranch={name:'Eroski',postal:'07001',lat:39.57,lon:2.65};
+const nearPosition={lat:39.57,lon:2.65,accuracy:50};
+const regionalCheck=(offers,places=[nearBranch],ready=true,position=nearPosition)=>regionalEvidenceContext.marketRegionalReferences(offers,places,'2026-12-12',ready,position,5);
+assert.equal(regionalCheck([balearicOffer,galicianOffer]).length,1);
+assert.equal(regionalCheck([galicianOffer]).length,0);
+assert.equal(regionalCheck([regionalOffer]).length,0);
+assert.equal(regionalCheck([balearicOffer],[{...nearBranch,postal:''}]).length,0);
+assert.equal(regionalCheck([balearicOffer],[{...nearBranch,name:'Aldi'}]).length,0);
+assert.equal(regionalCheck([balearicOffer],[],false).length,0);
+assert.equal(regionalCheck([balearicOffer],[nearBranch],true,{...nearPosition,accuracy:2000}).length,0);
+assert.equal(regionalCheck([{...balearicOffer,valid:'2026-12-11'}]).length,0);
+assert.equal(regionalCheck([{...balearicOffer,validFrom:'2026-12-13'}]).length,0);
+console.log('PASS: regional references require matching nearby branch postcode, date and adequate location evidence');
