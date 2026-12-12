@@ -23,7 +23,7 @@ const aliases={patatas:'patata',huevos:'huevo',cebollas:'cebolla',zanahorias:'za
 const key=n=>{const k=String(n).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');return aliases[k]||k};
 const current=[...data.offers.map(x=>({name:x[0],basis:'kg',store:x[1],valid:x[5],checked:x[7]})),...data.productOffers].filter(x=>date(x.valid)&&date(x.checked)&&x.checked<=today&&x.valid>=today);
 const all=[...data.offers.map(x=>({name:x[0],basis:'kg',store:x[1]})),...data.historicalOffers.map(x=>({name:x.ingredient,basis:'kg',store:x.store})),...data.productOffers,...(data.historicalProductOffers||[])];
-const match=(r,x)=>key(x.name)===key(r.ingredient)&&x.basis===r.basis;
+const match=(r,x)=>x.basis===r.basis&&(key(x.name)===key(r.ingredient)||(key(r.ingredient)==='aceite de oliva'&&key(x.name)==='aceite de oliva suave'));
 const rows=coverage.rows.map(r=>({...r,stores:[...new Set(all.filter(x=>match(r,x)).map(x=>x.store))].sort(),currentStores:[...new Set(current.filter(x=>match(r,x)).map(x=>x.store))].sort()}));
 const total=rows.length,any=rows.filter(r=>r.stores.length).length,active=rows.filter(r=>r.currentStores.length).length;
 const pct=n=>total?Math.round(n/total*10000)/100:0;
