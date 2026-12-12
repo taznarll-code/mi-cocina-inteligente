@@ -8,6 +8,8 @@ on:
       - 'data/supermarket-prices.json'
       - 'data/recipe-market-coverage.json'
       - 'scripts/audit-market.mjs'
+      - 'scripts/market-refresh-priority.mjs'
+      - 'data/market-refresh-sources.json'
       - 'scripts/check-market-sources.mjs'
       - 'scripts/market-extract.mjs'
       - 'scripts/market-match.mjs'
@@ -37,12 +39,14 @@ jobs:
       - name: Test structured price extraction
         run: node scripts/test-market-extract.mjs
       - name: Regenerate recipe coverage snapshot
-        run: node scripts/audit-market.mjs --refresh-coverage
+        run: node scripts/market-refresh-priority.mjs --write
       - name: Preserve calculated coverage report
         uses: actions/upload-artifact@v4
         with:
           name: recipe-market-coverage
-          path: data/recipe-market-coverage.json
+          path: |
+            data/recipe-market-coverage.json
+            data/market-refresh-priority.json
           if-no-files-found: error
           retention-days: 30
       - name: Install PDF and OCR extraction utilities
