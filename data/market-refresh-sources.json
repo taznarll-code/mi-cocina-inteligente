@@ -39,6 +39,53 @@
         "Tomate triturado"
       ],
       "status": "pending-review"
+    },
+    {
+      "store": "Alcampo",
+      "url": "https://www.compraonline.alcampo.es/offers/ofertones-del-fin-de-semana-10-12-2026-13-12-2026/promo-ui-339181d410cc4752847757c645cdb02d",
+      "targets": [
+        "Ajo",
+        "Zanahoria"
+      ],
+      "status": "dated-listing-detail-inaccessible"
+    },
+    {
+      "store": "Agromart",
+      "url": "https://agromart.es/es/ofertas-en-mallorca/",
+      "targets": [
+        "Calabacín",
+        "Pimiento",
+        "Tomate",
+        "Patata"
+      ],
+      "status": "stale-snapshot"
+    },
+    {
+      "store": "Eroski",
+      "url": "https://quecomprar.org/eroski/palma-de-mallorca/",
+      "targets": [],
+      "status": "third-party-discovery-only"
+    },
+    {
+      "store": "Multiple",
+      "url": "https://mallorcaflation.com/index.html",
+      "targets": [],
+      "status": "third-party-permission-pending"
+    },
+    {
+      "store": "Multiple",
+      "url": "https://quecomprar.org/ofertas/palma-de-mallorca/",
+      "targets": [],
+      "status": "third-party-discovery-only"
+    },
+    {
+      "store": "Eroski",
+      "url": "https://quefalta.es/supermercados/eroski/verduras-y-hortalizas/",
+      "targets": [
+        "Ajo",
+        "Zanahoria"
+      ],
+      "status": "third-party-reference-only"
     }
   ]
 }
