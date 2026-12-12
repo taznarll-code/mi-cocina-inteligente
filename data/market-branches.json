@@ -218,14 +218,20 @@
       "store": "Lidl",
       "name": "Aragón 42",
       "address": "C/ Aragón, 42",
-      "postal": null,
+      "postal": "07005",
       "source": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/c-aragon-42/",
       "municipality": "Palma",
       "island": "Mallorca",
       "country": "ES",
-      "osmId": null,
-      "coordinates": null,
-      "priceConfirmed": false
+      "osmId": "osm:node:11138578254",
+      "coordinates": {
+        "lat": 39.57695,
+        "lon": 2.66051
+      },
+      "priceConfirmed": false,
+      "geoSource": "https://mapcarta.com/es/N11138578254",
+      "geoChecked": "2026-12-12",
+      "geoStatus": "osm_derived_exact_address_match"
     },
     {
       "id": "lidl-mexico",
@@ -337,10 +343,16 @@
       "municipality": "Palma",
       "island": "Mallorca",
       "country": "ES",
-      "osmId": null,
-      "coordinates": null,
+      "osmId": "osm:node:12919923221",
+      "coordinates": {
+        "lat": 39.58813,
+        "lon": 2.65937
+      },
       "priceConfirmed": false,
-      "officialStoreId": "4840316"
+      "officialStoreId": "4840316",
+      "geoSource": "https://mapcarta.com/es/N12919923221",
+      "geoChecked": "2026-12-12",
+      "geoStatus": "osm_derived_exact_address_match"
     },
     {
       "id": "aldi-militar",
