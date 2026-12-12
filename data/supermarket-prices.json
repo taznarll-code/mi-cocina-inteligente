@@ -6154,6 +6154,45 @@
       "retrieved": "2026-12-12",
       "valid": null,
       "region": "No confirmada"
+    },
+    {
+      "name": "Laurel",
+      "store": "Exotic Seeds",
+      "description": "Laurus nobilis seco, paquete de 15 hojas",
+      "amount": 15,
+      "price": 1.1,
+      "basis": "unidad",
+      "source": "https://www.exotic-seeds.store/es/home/hojas-de-laurel-de-grecia-especias.html",
+      "snapshotAge": "2 meses",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Corazón de cordero",
+      "store": "Casquería Lope Alonso",
+      "description": "Bandeja de 500 g, entero",
+      "amount": 0.5,
+      "price": 3,
+      "basis": "kg",
+      "source": "https://www.burgosencasa.com/26-cordero",
+      "snapshotAge": "1 semana",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Corazón de cordero",
+      "store": "Casquería Lope Alonso",
+      "description": "Bandeja de 1000 g, entero",
+      "amount": 1,
+      "price": 6,
+      "basis": "kg",
+      "source": "https://www.burgosencasa.com/26-cordero",
+      "snapshotAge": "1 semana",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
     }
   ],
   "pendingVerification": {
