@@ -488,3 +488,17 @@ assert.equal(regionalEvidenceContext.marketBranchId('way',123),'osm:way:123');
 assert.equal(regionalEvidenceContext.marketBranchId('node',-1),'');
 assert.equal(regionalEvidenceContext.marketBranchId('bad',123),'');
 console.log('PASS: island evidence and exact OSM branch identity');
+
+const directoryContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function marketDirectoryMatch('),main.indexOf('let marketBranchDirectory=')),directoryContext);
+const branchFixture={id:'a',store:'Lidl',country:'ES',address:'Carrer Aragó 42',postal:'07001',osmId:null};
+const placeFixture={branchId:'osm:node:12',streetAddress:'Carrer Arago 42',postal:'07001'};
+const directoryMatch=(place=placeFixture,rows=[branchFixture],chain='Lidl')=>directoryContext.marketDirectoryMatch(place,rows,chain);
+assert.equal(directoryMatch().id,'a');
+assert.equal(directoryMatch({...placeFixture,postal:'07002'}),null);
+assert.equal(directoryMatch({...placeFixture,streetAddress:'Carrer Arago 43'}),null);
+assert.equal(directoryMatch(placeFixture,[branchFixture],'Aldi'),null);
+assert.equal(directoryMatch(placeFixture,[branchFixture,{...branchFixture,id:'b'}]),null);
+assert.equal(directoryMatch(placeFixture,[{...branchFixture,osmId:'osm:node:12'}]).id,'a');
+assert.equal(directoryMatch(placeFixture,[{...branchFixture,osmId:'osm:way:12'}]),null);
+console.log('PASS: official directory exact identity, postal address and ambiguity rejection');
