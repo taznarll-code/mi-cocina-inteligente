@@ -2857,5 +2857,30 @@
         "source": "https://www.lidlweekly.com/es/finds"
       }
     ]
+  },
+  "geographicScope": {
+    "default": "unknown",
+    "definitions": {
+      "unknown": "Zona no confirmada",
+      "national": "Oferta nacional documentada",
+      "regional": "Oferta regional documentada",
+      "store": "Oferta de sucursal documentada",
+      "peninsula": "Referencia peninsular; no confirmada en Baleares"
+    },
+    "byOffer": [
+      {
+        "key": [
+          "Tomate",
+          "Mercadona",
+          "Tomate pera pieza aprox. (referencia península)",
+          0.28,
+          0.14,
+          "2026-12-09",
+          "https://radarsuper.com/mercadona/p/tomate-pera-pieza",
+          "2026-12-09"
+        ],
+        "scope": "peninsula"
+      }
+    ]
   }
 }
