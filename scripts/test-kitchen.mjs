@@ -352,7 +352,8 @@ console.log('PASS: complete basket coverage, partial subtotal and missing stores
 const historicalContext=vm.createContext({ingredientKey:x=>x.toLowerCase()});
 vm.runInContext(main.slice(main.indexOf('function marketIngredientKey('),main.indexOf('function publishedMarketOffer(')),historicalContext);
 vm.runInContext(main.slice(main.indexOf('function marketHistoricalReference('),main.indexOf('function marketBubbleMarkup(')),historicalContext);
-assert.equal(historicalContext.marketHistoricalReference([{store:'Alcampo',ingredient:'Arroz',price:1,kg:1}],'Arroz','Alcampo','kg').price,1);
+assert.equal(historicalContext.marketHistoricalReference([{store:'Alcampo',ingredient:'Arroz',price:1,kg:1,retrieved:'2026-12-01'}],'Arroz','Alcampo','kg','2026-12-12').price,1);
+assert.equal(historicalContext.marketHistoricalReference([{store:'Alcampo',ingredient:'Arroz',price:1,kg:1,retrieved:'2026-12-01'},{store:'Alcampo',ingredient:'Arroz',price:2,kg:1,retrieved:'2026-12-10'},{store:'Alcampo',ingredient:'Arroz',price:.5,kg:1,retrieved:'2026-12-13'}],'Arroz','Alcampo','kg','2026-12-12').price,2);
 assert.equal(historicalContext.marketHistoricalReference([],'Arroz','Alcampo','kg'),null);
 assert.ok(main.includes("state:'historical'"));
 console.log('PASS: archived price fallback remains separate from current offers');
