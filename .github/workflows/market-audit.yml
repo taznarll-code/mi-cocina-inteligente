@@ -11,6 +11,8 @@ on:
       - 'scripts/check-market-sources.mjs'
       - 'scripts/market-extract.mjs'
       - 'scripts/market-match.mjs'
+      - 'scripts/market-discovery.mjs'
+      - 'scripts/market-flyer.mjs'
       - 'scripts/test-market-extract.mjs'
       - '.github/workflows/market-audit.yml'
 permissions:
@@ -27,6 +29,9 @@ jobs:
         run: node scripts/audit-market.mjs
       - name: Test structured price extraction
         run: node scripts/test-market-extract.mjs
+      - name: Install PDF text extraction utility
+        if: github.event_name != 'push'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
       - name: Check commercial source availability
         if: github.event_name != 'push'
         run: node scripts/check-market-sources.mjs
