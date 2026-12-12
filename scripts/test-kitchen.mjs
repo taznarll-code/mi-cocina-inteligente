@@ -460,3 +460,15 @@ assert.equal(regionalCheck([balearicOffer],[nearBranch],true,{...nearPosition,ac
 assert.equal(regionalCheck([{...balearicOffer,valid:'2026-12-11'}]).length,0);
 assert.equal(regionalCheck([{...balearicOffer,validFrom:'2026-12-13'}]).length,0);
 console.log('PASS: regional references require matching nearby branch postcode, date and adequate location evidence');
+
+// National regional coverage: all autonomous communities and cities.
+for(const [region,postal] of [['Andalucía','41001'],['Aragón','50001'],['Asturias','33001'],['Cantabria','39001'],['Castilla y León','47001'],['Castilla-La Mancha','45001'],['Cataluña','08001'],['Comunitat Valenciana','46001'],['Extremadura','06001'],['Galicia','15001'],['Illes Balears','07001'],['Canarias','35001'],['La Rioja','26001'],['Comunidad de Madrid','28001'],['Región de Murcia','30001'],['Navarra','31001'],['País Vasco','48001'],['Ceuta','51001'],['Melilla','52001']]){
+ const o={...regionalOffer,region};
+ assert.equal(regionalCheck([o],[{...nearBranch,postal}]).length,1,region);
+ assert.equal(regionalCheck([o],[{...nearBranch,postal:'99001'}]).length,0,region);
+}
+for(const region of ['constructor','__proto__','Península','Mallorca',''])assert.equal(regionalCheck([{...regionalOffer,region}]).length,0,region);
+assert.equal(regionalCheck([balearicOffer],[nearBranch],true,{...nearPosition,accuracy:-1}).length,0);
+assert.equal(regionalCheck([balearicOffer],[{...nearBranch,lat:NaN}]).length,0);
+assert.equal(regionalCheck([balearicOffer],[nearBranch],true,{...nearPosition,lat:NaN}).length,0);
+console.log('PASS: 19 Spanish territories, unsupported scopes and invalid coordinates');
