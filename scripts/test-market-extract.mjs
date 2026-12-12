@@ -1,4 +1,4 @@
-import {normalizeOpenPrice,spanishPostalTerritory} from './market-open-prices.mjs';
+import {normalizeOpenPrice,spanishPostalTerritory,collectOpenPrices,openPriceZones} from './market-open-prices.mjs';
 import {searchTargets,filterSearchLinks,searchMarketLinks} from './market-search.mjs';
 import {extractFlyerCandidates} from './market-flyer.mjs';
 import {discoverMarketLinks,discoverPromoImages,buildMarketBacklog} from './market-discovery.mjs';
@@ -72,3 +72,16 @@ for(const [postal,province] of [['07001','Illes Balears'],['28001','Madrid'],['0
 for(const postal of ['00000','53001','1234','abcde'])assert.equal(spanishPostalTerritory(postal),null);
 assert.equal(normalizeOpenPrice({...externalPrice,location:{...externalPrice.location,osm_address_country_code:'PT'}},'2026-12-12'),null);
 console.log('PASS: Spanish territorial classification and country boundary');
+
+assert.equal(openPriceZones.length,15);
+const nationwideDays=new Set();
+for(let day=0;day<5;day++){
+ const result=await collectOpenPrices({now:new Date(Date.UTC(2026,11,12+day)),pause:async()=>{},fetcher:async()=>({ok:true,json:async()=>({items:[externalPrice],pages:1})})});
+ assert.equal(result.requests,3);assert.equal(result.zones.length,3);assert.ok(result.observations.length<=1);
+ result.zones.forEach(z=>nationwideDays.add(z.name));
+}
+assert.equal(nationwideDays.size,15);
+const restricted=await collectOpenPrices({pause:async()=>{},fetcher:async()=>({ok:false,status:429})});
+assert.equal(restricted.requests,1);assert.equal(restricted.status,'restricted');
+assert.equal(normalizeOpenPrice({...externalPrice,location:{...externalPrice.location,osm_brand:'Covirán'}},'2026-12-12').store,'Covirán');
+console.log('PASS: nationwide rotation, bounded requests, deduplication and rate limit stop');
