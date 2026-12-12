@@ -411,6 +411,106 @@
       "2026-12-09",
       "https://supermercado.eroski.es/es/supermercado/eroski/2059806-alimentacion/2060029-legumbres-arroz-y-pasta/?pageNumber=1",
       "2026-12-09"
+    ],
+    [
+      "Aguacate",
+      "Aldi",
+      "Aguacate",
+      0.99,
+      0.227,
+      "2026-12-13",
+      "https://www.aldi.es/ofertas.html",
+      "2026-12-12"
+    ],
+    [
+      "Manzana",
+      "Aldi",
+      "Manzana roja a granel",
+      2.09,
+      1,
+      "2026-12-13",
+      "https://www.aldi.es/ofertas.html",
+      "2026-12-12"
+    ],
+    [
+      "Melón",
+      "Aldi",
+      "Melón piel de sapo",
+      1.99,
+      1,
+      "2026-12-13",
+      "https://www.aldi.es/ofertas.html",
+      "2026-12-12"
+    ],
+    [
+      "Mandarina",
+      "Aldi",
+      "Mandarina a granel",
+      1.49,
+      1,
+      "2026-12-13",
+      "https://www.aldi.es/ofertas.html",
+      "2026-12-12"
+    ],
+    [
+      "Kiwi",
+      "Aldi",
+      "Kiwi amarillo",
+      0.69,
+      0.114,
+      "2026-12-13",
+      "https://www.aldi.es/ofertas.html",
+      "2026-12-12"
+    ],
+    [
+      "Limón",
+      "Aldi",
+      "Limón",
+      1.49,
+      0.75,
+      "2026-12-13",
+      "https://www.aldi.es/ofertas.html",
+      "2026-12-12"
+    ],
+    [
+      "Lechuga",
+      "Aldi",
+      "Lechuga romana",
+      1.25,
+      0.55,
+      "2026-12-13",
+      "https://www.aldi.es/ofertas.html",
+      "2026-12-12"
+    ],
+    [
+      "Conejo",
+      "Aldi",
+      "Conejo troceado",
+      5.67,
+      0.6,
+      "2026-12-13",
+      "https://www.aldi.es/ofertas.html",
+      "2026-12-12"
+    ],
+    [
+      "Lomo de cerdo",
+      "Aldi",
+      "Cinta de lomo de cerdo",
+      4.72,
+      1.1,
+      "2026-12-13",
+      "https://www.aldi.es/ofertas.html",
+      "2026-12-12"
+    ],
+    [
+      "Harina de maíz",
+      "Aldi",
+      "Harina fina de maíz",
+      2.39,
+      0.4,
+      "2026-12-13",
+      "https://www.aldi.es/ofertas.html",
+      "2026-12-12"
     ]
   ],
   "historicalOffers": [
@@ -2410,6 +2510,28 @@
       "checked": "2026-12-12",
       "valid": "2026-12-14",
       "source": "https://www.compraonline.alcampo.es/categories/Leche-Huevos-L%C3%A1cteos-Yogures-y-Bebidas-vegetales/Leche/Leche-entera/OCEntera"
+    },
+    {
+      "name": "Aceite de oliva suave",
+      "store": "Aldi",
+      "description": "Carbonell aceite de oliva suave",
+      "amount": 1,
+      "basis": "l",
+      "price": 3.99,
+      "checked": "2026-12-12",
+      "valid": "2026-12-13",
+      "source": "https://www.aldi.es/ofertas.html"
+    },
+    {
+      "name": "Aceite de oliva virgen extra",
+      "store": "Aldi",
+      "description": "Coosur aceite de oliva virgen extra",
+      "amount": 5,
+      "basis": "l",
+      "price": 18.95,
+      "checked": "2026-12-12",
+      "valid": "2026-12-13",
+      "source": "https://www.aldi.es/ofertas.html"
     }
   ],
   "historicalProductOffers": [
