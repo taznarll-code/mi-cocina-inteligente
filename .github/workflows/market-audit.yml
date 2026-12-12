@@ -36,6 +36,15 @@ jobs:
         run: node scripts/audit-market.mjs
       - name: Test structured price extraction
         run: node scripts/test-market-extract.mjs
+      - name: Regenerate recipe coverage snapshot
+        run: node scripts/audit-market.mjs --refresh-coverage
+      - name: Preserve calculated coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: recipe-market-coverage
+          path: data/recipe-market-coverage.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Install PDF and OCR extraction utilities
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[market-live]')
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng
