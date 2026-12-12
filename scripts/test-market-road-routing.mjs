@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {roadMatrix,roadTrip} from './market-road-routing.mjs';
+const m=roadMatrix({distances:[[0,1000,4000],[2000,0,500],[3000,6000,0]],durations:[[0,100,400],[200,0,50],[300,600,0]]},3);
+assert.deepEqual(roadTrip(m,[1]),{km:3,seconds:300,order:[1]});
+assert.deepEqual(roadTrip(m,[2,1]),{km:4.5,seconds:450,order:[1,2]});
+assert.equal(roadMatrix({distances:[[0,-1],[1,0]],durations:[[0,1],[1,0]]},2),null);
+const blocked=roadMatrix({distances:[[0,null],[1,0]],durations:[[0,null],[1,0]]},2);
+assert.equal(roadTrip(blocked,[1]),null);
+assert.equal(roadTrip(m,[1,1]),null);
+console.log('road routing tests passed');

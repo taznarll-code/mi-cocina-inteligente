@@ -11,3 +11,13 @@ r=optimize([row('a',1,[100,null]),row('b',1,[null,100])],2,.2);
 assert.equal(r.single,null);assert.equal(r.best.total,280);assert.equal(r.savings,null);
 assert.equal(optimize([],0,.2),null);
 console.log('branch optimizer tests passed');
+
+const five=Array.from({length:5},(_,i)=>row(String(i),1,Array.from({length:5},(_,j)=>i===j?100:1000)));
+r=optimize(five,5,.2,{maxStores:5,minSavings:5});
+assert.equal(r.best.stores.length,5);assert.equal(r.best.total,700);
+r=optimize(five,5,.2,{maxStores:5,minSavings:100});
+assert.equal(r.best.stores.length,1);assert.equal(r.cheapest.stores.length,5);
+r=optimize(five,5,.2,{maxStores:5,requireRoad:true});
+assert.equal(r.best,null);
+r=optimize(five,5,.2,{maxStores:5,requireRoad:true,route:()=>({km:2,seconds:60})});
+assert.equal(r.best.total,540);
