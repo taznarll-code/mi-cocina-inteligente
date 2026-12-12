@@ -6,7 +6,7 @@ export function discoverMarketLinks(html,source,limit=8){
   try{
    const u=new URL((m[1]??m[2]).replace(/&amp;/g,'&'),base);
    if(u.origin!==base.origin||u.username||u.password||u.search||u.pathname===base.pathname)continue;
-   if(!/(?:\/(?:producto|productos|product|products|p|producto-detalle)\/[^/]+|\/[^/]+\/p|\/[^/]+\/R-\d+)\/?$/i.test(u.pathname))continue;
+   if(!/\.pdf$/i.test(u.pathname)&&!/(?:\/(?:producto|productos|product|products|p|producto-detalle)\/[^/]+|\/[^/]+\/p|\/[^/]+\/R-\d+)\/?$/i.test(u.pathname))continue;
    if(/\/(?:login|account|checkout|cart|basket|registro|carrito|pedido|contacto)(?:\/|$)/i.test(u.pathname))continue;
    u.hash='';found.add(u.href);if(found.size>=limit)break;
   }catch{}
