@@ -36,3 +36,5 @@ No añadir funciones indiscriminadamente. Preservar datos y capacidades existent
 - 12-12-2026: 14.6 paso 1: integración del archivo ODbL en market-history.html mediante módulo assets/open-history.mjs; filtros, paginación, atribución, descarga y exclusión del optimizador. Pruebas de lógica y estructura añadidas a CI; pendiente resultado final y prueba de navegador real. No se modifica producción.
 
 - 12-12-2026: 14.6-A02 regresión superada (49005544303). 14.6-A03 ejecución 49005664410 bloqueada durante instalación de Chromium: Playwright incompatible con Ubuntu 26.04. Fijado runner Ubuntu 24.04; pendiente nueva ejecución. No se ha probado aún la interfaz ni modificado producción.
+
+- 12-12-2026: INC-001 resuelta: ejecución 49005760267 confirma instalación Chromium en Ubuntu 24.04. INC-002: prueba de búsqueda aceite esperaba 5, devuelve correctamente 8 (5 aceite, 2 atún en aceite, 1 tortas de aceite), contrastados con archivo original. Corregida expectativa en commit 24a0f8e384dc3d2dd85117ca1ecff6a52ec4c81a. Pendiente nueva ejecución completa; no se modificó lógica de búsqueda ni producción.
