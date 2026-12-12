@@ -511,6 +511,76 @@
       "2026-12-13",
       "https://www.aldi.es/ofertas.html",
       "2026-12-12"
+    ],
+    [
+      "Berenjena",
+      "Aldi",
+      "Berenjena a granel",
+      1.25,
+      1,
+      "2026-12-13",
+      "https://quecomprar.org/ofertas/palma-de-mallorca/",
+      "2026-12-12"
+    ],
+    [
+      "Canelones de carne",
+      "Lidl",
+      "Chef Select canelón de carne",
+      4.59,
+      1.1,
+      "2026-12-13",
+      "https://www.lidlweekly.com/es",
+      "2026-12-12"
+    ],
+    [
+      "Sepia",
+      "Lidl",
+      "Sepia limpia, peso aproximado",
+      4.28,
+      0.3,
+      "2026-12-13",
+      "https://www.lidlweekly.com/es",
+      "2026-12-12"
+    ],
+    [
+      "Salmón",
+      "Lidl",
+      "Filete de salmón, peso aproximado",
+      6.21,
+      0.3,
+      "2026-12-13",
+      "https://www.lidlweekly.com/es",
+      "2026-12-12"
+    ],
+    [
+      "Gambón",
+      "Lidl",
+      "Ocean Sea gambón salvaje",
+      18.99,
+      2,
+      "2026-12-13",
+      "https://www.lidlweekly.com/es",
+      "2026-12-12"
+    ],
+    [
+      "Percebe",
+      "Lidl",
+      "Percebe cocido",
+      9.79,
+      0.4,
+      "2026-12-13",
+      "https://www.lidlweekly.com/es",
+      "2026-12-12"
+    ],
+    [
+      "Nécora",
+      "Lidl",
+      "Nécora cocida",
+      7.69,
+      0.5,
+      "2026-12-13",
+      "https://www.lidlweekly.com/es",
+      "2026-12-12"
     ]
   ],
   "historicalOffers": [
@@ -2532,6 +2602,17 @@
       "checked": "2026-12-12",
       "valid": "2026-12-13",
       "source": "https://www.aldi.es/ofertas.html"
+    },
+    {
+      "name": "Lechuga romana",
+      "store": "Lidl",
+      "description": "Lechuga romana, la unidad",
+      "amount": 1,
+      "basis": "unidad",
+      "price": 0.75,
+      "checked": "2026-12-12",
+      "valid": "2026-12-13",
+      "source": "https://www.lidlweekly.com/es/finds"
     }
   ],
   "historicalProductOffers": [
