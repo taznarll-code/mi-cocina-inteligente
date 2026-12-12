@@ -37,5 +37,30 @@ export function extractMarketCandidates(html,source,observedAt){
  for(const m of html.matchAll(/<script\b[^>]*\btype\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/gi)){
   try{visit(JSON.parse(m[1]))}catch{}
  }
+ // Schema.org microdata: only a single explicitly scoped product and offer.
+ // Reject nested product/offer scopes, ambiguous prices and non-EUR currency.
+ for(const m of html.matchAll(/<(div|article|section)\b[^>]*\bitemscope\b[^>]*>/gi)){
+  const tag=m[0];if(!/\bitemtype\s*=\s*["']https?:\/\/schema\.org\/Product["']/i.test(tag))continue;
+  const tail=html.slice(m.index+tag.length);
+  const end=tail.search(new RegExp('</'+m[1]+'\\s*>','i'));
+  if(end<0||end>30000)continue;
+  const block=tail.slice(0,end);
+  if(/<(?:div|article|section)\b/i.test(block))continue;
+  const scopes=[...block.matchAll(/<[^>]*\bitemscope\b[^>]*>/gi)];
+  if(scopes.length!==1||!/\bitemtype\s*=\s*["']https?:\/\/schema\.org\/Offer["']/i.test(scopes[0][0]))continue;
+  const offerTag=scopes[0][0], offerStart=scopes[0].index;
+  const offerName=offerTag.match(/^<([a-z][\w-]*)/i)?.[1];if(!offerName)continue;
+  const offerTail=block.slice(offerStart+offerTag.length);
+  const offerEnd=offerTail.search(new RegExp('</'+offerName+'\\s*>','i'));if(offerEnd<0)continue;
+  const offer=offerTail.slice(0,offerEnd);
+  function prop(fragment,key){
+   const tags=[...fragment.matchAll(/<meta\b[^>]*>/gi)].map(x=>x[0]).filter(t=>new RegExp('\\bitemprop\\s*=\\s*["\\x27]'+key+'["\\x27]','i').test(t));
+   if(tags.length!==1)return null;
+   return tags[0].match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i)?.slice(1).find(x=>x!==undefined)??null;
+  }
+  const name=prop(block.slice(0,offerStart),'name'), price=prop(offer,'price'), currency=prop(offer,'priceCurrency');
+  if(!name||/[<&]/.test(name)||!price||currency!=='EUR')continue;
+  visit({'@type':'Product',name,offers:{'@type':'Offer',price,priceCurrency:currency,priceValidUntil:prop(offer,'priceValidUntil')}});
+ }
  return results.slice(0,500);
 }
