@@ -121,3 +121,15 @@ assert.equal(ticket.inventory[2].name,'Arroz');
 assert.equal(ctx.receiptPrepareRows([{...splitRaw,secondCount:6}]),null);
 assert.equal(ctx.receiptPrepareRows([]),null);
 console.log('PASS: receipt split lots preserve one commercial price per original line');
+
+ctx.crypto=(await import('node:crypto')).webcrypto;ctx.TextEncoder=TextEncoder;
+const lines=ticket.commercial;
+const fingerprint=await ctx.receiptFingerprint(lines,'Lidl','2026-12-12');
+assert.match(fingerprint,/^[a-f0-9]{64}$/);
+assert.equal(await ctx.receiptFingerprint([...lines].reverse(),'Lidl','2026-12-12'),fingerprint);
+assert.notEqual(await ctx.receiptFingerprint(lines,'Lidl','2026-12-13'),fingerprint);
+assert.notEqual(await ctx.receiptFingerprint(lines,'Aldi','2026-12-12'),fingerprint);
+assert.notEqual(await ctx.receiptFingerprint([{...lines[0],qty:7},lines[1]],'Lidl','2026-12-12'),fingerprint);
+assert.equal(ctx.receiptImportHistory({receiptImports:[{hash:fingerprint,date:'2026-12-12'},{hash:'invalid',date:'2026-12-12'}]}).length,1);
+assert.equal(ctx.receiptImportHistory({}).length,0);
+console.log('PASS: receipt duplicate fingerprint, order independence, date and store distinction');
