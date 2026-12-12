@@ -26,6 +26,7 @@ jobs:
       - run: node scripts/audit-market-evidence.mjs
       - run: node scripts/test-market-source-contrast.mjs
       - run: node scripts/test-market-open-export.mjs
+      - run: node scripts/test-open-history.mjs
       - run: node --check sw.js
   package:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
