@@ -4284,6 +4284,58 @@
       "retrieved": "2026-12-12",
       "valid": null,
       "region": "No confirmada"
+    },
+    {
+      "name": "Lenteja seca",
+      "store": "Eroski",
+      "description": "Lenteja pardina EROSKI",
+      "amount": 1,
+      "price": 1.95,
+      "basis": "kg",
+      "source": "https://supermercado.eroski.es/es/productdetail/25948381-lenteja-pardina-eroski-paquete-1-kg/",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 6 meses",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Pimiento rojo",
+      "store": "Carrefour",
+      "description": "Pimiento rojo granel peso aproximado",
+      "amount": 1,
+      "price": 2.49,
+      "basis": "kg",
+      "source": "https://www.carrefour.es/supermercado/pimiento-rojo-granel-1-kg-aprox/R-532601619/p",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Plátano",
+      "store": "Carrefour",
+      "description": "Plátano Carrefour peso aproximado",
+      "amount": 1,
+      "price": 1.69,
+      "basis": "kg",
+      "source": "https://www.carrefour.es/supermercado/frescos/frutas/platanos-y-bananas/cat220011/c",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Fideos de arroz",
+      "store": "Carrefour",
+      "description": "Go-Tan",
+      "amount": 0.25,
+      "price": 3.09,
+      "basis": "kg",
+      "source": "https://www.carrefour.es/supermercado/la-despensa/conservas-sopas-y-precocinados-arroz/F-109uZ157a/c",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "valid": null,
+      "region": "No confirmada"
     }
   ],
   "pendingVerification": {
