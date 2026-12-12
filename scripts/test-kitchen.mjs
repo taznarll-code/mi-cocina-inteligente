@@ -318,7 +318,12 @@ assert.ok(main.includes("familySection==='restock'"));
 console.log('PASS: recorded consumption, pending purchase subtraction and insufficient history');
 
 const bubbleContext=vm.createContext({ingredientKey:x=>x.toLowerCase(),Date});
+vm.runInContext(main.slice(main.indexOf('function marketIngredientKey('),main.indexOf('function publishedMarketOffer(')),bubbleContext);
 vm.runInContext(main.slice(main.indexOf('function marketBubbleReferences('),main.indexOf('function marketBubbleMarkup(')),bubbleContext);
+assert.equal(bubbleContext.marketIngredientKey('AOVE'),'aceite de oliva virgen extra');
+assert.notEqual(bubbleContext.marketIngredientKey('AOVE'),bubbleContext.marketIngredientKey('Aceite de oliva suave'));
+assert.notEqual(bubbleContext.marketIngredientKey('Atún al natural'),bubbleContext.marketIngredientKey('Atún en aceite'));
+assert.equal(bubbleContext.marketIngredientKey('Manzanas'),'manzana');
 const bubbleRows=bubbleContext.marketBubbleReferences('Tomate',1,'kg',['Aldi','Lidl','Eroski'],[['Tomate','Aldi','Tomate',2,1,'2026-12-13','https://aldi.es','2026-12-09'],['Tomate','Lidl','Tomate',1,1,'2026-12-09','https://lidl.es','2026-12-09']],'2026-12-11',()=>null);
 assert.equal(bubbleRows.length,3);assert.equal(bubbleRows[0].state,'current');assert.equal(bubbleRows[1].state,'old');assert.equal(bubbleRows[2].state,'missing');
 console.log('PASS: all stores retained, expired references distinguished');
@@ -345,6 +350,7 @@ assert.equal(coverageRows[0].complete,true);assert.equal(coverageRows[0].cents,5
 console.log('PASS: complete basket coverage, partial subtotal and missing stores');
 
 const historicalContext=vm.createContext({ingredientKey:x=>x.toLowerCase()});
+vm.runInContext(main.slice(main.indexOf('function marketIngredientKey('),main.indexOf('function publishedMarketOffer(')),historicalContext);
 vm.runInContext(main.slice(main.indexOf('function marketHistoricalReference('),main.indexOf('function marketBubbleMarkup(')),historicalContext);
 assert.equal(historicalContext.marketHistoricalReference([{store:'Alcampo',ingredient:'Arroz',price:1,kg:1}],'Arroz','Alcampo','kg').price,1);
 assert.equal(historicalContext.marketHistoricalReference([],'Arroz','Alcampo','kg'),null);
@@ -384,6 +390,7 @@ console.log('PASS: typed litre prices and explicit commercial aliases');
 
 
 const typedFamilyContext=vm.createContext({ingredientKey:x=>x.toLowerCase(),unitFactor:(a,b)=>a===b?1:({ 'ml:l':0.001,'g:kg':0.001 })[a+':'+b]||0,marketValidDate:x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)});
+vm.runInContext(main.slice(main.indexOf('function marketIngredientKey('),main.indexOf('function publishedMarketOffer(')),typedFamilyContext);
 vm.runInContext(main.slice(main.indexOf('function familyCatalogCandidates('),main.indexOf('function marketBubbleReferences(')),typedFamilyContext);
 const typedFamilyOffers=[{name:'Aceite',store:'A',description:'Botella',price:4,amount:1,basis:'l',checked:'2026-12-10',valid:'2026-12-15'},{name:'Aceite',store:'B',description:'Caducado',price:1,amount:1,basis:'l',checked:'2026-12-01',valid:'2026-12-09'},{name:'Huevo',store:'A',description:'Docena',price:3,amount:12,basis:'unidad',checked:'2026-12-10',valid:'2026-12-15'}];
 const oilFamily=typedFamilyContext.familyCatalogCandidates({name:'Aceite',qty:1500,unit:'ml'},[],'2026-12-12',typedFamilyOffers);
