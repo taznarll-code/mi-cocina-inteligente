@@ -4505,6 +4505,71 @@
       "retrieved": "2026-12-12",
       "valid": null,
       "region": "No confirmada"
+    },
+    {
+      "name": "Cebolleta",
+      "description": "Cebolleta blanca manojo 350 g",
+      "amount": 0.35,
+      "price": 1.19,
+      "store": "Alcampo",
+      "source": "https://www.compraonline.alcampo.es/categories/Frescos/Verduras-y-hortalizas/Arom%C3%A1ticas-manojos-y-otras/OC170208",
+      "basis": "kg",
+      "snapshotAge": "4 meses",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Albahaca",
+      "description": "Albahaca fresca Cultivamos lo bueno 20 g",
+      "amount": 0.02,
+      "price": 1.65,
+      "store": "Alcampo",
+      "source": "https://www.compraonline.alcampo.es/categories/Frescos/Verduras-y-hortalizas/Arom%C3%A1ticas-manojos-y-otras/OC170208",
+      "basis": "kg",
+      "snapshotAge": "4 meses",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Jengibre",
+      "description": "Jengibre fresco ecológico 150 g",
+      "amount": 0.15,
+      "price": 1.79,
+      "store": "Alcampo",
+      "source": "https://www.compraonline.alcampo.es/categories/Frescos/Verduras-y-hortalizas/Arom%C3%A1ticas-manojos-y-otras/OC170208",
+      "basis": "kg",
+      "snapshotAge": "4 meses",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Chocolate negro",
+      "description": "Chocolate negro 80% cacao Carrefour Bio 100 g",
+      "amount": 0.1,
+      "price": 2.09,
+      "store": "Carrefour",
+      "source": "https://www.carrefour.es/supermercado/la-despensa/dulce/bombones-y-chocolates-bio/F-18ny2Zp64f/c",
+      "basis": "kg",
+      "snapshotAge": "4 meses",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Chocolate negro",
+      "description": "Chocolate negro 85% cacao Carrefour Bio 100 g",
+      "amount": 0.1,
+      "price": 2.65,
+      "store": "Carrefour",
+      "source": "https://www.carrefour.es/supermercado/la-despensa/dulce/bombones-y-chocolates-bio/F-18ny2Zp64f/c",
+      "basis": "kg",
+      "snapshotAge": "4 meses",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
     }
   ],
   "pendingVerification": {
