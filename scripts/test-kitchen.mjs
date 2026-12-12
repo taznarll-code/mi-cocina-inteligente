@@ -322,6 +322,11 @@ vm.runInContext(main.slice(main.indexOf('function marketIngredientKey('),main.in
 vm.runInContext(main.slice(main.indexOf('function marketBubbleReferences('),main.indexOf('function marketBubbleMarkup(')),bubbleContext);
 assert.equal(bubbleContext.marketIngredientKey('AOVE'),'aceite de oliva virgen extra');
 assert.notEqual(bubbleContext.marketIngredientKey('AOVE'),bubbleContext.marketIngredientKey('Aceite de oliva suave'));
+assert.equal(bubbleContext.marketIngredientMatches('Aceite de oliva suave','Aceite de oliva'),true);
+assert.equal(bubbleContext.marketIngredientMatches('AOVE','Aceite de oliva'),true);
+assert.equal(bubbleContext.marketIngredientMatches('Aceite de oliva suave','AOVE'),false);
+assert.equal(bubbleContext.marketIngredientMatches('Aceite de girasol','Aceite de oliva'),false);
+assert.equal(bubbleContext.marketIngredientMatches('Aceite de oliva','Aceite de oliva suave'),false);
 assert.notEqual(bubbleContext.marketIngredientKey('Atún al natural'),bubbleContext.marketIngredientKey('Atún en aceite'));
 assert.equal(bubbleContext.marketIngredientKey('Manzanas'),'manzana');
 const bubbleRows=bubbleContext.marketBubbleReferences('Tomate',1,'kg',['Aldi','Lidl','Eroski'],[['Tomate','Aldi','Tomate',2,1,'2026-12-13','https://aldi.es','2026-12-09'],['Tomate','Lidl','Tomate',1,1,'2026-12-09','https://lidl.es','2026-12-09']],'2026-12-11',()=>null);
