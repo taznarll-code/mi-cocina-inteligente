@@ -1,0 +1,22 @@
+name: Market catalog audit
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '25 6 * * 1'
+  push:
+    paths:
+      - 'data/supermarket-prices.json'
+      - 'scripts/audit-market.mjs'
+      - '.github/workflows/market-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate catalog and report expired offers
+        run: node scripts/audit-market.mjs
