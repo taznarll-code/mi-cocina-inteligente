@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {contrastEvidence} from './market-source-contrast.mjs';
+import {evidenceDigest} from './market-price-evidence.mjs';
+const branch={id:'a',store:'Aldi'};
+const o={branchId:'a',store:'Aldi',source:'https://www.aldi.es/ofertas.html',reviewedAt:'2026-12-12',reviewedBy:'reviewer',checked:'2026-12-12',validFrom:'2026-12-12',validUntil:'2026-12-13',ingredient:'Ajo',description:'Ajo 500 g',amount:.5,basis:'kg',price:2,currency:'EUR',scopeEvidence:'Sucursal A exclusivamente',conditionsEvidence:'Precio sin condiciones adicionales',conditional:false,conditionsConfirmed:true};
+const excerpt='Sucursal A exclusivamente. Ajo 500 g 2 EUR. Precio sin condiciones adicionales';
+o.evidence={...o,excerpt,sha256:evidenceDigest(excerpt),locator:'página 2'};
+const check=(body,type='text/plain',status=200)=>contrastEvidence(o,branch,{fetcher:async()=>new Response(body,{status,headers:{'content-type':type}})});
+assert.equal((await check(excerpt)).status,'excerpt_found_review_required');
+assert.equal((await check('Otro precio')).status,'excerpt_not_found');
+assert.equal((await check('<script>'+excerpt+'</script>','text/html')).status,'excerpt_not_found');
+assert.equal((await check(excerpt,'application/pdf')).status,'unsupported_document');
+assert.equal((await check('blocked','text/plain',403)).status,'source_unavailable');
+assert.equal((await contrastEvidence({...o,price:3},branch)).status,'invalid_evidence');
+console.log('source contrast tests passed');
