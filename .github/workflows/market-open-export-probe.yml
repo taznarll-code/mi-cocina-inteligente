@@ -28,7 +28,7 @@ jobs:
           done
       - name: Import observations into isolated report
         run: |
-          node scripts/import-market-open-exports.mjs "$RUNNER_TEMP/market-exports/locations.gz" "$RUNNER_TEMP/market-exports/products.gz" "$RUNNER_TEMP/market-exports/prices.gz" open-export-report.json
+          node scripts/import-market-open-exports.mjs "$RUNNER_TEMP/market-exports/locations.gz" "$RUNNER_TEMP/market-exports/products.gz" "$RUNNER_TEMP/market-exports/prices.gz" open-export-report.json 3650
       - name: Preserve ODbL observations separately
         uses: actions/upload-artifact@v4
         with:
