@@ -2,7 +2,7 @@ import {extractFlyerCandidates} from './market-flyer.mjs';
 import {execFileSync} from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
-import {discoverMarketLinks,buildMarketBacklog} from './market-discovery.mjs';
+import {discoverMarketLinks,discoverPromoImages,buildMarketBacklog} from './market-discovery.mjs';
 import fs from 'node:fs';
 import {extractMarketCandidates} from './market-extract.mjs';
 const d=JSON.parse(fs.readFileSync(new URL('../data/supermarket-prices.json',import.meta.url),'utf8'));
@@ -16,6 +16,7 @@ const results=[],candidates=[];
 const blockedHosts=new Set(),queued=new Set(urls),discovered=new Set();
 const discoveryBudget=24;
 let ocrPagesRemaining=12;
+let imageOcrRemaining=8;
 const hostOf=s=>{try{return new URL(s).hostname}catch{return ''}};
 urls.sort((a,b)=>Number(official.has(hostOf(b)))-Number(official.has(hostOf(a))));
 
@@ -42,15 +43,29 @@ async function readFlyer(response,source){
  return found;
  }finally{fs.rmSync(dir,{recursive:true,force:true})}
 }
+async function readPromoImage(response,source){
+ if(imageOcrRemaining<=0){await response.body?.cancel();return []}
+ imageOcrRemaining--;
+ const reader=response.body?.getReader();if(!reader)return [];let size=0;const chunks=[];try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>5_000_000){await reader.cancel();return []}chunks.push(value)}}finally{reader.releaseLock()}
+ const bytes=Buffer.concat(chunks);
+ const png=bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])),jpeg=bytes[0]===255&&bytes[1]===216&&bytes[2]===255,webp=bytes.subarray(0,4).toString()==='RIFF'&&bytes.subarray(8,12).toString()==='WEBP';
+ if(!png&&!jpeg&&!webp)return [];
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'market-image-'));try{
+ const file=path.join(dir,png?'offer.png':jpeg?'offer.jpg':'offer.webp');fs.writeFileSync(file,bytes);
+ const recognized=execFileSync('tesseract',[file,'stdout','-l','spa+eng','--psm','11'],{encoding:'utf8',timeout:20000,maxBuffer:1000000,env:{...process.env,OMP_THREAD_LIMIT:'1'}});
+ return extractFlyerCandidates(recognized,source,new Date().toISOString(),'image_ocr').map(x=>({...x,page:null}));
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+}
 for(const source of urls){
  let u;try{u=new URL(source);if(u.protocol!=='https:'||!allowed.has(u.hostname)||u.username||u.password||u.port)throw Error('source not allowed')}catch{results.push({source,status:'invalid_source'});continue}
  if(blockedHosts.has(u.hostname)){results.push({source,status:'host_paused'});continue}
  try{
- const response=await fetch(u,{redirect:'manual',signal:AbortSignal.timeout(12000),headers:{'User-Agent':'MiCocinaInteligente-CatalogAudit/1.0','Accept':'text/html,application/json,application/pdf'}});
+ const response=await fetch(u,{redirect:'manual',signal:AbortSignal.timeout(12000),headers:{'User-Agent':'MiCocinaInteligente-CatalogAudit/1.0','Accept':'text/html,application/json,application/pdf,image/png,image/jpeg,image/webp'}});
  if(response.status===429||response.status===403)blockedHosts.add(u.hostname);
  let extracted=0;
- if(response.ok&&/text\/html|application\/xhtml\+xml/i.test(response.headers.get('content-type')||'')){const html=await boundedText(response);if(html!==null){const found=extractMarketCandidates(html,source,new Date().toISOString());candidates.push(...found.map(x=>({...x,sourceType:official.has(u.hostname)?'official':'third_party',store:chainByHost[u.hostname]||null})));extracted=found.length;if(!discovered.has(source)&&official.has(u.hostname)){for(const link of discoverMarketLinks(html,source)){if(discovered.size>=discoveryBudget)break;if(!queued.has(link)){queued.add(link);discovered.add(link);urls.push(link)}}}}}
+ if(response.ok&&/text\/html|application\/xhtml\+xml/i.test(response.headers.get('content-type')||'')){const html=await boundedText(response);if(html!==null){const found=extractMarketCandidates(html,source,new Date().toISOString());candidates.push(...found.map(x=>({...x,sourceType:official.has(u.hostname)?'official':'third_party',store:chainByHost[u.hostname]||null})));extracted=found.length;if(!discovered.has(source)&&official.has(u.hostname)){for(const link of [...discoverMarketLinks(html,source),...discoverPromoImages(html,source)]){if(discovered.size>=discoveryBudget)break;if(!queued.has(link)){queued.add(link);discovered.add(link);urls.push(link)}}}}}
  else if(response.ok&&official.has(u.hostname)&&/application\/pdf/i.test(response.headers.get('content-type')||'')){const found=await readFlyer(response,source);candidates.push(...found.map(x=>({...x,sourceType:'official_flyer',store:chainByHost[u.hostname]||null})));extracted=found.length}
+ else if(response.ok&&official.has(u.hostname)&&/^image\/(?:png|jpeg|webp)(?:;|$)/i.test(response.headers.get('content-type')||'')){const found=await readPromoImage(response,source);candidates.push(...found.map(x=>({...x,sourceType:'official_promo_image',store:chainByHost[u.hostname]||null})));extracted=found.length}
  else await response.body?.cancel();
  results.push({source,extracted,http:response.status,status:response.ok?'reachable_unverified':response.status>=300&&response.status<400?'redirect_review':response.status===429||response.status===403?'restricted':response.status===404||response.status===410?'missing':'http_error'});
  }catch{results.push({source,status:'network_error'})}
