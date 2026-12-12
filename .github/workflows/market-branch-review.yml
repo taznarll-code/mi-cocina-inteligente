@@ -1,0 +1,23 @@
+name: Market branch review
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '40 5 * * 2'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/test-market-branches.mjs
+      - run: node scripts/check-market-branches.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: market-branch-review
+          path: data/market-branch-review.json
+          retention-days: 30
