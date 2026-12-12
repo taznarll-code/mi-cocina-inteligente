@@ -1,3 +1,4 @@
+import {normalizeOpenPrice} from './market-open-prices.mjs';
 import {searchTargets,filterSearchLinks,searchMarketLinks} from './market-search.mjs';
 import {extractFlyerCandidates} from './market-flyer.mjs';
 import {discoverMarketLinks,discoverPromoImages,buildMarketBacklog} from './market-discovery.mjs';
@@ -43,3 +44,10 @@ assert.equal(searchTargets(coverage.rows,0).length,6);
 assert.equal(searchTargets(coverage.rows,0)[0].ingredient,'Aceite de oliva');
 assert.equal(JSON.stringify(filterSearchLinks([{url:'https://www.aldi.es/producto/a'},{url:'http://www.aldi.es/producto/b'},{url:'https://evil.test/producto/a'}],'www.aldi.es')),JSON.stringify(['https://www.aldi.es/producto/a']));
 assert.equal((await searchMarketLinks(coverage.rows,{enabled:false,fetcher:()=>{throw Error('must not fetch')}})).attempts,0);
+
+const externalPrice={id:123,currency:'EUR',duplicate_of:null,price_is_discounted:false,price_per:'UNIT',price:1.99,date:'2026-12-10',location:{type:'OSM',osm_address_country_code:'es',osm_address_postcode:'07001',osm_brand:'Mercadona'},product:{product_name:'Patatas 1 kg'}};
+assert.equal(normalizeOpenPrice(externalPrice,'2026-12-12').ingredient,'Patata');
+assert.equal(normalizeOpenPrice(externalPrice,'2026-12-12').status,'external_observation_review');
+assert.equal(normalizeOpenPrice({...externalPrice,location:{...externalPrice.location,osm_address_postcode:'28001'}},'2026-12-12'),null);
+assert.equal(normalizeOpenPrice({...externalPrice,date:'2026-01-01'},'2026-12-12'),null);
+assert.equal(normalizeOpenPrice({...externalPrice,price_is_discounted:true},'2026-12-12'),null);
