@@ -364,12 +364,15 @@ assert.equal(quickContext.quickFoodFind('lech')[0][0],'Leche');assert.equal(quic
 assert.ok(main.includes('app.innerHTML=html;quickFoodBind();'));
 console.log('PASS: common food formats and autocomplete');
 
-const commercialContext=vm.createContext({ingredientKey:x=>String(x).toLowerCase().replace(/^patatas$/,'patata')});
+const commercialContext=vm.createContext({ingredientKey:x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^patatas$/,'patata')});
 vm.runInContext(main.slice(main.indexOf('const quickCommercialFoods='),main.indexOf('function quickCommercialMarkup(')),commercialContext);
 const potatoFormats=commercialContext.quickCommercialFind('patatas');
 assert.ok(potatoFormats.some(x=>x.name==='Patatas fritas congeladas'&&x.qty===1&&x.unit==='kg'&&x.place==='Congelador'));
 assert.ok(potatoFormats.some(x=>x.name==='Patatas frescas en malla'&&x.qty===5&&x.unit==='kg'));
 assert.equal(commercialContext.quickCommercialFind('zzzz').length,0);
+assert.ok(commercialContext.quickCommercialFind('plátano').some(x=>x.qty===1&&x.unit==='kg'));
+assert.ok(commercialContext.quickCommercialFind('platano').some(x=>x.qty===1&&x.unit==='kg'));
+assert.ok(commercialContext.quickCommercialFind('banana').some(x=>x.unit==='kg'));
 console.log('PASS: commercial food variants and package formats');
 
 assert.ok(main.includes('if(quickCommercialMarkup(form,out,input.value))return;'));
