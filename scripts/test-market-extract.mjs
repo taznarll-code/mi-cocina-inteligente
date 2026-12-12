@@ -122,3 +122,13 @@ assert.equal(historicalSavingsLeads(changes,{today:'2026-12-01'}).length,0);
 assert.equal(historicalSavingsLeads([{...changes[0],direction:'up'}],leadOpts).length,0);
 assert.equal(historicalSavingsLeads([{...changes[0],status:'verified'}],leadOpts).length,0);
 console.log('PASS: historical savings lead thresholds, age and status');
+
+assert.equal(extract({...p,name:'Patatas',size:'1 kg'})[0].amount,1);
+assert.equal(extract({...p,name:'Patatas',size:'1 kg'})[0].formatStatus,'explicit_schema_size');
+assert.equal(extract({...p,name:'Patatas',size:'500 g'})[0].unitPrice,3.98);
+assert.equal(extract({...p,name:'Patatas 1 kg',size:'500 g'})[0].formatStatus,'conflicting_size');
+assert.equal(extract({...p,name:'Patatas 1 kg',size:'500 g'})[0].unitPrice,null);
+assert.equal(extract({...p,name:'Patatas a granel',size:'1 kg'})[0].amount,null);
+assert.equal(extract({...p,name:'Patatas',size:'large'})[0].amount,null);
+assert.equal(extract({...p,name:'Patatas',size:'6 x 500 g'})[0].amount,3);
+console.log('PASS: explicit schema package sizes and conflicting format rejection');
