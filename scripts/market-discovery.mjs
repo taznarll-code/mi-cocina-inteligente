@@ -6,12 +6,18 @@ export function discoverMarketLinks(html,source,limit=8){
   try{
    const u=new URL((m[1]??m[2]).replace(/&amp;/g,'&'),base);
    if(u.origin!==base.origin||u.username||u.password||u.search||u.pathname===base.pathname)continue;
+   if(base.hostname==='www.dia.es'&&/\/(?:limpieza-y-hogar|perfumeria|higiene|mascotas|chocolates-y-golosinas)(?:\/|$)/i.test(u.pathname))continue;
    if(!/\.pdf$/i.test(u.pathname)&&!/(?:\/(?:producto|productos|product|products|p|producto-detalle)\/[^/]+|\/[^/]+\/p|\/[^/]+\/R-\d+)\/?$/i.test(u.pathname))continue;
    if(/\/(?:login|account|checkout|cart|basket|registro|carrito|pedido|contacto)(?:\/|$)/i.test(u.pathname))continue;
-   u.hash='';found.add(u.href);if(found.size>=limit)break;
+   u.hash='';found.add(u.href);if(found.size>=Math.max(limit,base.hostname==='www.dia.es'?150:limit))break;
   }catch{}
  }
- return [...found];
+ const links=[...found];
+ if(base.hostname==='www.dia.es'){
+  const score=s=>/(?:arroz|pasta|legumbre|leche|huevo|aceite|frutas|verduras|carne|pollo|pescado|patata|tomate|harina|panaderia)/i.test(new URL(s).pathname)?1:0;
+  links.sort((a,b)=>score(b)-score(a));
+ }
+ return links.slice(0,limit);
 }
 export function buildMarketBacklog(targets,stores,candidates){
  const index=new Map();
