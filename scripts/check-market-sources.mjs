@@ -1,3 +1,7 @@
+import {extractFlyerCandidates} from './market-flyer.mjs';
+import {execFileSync} from 'node:child_process';
+import os from 'node:os';
+import path from 'node:path';
 import {discoverMarketLinks,buildMarketBacklog} from './market-discovery.mjs';
 import fs from 'node:fs';
 import {extractMarketCandidates} from './market-extract.mjs';
@@ -15,14 +19,24 @@ const hostOf=s=>{try{return new URL(s).hostname}catch{return ''}};
 urls.sort((a,b)=>Number(official.has(hostOf(b)))-Number(official.has(hostOf(a))));
 
 async function boundedText(response){const reader=response.body?.getReader();if(!reader)return '';const decoder=new TextDecoder();let size=0,text='';try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>2_000_000){await reader.cancel();return null}text+=decoder.decode(value,{stream:true})}return text+decoder.decode()}finally{reader.releaseLock()}}
+async function readFlyer(response,source){
+ const reader=response.body?.getReader();if(!reader)return [];let size=0;const chunks=[];try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>12_000_000){await reader.cancel();return []}chunks.push(value)}}finally{reader.releaseLock()}
+ const bytes=Buffer.concat(chunks);if(bytes.subarray(0,5).toString()!=='%PDF-')return [];
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'market-flyer-'));try{
+ const file=path.join(dir,'flyer.pdf');fs.writeFileSync(file,bytes);
+ const text=execFileSync('pdftotext',['-f','1','-l','10','-layout',file,'-'],{encoding:'utf8',timeout:15000,maxBuffer:2_000_000});
+ return extractFlyerCandidates(text,source,new Date().toISOString());
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+}
 for(const source of urls){
  let u;try{u=new URL(source);if(u.protocol!=='https:'||!allowed.has(u.hostname)||u.username||u.password||u.port)throw Error('source not allowed')}catch{results.push({source,status:'invalid_source'});continue}
  if(blockedHosts.has(u.hostname)){results.push({source,status:'host_paused'});continue}
  try{
- const response=await fetch(u,{redirect:'manual',signal:AbortSignal.timeout(12000),headers:{'User-Agent':'MiCocinaInteligente-CatalogAudit/1.0','Accept':'text/html,application/json'}});
+ const response=await fetch(u,{redirect:'manual',signal:AbortSignal.timeout(12000),headers:{'User-Agent':'MiCocinaInteligente-CatalogAudit/1.0','Accept':'text/html,application/json,application/pdf'}});
  if(response.status===429||response.status===403)blockedHosts.add(u.hostname);
  let extracted=0;
  if(response.ok&&/text\/html|application\/xhtml\+xml/i.test(response.headers.get('content-type')||'')){const html=await boundedText(response);if(html!==null){const found=extractMarketCandidates(html,source,new Date().toISOString());candidates.push(...found.map(x=>({...x,sourceType:official.has(u.hostname)?'official':'third_party',store:chainByHost[u.hostname]||null})));extracted=found.length;if(!discovered.has(source)&&official.has(u.hostname)){for(const link of discoverMarketLinks(html,source)){if(discovered.size>=discoveryBudget)break;if(!queued.has(link)){queued.add(link);discovered.add(link);urls.push(link)}}}}}
+ else if(response.ok&&official.has(u.hostname)&&/application\/pdf/i.test(response.headers.get('content-type')||'')){const found=await readFlyer(response,source);candidates.push(...found.map(x=>({...x,sourceType:'official_flyer',store:chainByHost[u.hostname]||null})));extracted=found.length}
  else await response.body?.cancel();
  results.push({source,extracted,http:response.status,status:response.ok?'reachable_unverified':response.status>=300&&response.status<400?'redirect_review':response.status===429||response.status===403?'restricted':response.status===404||response.status===410?'missing':'http_error'});
  }catch{results.push({source,status:'network_error'})}
