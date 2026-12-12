@@ -18,5 +18,10 @@ for(const group of ['offers','historicalOffers','productOffers','historicalProdu
  stores[x.store]=(stores[x.store]||0)+1;
  }
 }
-console.log(JSON.stringify({today,stores,records:seen.size,errors,warnings},null,2));
+const coverage=JSON.parse(fs.readFileSync(new URL('../data/recipe-market-coverage.json',import.meta.url),'utf8'));
+const aliases={patatas:'patata',huevos:'huevo',cebollas:'cebolla',zanahorias:'zanahoria',tomates:'tomate',papas:'patata',ajos:'ajo',pimientos:'pimiento',calabacines:'calabacin',berenjenas:'berenjena','garbanzos cocidos':'garbanzo cocido','garbanzos secos':'garbanzo seco','lentejas secas':'lenteja seca',pasta:'pasta seca','aceite de oliva virgen extra':'aceite de oliva',aove:'aceite de oliva'};
+const key=n=>{const k=String(n).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');return aliases[k]||k};
+const current=[...data.offers.map(x=>({name:x[0],basis:'kg',store:x[1],valid:x[5],checked:x[7]})),...data.productOffers].filter(x=>date(x.valid)&&date(x.checked)&&x.checked<=today&&x.valid>=today);
+const priorities=coverage.rows.filter(r=>!current.some(x=>key(x.name)===key(r.ingredient)&&x.basis===r.basis)).sort((a,b)=>b.recipes-a.recipes).slice(0,20).map(r=>({ingredient:r.ingredient,basis:r.basis,recipes:r.recipes}));
+console.log(JSON.stringify({today,stores,records:seen.size,currentRecords:current.length,currentIngredients:coverage.rows.length-coverage.rows.filter(r=>!current.some(x=>key(x.name)===key(r.ingredient)&&x.basis===r.basis)).length,priorities,errors,warnings},null,2));
 if(errors.length)process.exitCode=1;
