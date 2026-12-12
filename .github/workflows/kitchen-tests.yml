@@ -16,6 +16,7 @@ jobs:
           node-version: '22'
       - run: node scripts/test-kitchen.mjs
       - run: node scripts/test-market-branches.mjs
+      - run: node scripts/test-market-branch-flyers.mjs
       - run: node --check sw.js
   package:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
