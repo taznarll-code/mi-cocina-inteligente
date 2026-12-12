@@ -1,3 +1,4 @@
+import {extractFlyerCandidates} from './market-flyer.mjs';
 import {discoverMarketLinks,buildMarketBacklog} from './market-discovery.mjs';
 import fs from 'node:fs';
 import {matchMarketIngredient} from './market-match.mjs';
@@ -30,3 +31,6 @@ console.log('All canonical ingredient targets passed: '+coverage.rows.length);
 assert.equal(JSON.stringify(discoverMarketLinks('<a href="/producto/leche">a</a><a href="https://evil.test/producto/a">b</a><a href="/producto/patata?x=1">c</a><a href="/cart/producto/a">d</a><a href="/producto/leche#x">e</a>','https://example.test/catalogo')),JSON.stringify(['https://example.test/producto/leche']));
 assert.equal(buildMarketBacklog([{ingredient:'Leche',basis:'l',recipes:5}],['Aldi','Lidl'],[{ingredient:'Leche',basis:'l',store:'Aldi',amount:1}])[0].store,'Lidl');
 assert.equal(buildMarketBacklog(coverage.rows,['Mercadona','Aldi','Lidl','Carrefour','Eroski','Alcampo'],[]).length,870);
+
+const flyer=extractFlyerCandidates('Patatas 1 kg 1,99 €\nLeche entera 1 l 1,05 €\nPatata 1 kg desde 1,00 €\nTomate 1 kg\n2,00 €\fHuevos 12 unidades 2,50 €','https://example.test/folleto.pdf','2026-12-12');
+assert.equal(flyer.length,3);assert.equal(flyer[2].page,2);assert.equal(flyer[0].declaredValidUntil,null);assert.equal(flyer[0].status,'review_required');
