@@ -5,14 +5,24 @@ export function roadMatrix(data,n){
  if(!valid(data?.distances)||!valid(data?.durations))return null;
  return {km:data.distances.map(r=>r.map(v=>v===null?null:v/1000)),seconds:data.durations};
 }
+// Exact enumeration of at most 5! orders, with directed legs and return to origin.
 export function roadTrip(matrix,indices){
- if(!matrix||!Array.isArray(indices)||indices.length<1||indices.length>2||new Set(indices).size!==indices.length||indices.some(i=>!Number.isInteger(i)||i<1||i>=matrix.km.length))return null;
- const orders=indices.length===2?[indices,[indices[1],indices[0]]]:[indices];
+ if(!Array.isArray(matrix?.km)||!Array.isArray(matrix?.seconds)||!Array.isArray(indices)||indices.length<1||indices.length>5||new Set(indices).size!==indices.length||indices.some(i=>!Number.isInteger(i)||i<1||i>=matrix.km.length))return null;
  let best=null;
- for(const order of orders){
-  const stops=[0,...order,0];let km=0,seconds=0,valid=true;
-  for(let i=1;i<stops.length;i++){const a=stops[i-1],b=stops[i],d=matrix.km[a]?.[b],t=matrix.seconds[a]?.[b];if(!Number.isFinite(d)||!Number.isFinite(t)){valid=false;break;}km+=d;seconds+=t;}
-  if(valid&&(!best||km<best.km||(km===best.km&&seconds<best.seconds)))best={km,seconds,order:[...order]};
+ const leg=(a,b)=>{const d=matrix.km[a]?.[b],t=matrix.seconds[a]?.[b];return Number.isFinite(d)&&d>=0&&Number.isFinite(t)&&t>=0?{d,t}:null;};
+ function visit(last,remaining,order,km,seconds){
+  if(!remaining.length){
+   const back=leg(last,0);if(!back)return;
+   km+=back.d;seconds+=back.t;
+   if(!Number.isFinite(km)||!Number.isFinite(seconds))return;
+   if(!best||km<best.km||(km===best.km&&seconds<best.seconds))best={km,seconds,order:[...order]};
+   return;
+  }
+  for(const next of remaining){
+   const step=leg(last,next);if(!step)continue;
+   visit(next,remaining.filter(i=>i!==next),[...order,next],km+step.d,seconds+step.t);
+  }
  }
+ visit(0,[...indices].sort((a,b)=>a-b),[],0,0);
  return best;
 }
