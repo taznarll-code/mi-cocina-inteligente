@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const a=html.indexOf('function pantryValidatedFields('),b=html.indexOf('function pantryEdit(id)',a);
+const a=html.indexOf('function pantryPackageTotal('),b=html.indexOf('function pantryEdit(id)',a);
 assert.ok(a>=0&&b>a);
 const lot1={id:'a',name:'Leche',qty:1,unit:'l',place:'Nevera',expiry:'2026-12-15',expiryType:'Caducidad',barcode:'1234567890128',ingredientAlias:'leche'};
 const lot2={...lot1,id:'b',expiry:'2026-12-22'};
@@ -60,3 +60,76 @@ assert.equal(ctx.familyPantryEditItems({...home,pantry:[lot1,lot1]},'a',valid),n
 assert.equal(ctx.familyPantryEditItems(home,'a',{...valid,expiryType:''}),null);
 assert.ok(ctx.familyPantryFields({...valid,expiry:'',expiryType:''}));
 console.log('PASS: family pantry edit permissions, immutable lot update and date validation');
+
+const shared={allowed:true,pantry:[{id:'milk',name:'Leche',qty:6,unit:'l',packageFormat:{count:6,amount:1,unit:'l'}},{id:'second',name:'Leche',qty:1,unit:'l'}]};
+const originalShared=JSON.stringify(shared);
+const consumed=ctx.familyPantryConsumeItems(shared,'milk',750,'ml');
+assert.equal(consumed.pantry[0].qty,5.25);
+assert.equal(consumed.pantry[0].packageFormat.count,6);
+assert.equal(consumed.pantry[1].qty,1);
+assert.equal(consumed.used,.75);
+assert.equal(consumed.unit,'l');
+assert.equal(JSON.stringify(shared),originalShared);
+assert.equal(ctx.familyPantryConsumeItems({...shared,allowed:false},'milk',1,'l'),null);
+assert.equal(ctx.familyPantryConsumeItems(shared,'milk',7,'l'),null);
+assert.equal(ctx.familyPantryConsumeItems(shared,'milk',1,'kg'),null);
+assert.equal(ctx.familyPantryConsumeItems(shared,'milk',6,'l').pantry[0].id,'second');
+assert.equal(ctx.familyPantryConsumeItems({...shared,pantry:[shared.pantry[0],shared.pantry[0]]},'milk',1,'l'),null);
+assert.equal(ctx.familyPantryFields({...valid,packCount:'6',packAmount:'1'}).qty,6);
+assert.equal(ctx.familyPantryEditItems(shared,'milk',{...valid,unit:'kg'}),null);
+console.log('PASS: shared package metadata, immutable consumption, compatible units and permission checks');
+
+ctx.familyCanEdit=(h,k)=>h.allowed===true&&(k==='can_pantry'||k==='can_usage'&&h.usage===true);
+const tracked={...shared,usage:true,food_usage:[{id:'old'}]};
+const originalTracked=JSON.stringify(tracked);
+const track=(h=tracked,id='event-1',kind='used',reason='',cost=null)=>ctx.familyPantryUsageChanges(h,'milk',750,'ml',kind,reason,cost,id,'2026-12-12');
+const changes=track();
+assert.equal(changes.pantry[0].qty,5.25);
+assert.equal(changes.food_usage.length,2);
+assert.equal(changes.food_usage[1].qty,.75);
+assert.equal(changes.food_usage[1].unit,'l');
+assert.equal(changes.food_usage[1].kind,'used');
+assert.equal(JSON.stringify(tracked),originalTracked);
+assert.equal(track({...tracked,usage:false}),null);
+assert.equal(track({...tracked,allowed:false}),null);
+assert.equal(track(tracked,'old'),null);
+assert.equal(track(tracked,'waste-1','waste','invalid',100),null);
+assert.equal(track(tracked,'waste-1','waste','Sobras',-1),null);
+assert.equal(track(tracked,'waste-1','waste','Sobras',100).food_usage[1].cost_cents,100);
+console.log('PASS: shared consumption and usage history atomic payload, no duplicate event, permissions and waste validation');
+
+const splitRaw={...valid,packCount:'6',packAmount:'1',expiry:'2026-12-18',secondCount:'2',secondExpiry:'2026-12-24'};
+for(const validator of [ctx.pantryValidatedFields,ctx.familyPantryFields]){
+ const lots=ctx.pantryEntryLots(splitRaw,validator);
+ assert.equal(lots.length,2);
+ assert.equal(lots[0].qty,4);assert.equal(lots[1].qty,2);
+ assert.equal(lots[0].expiry,'2026-12-18');assert.equal(lots[1].expiry,'2026-12-24');
+ assert.equal(lots[0].packageFormat.count,4);
+ for(const patch of [{secondCount:'6'},{secondCount:'0'},{secondCount:'1.5'},{secondExpiry:'2026-02-30'},{secondExpiry:'2026-12-18'},{secondExpiry:''},{expiry:''},{packCount:'',packAmount:''}])assert.equal(ctx.pantryEntryLots({...splitRaw,...patch},validator),null);
+ assert.equal(ctx.pantryEntryLots({...splitRaw,secondCount:'',secondExpiry:''},validator).length,1);
+}
+console.log('PASS: two dated package lots, total conservation and invalid split rejection');
+
+const ra=html.indexOf('function receiptPrepareRows('),rb=html.indexOf('async function receiptCommit(',ra);
+assert.ok(ra>=0&&rb>ra);
+vm.runInContext(html.slice(ra,rb),ctx);
+const ticket=ctx.receiptPrepareRows([{...splitRaw,price:'6,90',include:true},{...valid,name:'Arroz',qty:2,unit:'kg',price:'3,20'}]);
+assert.equal(ticket.inventory.length,3);assert.equal(ticket.commercial.length,2);
+assert.equal(ticket.commercial[0].qty,6);assert.equal(ticket.commercial[0].price,'6,90');
+assert.equal(ticket.inventory[0].qty+ticket.inventory[1].qty,6);
+assert.equal(ticket.inventory[2].name,'Arroz');
+assert.equal(ctx.receiptPrepareRows([{...splitRaw,secondCount:6}]),null);
+assert.equal(ctx.receiptPrepareRows([]),null);
+console.log('PASS: receipt split lots preserve one commercial price per original line');
+
+ctx.crypto=(await import('node:crypto')).webcrypto;ctx.TextEncoder=TextEncoder;
+const lines=ticket.commercial;
+const fingerprint=await ctx.receiptFingerprint(lines,'Lidl','2026-12-12');
+assert.match(fingerprint,/^[a-f0-9]{64}$/);
+assert.equal(await ctx.receiptFingerprint([...lines].reverse(),'Lidl','2026-12-12'),fingerprint);
+assert.notEqual(await ctx.receiptFingerprint(lines,'Lidl','2026-12-13'),fingerprint);
+assert.notEqual(await ctx.receiptFingerprint(lines,'Aldi','2026-12-12'),fingerprint);
+assert.notEqual(await ctx.receiptFingerprint([{...lines[0],qty:7},lines[1]],'Lidl','2026-12-12'),fingerprint);
+assert.equal(ctx.receiptImportHistory({receiptImports:[{hash:fingerprint,date:'2026-12-12'},{hash:'invalid',date:'2026-12-12'}]}).length,1);
+assert.equal(ctx.receiptImportHistory({}).length,0);
+console.log('PASS: receipt duplicate fingerprint, order independence, date and store distinction');

@@ -521,3 +521,23 @@ assert.equal(branchCalc(branchItems,[branchPriceFixture],NaN).total,null);
 assert.equal(branchCalc([]).complete,false);
 assert.equal(branchCalc(branchItems,[branchPriceFixture,{...branchPriceFixture,amount:2,price:3}]).subtotal,300);
 console.log('PASS: branch basket completeness, whole packs, date, exact branch and travel cost');
+
+ // End-to-end logic fixture: actual shared consumption payload feeds actual replenishment functions.
+ const integration=vm.createContext({Date,familyCanEdit:()=>true,ingredientKey:x=>x.toLowerCase()});
+ const segment=(a,b)=>{const i=main.indexOf(a),j=main.indexOf(b,i);assert.ok(i>=0&&j>i,a);return main.slice(i,j)};
+ vm.runInContext(segment('function pantryPackageTotal(','function pantryEdit(id)')+
+ segment('function familyPantryFields(','function familyPantryConsume(id)')+
+ segment('function familyValidItems(','function familyDateAllowed(')+
+ segment('function familyUsageRows(','function familyUsageMonthSet(')+
+ segment('function familyPlanGroup(','function familyPlanCost(')+
+ segment('function familyFoodQty(','function familyAssist(')+
+ segment('function familyRestockRows(','function familyRestockKey(')+
+ 'function unitFactor(a,b){return pantryQuantityFactor(a,b)}',integration);
+ let integrated={pantry:[{id:'m',name:'Leche',qty:3.1,unit:'l'}],shopping:[{name:'Leche',qty:50,unit:'ml',done:false}],food_usage:[]};
+ for(let day=1;day<=3;day++){
+ const change=integration.familyPantryUsageChanges(integrated,'m',1000,'ml','used','',null,'evt-'+day,'2026-12-0'+day);
+ assert.ok(change);integrated={...integrated,...change};
+ }
+ const prediction=integration.familyRestockRows(integrated,{},new Date(2026,11,12,12))[0];
+ assert.equal(prediction.unit,'ml');assert.equal(prediction.days,3);assert.equal(prediction.rate,100);assert.equal(prediction.available,100);assert.equal(prediction.ordered,50);assert.equal(prediction.suggested,550);
+ console.log('PASS: shared consumption feeds real restock calculation across units');
