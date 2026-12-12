@@ -1,3 +1,4 @@
+import {collectOpenPrices} from './market-open-prices.mjs';
 import {searchMarketLinks} from './market-search.mjs';
 import {extractFlyerCandidates} from './market-flyer.mjs';
 import {execFileSync} from 'node:child_process';
@@ -74,7 +75,9 @@ for(const source of urls){
  }catch{results.push({source,status:'network_error'})}
  await new Promise(resolve=>setTimeout(resolve,1500));
 }
+const openPrices=await collectOpenPrices();
 const unresolved=targets.map(t=>({...t,candidateCount:candidates.filter(c=>c.ingredient===t.ingredient&&c.basis===t.basis).length})).filter(t=>t.candidateCount===0).sort((a,b)=>b.recipes-a.recipes);
 const perStore=buildMarketBacklog(targets,['Mercadona','Aldi','Lidl','Carrefour','Eroski','Alcampo'],candidates);
-const summary={externalSearch:{status:search.status,attempts:search.attempts,links:search.links.length},discoveredLinks:discovered.size,unresolvedStoreTargets:perStore.length,unresolvedTargets:unresolved.length,checkedAt:new Date().toISOString(),note:'HTTP accessibility only. No prices or validity verified; no catalog data changed.',counts:Object.fromEntries([...new Set(results.map(x=>x.status))].map(k=>[k,results.filter(x=>x.status===k).length])),results};
-fs.mkdirSync('market-audit-output',{recursive:true});fs.writeFileSync('market-audit-output/source-health.json',JSON.stringify(summary,null,2));fs.writeFileSync('market-audit-output/price-candidates.json',JSON.stringify({note:'Unverified candidates only; not published or treated as live prices.',candidates},null,2));fs.writeFileSync('market-audit-output/search-backlog.json',JSON.stringify({note:'Missing candidates are reconsidered on every scheduled run. Candidate presence does not establish a verified price.',unresolved,perStore},null,2));console.log(JSON.stringify(summary,null,2));
+const summary={openPrices:{status:openPrices.status,pages:openPrices.pages,observations:openPrices.observations.length},externalSearch:{status:search.status,attempts:search.attempts,links:search.links.length},discoveredLinks:discovered.size,unresolvedStoreTargets:perStore.length,unresolvedTargets:unresolved.length,checkedAt:new Date().toISOString(),note:'HTTP accessibility only. No prices or validity verified; no catalog data changed.',counts:Object.fromEntries([...new Set(results.map(x=>x.status))].map(k=>[k,results.filter(x=>x.status===k).length])),results};
+fs.mkdirSync('market-audit-output',{recursive:true});fs.writeFileSync('market-audit-output/open-prices-observations.json',JSON.stringify(openPrices,null,2));
+fs.writeFileSync('market-audit-output/source-health.json',JSON.stringify(summary,null,2));fs.writeFileSync('market-audit-output/price-candidates.json',JSON.stringify({note:'Unverified candidates only; not published or treated as live prices.',candidates},null,2));fs.writeFileSync('market-audit-output/search-backlog.json',JSON.stringify({note:'Missing candidates are reconsidered on every scheduled run. Candidate presence does not establish a verified price.',unresolved,perStore},null,2));console.log(JSON.stringify(summary,null,2));
