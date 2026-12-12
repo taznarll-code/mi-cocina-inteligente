@@ -367,7 +367,14 @@ function optimizeBranchBasket(rows,itemCount,kmCost,options={}){
  valid.forEach(r=>evaluate([r]));
  // Prefer stores with more covered items, low aggregate prices and low travel.
  const score=r=>r.lines.reduce((s,l)=>s+(good(l.offer)?l.offer.cents:100000000),0)+r.distance*kmCost*200;
- const pool=valid.slice().sort((a,b)=>score(a)-score(b)).slice(0,15);
+ const ranked=valid.slice().sort((a,b)=>score(a)-score(b));
+ // Preserve sole suppliers and best per-item candidates before filling by overall score.
+ const suppliers=Array.from({length:itemCount},(_,i)=>ranked.filter(r=>good(r.lines[i].offer)).sort((a,b)=>a.lines[i].offer.cents-b.lines[i].offer.cents||a.distance-b.distance||String(a.branch.id).localeCompare(String(b.branch.id),'en')));
+ const pool=[],selected=new Set();
+ const add=r=>{if(r&&!selected.has(r.branch.id)&&pool.length<15){selected.add(r.branch.id);pool.push(r);}};
+ for(const list of suppliers)if(list.length===1)add(list[0]);
+ for(const list of suppliers.slice().sort((a,b)=>a.length-b.length))add(list[0]);
+ for(const r of ranked)add(r);
  function visit(start,chosen){if(chosen.length>=2)evaluate(chosen);if(chosen.length===maxStores)return;for(let i=start;i<pool.length;i++)visit(i+1,[...chosen,pool[i]]);}
  if(maxStores>1)visit(0,[]);
  const single=byCount[1],pair=byCount[2]||null;
