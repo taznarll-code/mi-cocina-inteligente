@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {optimizeBranchBasket as optimize} from './market-branch-optimizer.mjs';
+const row=(id,d,prices)=>({branch:{id},distance:d,lines:prices.map((p,i)=>({name:String(i),offer:p===null?null:{cents:p}}))});
+assert.equal(optimize([],2,.2).best,null);
+assert.equal(optimize([row('a',1,[100,null])],2,.2).best,null);
+let r=optimize([row('a',1,[100,500]),row('b',1,[500,100])],2,.2);
+assert.equal(r.best.total,280);assert.equal(r.savings,360);
+r=optimize([row('a',1,[100,200]),row('b',10,[200,100])],2,.2);
+assert.equal(r.best.stores.length,1);assert.equal(r.savings,0);
+r=optimize([row('a',1,[100,null]),row('b',1,[null,100])],2,.2);
+assert.equal(r.single,null);assert.equal(r.best.total,280);assert.equal(r.savings,null);
+assert.equal(optimize([],0,.2),null);
+console.log('branch optimizer tests passed');
