@@ -15,6 +15,7 @@ const targets=coverage.rows.map(r=>({ingredient:r.ingredient,basis:r.basis,recip
 const results=[],candidates=[];
 const blockedHosts=new Set(),queued=new Set(urls),discovered=new Set();
 const discoveryBudget=24;
+let ocrPagesRemaining=12;
 const hostOf=s=>{try{return new URL(s).hostname}catch{return ''}};
 urls.sort((a,b)=>Number(official.has(hostOf(b)))-Number(official.has(hostOf(a))));
 
@@ -25,7 +26,20 @@ async function readFlyer(response,source){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'market-flyer-'));try{
  const file=path.join(dir,'flyer.pdf');fs.writeFileSync(file,bytes);
  const text=execFileSync('pdftotext',['-f','1','-l','10','-layout',file,'-'],{encoding:'utf8',timeout:15000,maxBuffer:2_000_000});
- return extractFlyerCandidates(text,source,new Date().toISOString());
+ const observedAt=new Date().toISOString(), found=extractFlyerCandidates(text,source,observedAt);
+ // OCR only for pages without useful selectable text, never override text results.
+ const pages=text.split('\f');if(pages.at(-1)==='')pages.pop();
+ for(let i=0;i<Math.min(pages.length,10)&&ocrPagesRemaining>0;i++){
+  if(pages[i].replace(/\s/g,'').length>=60)continue;
+  ocrPagesRemaining--;
+  const prefix=path.join(dir,'ocr-'+(i+1));
+  try{
+   execFileSync('pdftoppm',['-f',String(i+1),'-l',String(i+1),'-scale-to','1800','-gray','-png','-singlefile',file,prefix],{timeout:15000,maxBuffer:1000000,stdio:'ignore'});
+   const recognized=execFileSync('tesseract',[prefix+'.png','stdout','-l','spa+eng','--psm','11'],{encoding:'utf8',timeout:20000,maxBuffer:1000000,env:{...process.env,OMP_THREAD_LIMIT:'1'}});
+   found.push(...extractFlyerCandidates(recognized,source,observedAt,'pdf_ocr').map(x=>({...x,page:i+1})));
+  }catch(e){console.warn('OCR page unavailable:',source,i+1,e.code||'processing_error')}
+ }
+ return found;
  }finally{fs.rmSync(dir,{recursive:true,force:true})}
 }
 for(const source of urls){
