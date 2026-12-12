@@ -85,3 +85,16 @@ const restricted=await collectOpenPrices({pause:async()=>{},fetcher:async()=>({o
 assert.equal(restricted.requests,1);assert.equal(restricted.status,'restricted');
 assert.equal(normalizeOpenPrice({...externalPrice,location:{...externalPrice.location,osm_brand:'Covirán'}},'2026-12-12').store,'Covirán');
 console.log('PASS: nationwide rotation, bounded requests, deduplication and rate limit stop');
+
+const {mergeMarketMemory}=await import('./market-memory.mjs');
+const historic=normalizeOpenPrice(externalPrice,'2026-12-12');
+const another={...historic,id:124,price:2.1};
+const base={schema:1,observations:[historic]};
+const merged=mergeMarketMemory(base,{observations:[historic,another]},'2026-12-12T00:00:00Z');
+assert.equal(merged.observations.length,2);
+assert.equal(mergeMarketMemory(merged,{observations:[]}).observations.length,2);
+assert.equal(mergeMarketMemory(merged,{observations:[another]}).observations.length,2);
+assert.throws(()=>mergeMarketMemory(base,{observations:[{...historic,territory:{...historic.territory,country:'PT'}}]}));
+assert.throws(()=>mergeMarketMemory(base,{observations:[{...historic,territory:{...historic.territory,currentPriceConfirmed:true}}]}));
+assert.throws(()=>mergeMarketMemory({schema:2,observations:[]},{observations:[]}));
+console.log('PASS: cumulative history, empty audit safety, duplicate and invalid observation rejection');
