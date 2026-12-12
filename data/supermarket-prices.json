@@ -3946,6 +3946,32 @@
       "snapshotAge": "aprox. 9 meses",
       "valid": null,
       "region": "No confirmada"
+    },
+    {
+      "name": "Salsa de soja",
+      "store": "Alcampo",
+      "description": "IPPON receta original",
+      "amount": 0.25,
+      "basis": "l",
+      "price": 1.15,
+      "source": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/tomate-frito-y-salsas/salsas-de-soja/OCsalsasoja",
+      "snapshotAge": "aprox. 4 meses",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Comino",
+      "store": "Eroski",
+      "description": "Ducros comino molido",
+      "amount": 0.028,
+      "basis": "kg",
+      "price": 2.35,
+      "source": "https://supermercado.eroski.es/es/productdetail/320184-comino-molido-para-sazonar-ducros-frasco-28-g/",
+      "snapshotAge": "aprox. 7 meses",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
     }
   ],
   "pendingVerification": {
