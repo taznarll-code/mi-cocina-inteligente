@@ -1792,6 +1792,138 @@
       "retrieved": "2026-12-12",
       "snapshotAge": "Indexado hace 2 semanas; vigencia sin confirmar",
       "region": "No confirmada"
+    },
+    {
+      "ingredient": "Cebolla",
+      "store": "Carrefour",
+      "name": "Cebolla Carrefour",
+      "price": 1.59,
+      "kg": 1,
+      "source": "https://www.carrefour.es/supermercado/frescos/verduras-y-hortalizas/patatas-cebollas-y-ajos/cat220017/c",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Patata",
+      "store": "Carrefour",
+      "name": "Patata lavada Carrefour",
+      "price": 1.85,
+      "kg": 1,
+      "source": "https://www.carrefour.es/supermercado/frescos/verduras-y-hortalizas/patatas-cebollas-y-ajos/cat220017/c",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Cebolla",
+      "store": "Carrefour",
+      "name": "Cebolla granel Carrefour",
+      "price": 2.59,
+      "kg": 1,
+      "source": "https://www.carrefour.es/supermercado/frescos/verduras-y-hortalizas/patatas-cebollas-y-ajos/cat220017/c",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Patata",
+      "store": "Carrefour",
+      "name": "Patata lavada El Mercado",
+      "price": 4.65,
+      "kg": 3,
+      "source": "https://www.carrefour.es/supermercado/frescos/verduras-y-hortalizas/patatas-cebollas-y-ajos/cat220017/c",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Cebolla roja",
+      "store": "Carrefour",
+      "name": "Cebolla roja Carrefour",
+      "price": 1.46,
+      "kg": 0.5,
+      "source": "https://www.carrefour.es/supermercado/frescos/verduras-y-hortalizas/patatas-cebollas-y-ajos/cat220017/c",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Ajo",
+      "store": "Carrefour",
+      "name": "Ajo Círculo de Calidad",
+      "price": 1.84,
+      "kg": 0.25,
+      "source": "https://www.carrefour.es/supermercado/frescos/verduras-y-hortalizas/patatas-cebollas-y-ajos/cat220017/c",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Patata",
+      "store": "Carrefour",
+      "name": "Patata lavada El Mercado",
+      "price": 4.95,
+      "kg": 5,
+      "source": "https://www.carrefour.es/supermercado/frescos/verduras-y-hortalizas/patatas-cebollas-y-ajos/cat220017/c",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Pepino",
+      "store": "Carrefour",
+      "name": "Pepino Carrefour granel",
+      "price": 1.45,
+      "kg": 1,
+      "source": "https://www.carrefour.es/supermercado/hortalizasguisos25/hortalizasguisos25/g",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Pimiento",
+      "store": "Carrefour",
+      "name": "Pimiento verde italiano",
+      "price": 1.99,
+      "kg": 1,
+      "source": "https://www.carrefour.es/supermercado/hortalizasguisos25/hortalizasguisos25/g",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Zanahoria",
+      "store": "Carrefour",
+      "name": "Zanahoria Círculo de Calidad",
+      "price": 1.19,
+      "kg": 1,
+      "source": "https://www.carrefour.es/supermercado/hortalizasguisos25/hortalizasguisos25/g",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Zanahoria",
+      "store": "Carrefour",
+      "name": "Zanahoria Círculo de Calidad",
+      "price": 0.79,
+      "kg": 0.5,
+      "source": "https://www.carrefour.es/supermercado/hortalizasguisos25/hortalizasguisos25/g",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
+    },
+    {
+      "ingredient": "Pimiento",
+      "store": "Carrefour",
+      "name": "Pimiento tricolor Carrefour",
+      "price": 2,
+      "kg": 0.6,
+      "source": "https://www.carrefour.es/supermercado/hortalizasguisos25/hortalizasguisos25/g",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada"
     }
   ],
   "productOffers": [
@@ -1909,6 +2041,45 @@
       "valid": null,
       "region": "No confirmada",
       "source": "https://www.carrefour.es/supermercado/la-despensa/aceites-y-vinagres-carrefour/F-1y9wiZ10si/c"
+    },
+    {
+      "name": "Huevo",
+      "store": "Carrefour",
+      "description": "Huevos frescos M El Mercado",
+      "price": 5.24,
+      "amount": 24,
+      "basis": "unidad",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "Indexado la última semana; vigencia sin confirmar",
+      "valid": null,
+      "region": "No confirmada",
+      "source": "https://www.carrefour.es/supermercado/la-despensa/huevos/huevos-frescos/cat20178/c"
+    },
+    {
+      "name": "Huevo",
+      "store": "Carrefour",
+      "description": "Huevos frescos L El Mercado",
+      "price": 3.04,
+      "amount": 12,
+      "basis": "unidad",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "Indexado la última semana; vigencia sin confirmar",
+      "valid": null,
+      "region": "No confirmada",
+      "source": "https://www.carrefour.es/supermercado/la-despensa/huevos/huevos-frescos/cat20178/c"
+    },
+    {
+      "name": "Huevo",
+      "store": "Carrefour",
+      "description": "Huevos de gallinas criadas en suelo El Mercado",
+      "price": 2.84,
+      "amount": 12,
+      "basis": "unidad",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "Indexado la última semana; vigencia sin confirmar",
+      "valid": null,
+      "region": "No confirmada",
+      "source": "https://www.carrefour.es/supermercado/la-despensa/huevos/huevos-frescos/cat20178/c"
     }
   ]
 }
