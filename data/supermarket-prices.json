@@ -2421,6 +2421,42 @@
       "checked": "2026-12-12",
       "valid": "2026-12-14",
       "source": "https://www.compraonline.alcampo.es/categories/frescos/verduras-y-hortalizas/patatas-boniatos-ajos-y-cebollas/OCPatataAjoCebolla"
+    },
+    {
+      "name": "Aceite de oliva suave",
+      "store": "Aldi",
+      "description": "Carbonell aceite de oliva suave",
+      "amount": 1,
+      "basis": "l",
+      "price": 3.99,
+      "checked": "2026-12-12",
+      "valid": "2026-12-13",
+      "source": "https://www.aldi.es/ofertas.html",
+      "region": "No confirmada"
+    },
+    {
+      "name": "Vino tinto",
+      "store": "Aldi",
+      "description": "Con un Par monastrell DOP Alicante 750 ml",
+      "amount": 0.75,
+      "basis": "l",
+      "price": 3.49,
+      "checked": "2026-12-12",
+      "valid": "2026-12-13",
+      "source": "https://www.aldi.es/ofertas.html",
+      "region": "No confirmada"
+    },
+    {
+      "name": "Pera",
+      "store": "Alcampo",
+      "description": "Peras conferencia bandeja 850 g",
+      "amount": 0.85,
+      "basis": "kg",
+      "price": 3.69,
+      "checked": "2026-12-12",
+      "valid": "2026-12-13",
+      "source": "https://www.compraonline.alcampo.es/offers/ofertones-del-fin-de-semana-10-12-2026-13-12-2026/promo-ui-339181d410cc4752847757c645cdb02d",
+      "region": "No confirmada"
     }
   ],
   "historicalProductOffers": [
@@ -6370,17 +6406,6 @@
       ]
     ],
     "productOffers": [
-      {
-        "name": "Aceite de oliva suave",
-        "store": "Aldi",
-        "description": "Carbonell aceite de oliva suave",
-        "amount": 1,
-        "basis": "l",
-        "price": 3.99,
-        "checked": "2026-12-12",
-        "valid": "2026-12-13",
-        "source": "https://www.aldi.es/ofertas.html"
-      },
       {
         "name": "Aceite de oliva virgen extra",
         "store": "Aldi",
