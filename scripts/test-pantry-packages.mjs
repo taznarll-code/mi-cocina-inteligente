@@ -19,3 +19,26 @@ assert.equal(ctx.pantryValidatedFields({...base,packCount:'6',packAmount:''}),nu
 const record={id:'a',...added};db.pantry.push(record);
 assert.equal(ctx.pantryEditRecord('a',{...base,qty:5.25}),true);assert.equal(record.qty,5.25);assert.equal(record.packageFormat.count,6);
 console.log('PASS: package totals, precision, bounds, legacy compatibility and original format preservation');
+
+const milk={id:'milk',name:'Leche',qty:6,unit:'l',packageFormat:{count:6,amount:1,unit:'l'},barcode:'123'};
+const other={...milk,id:'other'};
+db.pantry=[milk,other];
+assert.equal(ctx.pantryConsumeRecord('milk',750,'ml'),true);
+assert.equal(milk.qty,5.25);
+assert.equal(ctx.pantryPackageSummary(milk).percent,87.5);
+assert.equal(other.qty,6);
+assert.equal(milk.barcode,'123');
+for(const [q,u] of [[6,'l'],[0,'l'],[-1,'l'],[Infinity,'l'],[1,'kg'],[1,'bad'],[true,'l']]){
+ const before=JSON.stringify(db);assert.equal(ctx.pantryConsumeRecord('milk',q,u),false);assert.equal(JSON.stringify(db),before);
+}
+assert.equal(ctx.pantryEditRecord('milk',{...base,qty:5250,unit:'ml'}),true);
+assert.equal(ctx.pantryPackageSummary(milk).remaining,5.25);
+assert.equal(ctx.pantryEditRecord('milk',{...base,qty:5,unit:'kg'}),false);
+assert.equal(ctx.pantryConsumeRecord('milk',5.25,'l'),true);
+assert.equal(db.pantry.length,1);assert.equal(db.pantry[0].id,'other');
+db.pantry=[{id:'eggs',qty:12,unit:'ud'}];
+assert.equal(ctx.pantryConsumeRecord('eggs',.5,'ud'),false);
+assert.equal(ctx.pantryConsumeRecord('eggs',2,'ud'),true);
+assert.equal(db.pantry[0].qty,10);
+assert.equal(ctx.pantryPackageSummary(db.pantry[0]),null);
+console.log('PASS: partial consumption, compatible conversion, original package indicator and lot isolation');
