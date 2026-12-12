@@ -1,12 +1,12 @@
 {
   "date": "2026-12-12",
-  "scope": "Static inline ingredient arrays in index.html; excludes user imports; conservative equivalences; no local verification; includes typed historical observations; complete recipe count unchanged because no new current references",
+  "scope": "Static ingredient targets; conservative name and unit matching; no local verification; complete recipe count not recalculated",
   "counts": {
     "recipes": 286,
     "ingredients": 145,
-    "any": 31,
-    "current": 3,
-    "complete": 0
+    "any": 77,
+    "current": 4,
+    "complete": null
   },
   "rows": [
     {
@@ -15,9 +15,9 @@
       "recipes": 247,
       "key": "aceite de oliva|l",
       "stores": [
+        "Alcampo",
         "Carrefour",
-        "Eroski",
-        "Alcampo"
+        "Eroski"
       ],
       "currentStores": []
     },
@@ -27,13 +27,15 @@
       "recipes": 125,
       "key": "cebolla|kg",
       "stores": [
-        "Mercadona",
-        "Lidl",
+        "Alcampo",
         "Carrefour",
         "Eroski",
-        "Alcampo"
+        "Lidl",
+        "Mercadona"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Alcampo"
+      ]
     },
     {
       "ingredient": "Patata",
@@ -41,11 +43,11 @@
       "recipes": 112,
       "key": "patata|kg",
       "stores": [
-        "Mercadona",
-        "Lidl",
+        "Alcampo",
         "Carrefour",
         "Eroski",
-        "Alcampo"
+        "Lidl",
+        "Mercadona"
       ],
       "currentStores": []
     },
@@ -55,12 +57,12 @@
       "recipes": 71,
       "key": "tomate|kg",
       "stores": [
-        "Mercadona",
-        "Lidl",
+        "Alcampo",
         "Aldi",
         "Carrefour",
         "Eroski",
-        "Alcampo"
+        "Lidl",
+        "Mercadona"
       ],
       "currentStores": [
         "Aldi"
@@ -72,8 +74,8 @@
       "recipes": 43,
       "key": "ajo|kg",
       "stores": [
-        "Carrefour",
-        "Alcampo"
+        "Alcampo",
+        "Carrefour"
       ],
       "currentStores": []
     },
@@ -83,9 +85,9 @@
       "recipes": 40,
       "key": "zanahoria|kg",
       "stores": [
-        "Mercadona",
+        "Alcampo",
         "Carrefour",
-        "Alcampo"
+        "Mercadona"
       ],
       "currentStores": []
     },
@@ -105,10 +107,10 @@
       "recipes": 24,
       "key": "pimiento|kg",
       "stores": [
-        "Mercadona",
+        "Alcampo",
         "Carrefour",
         "Eroski",
-        "Alcampo"
+        "Mercadona"
       ],
       "currentStores": []
     },
@@ -118,9 +120,9 @@
       "recipes": 23,
       "key": "arroz|kg",
       "stores": [
+        "Alcampo",
         "Carrefour",
-        "Eroski",
-        "Alcampo"
+        "Eroski"
       ],
       "currentStores": []
     },
@@ -150,7 +152,10 @@
       "basis": "kg",
       "recipes": 18,
       "key": "espinaca|kg",
-      "stores": [],
+      "stores": [
+        "Alcampo",
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -179,6 +184,7 @@
       "recipes": 17,
       "key": "pasta seca|kg",
       "stores": [
+        "Alcampo",
         "Carrefour",
         "Eroski"
       ],
@@ -189,7 +195,10 @@
       "basis": "kg",
       "recipes": 17,
       "key": "champinon|kg",
-      "stores": [],
+      "stores": [
+        "Alcampo",
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -197,7 +206,9 @@
       "basis": "kg",
       "recipes": 16,
       "key": "judia verde|kg",
-      "stores": [],
+      "stores": [
+        "Alcampo"
+      ],
       "currentStores": []
     },
     {
@@ -215,7 +226,9 @@
       "basis": "kg",
       "recipes": 15,
       "key": "alcachofa|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -224,8 +237,8 @@
       "recipes": 15,
       "key": "coliflor|kg",
       "stores": [
-        "Mercadona",
-        "Aldi"
+        "Aldi",
+        "Mercadona"
       ],
       "currentStores": [
         "Aldi"
@@ -257,7 +270,9 @@
       "basis": "kg",
       "recipes": 13,
       "key": "tofu|kg",
-      "stores": [],
+      "stores": [
+        "Alcampo"
+      ],
       "currentStores": []
     },
     {
@@ -275,7 +290,9 @@
       "basis": "kg",
       "recipes": 12,
       "key": "lenteja cocida|kg",
-      "stores": [],
+      "stores": [
+        "Alcampo"
+      ],
       "currentStores": []
     },
     {
@@ -283,7 +300,9 @@
       "basis": "l",
       "recipes": 12,
       "key": "salsa de soja|l",
-      "stores": [],
+      "stores": [
+        "Alcampo"
+      ],
       "currentStores": []
     },
     {
@@ -291,7 +310,9 @@
       "basis": "kg",
       "recipes": 11,
       "key": "pollo|kg",
-      "stores": [],
+      "stores": [
+        "Alcampo"
+      ],
       "currentStores": []
     },
     {
@@ -299,7 +320,9 @@
       "basis": "kg",
       "recipes": 10,
       "key": "puerro|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -307,7 +330,9 @@
       "basis": "kg",
       "recipes": 10,
       "key": "calabaza|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -315,7 +340,9 @@
       "basis": "kg",
       "recipes": 10,
       "key": "pavo|kg",
-      "stores": [],
+      "stores": [
+        "Alcampo"
+      ],
       "currentStores": []
     },
     {
@@ -323,7 +350,9 @@
       "basis": "kg",
       "recipes": 10,
       "key": "salmon|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -331,7 +360,9 @@
       "basis": "kg",
       "recipes": 10,
       "key": "comino|kg",
-      "stores": [],
+      "stores": [
+        "Eroski"
+      ],
       "currentStores": []
     },
     {
@@ -339,7 +370,9 @@
       "basis": "kg",
       "recipes": 7,
       "key": "queso fresco|kg",
-      "stores": [],
+      "stores": [
+        "Eroski"
+      ],
       "currentStores": []
     },
     {
@@ -347,7 +380,11 @@
       "basis": "kg",
       "recipes": 6,
       "key": "yogur natural|kg",
-      "stores": [],
+      "stores": [
+        "Alcampo",
+        "Carrefour",
+        "Eroski"
+      ],
       "currentStores": []
     },
     {
@@ -355,7 +392,9 @@
       "basis": "kg",
       "recipes": 6,
       "key": "avena|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -363,7 +402,9 @@
       "basis": "kg",
       "recipes": 6,
       "key": "pan integral|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -371,7 +412,9 @@
       "basis": "kg",
       "recipes": 6,
       "key": "ternera|kg",
-      "stores": [],
+      "stores": [
+        "DIA"
+      ],
       "currentStores": []
     },
     {
@@ -389,7 +432,9 @@
       "basis": "l",
       "recipes": 5,
       "key": "leche|l",
-      "stores": [],
+      "stores": [
+        "Eroski"
+      ],
       "currentStores": []
     },
     {
@@ -397,7 +442,9 @@
       "basis": "kg",
       "recipes": 5,
       "key": "pimenton|kg",
-      "stores": [],
+      "stores": [
+        "Eroski"
+      ],
       "currentStores": []
     },
     {
@@ -405,7 +452,9 @@
       "basis": "kg",
       "recipes": 5,
       "key": "chorizo|kg",
-      "stores": [],
+      "stores": [
+        "Eroski"
+      ],
       "currentStores": []
     },
     {
@@ -413,7 +462,9 @@
       "basis": "kg",
       "recipes": 4,
       "key": "atun en conserva|kg",
-      "stores": [],
+      "stores": [
+        "DIA"
+      ],
       "currentStores": []
     },
     {
@@ -421,7 +472,9 @@
       "basis": "kg",
       "recipes": 4,
       "key": "curry en polvo|kg",
-      "stores": [],
+      "stores": [
+        "Eroski"
+      ],
       "currentStores": []
     },
     {
@@ -429,7 +482,9 @@
       "basis": "kg",
       "recipes": 4,
       "key": "pimiento rojo|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -437,7 +492,9 @@
       "basis": "l",
       "recipes": 4,
       "key": "vinagre|l",
-      "stores": [],
+      "stores": [
+        "Eroski"
+      ],
       "currentStores": []
     },
     {
@@ -445,7 +502,9 @@
       "basis": "kg",
       "recipes": 4,
       "key": "sal|kg",
-      "stores": [],
+      "stores": [
+        "Eroski"
+      ],
       "currentStores": []
     },
     {
@@ -453,7 +512,9 @@
       "basis": "kg",
       "recipes": 4,
       "key": "fideos de arroz|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -482,7 +543,9 @@
       "basis": "kg",
       "recipes": 3,
       "key": "pan|kg",
-      "stores": [],
+      "stores": [
+        "DIA"
+      ],
       "currentStores": []
     },
     {
@@ -490,7 +553,9 @@
       "basis": "kg",
       "recipes": 3,
       "key": "queso rallado|kg",
-      "stores": [],
+      "stores": [
+        "DIA"
+      ],
       "currentStores": []
     },
     {
@@ -499,10 +564,10 @@
       "recipes": 3,
       "key": "azucar|kg",
       "stores": [
-        "Mercadona",
-        "Lidl",
+        "Alcampo",
         "Carrefour",
-        "Alcampo"
+        "Lidl",
+        "Mercadona"
       ],
       "currentStores": []
     },
@@ -512,9 +577,9 @@
       "recipes": 3,
       "key": "pepino|kg",
       "stores": [
-        "Mercadona",
+        "Alcampo",
         "Carrefour",
-        "Alcampo"
+        "Mercadona"
       ],
       "currentStores": []
     },
@@ -523,7 +588,9 @@
       "basis": "l",
       "recipes": 3,
       "key": "agua|l",
-      "stores": [],
+      "stores": [
+        "Eroski"
+      ],
       "currentStores": []
     },
     {
@@ -539,7 +606,9 @@
       "basis": "l",
       "recipes": 3,
       "key": "caldo de pollo|l",
-      "stores": [],
+      "stores": [
+        "Eroski"
+      ],
       "currentStores": []
     },
     {
@@ -548,8 +617,8 @@
       "recipes": 2,
       "key": "manzana|kg",
       "stores": [
-        "Mercadona",
-        "Aldi"
+        "Aldi",
+        "Mercadona"
       ],
       "currentStores": [
         "Aldi"
@@ -568,7 +637,9 @@
       "basis": "kg",
       "recipes": 2,
       "key": "platano|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -576,7 +647,9 @@
       "basis": "kg",
       "recipes": 2,
       "key": "fresa|kg",
-      "stores": [],
+      "stores": [
+        "DIA"
+      ],
       "currentStores": []
     },
     {
@@ -602,7 +675,9 @@
       "basis": "kg",
       "recipes": 2,
       "key": "mantequilla|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -618,7 +693,9 @@
       "basis": "kg",
       "recipes": 2,
       "key": "jengibre|kg",
-      "stores": [],
+      "stores": [
+        "Alcampo"
+      ],
       "currentStores": []
     },
     {
@@ -626,7 +703,9 @@
       "basis": "l",
       "recipes": 2,
       "key": "leche de coco|l",
-      "stores": [],
+      "stores": [
+        "Alcampo"
+      ],
       "currentStores": []
     },
     {
@@ -644,7 +723,9 @@
       "basis": "kg",
       "recipes": 2,
       "key": "canela|kg",
-      "stores": [],
+      "stores": [
+        "Eroski"
+      ],
       "currentStores": []
     },
     {
@@ -652,7 +733,9 @@
       "basis": "l",
       "recipes": 2,
       "key": "aceite de sesamo|l",
-      "stores": [],
+      "stores": [
+        "Alcampo"
+      ],
       "currentStores": []
     },
     {
@@ -676,7 +759,9 @@
       "basis": "kg",
       "recipes": 2,
       "key": "cebolleta|kg",
-      "stores": [],
+      "stores": [
+        "Alcampo"
+      ],
       "currentStores": []
     },
     {
@@ -764,7 +849,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "harina|kg",
-      "stores": [],
+      "stores": [
+        "Eroski"
+      ],
       "currentStores": []
     },
     {
@@ -878,7 +965,11 @@
       "basis": "kg",
       "recipes": 1,
       "key": "carne picada de ternera|kg",
-      "stores": [],
+      "stores": [
+        "DIA",
+        "Eroski",
+        "Lidl"
+      ],
       "currentStores": []
     },
     {
@@ -894,7 +985,10 @@
       "basis": "kg",
       "recipes": 1,
       "key": "tahini|kg",
-      "stores": [],
+      "stores": [
+        "Alcampo",
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -912,7 +1006,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "albahaca|kg",
-      "stores": [],
+      "stores": [
+        "Alcampo"
+      ],
       "currentStores": []
     },
     {
@@ -1090,7 +1186,9 @@
       "basis": "l",
       "recipes": 1,
       "key": "nata|l",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -1226,7 +1324,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "pimenton dulce|kg",
-      "stores": [],
+      "stores": [
+        "Eroski"
+      ],
       "currentStores": []
     },
     {
@@ -1269,34 +1369,40 @@
       "basis": "kg",
       "recipes": 1,
       "key": "sal gruesa|kg",
-      "stores": [],
+      "stores": [
+        "Eroski"
+      ],
       "currentStores": []
     }
   ],
-  "marketRecords": 237,
+  "marketRecords": 388,
   "byStore": {
-    "Mercadona": {
-      "any": 14,
-      "current": 0
-    },
-    "Lidl": {
-      "any": 5,
-      "current": 0
+    "Alcampo": {
+      "any": 26,
+      "current": 1
     },
     "Aldi": {
       "any": 3,
       "current": 3
     },
     "Carrefour": {
-      "any": 17,
+      "any": 32,
+      "current": 0
+    },
+    "DIA": {
+      "any": 6,
       "current": 0
     },
     "Eroski": {
-      "any": 17,
+      "any": 33,
       "current": 0
     },
-    "Alcampo": {
-      "any": 10,
+    "Lidl": {
+      "any": 6,
+      "current": 0
+    },
+    "Mercadona": {
+      "any": 14,
       "current": 0
     }
   }
