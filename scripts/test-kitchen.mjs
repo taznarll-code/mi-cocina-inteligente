@@ -366,6 +366,6 @@ console.log('PASS: commercial food variants and package formats');
 
 assert.ok(main.includes('if(quickCommercialMarkup(form,out,input.value))return;'));
 assert.ok(main.includes('Math.min(shown+6,entries.length)'));
-assert.ok(main.includes('min-height:72px!important'));
+assert.ok(html.includes('min-height:72px!important'));
 assert.ok(main.includes("form.dataset.quickSelected=r.name"));
 console.log('PASS: autocomplete pagination, selection collapse and scoped layout guards');
