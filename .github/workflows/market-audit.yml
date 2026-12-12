@@ -72,7 +72,7 @@ jobs:
             test "$code" -eq 2
           fi
           gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?name=market-commercial-memory&per_page=100" --jq '.artifacts[] | select(.expired == false) | [.id,.created_at] | @tsv' > market-memory/artifacts.tsv
-          id=$(sort -k2,2r market-memory/artifacts.tsv | head -n 1 | cut -f1)
+          id=$(sort -k2,2r market-memory/artifacts.tsv | sed -n '1p' | cut -f1)
           if [ -n "$id" ]; then
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > market-memory/previous.zip
             unzip -p market-memory/previous.zip commercial-memory.json > market-memory/previous.json
@@ -116,3 +116,4 @@ jobs:
           commit=$(git commit-tree "$tree" "${parent[@]}" -m "Update public commercial observation archive")
           git push origin "$commit:refs/heads/market-history-data"
           test "$(git ls-remote --heads origin refs/heads/market-history-data | cut -f1)" = "$commit"
+
