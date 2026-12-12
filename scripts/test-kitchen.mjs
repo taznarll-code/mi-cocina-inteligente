@@ -363,3 +363,9 @@ assert.ok(potatoFormats.some(x=>x.name==='Patatas fritas congeladas'&&x.qty===1&
 assert.ok(potatoFormats.some(x=>x.name==='Patatas frescas en malla'&&x.qty===5&&x.unit==='kg'));
 assert.equal(commercialContext.quickCommercialFind('zzzz').length,0);
 console.log('PASS: commercial food variants and package formats');
+
+assert.ok(main.includes('if(quickCommercialMarkup(form,out,input.value))return;'));
+assert.ok(main.includes('Math.min(shown+6,entries.length)'));
+assert.ok(main.includes('min-height:72px!important'));
+assert.ok(main.includes("form.dataset.quickSelected=r.name"));
+console.log('PASS: autocomplete pagination, selection collapse and scoped layout guards');
