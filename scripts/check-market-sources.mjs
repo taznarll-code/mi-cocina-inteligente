@@ -46,7 +46,14 @@ const search=await searchMarketLinks(targets,{enabled:process.env.MARKET_SEARCH_
 for(const link of search.links)if(!urls.includes(link))urls.push(link);
 const results=[],candidates=[];
 const blockedHosts=new Set(),queued=new Set(urls),discovered=new Set();
-const discoveryBudget=36;
+const discoveryBudget=60;
+const perHostDiscovery=new Map();
+function commercialDiscoveryLink(link){
+ const u=new URL(link),p=decodeURIComponent(u.pathname).toLowerCase();
+ if(/(?:privacidad|sostenibilidad|derecho-de-acceso|pdflegal|cookies|aviso-legal|juguetes|limpieza-y-hogar|chocolates-y-golosinas|ico_ofertas|picto-|folletos_(?:blanco|gris))/.test(p))return false;
+ if(/\.(?:png|jpe?g|webp)$/i.test(p)&&/(?:banner|cabecera|logo|icono)/.test(p)&&!/page-\d+/.test(p))return false;
+ return true;
+}
 const relevantRadarLink=link=>{
  const u=new URL(link);
  if(u.hostname!=='radarsuper.com')return true;
@@ -102,7 +109,7 @@ for(const source of urls){
  const response=await fetch(u,{redirect:'manual',signal:AbortSignal.timeout(12000),headers:{'User-Agent':'MiCocinaInteligente-CatalogAudit/1.0','Accept':'text/html,application/json,application/pdf,image/png,image/jpeg,image/webp'}});
  if(response.status===429||response.status===403)blockedHosts.add(u.hostname);
  let extracted=0;
- if(response.ok&&/text\/html|application\/xhtml\+xml/i.test(response.headers.get('content-type')||'')){const html=await boundedText(response);if(html!==null){const found=extractMarketCandidates(html,source,new Date().toISOString());candidates.push(...found.map(x=>({...x,sourceType:official.has(u.hostname)?'official':'third_party',store:referenceStore(u)})));extracted=found.length;if(!discovered.has(source)&&(official.has(u.hostname)||u.hostname==='radarsuper.com')){for(const link of [...discoverMarketLinks(html,source),...discoverPromoImages(html,source)]){if(discovered.size>=discoveryBudget)break;if(!relevantRadarLink(link))continue;if(!queued.has(link)){queued.add(link);discovered.add(link);urls.push(link)}}}}}
+ if(response.ok&&/text\/html|application\/xhtml\+xml/i.test(response.headers.get('content-type')||'')){const html=await boundedText(response);if(html!==null){const found=extractMarketCandidates(html,source,new Date().toISOString());candidates.push(...found.map(x=>({...x,sourceType:official.has(u.hostname)?'official':'third_party',store:referenceStore(u)})));extracted=found.length;if(!discovered.has(source)&&(official.has(u.hostname)||u.hostname==='radarsuper.com')){for(const link of [...discoverMarketLinks(html,source),...discoverPromoImages(html,source)]){if(discovered.size>=discoveryBudget)break;if(!relevantRadarLink(link)||!commercialDiscoveryLink(link))continue;const host=new URL(link).hostname;if((perHostDiscovery.get(host)||0)>=10)continue;if(!queued.has(link)){perHostDiscovery.set(host,(perHostDiscovery.get(host)||0)+1);queued.add(link);discovered.add(link);urls.push(link)}}}}}
  else if(response.ok&&official.has(u.hostname)&&/application\/pdf/i.test(response.headers.get('content-type')||'')){const found=await readFlyer(response,source);candidates.push(...found.map(x=>({...x,sourceType:'official_flyer',store:chainByHost[u.hostname]||null})));extracted=found.length}
  else if(response.ok&&official.has(u.hostname)&&/^image\/(?:png|jpeg|webp)(?:;|$)/i.test(response.headers.get('content-type')||'')){const found=await readPromoImage(response,source);candidates.push(...found.map(x=>({...x,sourceType:'official_promo_image',store:chainByHost[u.hostname]||null})));extracted=found.length}
  else await response.body?.cancel();
