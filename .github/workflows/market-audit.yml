@@ -15,10 +15,15 @@ on:
       - 'scripts/market-flyer.mjs'
       - 'scripts/market-search.mjs'
       - 'scripts/market-open-prices.mjs'
+      - 'scripts/market-memory.mjs'
       - 'scripts/test-market-extract.mjs'
       - '.github/workflows/market-audit.yml'
 permissions:
   contents: read
+  actions: read
+concurrency:
+  group: market-audit-${{ github.repository }}
+  cancel-in-progress: false
 jobs:
   audit:
     runs-on: ubuntu-latest
@@ -48,3 +53,28 @@ jobs:
           path: market-audit-output/*.json
           if-no-files-found: warn
           retention-days: 14
+      - name: Restore previous commercial memory
+        if: success() && (github.event_name != 'push' || contains(github.event.head_commit.message, '[market-live]'))
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p market-memory
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?name=market-commercial-memory&per_page=100" --jq '.artifacts[] | select(.expired == false) | [.id,.created_at] | @tsv' > market-memory/artifacts.tsv
+          id=$(sort -k2,2r market-memory/artifacts.tsv | head -n 1 | cut -f1)
+          if [ -n "$id" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > market-memory/previous.zip
+            unzip -p market-memory/previous.zip commercial-memory.json > market-memory/previous.json
+            test -s market-memory/previous.json
+          fi
+      - name: Merge historical observations
+        if: success() && (github.event_name != 'push' || contains(github.event.head_commit.message, '[market-live]'))
+        run: node scripts/market-memory.mjs market-memory/previous.json market-audit-output/open-prices-observations.json market-memory/commercial-memory.json
+      - name: Preserve cumulative commercial memory
+        if: success() && (github.event_name != 'push' || contains(github.event.head_commit.message, '[market-live]'))
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-commercial-memory
+          path: market-memory/commercial-memory.json
+          if-no-files-found: error
+          retention-days: 90
