@@ -4232,6 +4232,19 @@
       "retrieved": "2026-12-12",
       "valid": null,
       "region": "No confirmada"
+    },
+    {
+      "name": "Chorizo",
+      "store": "Eroski",
+      "description": "Chorizo extra dulce EROSKI, sarta 250 g",
+      "amount": 0.25,
+      "basis": "kg",
+      "price": 2.65,
+      "source": "https://supermercado.eroski.es/es/productdetail/4093837-chorizo-extra-dulce-eroski-sarta-250-g/",
+      "snapshotAge": "aprox. 7 meses",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
     }
   ],
   "pendingVerification": {
