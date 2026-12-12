@@ -443,7 +443,7 @@ assert.ok(main.includes('[...marketProductOffers,...marketRegionalProductOffers]
 console.log('PASS: regional price isolation from general shopping pool');
 
 const regionalEvidenceContext=vm.createContext({marketValidDate:x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x),marketGeoChain:(n,b)=>b||n,marketGeoDistance:(a,b,c,d)=>Math.abs(a-c)+Math.abs(b-d)});
-vm.runInContext(main.slice(main.indexOf('function marketRegionalReferences('),main.indexOf('function marketScopeLabel(')),regionalEvidenceContext);
+vm.runInContext(main.slice(main.indexOf('function marketIslandName('),main.indexOf('function marketScopeLabel(')),regionalEvidenceContext);
 const regionalOffer={store:'Eroski',region:'Mallorca',checked:'2026-12-12',valid:'2026-12-15'};
 const balearicOffer={...regionalOffer,region:'Illes Balears'};
 const galicianOffer={...regionalOffer,region:'Galicia'};
@@ -472,3 +472,19 @@ assert.equal(regionalCheck([balearicOffer],[nearBranch],true,{...nearPosition,ac
 assert.equal(regionalCheck([balearicOffer],[{...nearBranch,lat:NaN}]).length,0);
 assert.equal(regionalCheck([balearicOffer],[nearBranch],true,{...nearPosition,lat:NaN}).length,0);
 console.log('PASS: 19 Spanish territories, unsupported scopes and invalid coordinates');
+
+// Island and individual branch matching: never infer island from province alone.
+for(const island of ['Mallorca','Menorca','Ibiza','Formentera']){
+ const o={...regionalOffer,region:island};
+ assert.equal(regionalCheck([o],[{...nearBranch,island}]).length,1,island);
+ assert.equal(regionalCheck([o],[{...nearBranch,island:''}]).length,0,island);
+ assert.equal(regionalCheck([o],[{...nearBranch,island:island==='Mallorca'?'Menorca':'Mallorca'}]).length,0,island);
+}
+assert.equal(regionalCheck([{...regionalOffer,region:'Ibiza'}],[{...nearBranch,island:'Eivissa'}]).length,1);
+assert.equal(regionalCheck([{...balearicOffer,branchId:'osm:node:123'}],[{...nearBranch,branchId:'osm:node:123'}]).length,1);
+assert.equal(regionalCheck([{...balearicOffer,branchId:'osm:node:123'}],[{...nearBranch,branchId:'osm:way:123'}]).length,0);
+assert.equal(regionalEvidenceContext.marketBranchId('node',123),'osm:node:123');
+assert.equal(regionalEvidenceContext.marketBranchId('way',123),'osm:way:123');
+assert.equal(regionalEvidenceContext.marketBranchId('node',-1),'');
+assert.equal(regionalEvidenceContext.marketBranchId('bad',123),'');
+console.log('PASS: island evidence and exact OSM branch identity');
