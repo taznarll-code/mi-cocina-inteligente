@@ -4349,6 +4349,45 @@
       "snapshotAge": "aprox. 4 meses",
       "valid": null,
       "region": "No confirmada"
+    },
+    {
+      "name": "Queso rallado",
+      "description": "Queso rallado para gratinar Dia Láctea",
+      "amount": 0.2,
+      "price": 1.45,
+      "source": "https://www.dia.es/quesos/rallado/c/L2347",
+      "snapshotAge": "1 día",
+      "basis": "kg",
+      "store": "DIA",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Atún en conserva",
+      "description": "Atún al natural Dia Mari Marinera 3 x 56 g",
+      "amount": 0.168,
+      "price": 1.96,
+      "source": "https://www.dia.es/canned-food-broths-and-creams/tuna-and-bonito/al-natural/c/15b2F1yp9",
+      "snapshotAge": "2 días",
+      "basis": "kg",
+      "store": "DIA",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Pan",
+      "description": "Hogaza El Molino de Dia",
+      "amount": 0.35,
+      "price": 0.99,
+      "source": "https://www.dia.es/l/pan-natural",
+      "snapshotAge": "consultado hoy",
+      "basis": "kg",
+      "store": "DIA",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
     }
   ],
   "pendingVerification": {
