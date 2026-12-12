@@ -97,3 +97,15 @@ assert.equal(track(tracked,'waste-1','waste','invalid',100),null);
 assert.equal(track(tracked,'waste-1','waste','Sobras',-1),null);
 assert.equal(track(tracked,'waste-1','waste','Sobras',100).food_usage[1].cost_cents,100);
 console.log('PASS: shared consumption and usage history atomic payload, no duplicate event, permissions and waste validation');
+
+const splitRaw={...valid,packCount:'6',packAmount:'1',expiry:'2026-12-18',secondCount:'2',secondExpiry:'2026-12-24'};
+for(const validator of [ctx.pantryValidatedFields,ctx.familyPantryFields]){
+ const lots=ctx.pantryEntryLots(splitRaw,validator);
+ assert.equal(lots.length,2);
+ assert.equal(lots[0].qty,4);assert.equal(lots[1].qty,2);
+ assert.equal(lots[0].expiry,'2026-12-18');assert.equal(lots[1].expiry,'2026-12-24');
+ assert.equal(lots[0].packageFormat.count,4);
+ for(const patch of [{secondCount:'6'},{secondCount:'0'},{secondCount:'1.5'},{secondExpiry:'2026-02-30'},{secondExpiry:'2026-12-18'},{secondExpiry:''},{expiry:''},{packCount:'',packAmount:''}])assert.equal(ctx.pantryEntryLots({...splitRaw,...patch},validator),null);
+ assert.equal(ctx.pantryEntryLots({...splitRaw,secondCount:'',secondExpiry:''},validator).length,1);
+}
+console.log('PASS: two dated package lots, total conservation and invalid split rejection');
