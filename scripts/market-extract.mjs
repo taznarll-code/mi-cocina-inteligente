@@ -14,6 +14,18 @@ export function inferMarketFormat(name){
  if(/\b\d+\s*[x×]/.test(s)||/\b(?:pack|lote)\s+de\s+\d+\b/.test(s)||/\d\s*[-–/]\s*\d/.test(s))return unknown;
  return convert(hits[0][1],hits[0][2],1);
 }
+// Explicit Schema.org size can establish a package format, but must never override a conflicting name.
+export function resolveMarketFormat(name,size){
+ const named=inferMarketFormat(name);
+ if(typeof size!=='string'||!size.trim())return named;
+ const label=size.trim();
+ if(!/^(?:\d+\s*[x×]\s*)?\d+(?:[.,]\d+)?\s*(?:kg|g|ml|cl|l|litros?|unidad(?:es)?|uds?\.?)$/i.test(label))return named;
+ const sized=inferMarketFormat(label);
+ if(!sized.amount)return named;
+ if(named.amount!==null)return named.amount===sized.amount&&named.basis===sized.basis?named:{amount:null,basis:null,formatStatus:'conflicting_size'};
+ if(/\d|(?:aprox|variable|granel|escurrido|desde|pack|lote|por\s+(?:kg|kilo|litro))/i.test(name))return named;
+ return {...sized,formatStatus:'explicit_schema_size'};
+}
 export function normalizeCandidatePrice(price,format){
  if(!Number.isFinite(price)||price<=0||!format||!['kg','l','unidad'].includes(format.basis)||!Number.isFinite(format.amount)||format.amount<=0||(format.basis==='unidad'&&!Number.isInteger(format.amount)))return null;
  const value=price/format.amount;
@@ -32,8 +44,8 @@ export function extractMarketCandidates(html,source,observedAt){
     const name=x.name.trim().slice(0,200);if(!name)continue;
     const raw=String(o.priceValidUntil||'');
     const valid=/^\d{4}-\d{2}-\d{2}$/.test(raw)&&!Number.isNaN(Date.parse(raw))&&new Date(raw).toISOString().slice(0,10)===raw?raw:null;
-    const format=inferMarketFormat(name);
-    const k=JSON.stringify([name,price,valid]);if(seen.has(k))continue;seen.add(k);
+    const format=resolveMarketFormat(name,x.size);
+    const k=JSON.stringify([name,price,valid,format.amount,format.basis]);if(seen.has(k))continue;seen.add(k);
     results.push({name,price,currency:'EUR',source,observedAt,declaredValidUntil:valid,region:null,...format,unitPrice:normalizeCandidatePrice(price,format),...matchMarketIngredient(name,format.basis),status:'review_required'});
    }
   }
