@@ -109,3 +109,15 @@ for(const validator of [ctx.pantryValidatedFields,ctx.familyPantryFields]){
  assert.equal(ctx.pantryEntryLots({...splitRaw,secondCount:'',secondExpiry:''},validator).length,1);
 }
 console.log('PASS: two dated package lots, total conservation and invalid split rejection');
+
+const ra=html.indexOf('function receiptPrepareRows('),rb=html.indexOf('async function receiptCommit(',ra);
+assert.ok(ra>=0&&rb>ra);
+vm.runInContext(html.slice(ra,rb),ctx);
+const ticket=ctx.receiptPrepareRows([{...splitRaw,price:'6,90',include:true},{...valid,name:'Arroz',qty:2,unit:'kg',price:'3,20'}]);
+assert.equal(ticket.inventory.length,3);assert.equal(ticket.commercial.length,2);
+assert.equal(ticket.commercial[0].qty,6);assert.equal(ticket.commercial[0].price,'6,90');
+assert.equal(ticket.inventory[0].qty+ticket.inventory[1].qty,6);
+assert.equal(ticket.inventory[2].name,'Arroz');
+assert.equal(ctx.receiptPrepareRows([{...splitRaw,secondCount:6}]),null);
+assert.equal(ctx.receiptPrepareRows([]),null);
+console.log('PASS: receipt split lots preserve one commercial price per original line');
