@@ -2457,6 +2457,102 @@
       "valid": "2026-12-13",
       "source": "https://www.compraonline.alcampo.es/offers/ofertones-del-fin-de-semana-10-12-2026-13-12-2026/promo-ui-339181d410cc4752847757c645cdb02d",
       "region": "No confirmada"
+    },
+    {
+      "name": "Huevo",
+      "store": "Alcampo",
+      "description": "Auchan huevos L 12 unidades",
+      "amount": 12,
+      "price": 3.05,
+      "basis": "unidad",
+      "valid": "2026-12-14",
+      "source": "https://www.compraonline.alcampo.es/promotions/folletos-y-promociones/OCFYP",
+      "checked": "2026-12-12",
+      "region": "No confirmada"
+    },
+    {
+      "name": "Cordero",
+      "store": "Aldi",
+      "description": "Pierna de cordero lechal peso aproximado",
+      "amount": 0.85,
+      "price": 13.93,
+      "basis": "kg",
+      "valid": "2026-12-13",
+      "source": "https://www.aldi.es/ofertas.html",
+      "checked": "2026-12-12",
+      "region": "No confirmada"
+    },
+    {
+      "name": "Cerdo",
+      "store": "Aldi",
+      "description": "Secreto de cerdo blanco peso aproximado",
+      "amount": 0.7,
+      "price": 4.19,
+      "basis": "kg",
+      "valid": "2026-12-13",
+      "source": "https://www.aldi.es/ofertas.html",
+      "checked": "2026-12-12",
+      "region": "No confirmada"
+    },
+    {
+      "name": "Cerdo",
+      "store": "Aldi",
+      "description": "Cinta de lomo peso aproximado",
+      "amount": 1.1,
+      "price": 4.72,
+      "basis": "kg",
+      "valid": "2026-12-13",
+      "source": "https://www.aldi.es/ofertas.html",
+      "checked": "2026-12-12",
+      "region": "No confirmada"
+    },
+    {
+      "name": "Conejo",
+      "store": "Aldi",
+      "description": "Conejo troceado peso aproximado",
+      "amount": 0.6,
+      "price": 5.67,
+      "basis": "kg",
+      "valid": "2026-12-13",
+      "source": "https://www.aldi.es/ofertas.html",
+      "checked": "2026-12-12",
+      "region": "No confirmada"
+    },
+    {
+      "name": "Lechuga",
+      "store": "Aldi",
+      "description": "Lechuga romana 550 g",
+      "amount": 0.55,
+      "price": 1.25,
+      "basis": "kg",
+      "valid": "2026-12-13",
+      "source": "https://www.aldi.es/ofertas.html?ftl-pto=Flores+y+plantas",
+      "checked": "2026-12-12",
+      "region": "No confirmada"
+    },
+    {
+      "name": "Atún en conserva",
+      "store": "Aldi",
+      "description": "Calvo atún claro en aceite de oliva 4 x 52 g escurridos",
+      "amount": 0.208,
+      "price": 3.79,
+      "basis": "kg",
+      "valid": "2026-12-13",
+      "source": "https://www.aldi.es/ofertas.html",
+      "checked": "2026-12-12",
+      "region": "No confirmada"
+    },
+    {
+      "name": "Berenjena",
+      "store": "Alcampo",
+      "description": "Berenjenas al peso, referencia por kg",
+      "amount": 1,
+      "price": 1.99,
+      "basis": "kg",
+      "valid": "2026-12-14",
+      "source": "https://www.compraonline.alcampo.es/categories/Folletos-y-Promociones/OCFYP",
+      "checked": "2026-12-12",
+      "region": "No confirmada"
     }
   ],
   "historicalProductOffers": [
