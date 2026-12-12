@@ -1,0 +1,1234 @@
+{
+  "date": "2026-12-12",
+  "scope": "Static inline ingredient arrays in index.html; excludes user imports; conservative equivalences; no local verification",
+  "counts": {
+    "recipes": 286,
+    "ingredients": 145,
+    "any": 19,
+    "current": 3,
+    "complete": 0
+  },
+  "rows": [
+    {
+      "ingredient": "Aceite de oliva",
+      "basis": "l",
+      "recipes": 247,
+      "key": "aceite de oliva|l",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Cebolla",
+      "basis": "kg",
+      "recipes": 125,
+      "key": "cebolla|kg",
+      "stores": [
+        "Lidl",
+        "Eroski"
+      ],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Patata",
+      "basis": "kg",
+      "recipes": 112,
+      "key": "patata|kg",
+      "stores": [
+        "Lidl",
+        "Eroski"
+      ],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Tomate",
+      "basis": "kg",
+      "recipes": 71,
+      "key": "tomate|kg",
+      "stores": [
+        "Mercadona",
+        "Lidl",
+        "Aldi",
+        "Carrefour",
+        "Eroski",
+        "Alcampo"
+      ],
+      "currentStores": [
+        "Aldi"
+      ]
+    },
+    {
+      "ingredient": "Ajo",
+      "basis": "kg",
+      "recipes": 43,
+      "key": "ajo|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Zanahoria",
+      "basis": "kg",
+      "recipes": 40,
+      "key": "zanahoria|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Huevo",
+      "basis": "unidad",
+      "recipes": 38,
+      "key": "huevo|unidad",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pimiento",
+      "basis": "kg",
+      "recipes": 24,
+      "key": "pimiento|kg",
+      "stores": [
+        "Eroski",
+        "Alcampo"
+      ],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Arroz",
+      "basis": "kg",
+      "recipes": 23,
+      "key": "arroz|kg",
+      "stores": [
+        "Carrefour",
+        "Eroski",
+        "Alcampo"
+      ],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Garbanzo cocido",
+      "basis": "kg",
+      "recipes": 22,
+      "key": "garbanzo cocido|kg",
+      "stores": [
+        "Carrefour",
+        "Eroski"
+      ],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Tomate triturado",
+      "basis": "kg",
+      "recipes": 22,
+      "key": "tomate triturado|kg",
+      "stores": [
+        "Eroski"
+      ],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Espinaca",
+      "basis": "kg",
+      "recipes": 18,
+      "key": "espinaca|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Calabacín",
+      "basis": "kg",
+      "recipes": 18,
+      "key": "calabacin|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Berenjena",
+      "basis": "kg",
+      "recipes": 18,
+      "key": "berenjena|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pasta seca",
+      "basis": "kg",
+      "recipes": 17,
+      "key": "pasta seca|kg",
+      "stores": [
+        "Carrefour",
+        "Eroski"
+      ],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Champiñón",
+      "basis": "kg",
+      "recipes": 17,
+      "key": "champinon|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Judía verde",
+      "basis": "kg",
+      "recipes": 16,
+      "key": "judia verde|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Brócoli",
+      "basis": "kg",
+      "recipes": 15,
+      "key": "brocoli|kg",
+      "stores": [
+        "Lidl"
+      ],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Alcachofa",
+      "basis": "kg",
+      "recipes": 15,
+      "key": "alcachofa|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Coliflor",
+      "basis": "kg",
+      "recipes": 15,
+      "key": "coliflor|kg",
+      "stores": [
+        "Aldi"
+      ],
+      "currentStores": [
+        "Aldi"
+      ]
+    },
+    {
+      "ingredient": "Alubia cocida",
+      "basis": "kg",
+      "recipes": 15,
+      "key": "alubia cocida|kg",
+      "stores": [
+        "Eroski"
+      ],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pechuga de pollo",
+      "basis": "kg",
+      "recipes": 15,
+      "key": "pechuga de pollo|kg",
+      "stores": [
+        "Eroski"
+      ],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Tofu",
+      "basis": "kg",
+      "recipes": 13,
+      "key": "tofu|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Merluza",
+      "basis": "kg",
+      "recipes": 12,
+      "key": "merluza|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Lenteja cocida",
+      "basis": "kg",
+      "recipes": 12,
+      "key": "lenteja cocida|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Salsa de soja",
+      "basis": "l",
+      "recipes": 12,
+      "key": "salsa de soja|l",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pollo",
+      "basis": "kg",
+      "recipes": 11,
+      "key": "pollo|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Puerro",
+      "basis": "kg",
+      "recipes": 10,
+      "key": "puerro|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Calabaza",
+      "basis": "kg",
+      "recipes": 10,
+      "key": "calabaza|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pavo",
+      "basis": "kg",
+      "recipes": 10,
+      "key": "pavo|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Salmón",
+      "basis": "kg",
+      "recipes": 10,
+      "key": "salmon|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Comino",
+      "basis": "kg",
+      "recipes": 10,
+      "key": "comino|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Queso fresco",
+      "basis": "kg",
+      "recipes": 7,
+      "key": "queso fresco|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Yogur natural",
+      "basis": "kg",
+      "recipes": 6,
+      "key": "yogur natural|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Avena",
+      "basis": "kg",
+      "recipes": 6,
+      "key": "avena|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pan integral",
+      "basis": "kg",
+      "recipes": 6,
+      "key": "pan integral|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Ternera",
+      "basis": "kg",
+      "recipes": 6,
+      "key": "ternera|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Aceite de girasol",
+      "basis": "l",
+      "recipes": 6,
+      "key": "aceite de girasol|l",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Leche",
+      "basis": "l",
+      "recipes": 5,
+      "key": "leche|l",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pimentón",
+      "basis": "kg",
+      "recipes": 5,
+      "key": "pimenton|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Chorizo",
+      "basis": "kg",
+      "recipes": 5,
+      "key": "chorizo|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Atún en conserva",
+      "basis": "kg",
+      "recipes": 4,
+      "key": "atun en conserva|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Curry en polvo",
+      "basis": "kg",
+      "recipes": 4,
+      "key": "curry en polvo|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pimiento rojo",
+      "basis": "kg",
+      "recipes": 4,
+      "key": "pimiento rojo|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Vinagre",
+      "basis": "l",
+      "recipes": 4,
+      "key": "vinagre|l",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Sal",
+      "basis": "kg",
+      "recipes": 4,
+      "key": "sal|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Fideos de arroz",
+      "basis": "kg",
+      "recipes": 4,
+      "key": "fideos de arroz|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Lenteja seca",
+      "basis": "kg",
+      "recipes": 3,
+      "key": "lenteja seca|kg",
+      "stores": [
+        "Carrefour",
+        "Eroski"
+      ],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Arroz cocido",
+      "basis": "kg",
+      "recipes": 3,
+      "key": "arroz cocido|kg",
+      "stores": [
+        "Eroski"
+      ],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pan",
+      "basis": "kg",
+      "recipes": 3,
+      "key": "pan|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Queso rallado",
+      "basis": "kg",
+      "recipes": 3,
+      "key": "queso rallado|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Azúcar",
+      "basis": "kg",
+      "recipes": 3,
+      "key": "azucar|kg",
+      "stores": [
+        "Mercadona",
+        "Lidl",
+        "Carrefour",
+        "Alcampo"
+      ],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pepino",
+      "basis": "kg",
+      "recipes": 3,
+      "key": "pepino|kg",
+      "stores": [
+        "Alcampo"
+      ],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Agua",
+      "basis": "l",
+      "recipes": 3,
+      "key": "agua|l",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Salsa de pescado",
+      "basis": "l",
+      "recipes": 3,
+      "key": "salsa de pescado|l",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Caldo de pollo",
+      "basis": "l",
+      "recipes": 3,
+      "key": "caldo de pollo|l",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Manzana",
+      "basis": "kg",
+      "recipes": 2,
+      "key": "manzana|kg",
+      "stores": [
+        "Aldi"
+      ],
+      "currentStores": [
+        "Aldi"
+      ]
+    },
+    {
+      "ingredient": "Pera",
+      "basis": "kg",
+      "recipes": 2,
+      "key": "pera|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Plátano",
+      "basis": "kg",
+      "recipes": 2,
+      "key": "platano|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Fresa",
+      "basis": "kg",
+      "recipes": 2,
+      "key": "fresa|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Naranja",
+      "basis": "kg",
+      "recipes": 2,
+      "key": "naranja|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Melocotón",
+      "basis": "kg",
+      "recipes": 2,
+      "key": "melocoton|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Mantequilla",
+      "basis": "kg",
+      "recipes": 2,
+      "key": "mantequilla|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Perejil",
+      "basis": "kg",
+      "recipes": 2,
+      "key": "perejil|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Jengibre",
+      "basis": "kg",
+      "recipes": 2,
+      "key": "jengibre|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Leche de coco",
+      "basis": "l",
+      "recipes": 2,
+      "key": "leche de coco|l",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Garbanzo seco",
+      "basis": "kg",
+      "recipes": 2,
+      "key": "garbanzo seco|kg",
+      "stores": [
+        "Eroski"
+      ],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Canela",
+      "basis": "kg",
+      "recipes": 2,
+      "key": "canela|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Aceite de sésamo",
+      "basis": "l",
+      "recipes": 2,
+      "key": "aceite de sesamo|l",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Lima",
+      "basis": "unidad",
+      "recipes": 2,
+      "key": "lima|unidad",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Col",
+      "basis": "kg",
+      "recipes": 2,
+      "key": "col|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Cebolleta",
+      "basis": "kg",
+      "recipes": 2,
+      "key": "cebolleta|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Sobrasada",
+      "basis": "kg",
+      "recipes": 2,
+      "key": "sobrasada|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pan moreno",
+      "basis": "kg",
+      "recipes": 2,
+      "key": "pan moreno|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pimiento verde",
+      "basis": "kg",
+      "recipes": 2,
+      "key": "pimiento verde|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Garam masala",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "garam masala|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Tortilla de maíz",
+      "basis": "unidad",
+      "recipes": 1,
+      "key": "tortilla de maiz|unidad",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Orégano",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "oregano|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Lenteja",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "lenteja|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Harina de garbanzo",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "harina de garbanzo|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Tortilla de trigo",
+      "basis": "unidad",
+      "recipes": 1,
+      "key": "tortilla de trigo|unidad",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Lenteja roja",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "lenteja roja|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Harina",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "harina|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Vino tinto",
+      "basis": "l",
+      "recipes": 1,
+      "key": "vino tinto|l",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Cordero",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "cordero|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Panceta de cerdo",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "panceta de cerdo|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Alubia negra cocida",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "alubia negra cocida|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Cerdo",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "cerdo|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Atún fresco",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "atun fresco|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Apio",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "apio|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Alubia blanca seca",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "alubia blanca seca|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Morcilla",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "morcilla|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Panceta",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "panceta|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Morcillo de ternera",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "morcillo de ternera|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Repollo",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "repollo|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Fideo",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "fideo|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Carne picada de ternera",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "carne picada de ternera|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pan rallado",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "pan rallado|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Tahini",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "tahini|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Limón",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "limon|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Albahaca",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "albahaca|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Piñones",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "pinones|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Queso parmesano",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "queso parmesano|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Gochujang",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "gochujang|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Fideos de boniato",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "fideos de boniato|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Brotes de soja",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "brotes de soja|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pasta de tamarindo",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "pasta de tamarindo|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Cacahuete",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "cacahuete|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pasta de curry rojo",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "pasta de curry rojo|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Papel de arroz",
+      "basis": "unidad",
+      "recipes": 1,
+      "key": "papel de arroz|unidad",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Gamba",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "gamba|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Lechuga",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "lechuga|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Menta",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "menta|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Anís estrellado",
+      "basis": "unidad",
+      "recipes": 1,
+      "key": "anis estrellado|unidad",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Cilantro",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "cilantro|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Cebolla roja",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "cebolla roja|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pasta de ají amarillo",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "pasta de aji amarillo|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Leche evaporada",
+      "basis": "l",
+      "recipes": 1,
+      "key": "leche evaporada|l",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Nuez",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "nuez|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Harina de maíz precocida",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "harina de maiz precocida|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Maíz en mazorca",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "maiz en mazorca|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Guascas",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "guascas|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Nata",
+      "basis": "l",
+      "recipes": 1,
+      "key": "nata|l",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Alcaparra",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "alcaparra|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Kecap manis",
+      "basis": "l",
+      "recipes": 1,
+      "key": "kecap manis|l",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Crema de cacahuete",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "crema de cacahuete|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Laurel",
+      "basis": "unidad",
+      "recipes": 1,
+      "key": "laurel|unidad",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Haba cocida",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "haba cocida|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Limón",
+      "basis": "unidad",
+      "recipes": 1,
+      "key": "limon|unidad",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pan pita",
+      "basis": "unidad",
+      "recipes": 1,
+      "key": "pan pita|unidad",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Hígado de cordero",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "higado de cordero|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Corazón de cordero",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "corazon de cordero|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Hinojo fresco",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "hinojo fresco|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Conejo",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "conejo|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Costilla de cerdo",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "costilla de cerdo|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Setas",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "setas|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Caldo",
+      "basis": "l",
+      "recipes": 1,
+      "key": "caldo|l",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pimienta negra",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "pimienta negra|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Acelga",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "acelga|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Pimentón dulce",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "pimenton dulce|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Harina de trigo",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "harina de trigo|kg",
+      "stores": [
+        "Carrefour",
+        "Eroski"
+      ],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Tomate de ramellet",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "tomate de ramellet|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Jamón serrano",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "jamon serrano|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Patata pequeña",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "patata pequena|kg",
+      "stores": [],
+      "currentStores": []
+    },
+    {
+      "ingredient": "Sal gruesa",
+      "basis": "kg",
+      "recipes": 1,
+      "key": "sal gruesa|kg",
+      "stores": [],
+      "currentStores": []
+    }
+  ]
+}
