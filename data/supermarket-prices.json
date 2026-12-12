@@ -2326,6 +2326,66 @@
       "snapshotAge": "aprox. 4 meses",
       "region": "No confirmada",
       "condition": "congelado"
+    },
+    {
+      "ingredient": "Pechuga de pollo",
+      "store": "Carrefour",
+      "name": "El Mercado pechuga aprox.",
+      "price": 6.59,
+      "kg": 1.2,
+      "source": "https://www.carrefour.es/supermercado/el-mercado-el-mercado-atun-entero-pechuga/F-10flZqebxZ1dhlZ13jiuZp8nk/c",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "Extracto indexado hace 6 días; vigencia sin confirmar",
+      "region": "No confirmada",
+      "weightApproximate": true
+    },
+    {
+      "ingredient": "Pechuga de pollo",
+      "store": "Carrefour",
+      "name": "El Mercado pechuga aprox.",
+      "price": 3.24,
+      "kg": 0.5,
+      "source": "https://www.carrefour.es/supermercado/el-mercado-el-mercado-atun-entero-pechuga/F-10flZqebxZ1dhlZ13jiuZp8nk/c",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "Extracto indexado hace 6 días; vigencia sin confirmar",
+      "region": "No confirmada",
+      "weightApproximate": true
+    },
+    {
+      "ingredient": "Pechuga de pollo",
+      "store": "Carrefour",
+      "name": "El Mercado filetes aprox.",
+      "price": 7.59,
+      "kg": 1,
+      "source": "https://www.carrefour.es/supermercado/el-mercado-el-mercado-atun-entero-pechuga/F-10flZqebxZ1dhlZ13jiuZp8nk/c",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "Extracto indexado hace 6 días; vigencia sin confirmar",
+      "region": "No confirmada",
+      "weightApproximate": true
+    },
+    {
+      "ingredient": "Pollo entero",
+      "store": "Carrefour",
+      "name": "El Mercado pollo entero aprox.",
+      "price": 6.65,
+      "kg": 1.9,
+      "source": "https://www.carrefour.es/supermercado/el-mercado-el-mercado-atun-entero-pechuga/F-10flZqebxZ1dhlZ13jiuZp8nk/c",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "Extracto indexado hace 6 días; vigencia sin confirmar",
+      "region": "No confirmada",
+      "weightApproximate": true
+    },
+    {
+      "ingredient": "Pechuga de pollo",
+      "store": "Carrefour",
+      "name": "Carrefour corte extrafino",
+      "price": 5.09,
+      "kg": 0.32,
+      "source": "https://www.carrefour.es/supermercado/productoscrf-carrefour-el-mercado-pechuga-pollo/F-1kc6vZ10siZ10flZp8nkZ15wz/g",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "Extracto indexado hace 2 días; vigencia sin confirmar",
+      "region": "No confirmada",
+      "weightApproximate": false
     }
   ],
   "productOffers": [
