@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/market-open-export-probe.yml'
       - 'scripts/market-open-export.mjs'
+      - 'scripts/market-open-prices.mjs'
       - 'scripts/import-market-open-exports.mjs'
 permissions:
   contents: read
