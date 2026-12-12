@@ -4,7 +4,7 @@
   "counts": {
     "recipes": 286,
     "ingredients": 145,
-    "any": 138,
+    "any": 143,
     "current": 4,
     "complete": null
   },
@@ -891,7 +891,9 @@
       "basis": "l",
       "recipes": 1,
       "key": "vino tinto|l",
-      "stores": [],
+      "stores": [
+        "Alcampo"
+      ],
       "currentStores": []
     },
     {
@@ -919,7 +921,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "alubia negra cocida|kg",
-      "stores": [],
+      "stores": [
+        "Violey"
+      ],
       "currentStores": []
     },
     {
@@ -927,7 +931,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "cerdo|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -1188,7 +1194,9 @@
       "basis": "unidad",
       "recipes": 1,
       "key": "anis estrellado|unidad",
-      "stores": [],
+      "stores": [
+        "Violey"
+      ],
       "currentStores": []
     },
     {
@@ -1334,7 +1342,9 @@
       "basis": "unidad",
       "recipes": 1,
       "key": "limon|unidad",
-      "stores": [],
+      "stores": [
+        "Ametller Origen"
+      ],
       "currentStores": []
     },
     {
@@ -1498,7 +1508,7 @@
       "currentStores": []
     }
   ],
-  "marketRecords": 502,
+  "marketRecords": 507,
   "byStore": {
     "Ahorramas": {
       "any": 1,
@@ -1509,7 +1519,7 @@
       "current": 0
     },
     "Alcampo": {
-      "any": 38,
+      "any": 39,
       "current": 1
     },
     "Aldi": {
@@ -1517,11 +1527,11 @@
       "current": 3
     },
     "Ametller Origen": {
-      "any": 1,
+      "any": 2,
       "current": 0
     },
     "Carrefour": {
-      "any": 61,
+      "any": 62,
       "current": 0
     },
     "DIA": {
@@ -1566,6 +1576,10 @@
     },
     "OneSupermarket": {
       "any": 6,
+      "current": 0
+    },
+    "Violey": {
+      "any": 2,
       "current": 0
     }
   }
