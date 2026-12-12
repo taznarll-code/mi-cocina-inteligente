@@ -4245,6 +4245,32 @@
       "retrieved": "2026-12-12",
       "valid": null,
       "region": "No confirmada"
+    },
+    {
+      "name": "Vinagre",
+      "description": "Vinagre de vino blanco EROSKI basic",
+      "amount": 1,
+      "basis": "l",
+      "price": 0.65,
+      "source": "https://supermercado.eroski.es/es/supermercado/2059806-alimentacion/2059988-aceite-vinagre-sal-harina-y-pan-rallado/2059995-vinagre/",
+      "store": "Eroski",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 5 meses",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Curry en polvo",
+      "description": "Sharwoods mild suave",
+      "amount": 0.113,
+      "basis": "kg",
+      "price": 3.19,
+      "source": "https://supermercado.eroski.es/es/productdetail/2169720-curry-en-polvo-mild-suave-sharwoods-frasco-113-g/",
+      "store": "Eroski",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 5 meses",
+      "valid": null,
+      "region": "No confirmada"
     }
   ],
   "pendingVerification": {
