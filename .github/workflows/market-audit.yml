@@ -8,6 +8,7 @@ on:
       - 'data/supermarket-prices.json'
       - 'data/recipe-market-coverage.json'
       - 'scripts/audit-market.mjs'
+      - 'scripts/check-market-sources.mjs'
       - '.github/workflows/market-audit.yml'
 permissions:
   contents: read
@@ -21,3 +22,14 @@ jobs:
           node-version: '22'
       - name: Validate catalog and report expired offers
         run: node scripts/audit-market.mjs
+      - name: Check commercial source availability
+        if: github.event_name != 'push'
+        run: node scripts/check-market-sources.mjs
+      - name: Save source health report
+        if: github.event_name != 'push' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-source-health
+          path: market-audit-output/source-health.json
+          if-no-files-found: warn
+          retention-days: 14
