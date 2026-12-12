@@ -1,3 +1,4 @@
+import {matchMarketIngredient} from './market-match.mjs';
 import assert from 'node:assert/strict';
 import {extractMarketCandidates,inferMarketFormat} from './market-extract.mjs';
 const html=x=>'<script type="application/ld+json">'+JSON.stringify(x)+'</script>';
@@ -17,3 +18,5 @@ for(const [name,amount,basis] of [['Leche 6 x 1 l',6,'l'],['Ajo 250 g',0.25,'kg'
 assert.equal(extract(p)[0].ingredient,'Patata');
 assert.equal(extract({...p,name:'Patatas fritas 1 kg'})[0].ingredient,null);
 assert.equal(extract({...p,name:'Arroz cocido 250 g'})[0].ingredient,'Arroz cocido');
+
+for(const [name,basis,expected] of [["Tomate pera 1 kg","kg","Tomate"],["Tomate de ramellet 1 kg","kg","Tomate de ramellet"],["Patata baby 1 kg","kg","Patata pequeña"],["Pimiento rojo 500 g","kg","Pimiento rojo"],["Fideos de arroz 500 g","kg","Fideos de arroz"],["Leche de coco 1 l","l","Leche de coco"],["Leche evaporada 1 l","l","Leche evaporada"],["Mantequilla de cacahuete 500 g","kg",null],["Limones 4 unidades","unidad","Limón"],["Macarrones con tomate 500 g","kg",null],["Queso parmesano rallado 200 g","kg","Queso parmesano"],["Pechuga de pollo empanada 500 g","kg",null],["Salmón ahumado 200 g","kg",null],["Merluza congelada 1 kg","kg","Merluza"],["Leche entera 1 l","l","Leche"],["Lentejas cocidas 400 g","kg","Lenteja cocida"],["Aceite de girasol 1 l","l","Aceite de girasol"],["Yogur natural azucarado 500 g","kg",null]]){assert.equal(matchMarketIngredient(name,basis).ingredient,expected,name)}
