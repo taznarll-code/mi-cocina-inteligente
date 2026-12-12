@@ -1,11 +1,17 @@
 import {inferMarketFormat} from './market-extract.mjs';
 import {matchMarketIngredient} from './market-match.mjs';
 export const attribution={source:'Open Prices / Open Food Facts',license:'ODbL-1.0',url:'https://prices.openfoodfacts.org/',licenseUrl:'https://opendatacommons.org/licenses/odbl/1-0/'};
+const provinces=["Álava","Albacete","Alicante","Almería","Ávila","Badajoz","Illes Balears","Barcelona","Burgos","Cáceres","Cádiz","Castellón","Ciudad Real","Córdoba","A Coruña","Cuenca","Girona","Granada","Guadalajara","Gipuzkoa","Huelva","Huesca","Jaén","León","Lleida","La Rioja","Lugo","Madrid","Málaga","Murcia","Navarra","Ourense","Asturias","Palencia","Las Palmas","Pontevedra","Salamanca","Santa Cruz de Tenerife","Cantabria","Segovia","Sevilla","Soria","Tarragona","Teruel","Toledo","Valencia","Valladolid","Bizkaia","Zamora","Zaragoza","Ceuta","Melilla"];
+export function spanishPostalTerritory(postal){
+ if(typeof postal!=='string'||!/^\d{5}$/.test(postal))return null;
+ const province=provinces[Number(postal.slice(0,2))-1];
+ return province?{country:'ES',province,postal}:null;
+}
 const chains=['Mercadona','Aldi','Lidl','Carrefour','Eroski','Alcampo'];
 export function normalizeOpenPrice(r,today){
  const loc=r.location||{},p=r.product||{};
  if(!Number.isSafeInteger(r.id)||r.id<=0||r.currency!=='EUR'||r.duplicate_of!=null||r.price_is_discounted!==false||loc.type!=='OSM'||String(loc.osm_address_country_code).toUpperCase()!=='ES')return null;
- const postal=String(loc.osm_address_postcode||'');if(!/^07\d{3}$/.test(postal))return null;
+ const postal=String(loc.osm_address_postcode||'');const territory=spanishPostalTerritory(postal);if(!territory)return null;
  const store=chains.find(c=>[loc.osm_brand,loc.osm_name].some(x=>String(x||'').trim().toLowerCase()===c.toLowerCase()));if(!store)return null;
  const date=String(r.date||'');const age=(Date.parse(today)-Date.parse(date))/86400000;
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(age)||new Date(date).toISOString().slice(0,10)!==date||age<0||age>90)return null;
@@ -14,7 +20,7 @@ export function normalizeOpenPrice(r,today){
  let format;if(r.price_per==='KILOGRAM'||r.price_per==='KG')format={amount:1,basis:'kg'};else if(r.price_per==='UNIT'){format=inferMarketFormat(name);if(!format.amount)format=inferMarketFormat(name+' '+String(p.quantity||''));}else return null;
  if(!format.amount)return null;
  const match=matchMarketIngredient(name,format.basis);if(!match.ingredient)return null;
- return {id:r.id,ingredient:match.ingredient,name,store,postal,basis:format.basis,amount:format.amount,price,unitPrice:Number((price/format.amount).toFixed(4)),purchasedOn:date,region:'Illes Balears',status:'external_observation_review',source:'Open Prices',sourceUrl:'https://prices.openfoodfacts.org/api/v1/prices/'+r.id};
+ return {id:r.id,ingredient:match.ingredient,name,store,postal,basis:format.basis,amount:format.amount,price,unitPrice:Number((price/format.amount).toFixed(4)),purchasedOn:date,region:territory.province,territory:{...territory,municipality:String(loc.osm_address_city||'').trim().slice(0,120)||null,locationId:Number.isSafeInteger(r.location_id)?r.location_id:null,scope:'observed_postal',currentPriceConfirmed:false},status:'external_observation_review',source:'Open Prices',sourceUrl:'https://prices.openfoodfacts.org/api/v1/prices/'+r.id};
 }
 export async function collectOpenPrices({fetcher=fetch,now=new Date(),maxPages=3}={}){
  const today=now.toISOString().slice(0,10),since=new Date(now.getTime()-90*86400000).toISOString().slice(0,10);
