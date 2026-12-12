@@ -84,8 +84,22 @@ for(const source of urls){
  await new Promise(resolve=>setTimeout(resolve,1500));
 }
 const openPrices=await collectOpenPrices();
+// Review gate: no extracted candidate is automatically published.
+const today=new Date().toISOString().slice(0,10);
+const targetKeys=new Set(targets.map(t=>JSON.stringify([t.ingredient,t.basis])));
+const reviewed=candidates.map(c=>{
+ const reasons=[];
+ if(!targetKeys.has(JSON.stringify([c.ingredient,c.basis])))reasons.push('ingredient_or_basis_unmatched');
+ if(!Number.isFinite(c.amount)||c.amount<=0||!Number.isFinite(c.price)||c.price<=0||c.currency!=='EUR'||(c.basis==='unidad'&&!Number.isInteger(c.amount)))reasons.push('invalid_or_unknown_format');
+ if(!c.declaredValidUntil||c.declaredValidUntil<today)reasons.push('validity_unconfirmed_or_expired');
+ if(!c.store)reasons.push('store_unconfirmed');
+ if(c.sourceType!=='official')reasons.push('source_requires_review');
+ if(!c.region||c.region!=='Mallorca')reasons.push('regional_availability_unconfirmed');
+ return {...c,reviewReasons:reasons,reviewStatus:reasons.length?'needs_review':'eligible_for_manual_confirmation'};
+});
+const reviewCounts=Object.fromEntries([...new Set(reviewed.flatMap(c=>c.reviewReasons))].map(k=>[k,reviewed.filter(c=>c.reviewReasons.includes(k)).length]));
 const unresolved=targets.map(t=>({...t,candidateCount:candidates.filter(c=>c.ingredient===t.ingredient&&c.basis===t.basis).length})).filter(t=>t.candidateCount===0).sort((a,b)=>b.recipes-a.recipes);
 const perStore=buildMarketBacklog(targets,['Mercadona','Aldi','Lidl','Carrefour','Eroski','Alcampo'],candidates);
-const summary={openPrices:{status:openPrices.status,pages:openPrices.pages,observations:openPrices.observations.length},externalSearch:{status:search.status,attempts:search.attempts,links:search.links.length},discoveredLinks:discovered.size,unresolvedStoreTargets:perStore.length,unresolvedTargets:unresolved.length,checkedAt:new Date().toISOString(),note:'HTTP accessibility only. No prices or validity verified; no catalog data changed.',counts:Object.fromEntries([...new Set(results.map(x=>x.status))].map(k=>[k,results.filter(x=>x.status===k).length])),results};
+const summary={candidateReview:{total:reviewed.length,eligible:reviewed.filter(c=>!c.reviewReasons.length).length,reasons:reviewCounts},openPrices:{status:openPrices.status,pages:openPrices.pages,observations:openPrices.observations.length},externalSearch:{status:search.status,attempts:search.attempts,links:search.links.length},discoveredLinks:discovered.size,unresolvedStoreTargets:perStore.length,unresolvedTargets:unresolved.length,checkedAt:new Date().toISOString(),note:'HTTP accessibility only. No prices or validity verified; no catalog data changed.',counts:Object.fromEntries([...new Set(results.map(x=>x.status))].map(k=>[k,results.filter(x=>x.status===k).length])),results};
 fs.mkdirSync('market-audit-output',{recursive:true});fs.writeFileSync('market-audit-output/open-prices-observations.json',JSON.stringify(openPrices,null,2));
-fs.writeFileSync('market-audit-output/source-health.json',JSON.stringify(summary,null,2));fs.writeFileSync('market-audit-output/price-candidates.json',JSON.stringify({note:'Unverified candidates only; not published or treated as live prices.',candidates},null,2));fs.writeFileSync('market-audit-output/search-backlog.json',JSON.stringify({note:'Missing candidates are reconsidered on every scheduled run. Candidate presence does not establish a verified price.',unresolved,perStore},null,2));console.log(JSON.stringify(summary,null,2));
+fs.writeFileSync('market-audit-output/source-health.json',JSON.stringify(summary,null,2));fs.writeFileSync('market-audit-output/price-candidates.json',JSON.stringify({note:'Unverified candidates only; not published or treated as live prices.',candidates:reviewed},null,2));fs.writeFileSync('market-audit-output/search-backlog.json',JSON.stringify({note:'Missing candidates are reconsidered on every scheduled run. Candidate presence does not establish a verified price.',unresolved,perStore},null,2));console.log(JSON.stringify(summary,null,2));
