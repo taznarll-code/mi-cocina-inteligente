@@ -22,6 +22,18 @@ const coverage=JSON.parse(fs.readFileSync(new URL('../data/recipe-market-coverag
 const aliases={patatas:'patata',huevos:'huevo',cebollas:'cebolla',zanahorias:'zanahoria',tomates:'tomate',papas:'patata',ajos:'ajo',pimientos:'pimiento',calabacines:'calabacin',berenjenas:'berenjena','garbanzos cocidos':'garbanzo cocido','garbanzos secos':'garbanzo seco','lentejas secas':'lenteja seca',pasta:'pasta seca','aceite de oliva virgen extra':'aceite de oliva',aove:'aceite de oliva'};
 const key=n=>{const k=String(n).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');return aliases[k]||k};
 const current=[...data.offers.map(x=>({name:x[0],basis:'kg',store:x[1],valid:x[5],checked:x[7]})),...data.productOffers].filter(x=>date(x.valid)&&date(x.checked)&&x.checked<=today&&x.valid>=today);
-const priorities=coverage.rows.filter(r=>!current.some(x=>key(x.name)===key(r.ingredient)&&x.basis===r.basis)).sort((a,b)=>b.recipes-a.recipes).slice(0,20).map(r=>({ingredient:r.ingredient,basis:r.basis,recipes:r.recipes}));
-console.log(JSON.stringify({today,stores,records:seen.size,currentRecords:current.length,currentIngredients:coverage.rows.length-coverage.rows.filter(r=>!current.some(x=>key(x.name)===key(r.ingredient)&&x.basis===r.basis)).length,priorities,errors,warnings},null,2));
+const all=[...data.offers.map(x=>({name:x[0],basis:'kg',store:x[1]})),...data.historicalOffers.map(x=>({name:x.ingredient,basis:'kg',store:x.store})),...data.productOffers,...(data.historicalProductOffers||[])];
+const match=(r,x)=>key(x.name)===key(r.ingredient)&&x.basis===r.basis;
+const rows=coverage.rows.map(r=>({...r,stores:[...new Set(all.filter(x=>match(r,x)).map(x=>x.store))].sort(),currentStores:[...new Set(current.filter(x=>match(r,x)).map(x=>x.store))].sort()}));
+const total=rows.length,any=rows.filter(r=>r.stores.length).length,active=rows.filter(r=>r.currentStores.length).length;
+const pct=n=>total?Math.round(n/total*10000)/100:0;
+const byStore=Object.fromEntries(Object.keys(stores).sort().map(s=>[s,{any:rows.filter(r=>r.stores.includes(s)).length,current:rows.filter(r=>r.currentStores.includes(s)).length}]));
+const priorities=rows.filter(r=>!r.currentStores.length).sort((a,b)=>b.recipes-a.recipes).slice(0,20).map(r=>({ingredient:r.ingredient,basis:r.basis,recipes:r.recipes}));
+const missing=rows.filter(r=>!r.stores.length).map(r=>({ingredient:r.ingredient,basis:r.basis,recipes:r.recipes}));
+const report={today,stores,records:seen.size,currentRecords:current.length,currentIngredients:active,coverage:{total,any,current:active,anyPercent:pct(any),currentPercent:pct(active),localAvailabilityVerified:false,completeRecipes:null},byStore,priorities,missing,errors,warnings};
+console.log(JSON.stringify(report,null,2));
+if(process.argv.includes('--refresh-coverage')&&!errors.length){
+ const updated={...coverage,date:today,scope:'Static ingredient targets; conservative name and unit matching; no local verification; complete recipe count not recalculated',counts:{...coverage.counts,ingredients:total,any,current:active,complete:null},rows,marketRecords:seen.size,byStore};
+ fs.writeFileSync(new URL('../data/recipe-market-coverage.json',import.meta.url),JSON.stringify(updated,null,2)+'\n');
+}
 if(errors.length)process.exitCode=1;
