@@ -51,3 +51,12 @@ assert.equal(normalizeOpenPrice(externalPrice,'2026-12-12').status,'external_obs
 assert.equal(normalizeOpenPrice({...externalPrice,location:{...externalPrice.location,osm_address_postcode:'28001'}},'2026-12-12'),null);
 assert.equal(normalizeOpenPrice({...externalPrice,date:'2026-01-01'},'2026-12-12'),null);
 assert.equal(normalizeOpenPrice({...externalPrice,price_is_discounted:true},'2026-12-12'),null);
+
+const micro=(currency='EUR',extra='')=>'<article itemscope itemtype="https://schema.org/Product"><meta itemprop="name" content="Patatas 1 kg"><span itemprop="offers" itemscope itemtype="https://schema.org/Offer"><meta itemprop="price" content="1.99"><meta itemprop="priceCurrency" content="'+currency+'">'+extra+'</span></article>';
+const readMicro=s=>extractMarketCandidates(s,'https://example.test','2026-12-12T00:00:00Z');
+assert.equal(readMicro(micro()).length,1);
+assert.equal(readMicro(micro())[0].ingredient,'Patata');
+assert.equal(readMicro(micro())[0].status,'review_required');
+assert.equal(readMicro(micro('USD')).length,0);
+assert.equal(readMicro(micro('EUR','<meta itemprop="price" content="2.99">')).length,0);
+console.log('Microdata extraction tests passed');
