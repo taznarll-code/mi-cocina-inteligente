@@ -27,6 +27,14 @@ export function marketHistoricalChanges(observations){
  }
  return changes.sort((a,b)=>Math.abs(b.percent)-Math.abs(a.percent));
 }
+// A decrease is an historical lead, not a confirmed offer or recommendation to buy.
+export function historicalSavingsLeads(changes,{today=new Date().toISOString().slice(0,10),maxAgeDays=14,minPercent=10,minSaving=.25}={}){
+ const ageLimit=Math.max(0,Math.min(90,maxAgeDays));
+ return changes.filter(x=>{
+  const age=(Date.parse(today)-Date.parse(x.latestDate))/86400000;
+  return x.status==='historical_observation_not_live'&&x.direction==='down'&&Number.isFinite(age)&&age>=0&&age<=ageLimit&&Number.isFinite(x.percent)&&x.percent<=-minPercent&&Number.isFinite(x.change)&&x.change<=-minSaving;
+ }).map(x=>({...x,potentialSavingPerPack:Number((-x.change).toFixed(4)),status:'historical_lead_requires_current_price_confirmation'})).sort((a,b)=>b.potentialSavingPerPack-a.potentialSavingPerPack);
+}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const [prior,input,out]=process.argv.slice(2);
  if(!prior||!input||!out)throw Error('Expected previous archive, audit input, output');
@@ -37,6 +45,6 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  fs.renameSync(out+'.tmp',out);
  const changes=marketHistoricalChanges(merged.observations);
  const report=out.replace(/\.json$/,'')+'-changes.json';
- fs.writeFileSync(report,JSON.stringify({schema:1,attribution:merged.attribution,note:'Historical comparisons only; not verified current offers.',changes},null,2));
+ fs.writeFileSync(report,JSON.stringify({schema:1,attribution:merged.attribution,note:'Historical comparisons only; not verified current offers.',changes,leads:historicalSavingsLeads(changes)},null,2));
  console.log(JSON.stringify({previous:previous.observations.length,incoming:current.observations.length,total:merged.observations.length}));
 }
