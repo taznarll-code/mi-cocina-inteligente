@@ -7,7 +7,7 @@ export function spanishPostalTerritory(postal){
  const province=provinces[Number(postal.slice(0,2))-1];
  return province?{country:'ES',province,postal}:null;
 }
-const chains=['Mercadona','Aldi','Lidl','Carrefour','Eroski','Alcampo'];
+const chains=['Mercadona','Aldi','Lidl','Carrefour','Eroski','Alcampo','Agromart','Hiper Centro','Froiz','Bonpreu / Esclat','Consum','Gadis','Ahorramás','HiperDino','BM','DIA','Caprabo','Covirán','SPAR','MAS','Lupa','Plusfresc','Condis','Family Cash','Alimerka'];
 export function normalizeOpenPrice(r,today){
  const loc=r.location||{},p=r.product||{};
  if(!Number.isSafeInteger(r.id)||r.id<=0||r.currency!=='EUR'||r.duplicate_of!=null||r.price_is_discounted!==false||loc.type!=='OSM'||String(loc.osm_address_country_code).toUpperCase()!=='ES')return null;
@@ -22,17 +22,23 @@ export function normalizeOpenPrice(r,today){
  const match=matchMarketIngredient(name,format.basis);if(!match.ingredient)return null;
  return {id:r.id,ingredient:match.ingredient,name,store,postal,basis:format.basis,amount:format.amount,price,unitPrice:Number((price/format.amount).toFixed(4)),purchasedOn:date,region:territory.province,territory:{...territory,municipality:String(loc.osm_address_city||'').trim().slice(0,120)||null,locationId:Number.isSafeInteger(r.location_id)?r.location_id:null,scope:'observed_postal',currentPriceConfirmed:false},status:'external_observation_review',source:'Open Prices',sourceUrl:'https://prices.openfoodfacts.org/api/v1/prices/'+r.id};
 }
-export async function collectOpenPrices({fetcher=fetch,now=new Date(),maxPages=3}={}){
+// Public geographic anchors, not user locations. Rotate bounded queries each UTC day.
+export const openPriceZones=[['Baleares',39.57,2.65,180],['Centro',40.42,-3.70,240],['Cataluña y Aragón oriental',41.62,1.05,210],['Levante',39.47,-0.38,200],['Andalucía occidental',37.39,-5.99,220],['Andalucía oriental y Murcia',37.25,-2.25,200],['Galicia',42.88,-8.54,190],['Cantábrico',43.25,-4.10,240],['Castilla y León',41.65,-4.72,240],['Extremadura',39.47,-6.37,220],['Navarra y Rioja',42.46,-1.65,150],['Canarias occidentales',28.29,-16.63,170],['Canarias orientales',28.35,-14.05,180],['Ceuta',35.89,-5.32,25],['Melilla',35.29,-2.94,25]];
+export async function collectOpenPrices({fetcher=fetch,now=new Date(),maxPages=3,maxZones=3,pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
  const today=now.toISOString().slice(0,10),since=new Date(now.getTime()-90*86400000).toISOString().slice(0,10);
- const entries=new Map();let status='completed',pages=0;
- for(let page=1;page<=Math.min(3,maxPages);page++){
-  try{const u=new URL('https://prices.openfoodfacts.org/api/v1/prices');u.search=new URLSearchParams({lat:'39.57',lon:'2.65',radius_km:'80',currency:'EUR',date__gte:since,date__lte:today,kind:'COMMUNITY',duplicate_of__isnull:'true',price_is_discounted:'false',size:'50',page:String(page)}).toString();
-  const r=await fetcher(u,{headers:{Accept:'application/json','User-Agent':'MiCocinaInteligente/1.0 (public commercial reference audit)'},redirect:'error',signal:AbortSignal.timeout(15000)});
-  if(!r.ok){status=r.status===429?'rate_limited':'http_error';break}
-  const data=await r.json();if(!Array.isArray(data.items)){status='invalid_response';break}pages++;
-  for(const item of data.items){const x=normalizeOpenPrice(item,today);if(x)entries.set(x.id,x)}
-  if(page>=Number(data.pages)||!data.items.length)break;
-  }catch{status='network_error';break}
+ const entries=new Map(),zones=[];let status='completed',pages=0,requests=0;
+ const count=Math.max(1,Math.min(3,Math.trunc(maxZones)||1)),start=(Math.floor(now.getTime()/86400000)*3)%openPriceZones.length;
+ outer:for(let i=0;i<count;i++){
+  const [name,lat,lon,radius]=openPriceZones[(start+i)%openPriceZones.length];const zone={name,pages:0,status:'completed',observations:0};zones.push(zone);
+  for(let page=1;page<=Math.max(1,Math.min(3,Math.trunc(maxPages)||1));page++){
+   try{if(requests)await pause(1200);requests++;const u=new URL('https://prices.openfoodfacts.org/api/v1/prices');u.search=new URLSearchParams({lat:String(lat),lon:String(lon),radius_km:String(radius),currency:'EUR',date__gte:since,date__lte:today,kind:'COMMUNITY',duplicate_of__isnull:'true',price_is_discounted:'false',size:'50',page:String(page)}).toString();
+   const r=await fetcher(u,{headers:{Accept:'application/json','User-Agent':'MiCocinaInteligente/1.0 (public commercial reference audit)'},redirect:'error',signal:AbortSignal.timeout(15000)});
+   if(!r.ok){zone.status=r.status===429?'rate_limited':'http_error';status='partial';if([403,429].includes(r.status)){status='restricted';break outer}break}
+   const data=await r.json();if(!Array.isArray(data.items)){zone.status='invalid_response';status='partial';break}pages++;zone.pages++;
+   for(const item of data.items){const x=normalizeOpenPrice(item,today);if(x){zone.observations++;entries.set(x.id,x)}}
+   if(page>=Number(data.pages)||!data.items.length)break;
+   }catch{zone.status='network_error';status='partial';break}
+  }
  }
- return {attribution,checkedAt:now.toISOString(),status,pages,observations:[...entries.values()]};
+ return {attribution,checkedAt:now.toISOString(),status,pages,requests,zones,observations:[...entries.values()]};
 }
