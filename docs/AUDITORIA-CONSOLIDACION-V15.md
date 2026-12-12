@@ -32,3 +32,5 @@ No añadir funciones indiscriminadamente. Preservar datos y capacidades existent
 - [ ] Regresión y despliegue final.
 ## Registro de ejecución
 - 12-12-2026: auditoría inicial de código, documentación, CI y Supabase en lectura; no certificación integral. Próximo paso: cierre 14.6, integración visual del histórico independiente y pruebas de navegador del comparador. Revisar docs/pendientes-antes-v15.md y docs/CONSOLIDACION-14.md como antecedentes, sin descartar pendientes.
+
+- 12-12-2026: 14.6 paso 1: integración del archivo ODbL en market-history.html mediante módulo assets/open-history.mjs; filtros, paginación, atribución, descarga y exclusión del optimizador. Pruebas de lógica y estructura añadidas a CI; pendiente resultado final y prueba de navegador real. No se modifica producción.
