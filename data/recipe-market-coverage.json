@@ -4,7 +4,7 @@
   "counts": {
     "recipes": 286,
     "ingredients": 145,
-    "any": 112,
+    "any": 117,
     "current": 4,
     "complete": null
   },
@@ -1254,7 +1254,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "alcaparra|kg",
-      "stores": [],
+      "stores": [
+        "Eroski"
+      ],
       "currentStores": []
     },
     {
@@ -1306,7 +1308,9 @@
       "basis": "unidad",
       "recipes": 1,
       "key": "pan pita|unidad",
-      "stores": [],
+      "stores": [
+        "Ahorramas"
+      ],
       "currentStores": []
     },
     {
@@ -1340,7 +1344,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "conejo|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -1415,7 +1421,10 @@
       "basis": "kg",
       "recipes": 1,
       "key": "tomate de ramellet|kg",
-      "stores": [],
+      "stores": [
+        "Al & Verd",
+        "Fet a Sóller"
+      ],
       "currentStores": []
     },
     {
@@ -1423,7 +1432,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "jamon serrano|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -1445,8 +1456,16 @@
       "currentStores": []
     }
   ],
-  "marketRecords": 460,
+  "marketRecords": 472,
   "byStore": {
+    "Ahorramas": {
+      "any": 1,
+      "current": 0
+    },
+    "Al & Verd": {
+      "any": 1,
+      "current": 0
+    },
     "Alcampo": {
       "any": 38,
       "current": 1
@@ -1456,7 +1475,7 @@
       "current": 3
     },
     "Carrefour": {
-      "any": 48,
+      "any": 50,
       "current": 0
     },
     "DIA": {
@@ -1464,7 +1483,11 @@
       "current": 0
     },
     "Eroski": {
-      "any": 33,
+      "any": 34,
+      "current": 0
+    },
+    "Fet a Sóller": {
+      "any": 1,
       "current": 0
     },
     "Lidl": {
