@@ -98,3 +98,15 @@ assert.throws(()=>mergeMarketMemory(base,{observations:[{...historic,territory:{
 assert.throws(()=>mergeMarketMemory(base,{observations:[{...historic,territory:{...historic.territory,currentPriceConfirmed:true}}]}));
 assert.throws(()=>mergeMarketMemory({schema:2,observations:[]},{observations:[]}));
 console.log('PASS: cumulative history, empty audit safety, duplicate and invalid observation rejection');
+
+const {marketHistoricalChanges}=await import('./market-memory.mjs');
+const identified=normalizeOpenPrice({...externalPrice,product_code:'8412345678905',location_id:42},'2026-12-12');
+assert.equal(identified.productCode,'8412345678905');
+const newer={...identified,id:125,purchasedOn:'2026-12-11',price:1.49};
+const changes=marketHistoricalChanges([identified,newer]);
+assert.equal(changes.length,1);assert.equal(changes[0].change,-.5);assert.equal(changes[0].direction,'down');
+assert.equal(marketHistoricalChanges([identified,{...newer,amount:2}]).length,0);
+assert.equal(marketHistoricalChanges([identified,{...newer,territory:{...newer.territory,locationId:43}}]).length,0);
+assert.equal(marketHistoricalChanges([identified,{...newer,productCode:null}]).length,0);
+assert.equal(marketHistoricalChanges([identified,newer,{...newer,id:126,price:3}]).length,0);
+console.log('PASS: historical comparisons require identical product, format, branch and unambiguous date');
