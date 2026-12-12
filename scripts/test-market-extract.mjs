@@ -1,4 +1,4 @@
-import {normalizeOpenPrice} from './market-open-prices.mjs';
+import {normalizeOpenPrice,spanishPostalTerritory} from './market-open-prices.mjs';
 import {searchTargets,filterSearchLinks,searchMarketLinks} from './market-search.mjs';
 import {extractFlyerCandidates} from './market-flyer.mjs';
 import {discoverMarketLinks,discoverPromoImages,buildMarketBacklog} from './market-discovery.mjs';
@@ -48,7 +48,7 @@ assert.equal((await searchMarketLinks(coverage.rows,{enabled:false,fetcher:()=>{
 const externalPrice={id:123,currency:'EUR',duplicate_of:null,price_is_discounted:false,price_per:'UNIT',price:1.99,date:'2026-12-10',location:{type:'OSM',osm_address_country_code:'es',osm_address_postcode:'07001',osm_brand:'Mercadona'},product:{product_name:'Patatas 1 kg'}};
 assert.equal(normalizeOpenPrice(externalPrice,'2026-12-12').ingredient,'Patata');
 assert.equal(normalizeOpenPrice(externalPrice,'2026-12-12').status,'external_observation_review');
-assert.equal(normalizeOpenPrice({...externalPrice,location:{...externalPrice.location,osm_address_postcode:'28001'}},'2026-12-12'),null);
+assert.equal(normalizeOpenPrice({...externalPrice,location:{...externalPrice.location,osm_address_postcode:'28001'}},'2026-12-12').territory.province,'Madrid');
 assert.equal(normalizeOpenPrice({...externalPrice,date:'2026-01-01'},'2026-12-12'),null);
 assert.equal(normalizeOpenPrice({...externalPrice,price_is_discounted:true},'2026-12-12'),null);
 
@@ -67,3 +67,8 @@ assert.equal(normalizeCandidatePrice(1,{amount:0,basis:'kg'}),null);
 assert.equal(normalizeCandidatePrice(1,{amount:1.5,basis:'unidad'}),null);
 assert.equal(extract(p)[0].unitPrice,1.99);
 console.log('Unit price normalization tests passed');
+
+for(const [postal,province] of [['07001','Illes Balears'],['28001','Madrid'],['08001','Barcelona'],['35001','Las Palmas'],['38001','Santa Cruz de Tenerife'],['51001','Ceuta'],['52001','Melilla']])assert.equal(spanishPostalTerritory(postal).province,province);
+for(const postal of ['00000','53001','1234','abcde'])assert.equal(spanishPostalTerritory(postal),null);
+assert.equal(normalizeOpenPrice({...externalPrice,location:{...externalPrice.location,osm_address_country_code:'PT'}},'2026-12-12'),null);
+console.log('PASS: Spanish territorial classification and country boundary');
