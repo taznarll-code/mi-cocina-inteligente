@@ -391,3 +391,10 @@ const eggFamily=typedFamilyContext.familyCatalogCandidates({name:'Huevo',qty:6,u
 assert.equal(eggFamily[0].cost,3);assert.equal(eggFamily[0].basis,'unidad');
 assert.equal(typedFamilyContext.familyCatalogCandidates({name:'Aceite',qty:1,unit:'kg'},[],'2026-12-12',typedFamilyOffers).length,0);
 console.log('PASS: family basket typed units, whole packs, expiry and incompatible units');
+
+const nationalChainContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function marketGeoChain('),main.indexOf('let marketRadius=')),nationalChainContext);
+for(const [name,brand,expected] of [
+ ['Carrefour Express','','Carrefour'],['Eroski City','','Eroski'],['DIA Market','','DIA'],['Supermercado Dia','','DIA'],['Bonpreu','','Bonpreu / Esclat'],['Esclat','','Bonpreu / Esclat'],['Eurospar','','SPAR'],['SuperDino','','HiperDino'],['Hipercentro','','Hiper Centro'],['Ahorramás','','Ahorramás'],['Covirán','','Covirán'],['Supermercados MAS','','MAS'],['Sucursal 12','Family Cash','Family Cash'],['Tienda del día','',''],['Más que fruta','',''],['Charter','',''],['Tienda independiente','','']
+])assert.equal(nationalChainContext.marketGeoChain(name,brand),expected,name);
+console.log('PASS: Spanish supermarket brand recognition and independent store exclusions');
