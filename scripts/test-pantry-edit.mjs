@@ -78,3 +78,22 @@ assert.equal(ctx.familyPantryConsumeItems({...shared,pantry:[shared.pantry[0],sh
 assert.equal(ctx.familyPantryFields({...valid,packCount:'6',packAmount:'1'}).qty,6);
 assert.equal(ctx.familyPantryEditItems(shared,'milk',{...valid,unit:'kg'}),null);
 console.log('PASS: shared package metadata, immutable consumption, compatible units and permission checks');
+
+ctx.familyCanEdit=(h,k)=>h.allowed===true&&(k==='can_pantry'||k==='can_usage'&&h.usage===true);
+const tracked={...shared,usage:true,food_usage:[{id:'old'}]};
+const originalTracked=JSON.stringify(tracked);
+const track=(h=tracked,id='event-1',kind='used',reason='',cost=null)=>ctx.familyPantryUsageChanges(h,'milk',750,'ml',kind,reason,cost,id,'2026-12-12');
+const changes=track();
+assert.equal(changes.pantry[0].qty,5.25);
+assert.equal(changes.food_usage.length,2);
+assert.equal(changes.food_usage[1].qty,.75);
+assert.equal(changes.food_usage[1].unit,'l');
+assert.equal(changes.food_usage[1].kind,'used');
+assert.equal(JSON.stringify(tracked),originalTracked);
+assert.equal(track({...tracked,usage:false}),null);
+assert.equal(track({...tracked,allowed:false}),null);
+assert.equal(track(tracked,'old'),null);
+assert.equal(track(tracked,'waste-1','waste','invalid',100),null);
+assert.equal(track(tracked,'waste-1','waste','Sobras',-1),null);
+assert.equal(track(tracked,'waste-1','waste','Sobras',100).food_usage[1].cost_cents,100);
+console.log('PASS: shared consumption and usage history atomic payload, no duplicate event, permissions and waste validation');
