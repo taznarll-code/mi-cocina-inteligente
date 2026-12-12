@@ -13,6 +13,7 @@ on:
       - 'scripts/market-match.mjs'
       - 'scripts/market-discovery.mjs'
       - 'scripts/market-flyer.mjs'
+      - 'scripts/market-search.mjs'
       - 'scripts/test-market-extract.mjs'
       - '.github/workflows/market-audit.yml'
 permissions:
@@ -34,6 +35,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng
       - name: Check commercial source availability
         if: github.event_name != 'push'
+        env:
+          MARKET_SEARCH_ENABLED: ${{ vars.MARKET_SEARCH_ENABLED }}
+          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
         run: node scripts/check-market-sources.mjs
       - name: Save source health report
         if: github.event_name != 'push' && always()
