@@ -5,7 +5,7 @@
     "recipes": 286,
     "ingredients": 145,
     "any": 145,
-    "current": 7,
+    "current": 14,
     "complete": null
   },
   "rows": [
@@ -100,9 +100,12 @@
       "recipes": 38,
       "key": "huevo|unidad",
       "stores": [
+        "Alcampo",
         "Carrefour"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Alcampo"
+      ]
     },
     {
       "ingredient": "Pimiento",
@@ -177,9 +180,12 @@
       "recipes": 18,
       "key": "berenjena|kg",
       "stores": [
+        "Alcampo",
         "Mercadona"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Alcampo"
+      ]
     },
     {
       "ingredient": "Pasta seca",
@@ -466,9 +472,12 @@
       "recipes": 4,
       "key": "atun en conserva|kg",
       "stores": [
+        "Aldi",
         "DIA"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Aldi"
+      ]
     },
     {
       "ingredient": "Curry en polvo",
@@ -910,9 +919,12 @@
       "recipes": 1,
       "key": "cordero|kg",
       "stores": [
+        "Aldi",
         "Carrefour"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Aldi"
+      ]
     },
     {
       "ingredient": "Panceta de cerdo",
@@ -940,9 +952,12 @@
       "recipes": 1,
       "key": "cerdo|kg",
       "stores": [
+        "Aldi",
         "Carrefour"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Aldi"
+      ]
     },
     {
       "ingredient": "Atún fresco",
@@ -1183,9 +1198,12 @@
       "recipes": 1,
       "key": "lechuga|kg",
       "stores": [
-        "Alcampo"
+        "Alcampo",
+        "Aldi"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Aldi"
+      ]
     },
     {
       "ingredient": "Menta",
@@ -1403,9 +1421,12 @@
       "recipes": 1,
       "key": "conejo|kg",
       "stores": [
+        "Aldi",
         "Carrefour"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Aldi"
+      ]
     },
     {
       "ingredient": "Costilla de cerdo",
@@ -1520,7 +1541,7 @@
       "currentStores": []
     }
   ],
-  "marketRecords": 513,
+  "marketRecords": 521,
   "byStore": {
     "Ahorramas": {
       "any": 1,
@@ -1531,12 +1552,12 @@
       "current": 0
     },
     "Alcampo": {
-      "any": 39,
-      "current": 2
+      "any": 41,
+      "current": 4
     },
     "Aldi": {
-      "any": 5,
-      "current": 5
+      "any": 10,
+      "current": 10
     },
     "Ametller Origen": {
       "any": 2,
