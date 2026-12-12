@@ -2,10 +2,11 @@ name: Market catalog audit
 on:
   workflow_dispatch:
   schedule:
-    - cron: '25 6 * * 1'
+    - cron: '25 6 * * *'
   push:
     paths:
       - 'data/supermarket-prices.json'
+      - 'data/recipe-market-coverage.json'
       - 'scripts/audit-market.mjs'
       - '.github/workflows/market-audit.yml'
 permissions:
