@@ -43,6 +43,9 @@ for(const [store,source] of regionalSources){
 // Verified public DIA food category entry points; prices still require territorial review.
 const diaCategorySeeds=['https://www.dia.es/arroz-pastas-y-legumbres/arroz/c/L2042','https://www.dia.es/arroz-pastas-y-legumbres/c/L106','https://www.dia.es/aceites-salsas-y-especias/aceites/c/L2046','https://www.dia.es/huevos-leche-y-mantequilla/leche/c/L2051','https://www.dia.es/huevos-leche-y-mantequilla/huevos/c/L2055'];
 for(const seed of diaCategorySeeds)if(!urls.includes(seed))urls.push(seed);
+const mallorcaSeeds=['https://www.eroski.es/localizador-de-tiendas/supermercado/baleares/palma/eroskicenter-son-moix/','https://www.eroski.es/localizador-de-tiendas/supermercado/baleares/palma/eroskicity-indioteria/','https://agromart.es/ofertes-a-mallorca/','https://www.hipercentro.com/tiendas/?lang=es'];
+allowed.add('www.eroski.es');official.add('www.eroski.es');chainByHost['www.eroski.es']='Eroski';
+for(const seed of mallorcaSeeds)if(!urls.includes(seed))urls.push(seed);
 const coverage=JSON.parse(fs.readFileSync(new URL('../data/recipe-market-coverage.json',import.meta.url),'utf8'));
 const targets=coverage.rows.map(r=>({ingredient:r.ingredient,basis:r.basis,recipes:r.recipes}));
 const search=await searchMarketLinks(targets,{enabled:process.env.MARKET_SEARCH_ENABLED==='true',key:process.env.BRAVE_SEARCH_API_KEY||''});
@@ -67,7 +70,7 @@ const referenceStore=u=>chainByHost[u.hostname]||(u.hostname==='radarsuper.com'&
 let ocrPagesRemaining=12;
 let imageOcrRemaining=8;
 const hostOf=s=>{try{return new URL(s).hostname}catch{return ''}};
-urls.sort((a,b)=>Number(diaCategorySeeds.includes(b))-Number(diaCategorySeeds.includes(a))||Number(official.has(hostOf(b)))-Number(official.has(hostOf(a))));
+urls.sort((a,b)=>Number(mallorcaSeeds.includes(b))-Number(mallorcaSeeds.includes(a))||Number(diaCategorySeeds.includes(b))-Number(diaCategorySeeds.includes(a))||Number(official.has(hostOf(b)))-Number(official.has(hostOf(a))));
 
 async function boundedText(response){const reader=response.body?.getReader();if(!reader)return '';const decoder=new TextDecoder();let size=0,text='';try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>2_000_000){await reader.cancel();return null}text+=decoder.decode(value,{stream:true})}return text+decoder.decode()}finally{reader.releaseLock()}}
 async function readFlyer(response,source){
