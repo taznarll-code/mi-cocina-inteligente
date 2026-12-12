@@ -1,3 +1,4 @@
+import {matchMarketIngredient} from './market-match.mjs';
 // Conservative JSON-LD extraction. Candidates are never written to the catalog.
 export function inferMarketFormat(name){
  const s=String(name).normalize('NFKC').toLowerCase().trim();
@@ -26,8 +27,9 @@ export function extractMarketCandidates(html,source,observedAt){
     const name=x.name.trim().slice(0,200);if(!name)continue;
     const raw=String(o.priceValidUntil||'');
     const valid=/^\d{4}-\d{2}-\d{2}$/.test(raw)&&!Number.isNaN(Date.parse(raw))&&new Date(raw).toISOString().slice(0,10)===raw?raw:null;
+    const format=inferMarketFormat(name);
     const k=JSON.stringify([name,price,valid]);if(seen.has(k))continue;seen.add(k);
-    results.push({name,price,currency:'EUR',source,observedAt,declaredValidUntil:valid,region:null,...inferMarketFormat(name),status:'review_required'});
+    results.push({name,price,currency:'EUR',source,observedAt,declaredValidUntil:valid,region:null,...format,...matchMarketIngredient(name,format.basis),status:'review_required'});
    }
   }
   for(const y of Object.values(x))visit(y,depth+1);
