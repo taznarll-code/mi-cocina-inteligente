@@ -134,9 +134,22 @@ const reviewed=candidates.map(c=>{
  if(!c.region||c.region!=='Mallorca')reasons.push('regional_availability_unconfirmed');
  return {...c,reviewReasons:reasons,reviewStatus:reasons.length?'needs_review':'eligible_for_manual_confirmation'};
 });
+// Prioritize review without promoting unverified prices to the public catalog.
+const frequency=new Map(targets.map(t=>[JSON.stringify([t.ingredient,t.basis]),t.recipes]));
+const pendingReview=reviewed.filter(c=>c.sourceType==='official'&&c.store&&c.currency==='EUR'&&Number.isFinite(c.amount)&&c.amount>0&&Number.isFinite(c.price)&&c.price>0&&targetKeys.has(JSON.stringify([c.ingredient,c.basis]))&&['inferred_from_name','explicit_schema_size'].includes(c.formatStatus)&&(c.basis!=='unidad'||Number.isInteger(c.amount)));
+const grouped=new Map();
+for(const c of pendingReview){
+ const id=JSON.stringify([c.store,c.source,c.name,c.amount,c.basis]);
+ if(!grouped.has(id))grouped.set(id,[]);
+ grouped.get(id).push(c);
+}
+const reviewQueue=[...grouped.values()].map(group=>{
+ const c=group[0],conflict=new Set(group.map(x=>JSON.stringify([x.price,x.declaredValidUntil]))).size>1;
+ return {...c,recipesAffected:frequency.get(JSON.stringify([c.ingredient,c.basis]))||0,conflict,reviewReasons:[...new Set([...c.reviewReasons,...(conflict?['conflicting_observations']:[])])],reviewStatus:'manual_confirmation_required'};
+}).sort((a,b)=>Number(a.conflict)-Number(b.conflict)||b.recipesAffected-a.recipesAffected||a.reviewReasons.length-b.reviewReasons.length);
 const reviewCounts=Object.fromEntries([...new Set(reviewed.flatMap(c=>c.reviewReasons))].map(k=>[k,reviewed.filter(c=>c.reviewReasons.includes(k)).length]));
 const unresolved=targets.map(t=>({...t,candidateCount:candidates.filter(c=>c.ingredient===t.ingredient&&c.basis===t.basis).length})).filter(t=>t.candidateCount===0).sort((a,b)=>b.recipes-a.recipes);
 const perStore=buildMarketBacklog(targets,['Mercadona','Aldi','Lidl','Carrefour','Eroski','Alcampo',...regionalSources.map(x=>x[0])],candidates);
 const summary={candidateReview:{total:reviewed.length,eligible:reviewed.filter(c=>!c.reviewReasons.length).length,reasons:reviewCounts},openPrices:{status:openPrices.status,pages:openPrices.pages,observations:openPrices.observations.length},externalSearch:{status:search.status,attempts:search.attempts,links:search.links.length},discoveredLinks:discovered.size,unresolvedStoreTargets:perStore.length,unresolvedTargets:unresolved.length,checkedAt:new Date().toISOString(),note:'HTTP accessibility only. No prices or validity verified; no catalog data changed.',counts:Object.fromEntries([...new Set(results.map(x=>x.status))].map(k=>[k,results.filter(x=>x.status===k).length])),results};
 fs.mkdirSync('market-audit-output',{recursive:true});fs.writeFileSync('market-audit-output/open-prices-observations.json',JSON.stringify(openPrices,null,2));
-fs.writeFileSync('market-audit-output/source-health.json',JSON.stringify(summary,null,2));fs.writeFileSync('market-audit-output/price-candidates.json',JSON.stringify({note:'Unverified candidates only; not published or treated as live prices.',candidates:reviewed},null,2));fs.writeFileSync('market-audit-output/search-backlog.json',JSON.stringify({note:'Missing candidates are reconsidered on every scheduled run. Candidate presence does not establish a verified price.',unresolved,perStore},null,2));console.log(JSON.stringify(summary,null,2));
+fs.writeFileSync('market-audit-output/source-health.json',JSON.stringify(summary,null,2));fs.writeFileSync('market-audit-output/price-candidates.json',JSON.stringify({note:'Unverified candidates only; not published or treated as live prices.',candidates:reviewed},null,2));fs.writeFileSync('market-audit-output/priority-review.json',JSON.stringify({note:'Review queue only; no automatic publication or local price confirmation.',total:reviewQueue.length,candidates:reviewQueue},null,2));fs.writeFileSync('market-audit-output/search-backlog.json',JSON.stringify({note:'Missing candidates are reconsidered on every scheduled run. Candidate presence does not establish a verified price.',unresolved,perStore},null,2));console.log(JSON.stringify(summary,null,2));
