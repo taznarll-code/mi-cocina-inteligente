@@ -2242,6 +2242,90 @@
       "observed": "2026-12-10",
       "snapshotAge": "Precio observado 10/12/2026 según extracto indexado de fuente externa; vigencia sin confirmar",
       "region": "No confirmada"
+    },
+    {
+      "ingredient": "Merluza",
+      "store": "Eroski",
+      "name": "Filete con piel Eroski congelado",
+      "price": 4.99,
+      "kg": 0.54,
+      "source": "https://supermercado.eroski.es/es/supermercado/2059919-congelados/2059927-pescado/2059928-merluza/",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada",
+      "condition": "congelado"
+    },
+    {
+      "ingredient": "Merluza",
+      "store": "Eroski",
+      "name": "Filete sin piel Eroski Basic congelado",
+      "price": 8.99,
+      "kg": 0.9,
+      "source": "https://supermercado.eroski.es/es/supermercado/2059919-congelados/2059927-pescado/2059928-merluza/",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada",
+      "condition": "congelado"
+    },
+    {
+      "ingredient": "Merluza",
+      "store": "Eroski",
+      "name": "Filete sin piel Eroski congelado",
+      "price": 5.95,
+      "kg": 0.54,
+      "source": "https://supermercado.eroski.es/es/supermercado/2059919-congelados/2059927-pescado/2059928-merluza/",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada",
+      "condition": "congelado"
+    },
+    {
+      "ingredient": "Merluza",
+      "store": "Eroski",
+      "name": "Filete Argentina Pescanova congelado",
+      "price": 10.95,
+      "kg": 0.9,
+      "source": "https://supermercado.eroski.es/es/supermercado/2059919-congelados/2059927-pescado/2059928-merluza/",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada",
+      "condition": "congelado"
+    },
+    {
+      "ingredient": "Merluza",
+      "store": "Eroski",
+      "name": "Filete Argentina Pescanova congelado",
+      "price": 5.19,
+      "kg": 0.4,
+      "source": "https://supermercado.eroski.es/es/supermercado/2059919-congelados/2059927-pescado/2059928-merluza/",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada",
+      "condition": "congelado"
+    },
+    {
+      "ingredient": "Merluza",
+      "store": "Eroski",
+      "name": "Filete sin piel Pescanova congelado",
+      "price": 11.65,
+      "kg": 0.8,
+      "source": "https://supermercado.eroski.es/es/supermercado/2059919-congelados/2059927-pescado/2059928-merluza/",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada",
+      "condition": "congelado"
+    },
+    {
+      "ingredient": "Merluza",
+      "store": "Eroski",
+      "name": "Filete sin piel Pescanova congelado",
+      "price": 6.49,
+      "kg": 0.4,
+      "source": "https://supermercado.eroski.es/es/supermercado/2059919-congelados/2059927-pescado/2059928-merluza/",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "region": "No confirmada",
+      "condition": "congelado"
     }
   ],
   "productOffers": [
