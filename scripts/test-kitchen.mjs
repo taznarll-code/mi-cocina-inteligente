@@ -152,7 +152,8 @@ assert.deepEqual(missingRecipes,[],'Previously published recipes missing');
 assert.ok(recipeAudit.total>=requiredRecipes.length,'Catalog unexpectedly shrank');
 assert.equal(recipeAudit.inventory.filter(r=>r.flags.includes('estructura')).length,0);
 assert.equal(recipeAudit.similar.length,0);
-assert.equal(recipeAudit.counts.categories.Postre,1);
+assert.ok(recipeAudit.counts.categories.Postre>=17,'Dessert catalog unexpectedly shrank');
+for(const name of ['Arroz con leche','Flan de huevo','Gató de almendra','Tiramisú sin huevo','Tarta de queso al horno'])assert.ok(effectiveNames.has(name),'Missing dessert: '+name);
 assert.ok(main.includes("if(tab==='auditoria')html=recipeAuditScreen()"));
 console.log('PASS: full effective recipe inventory',JSON.stringify({total:recipeAudit.total,origins:recipeAudit.counts.origins,categories:recipeAudit.counts.categories,brief:recipeAudit.inventory.filter(r=>r.flags.includes('instrucciones breves')).length,repeated:recipeAudit.inventory.filter(r=>r.flags.includes('ingrediente repetido')).length}));
 
