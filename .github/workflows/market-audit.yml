@@ -29,9 +29,9 @@ jobs:
         run: node scripts/audit-market.mjs
       - name: Test structured price extraction
         run: node scripts/test-market-extract.mjs
-      - name: Install PDF text extraction utility
+      - name: Install PDF and OCR extraction utilities
         if: github.event_name != 'push'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng
       - name: Check commercial source availability
         if: github.event_name != 'push'
         run: node scripts/check-market-sources.mjs
