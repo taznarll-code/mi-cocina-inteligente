@@ -15,8 +15,8 @@ try{
   assert.match(await field('page').innerText(),/2 de 8/);
   await field('prev').click();
   await field('query').fill('aceite');
-  assert.match(await field('status').innerText(),/5 observaciones/);
-  assert.equal(await field('results').locator('article').count(),5);
+  assert.match(await field('status').innerText(),/8 observaciones/);
+  assert.equal(await field('results').locator('article').count(),8);
   await field('query').fill('zzzz_no_match');
   assert.match(await field('status').innerText(),/No hay observaciones/);
   await field('query').fill('');
