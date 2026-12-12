@@ -398,3 +398,8 @@ for(const [name,brand,expected] of [
  ['Carrefour Express','','Carrefour'],['Eroski City','','Eroski'],['DIA Market','','DIA'],['Supermercado Dia','','DIA'],['Bonpreu','','Bonpreu / Esclat'],['Esclat','','Bonpreu / Esclat'],['Eurospar','','SPAR'],['SuperDino','','HiperDino'],['Hipercentro','','Hiper Centro'],['Ahorramás','','Ahorramás'],['Covirán','','Covirán'],['Supermercados MAS','','MAS'],['Sucursal 12','Family Cash','Family Cash'],['Tienda del día','',''],['Más que fruta','',''],['Charter','',''],['Tienda independiente','','']
 ])assert.equal(nationalChainContext.marketGeoChain(name,brand),expected,name);
 console.log('PASS: Spanish supermarket brand recognition and independent store exclusions');
+
+const marketPageContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function marketPageSlice('),main.indexOf('function marketPaginate(')),marketPageContext);
+for(const [total,page,pages,current,start,end] of [[0,1,1,1,0,6],[6,1,1,1,0,6],[7,2,2,2,6,12],[25,5,5,5,24,30],[7,99,2,2,6,12],[12,-1,2,1,0,6]]){const p=marketPageContext.marketPageSlice(total,page);assert.deepEqual([p.pages,p.current,p.start,p.end],[pages,current,start,end]);}
+console.log('PASS: supermarket pagination six per page and page bounds');
