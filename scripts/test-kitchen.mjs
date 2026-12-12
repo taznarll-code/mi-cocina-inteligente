@@ -422,3 +422,8 @@ assert.ok(main.includes('foodVisionGeneration++;foodVisionBusy=false;'));
 assert.ok(main.includes('foodVisionTimeout(foodVisionModel.classify(crop,20)'));
 assert.ok(main.includes('No se recibió ninguna fotografía'));
 console.log('PASS: food photo recovery and bounded inference guards');
+
+assert.ok(main.includes('function foodVisionCancel()'));
+assert.ok(main.includes('loaded.dispose?.();return'));
+assert.ok(main.includes('foodVisionModel=null;throw err'));
+console.log('PASS: photo cancellation and model recovery guards');
