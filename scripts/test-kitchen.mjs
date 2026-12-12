@@ -415,3 +415,10 @@ const marketPageContext=vm.createContext({});
 vm.runInContext(main.slice(main.indexOf('function marketPageSlice('),main.indexOf('function marketPaginate(')),marketPageContext);
 for(const [total,page,pages,current,start,end] of [[0,1,1,1,0,6],[6,1,1,1,0,6],[7,2,2,2,6,12],[25,5,5,5,24,30],[7,99,2,2,6,12],[12,-1,2,1,0,6]]){const p=marketPageContext.marketPageSlice(total,page);assert.deepEqual([p.pages,p.current,p.start,p.end],[pages,current,start,end]);}
 console.log('PASS: supermarket pagination six per page and page bounds');
+
+// Food recognition must recover after timeout and navigation.
+assert.ok(main.includes('function foodVisionTimeout('));
+assert.ok(main.includes('foodVisionGeneration++;foodVisionBusy=false;'));
+assert.ok(main.includes('foodVisionTimeout(foodVisionModel.classify(crop,20)'));
+assert.ok(main.includes('No se recibió ninguna fotografía'));
+console.log('PASS: food photo recovery and bounded inference guards');
