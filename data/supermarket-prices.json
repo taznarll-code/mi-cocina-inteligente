@@ -4427,6 +4427,32 @@
       "retrieved": "2026-12-12",
       "valid": null,
       "region": "No confirmada"
+    },
+    {
+      "name": "Tahini",
+      "description": "Tahin crudo ecológico NaturGreen 300 g",
+      "amount": 0.3,
+      "price": 6.49,
+      "source": "https://www.carrefour.es/supermercado/la-despensa/alimentacion/salsas-y-tomate-frito-alternativa-vegetal/F-p8myZ19nnd/c",
+      "snapshotAge": "2 días",
+      "store": "Carrefour",
+      "basis": "kg",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Tahini",
+      "description": "Tahin tostado ecológico NaturGreen 300 g",
+      "amount": 0.3,
+      "price": 7.15,
+      "source": "https://www.carrefour.es/supermercado/la-despensa/alimentacion/salsas-y-tomate-frito-alternativa-vegetal/F-p8myZ19nnd/c",
+      "snapshotAge": "2 días",
+      "store": "Carrefour",
+      "basis": "kg",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
     }
   ],
   "pendingVerification": {
