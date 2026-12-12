@@ -8,16 +8,16 @@ export function spanishPostalTerritory(postal){
  return province?{country:'ES',province,postal}:null;
 }
 const chains=['Mercadona','Aldi','Lidl','Carrefour','Eroski','Alcampo','Agromart','Hiper Centro','Froiz','Bonpreu / Esclat','Consum','Gadis','Ahorramás','HiperDino','BM','DIA','Caprabo','Covirán','SPAR','MAS','Lupa','Plusfresc','Condis','Family Cash','Alimerka'];
-export function normalizeOpenPrice(r,today){
+export function normalizeOpenPrice(r,today,{maxAge=90}={}){
  const loc=r.location||{},p=r.product||{};
  if(!Number.isSafeInteger(r.id)||r.id<=0||r.currency!=='EUR'||r.duplicate_of!=null||r.price_is_discounted!==false||loc.type!=='OSM'||String(loc.osm_address_country_code).toUpperCase()!=='ES')return null;
  const postal=String(loc.osm_address_postcode||'');const territory=spanishPostalTerritory(postal);if(!territory)return null;
  const store=chains.find(c=>[loc.osm_brand,loc.osm_name].some(x=>String(x||'').trim().toLowerCase()===c.toLowerCase()));if(!store)return null;
  const date=String(r.date||'');const age=(Date.parse(today)-Date.parse(date))/86400000;
- if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(age)||new Date(date).toISOString().slice(0,10)!==date||age<0||age>90)return null;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(age)||new Date(date).toISOString().slice(0,10)!==date||age<0||age>maxAge)return null;
  const price=Number(r.price);if(!Number.isFinite(price)||price<=0||price>1000)return null;
  const name=String(p.product_name||r.product_name||'').trim().slice(0,180);if(!name)return null;
- let format;if(r.price_per==='KILOGRAM'||r.price_per==='KG')format={amount:1,basis:'kg'};else if(r.price_per==='UNIT'){format=inferMarketFormat(name);if(!format.amount)format=inferMarketFormat(name+' '+String(p.quantity||''));}else return null;
+ let format;if(r.price_per==='KILOGRAM'||r.price_per==='KG')format={amount:1,basis:'kg'};else if(r.price_per==='UNIT'||(r.price_per===null&&r.type==='PRODUCT'&&/^\d{8,14}$/.test(String(r.product_code||'')))){format=inferMarketFormat(name);if(!format.amount)format=inferMarketFormat(name+' '+String(p.quantity||''));}else return null;
  if(!format.amount)return null;
  const match=matchMarketIngredient(name,format.basis);if(!match.ingredient)return null;
  const codes=[r.product_code,p.code].filter(x=>x!=null).map(String);const productCode=codes.length&&codes.every(x=>x===codes[0])&&/^\d{8,14}$/.test(codes[0])?codes[0]:null;
