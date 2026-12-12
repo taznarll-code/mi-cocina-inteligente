@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {extractMarketCandidates} from './market-extract.mjs';
+const html=x=>'<script type="application/ld+json">'+JSON.stringify(x)+'</script>';
+const p={'@type':'Product',name:'Patatas 1 kg',offers:{'@type':'Offer',price:'1.99',priceCurrency:'EUR',priceValidUntil:'2026-12-20'}};
+const extract=x=>extractMarketCandidates(html(x),'https://example.test','2026-12-12T00:00:00Z');
+assert.equal(extract({'@graph':[p,p]}).length,1);
+assert.equal(extract(p)[0].price,1.99);
+assert.equal(extract(p)[0].amount,null);
+assert.equal(extract(p)[0].status,'review_required');
+assert.equal(extract({...p,offers:{...p.offers,priceCurrency:'USD'}}).length,0);
+assert.equal(extract({...p,offers:{...p.offers,price:'0'}}).length,0);
+assert.equal(extract({...p,offers:{...p.offers,priceValidUntil:'2026-02-31'}})[0].declaredValidUntil,null);
+assert.equal(extractMarketCandidates('<script type="application/ld+json">broken</script>','x','y').length,0);
+console.log('Market extraction tests passed');
