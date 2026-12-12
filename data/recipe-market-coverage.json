@@ -5,7 +5,7 @@
     "recipes": 286,
     "ingredients": 145,
     "any": 145,
-    "current": 6,
+    "current": 7,
     "complete": null
   },
   "rows": [
@@ -16,10 +16,13 @@
       "key": "aceite de oliva|l",
       "stores": [
         "Alcampo",
+        "Aldi",
         "Carrefour",
         "Eroski"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Aldi"
+      ]
     },
     {
       "ingredient": "Cebolla",
@@ -1532,8 +1535,8 @@
       "current": 2
     },
     "Aldi": {
-      "any": 4,
-      "current": 4
+      "any": 5,
+      "current": 5
     },
     "Ametller Origen": {
       "any": 2,
