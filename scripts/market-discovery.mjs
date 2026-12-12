@@ -18,3 +18,22 @@ export function buildMarketBacklog(targets,stores,candidates){
  for(const c of candidates){if(!c.store||!c.ingredient||!c.basis||!Number.isFinite(c.amount)||c.amount<=0)continue;const k=JSON.stringify([c.ingredient,c.basis,c.store]);index.set(k,(index.get(k)||0)+1)}
  return targets.flatMap(t=>stores.map(store=>({...t,store,candidateCount:index.get(JSON.stringify([t.ingredient,t.basis,store]))||0}))).filter(t=>t.candidateCount===0).sort((a,b)=>b.recipes-a.recipes||a.store.localeCompare(b.store));
 }
+
+export function discoverPromoImages(html,source,limit=4){
+ const base=new URL(source),out=new Set();
+ if(base.protocol!=='https:')return [];
+ for(const m of html.matchAll(/<img\b[^>]*>/gi)){
+  const tag=m[0];
+  const src=tag.match(/\s(?:src|data-src)\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+  if(!src)continue;
+  const alt=tag.match(/\salt\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+  try{
+   const u=new URL((src[1]??src[2]).replace(/&amp;/g,'&'),base);
+   if(u.origin!==base.origin||u.username||u.password||u.search||!/\.(?:png|jpe?g|webp)$/i.test(u.pathname))continue;
+   if(!/(?:folleto|ofertas?|promocion|catalogo|flyer|leaflet)/i.test((u.pathname+' '+(alt?.[1]??alt?.[2]??'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'')))continue;
+   if(/(?:logo|icon|sprite|avatar|tracking)/i.test(u.pathname))continue;
+   u.hash='';out.add(u.href);if(out.size>=limit)break;
+  }catch{}
+ }
+ return [...out];
+}
