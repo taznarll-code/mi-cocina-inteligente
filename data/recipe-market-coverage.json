@@ -4,7 +4,7 @@
   "counts": {
     "recipes": 286,
     "ingredients": 145,
-    "any": 117,
+    "any": 123,
     "current": 4,
     "complete": null
   },
@@ -965,7 +965,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "panceta|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -973,7 +975,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "morcillo de ternera|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -1092,7 +1096,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "brotes de soja|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -1130,7 +1136,9 @@
       "basis": "unidad",
       "recipes": 1,
       "key": "papel de arroz|unidad",
-      "stores": [],
+      "stores": [
+        "Espacio Orgánico"
+      ],
       "currentStores": []
     },
     {
@@ -1364,7 +1372,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "setas|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -1372,7 +1382,9 @@
       "basis": "l",
       "recipes": 1,
       "key": "caldo|l",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -1456,7 +1468,7 @@
       "currentStores": []
     }
   ],
-  "marketRecords": 472,
+  "marketRecords": 482,
   "byStore": {
     "Ahorramas": {
       "any": 1,
@@ -1475,7 +1487,7 @@
       "current": 3
     },
     "Carrefour": {
-      "any": 50,
+      "any": 55,
       "current": 0
     },
     "DIA": {
@@ -1484,6 +1496,10 @@
     },
     "Eroski": {
       "any": 34,
+      "current": 0
+    },
+    "Espacio Orgánico": {
+      "any": 1,
       "current": 0
     },
     "Fet a Sóller": {
