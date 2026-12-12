@@ -380,3 +380,14 @@ console.log('PASS: shopping suggestion exact product and pack price matching');
 const milkRows=quickPriceContext.quickProductPriceRows({name:'Leche entera UHT',qty:1,unit:'l'},['Alcampo'],[],'2026-12-12',()=>null,[{name:'Leche entera UHT',store:'Alcampo',basis:'l',amount:1,price:.96,checked:'2026-12-12',valid:'2026-12-14'}]);assert.equal(milkRows[0].price,.96);
 const tomatoRows=quickPriceContext.quickProductPriceRows({name:'Tomates frescos en rama',qty:1,unit:'kg'},['Aldi'],[['Tomate','Aldi','Tomate en rama',1.85,1,'2026-12-13','https://example.com','2026-12-09']],'2026-12-12',()=>null);assert.equal(tomatoRows[0].price,1.85);
 console.log('PASS: typed litre prices and explicit commercial aliases');
+
+
+const typedFamilyContext=vm.createContext({ingredientKey:x=>x.toLowerCase(),unitFactor:(a,b)=>a===b?1:({ 'ml:l':0.001,'g:kg':0.001 })[a+':'+b]||0,marketValidDate:x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)});
+vm.runInContext(main.slice(main.indexOf('function familyCatalogCandidates('),main.indexOf('function marketBubbleReferences(')),typedFamilyContext);
+const typedFamilyOffers=[{name:'Aceite',store:'A',description:'Botella',price:4,amount:1,basis:'l',checked:'2026-12-10',valid:'2026-12-15'},{name:'Aceite',store:'B',description:'Caducado',price:1,amount:1,basis:'l',checked:'2026-12-01',valid:'2026-12-09'},{name:'Huevo',store:'A',description:'Docena',price:3,amount:12,basis:'unidad',checked:'2026-12-10',valid:'2026-12-15'}];
+const oilFamily=typedFamilyContext.familyCatalogCandidates({name:'Aceite',qty:1500,unit:'ml'},[],'2026-12-12',typedFamilyOffers);
+assert.equal(oilFamily.length,1);assert.equal(oilFamily[0].packs,2);assert.equal(oilFamily[0].cost,8);
+const eggFamily=typedFamilyContext.familyCatalogCandidates({name:'Huevo',qty:6,unit:'ud'},[],'2026-12-12',typedFamilyOffers);
+assert.equal(eggFamily[0].cost,3);assert.equal(eggFamily[0].basis,'unidad');
+assert.equal(typedFamilyContext.familyCatalogCandidates({name:'Aceite',qty:1,unit:'kg'},[],'2026-12-12',typedFamilyOffers).length,0);
+console.log('PASS: family basket typed units, whole packs, expiry and incompatible units');
