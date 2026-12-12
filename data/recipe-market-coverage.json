@@ -5,7 +5,7 @@
     "recipes": 286,
     "ingredients": 145,
     "any": 145,
-    "current": 4,
+    "current": 6,
     "complete": null
   },
   "rows": [
@@ -634,7 +634,9 @@
       "stores": [
         "Alcampo"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Alcampo"
+      ]
     },
     {
       "ingredient": "Plátano",
@@ -892,9 +894,12 @@
       "recipes": 1,
       "key": "vino tinto|l",
       "stores": [
-        "Alcampo"
+        "Alcampo",
+        "Aldi"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Aldi"
+      ]
     },
     {
       "ingredient": "Cordero",
@@ -1512,7 +1517,7 @@
       "currentStores": []
     }
   ],
-  "marketRecords": 510,
+  "marketRecords": 513,
   "byStore": {
     "Ahorramas": {
       "any": 1,
@@ -1524,11 +1529,11 @@
     },
     "Alcampo": {
       "any": 39,
-      "current": 1
+      "current": 2
     },
     "Aldi": {
-      "any": 3,
-      "current": 3
+      "any": 4,
+      "current": 4
     },
     "Ametller Origen": {
       "any": 2,
