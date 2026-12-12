@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - '.github/workflows/market-open-export-probe.yml'
+      - 'scripts/market-open-export.mjs'
+      - 'scripts/import-market-open-exports.mjs'
 permissions:
   contents: read
 jobs:
