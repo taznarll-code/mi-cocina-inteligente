@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {fetchRoadTrip,fetchRoadMatrix,HEIGIT_MATRIX} from './market-routing-provider.mjs';
+const points=[[2.65,39.57],[2.66,39.58]],apiKey='synthetic-test-key';
+let calls=0;
+const fetcher=async(url,init)=>{calls++;assert.equal(url,HEIGIT_MATRIX);assert.equal(init.method,'POST');assert.equal(init.redirect,'error');assert.equal(init.headers.Authorization,apiKey);assert.deepEqual(JSON.parse(init.body).locations,points);return {ok:true,json:async()=>({distances:[[0,1000],[2000,0]],durations:[[0,100],[200,0]]})};};
+assert.equal((await fetchRoadMatrix(points,{apiKey,fetcher})).status,'consent_required');
+assert.equal((await fetchRoadMatrix(points,{consent:true,fetcher})).status,'not_configured');
+assert.equal((await fetchRoadMatrix([[999,0],[0,0]],{consent:true,apiKey,fetcher})).status,'invalid_points');
+assert.equal(calls,0);
+assert.deepEqual((await fetchRoadTrip(points,{consent:true,apiKey,fetcher})).trip,{km:3,seconds:300,order:[1]});
+assert.equal(calls,1);
+for(const [code,status] of [[429,'rate_limited'],[403,'not_authorized'],[500,'provider_error']])assert.equal((await fetchRoadMatrix(points,{consent:true,apiKey,fetcher:async()=>({ok:false,status:code})})).status,status);
+assert.equal((await fetchRoadMatrix(points,{consent:true,apiKey,fetcher:async()=>{throw Error('offline')}})).status,'unavailable');
+assert.equal((await fetchRoadMatrix(points,{consent:true,apiKey,fetcher:async()=>({ok:true,json:async()=>({})})})).status,'invalid_response');
+console.log('PASS: routing provider consent, validation, matrix request and error handling (mock only)');
