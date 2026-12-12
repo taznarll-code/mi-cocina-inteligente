@@ -17,7 +17,13 @@ const chainByHost={'tienda.mercadona.es':'Mercadona','www.aldi.es':'Aldi','www.c
 const regionalSources=[
  ['Agromart','https://agromart.es/es/ofertas-en-mallorca/'],
  ['Hiper Centro','https://www.hipercentro.com/?lang=es'],
- ['Froiz','https://froiz.es/']
+ ['Froiz','https://froiz.es/'],
+ ['Bonpreu / Esclat','https://www.compraonline.bonpreuesclat.cat/promotions'],
+ ['Consum','https://tienda.consum.es/es/c/ofertas-supermercado/99999'],
+ ['Gadis','https://www.gadis.es/oportunigadis'],
+ ['Ahorramás','https://www.ahorramas.com/ofertas/'],
+ ['HiperDino','https://www.hiperdino.es/'],
+ ['BM','https://www.bmsupermercados.es/folleto-ofertas-norte.htm']
 ];
 for(const [store,source] of regionalSources){
  const host=new URL(source).hostname;
