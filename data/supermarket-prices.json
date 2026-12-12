@@ -4388,6 +4388,45 @@
       "retrieved": "2026-12-12",
       "valid": null,
       "region": "No confirmada"
+    },
+    {
+      "name": "Fresa",
+      "description": "Fresa fresca 250 g",
+      "amount": 0.25,
+      "price": 3.99,
+      "source": "https://www.dia.es/frutas/frutos-rojos-y-del-bosque/c/L2038",
+      "snapshotAge": "2 días",
+      "store": "DIA",
+      "basis": "kg",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Ternera",
+      "description": "Filete 1º de vacuno Selección de Dia 480 g aprox.",
+      "amount": 0.48,
+      "price": 9.21,
+      "source": "https://www.dia.es/carns/bovi/dia/c/1k6gF136o",
+      "snapshotAge": "consultado hoy",
+      "store": "DIA",
+      "basis": "kg",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Carne picada de ternera",
+      "description": "Carne picada de vacuno Selección de Dia 500 g",
+      "amount": 0.5,
+      "price": 5.59,
+      "source": "https://www.dia.es/carns/bovi/dia/c/1k6gF136o",
+      "snapshotAge": "consultado hoy",
+      "store": "DIA",
+      "basis": "kg",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
     }
   ],
   "pendingVerification": {
