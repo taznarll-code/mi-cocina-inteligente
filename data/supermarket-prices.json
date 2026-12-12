@@ -4271,6 +4271,19 @@
       "snapshotAge": "aprox. 5 meses",
       "valid": null,
       "region": "No confirmada"
+    },
+    {
+      "name": "Caldo de pollo",
+      "store": "Eroski",
+      "description": "Caldo de pollo EROSKI, brik 1 litro",
+      "amount": 1,
+      "basis": "l",
+      "price": 0.8,
+      "source": "https://supermercado.eroski.es/es/supermercado/eroski/2059806-alimentacion/2060042-platos-preparados/2060043-sopas-caldos-y-cremas/",
+      "snapshotAge": "aprox. 7 meses",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
     }
   ],
   "pendingVerification": {
