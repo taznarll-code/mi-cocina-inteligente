@@ -678,5 +678,29 @@
       "snapshotAge": "aprox. 4 meses",
       "region": "No confirmada"
     }
+  ],
+  "productOffers": [
+    {
+      "name": "Leche entera UHT",
+      "store": "Alcampo",
+      "description": "AUCHAN Leche entera de vaca 1 l",
+      "amount": 1,
+      "basis": "l",
+      "price": 0.96,
+      "checked": "2026-12-12",
+      "valid": "2026-12-14",
+      "source": "https://www.compraonline.alcampo.es/categories/Leche-Huevos-L%C3%A1cteos-Yogures-y-Bebidas-vegetales/Leche/Leche-entera/OCEntera"
+    },
+    {
+      "name": "Leche entera UHT",
+      "store": "Alcampo",
+      "description": "AUCHAN Leche entera de vaca 6 x 1 l",
+      "amount": 6,
+      "basis": "l",
+      "price": 5.76,
+      "checked": "2026-12-12",
+      "valid": "2026-12-14",
+      "source": "https://www.compraonline.alcampo.es/categories/Leche-Huevos-L%C3%A1cteos-Yogures-y-Bebidas-vegetales/Leche/Leche-entera/OCEntera"
+    }
   ]
 }

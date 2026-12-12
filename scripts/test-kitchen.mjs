@@ -376,3 +376,7 @@ const quickPriceRows=quickPriceContext.quickProductPriceRows({name:'Patatas fres
 assert.equal(quickPriceRows[0].price,6);assert.equal(quickPriceRows[1].state,'missing');assert.equal(quickPriceRows[2].state,'missing');
 assert.ok(html.includes('quick-price-grid'));
 console.log('PASS: shopping suggestion exact product and pack price matching');
+
+const milkRows=quickPriceContext.quickProductPriceRows({name:'Leche entera UHT',qty:1,unit:'l'},['Alcampo'],[],'2026-12-12',()=>null,[{name:'Leche entera UHT',store:'Alcampo',basis:'l',amount:1,price:.96,checked:'2026-12-12',valid:'2026-12-14'}]);assert.equal(milkRows[0].price,.96);
+const tomatoRows=quickPriceContext.quickProductPriceRows({name:'Tomates frescos en rama',qty:1,unit:'kg'},['Aldi'],[['Tomate','Aldi','Tomate en rama',1.85,1,'2026-12-13','https://example.com','2026-12-09']],'2026-12-12',()=>null);assert.equal(tomatoRows[0].price,1.85);
+console.log('PASS: typed litre prices and explicit commercial aliases');
