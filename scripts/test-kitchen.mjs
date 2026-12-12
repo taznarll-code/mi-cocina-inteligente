@@ -369,3 +369,10 @@ assert.ok(main.includes('Math.min(shown+6,entries.length)'));
 assert.ok(html.includes('min-height:72px!important'));
 assert.ok(main.includes("form.dataset.quickSelected=r.name"));
 console.log('PASS: autocomplete pagination, selection collapse and scoped layout guards');
+
+const quickPriceContext=vm.createContext({Date});
+vm.runInContext(main.slice(main.indexOf('function quickProductPriceRows('),main.indexOf('function quickProductPriceMarkup(')),quickPriceContext);
+const quickPriceRows=quickPriceContext.quickProductPriceRows({name:'Patatas frescas en malla',qty:5,unit:'kg'},['A','B','C'],[['Patata','A','Patatas frescas en malla',6,5,'2026-12-13','https://example.com','2026-12-12'],['Patata','B','Patatas fritas congeladas',2,5,'2026-12-13','https://example.com','2026-12-12'],['Patata','C','Patatas frescas en malla',1,1,'2026-12-13','https://example.com','2026-12-12']],'2026-12-12',()=>null);
+assert.equal(quickPriceRows[0].price,6);assert.equal(quickPriceRows[1].state,'missing');assert.equal(quickPriceRows[2].state,'missing');
+assert.ok(html.includes('quick-price-grid'));
+console.log('PASS: shopping suggestion exact product and pack price matching');
