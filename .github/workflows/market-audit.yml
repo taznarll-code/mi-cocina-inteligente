@@ -14,6 +14,7 @@ on:
       - 'scripts/market-discovery.mjs'
       - 'scripts/market-flyer.mjs'
       - 'scripts/market-search.mjs'
+      - 'scripts/market-open-prices.mjs'
       - 'scripts/test-market-extract.mjs'
       - '.github/workflows/market-audit.yml'
 permissions:
