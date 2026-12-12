@@ -5,7 +5,7 @@ import {discoverMarketLinks,discoverPromoImages,buildMarketBacklog} from './mark
 import fs from 'node:fs';
 import {matchMarketIngredient} from './market-match.mjs';
 import assert from 'node:assert/strict';
-import {extractMarketCandidates,inferMarketFormat} from './market-extract.mjs';
+import {extractMarketCandidates,inferMarketFormat,normalizeCandidatePrice} from './market-extract.mjs';
 const html=x=>'<script type="application/ld+json">'+JSON.stringify(x)+'</script>';
 const p={'@type':'Product',name:'Patatas 1 kg',offers:{'@type':'Offer',price:'1.99',priceCurrency:'EUR',priceValidUntil:'2026-12-20'}};
 const extract=x=>extractMarketCandidates(html(x),'https://example.test','2026-12-12T00:00:00Z');
@@ -60,3 +60,10 @@ assert.equal(readMicro(micro())[0].status,'review_required');
 assert.equal(readMicro(micro('USD')).length,0);
 assert.equal(readMicro(micro('EUR','<meta itemprop="price" content="2.99">')).length,0);
 console.log('Microdata extraction tests passed');
+
+for(const [name,price,expected] of [['Patatas 3 kg',3.90,1.3],['Aceite 750 ml',4.50,6],['Leche 6 x 1 l',5.76,.96],['Huevos 12 ud.',3,.25],['Arroz 500 g',.85,1.7],['Tomate pieza',.5,null],['Patata granel 1 kg',1.2,null],['Agua 1 unidad',1,1]])assert.equal(normalizeCandidatePrice(price,inferMarketFormat(name)),expected,name);
+assert.equal(normalizeCandidatePrice(-1,{amount:1,basis:'kg'}),null);
+assert.equal(normalizeCandidatePrice(1,{amount:0,basis:'kg'}),null);
+assert.equal(normalizeCandidatePrice(1,{amount:1.5,basis:'unidad'}),null);
+assert.equal(extract(p)[0].unitPrice,1.99);
+console.log('Unit price normalization tests passed');
