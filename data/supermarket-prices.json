@@ -6089,6 +6089,71 @@
       "retrieved": "2026-12-12",
       "valid": null,
       "region": "No confirmada"
+    },
+    {
+      "name": "Limón",
+      "store": "Ametller Origen",
+      "description": "Limón por unidad",
+      "amount": 1,
+      "price": 0.51,
+      "basis": "unidad",
+      "source": "https://www.ametllerorigen.com/es/manzanas-y-peras/naranjas-y-citricos",
+      "snapshotAge": "3 semanas",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Cerdo",
+      "store": "Carrefour",
+      "description": "Filetes de centro de lomo 540 g aprox.",
+      "amount": 0.54,
+      "price": 3.68,
+      "basis": "kg",
+      "source": "https://www.carrefour.es/supermercado/productoscrf-carrefour-el-mercado-cerdo-lomo-sin-semilla/F-1kc6vZ10siZ10flZ1nvhZ16fdZ1hz9/g",
+      "snapshotAge": "10 meses",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Vino tinto",
+      "store": "Alcampo",
+      "description": "Don Simón 1 l; comparador",
+      "amount": 1,
+      "price": 1.62,
+      "basis": "l",
+      "source": "https://lasupercesta.es/producto/121141",
+      "snapshotAge": "1 semana",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Alubia negra cocida",
+      "store": "Violey",
+      "description": "Sarchio ecológica 240 g escurridos",
+      "amount": 0.24,
+      "price": 1.94,
+      "basis": "kg",
+      "source": "https://www.violey.com/es/sarchio_m_1853.html?filter_id=418",
+      "snapshotAge": "3 semanas",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Anís estrellado",
+      "store": "Violey",
+      "description": "Lebensbaum 10 piezas",
+      "amount": 10,
+      "price": 2.87,
+      "basis": "unidad",
+      "source": "https://www.violey.com/es/lebensbaum_m_94.html?filter_id=265",
+      "snapshotAge": "1 mes",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
     }
   ],
   "pendingVerification": {
