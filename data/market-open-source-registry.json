@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "reviewedOn": "2026-12-12",
+  "note": "Discovery only. No prices imported. License statements indexed but full source pages and download endpoints require independent confirmation.",
+  "sources": [
+    {
+      "name": "CholloSúper",
+      "url": "https://chollosuper.com/datos",
+      "licenseClaim": "CC BY 4.0",
+      "scope": "Chain zones; some stores default to Granollers",
+      "status": "download_unverified"
+    },
+    {
+      "name": "tuTándem",
+      "url": "https://tutandem.es/datos",
+      "licenseClaim": "CC BY 4.0",
+      "scope": "Chain-level median unit prices; not package prices",
+      "status": "download_unverified"
+    },
+    {
+      "name": "JuntoPlan",
+      "url": "https://juntoplan.com/open-data",
+      "licenseClaim": "ODbL",
+      "scope": "Observed store prices; separate database required",
+      "status": "download_unverified"
+    },
+    {
+      "name": "Mallorcaflation",
+      "url": "https://mallorcaflation.com/compra/",
+      "licenseClaim": null,
+      "scope": "Mallorca; Mercadona online warehouse and other observations",
+      "status": "permission_unverified"
+    },
+    {
+      "name": "Open Prices",
+      "url": "https://openfoodfacts.github.io/open-prices/guides/data/",
+      "licenseClaim": "ODbL",
+      "scope": "Observed prices; existing adapter",
+      "status": "existing_adapter"
+    },
+    {
+      "name": "OpenCesta",
+      "url": "https://github.com/ruvelro/opencesta",
+      "licenseClaim": null,
+      "scope": "Spain",
+      "status": "license_unverified"
+    }
+  ]
+}
