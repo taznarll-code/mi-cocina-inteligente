@@ -4,7 +4,7 @@
   "counts": {
     "recipes": 286,
     "ingredients": 145,
-    "any": 99,
+    "any": 107,
     "current": 4,
     "complete": null
   },
@@ -901,7 +901,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "panceta de cerdo|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -951,7 +953,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "morcilla|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -1062,7 +1066,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "gochujang|kg",
-      "stores": [],
+      "stores": [
+        "OneSupermarket"
+      ],
       "currentStores": []
     },
     {
@@ -1070,7 +1076,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "fideos de boniato|kg",
-      "stores": [],
+      "stores": [
+        "OneSupermarket"
+      ],
       "currentStores": []
     },
     {
@@ -1104,7 +1112,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "pasta de curry rojo|kg",
-      "stores": [],
+      "stores": [
+        "OneSupermarket"
+      ],
       "currentStores": []
     },
     {
@@ -1252,7 +1262,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "crema de cacahuete|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -1308,7 +1320,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "hinojo fresco|kg",
-      "stores": [],
+      "stores": [
+        "Alcampo"
+      ],
       "currentStores": []
     },
     {
@@ -1324,7 +1338,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "costilla de cerdo|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -1419,10 +1435,10 @@
       "currentStores": []
     }
   ],
-  "marketRecords": 434,
+  "marketRecords": 450,
   "byStore": {
     "Alcampo": {
-      "any": 37,
+      "any": 38,
       "current": 1
     },
     "Aldi": {
@@ -1430,7 +1446,7 @@
       "current": 3
     },
     "Carrefour": {
-      "any": 41,
+      "any": 45,
       "current": 0
     },
     "DIA": {
@@ -1450,7 +1466,7 @@
       "current": 0
     },
     "OneSupermarket": {
-      "any": 1,
+      "any": 4,
       "current": 0
     }
   }
