@@ -12,3 +12,9 @@ assert.equal(r.scanned,3);assert.equal(r.spanish,2);assert.equal(r.observations.
 const dir=await mkdtemp(join(tmpdir(),'market-export-'));
 try{const file=join(dir,'test.gz');await writeFile(file,gzipSync(JSON.stringify(l)+'\n'));const rows=[];for await(const row of jsonlGzip(file))rows.push(row);assert.deepEqual(rows,[l]);await assert.rejects(async()=>{for await(const row of jsonlGzip(file,{maxBytes:1})){}},/limit/);}finally{await rm(dir,{recursive:true,force:true});}
 console.log('open export tests passed');
+
+const packaged={...p,type:'PRODUCT',price_per:null};
+const result=await importExports({locations:[l],products:[product],prices:[packaged,{...packaged,id:8,type:'CATEGORY'},{...packaged,id:9,product_code:null}],today:'2026-12-12'});
+assert.equal(result.observations.length,1);
+assert.equal(result.observations[0].amount,.5);
+assert.equal(result.observations[0].territory.currentPriceConfirmed,false);
