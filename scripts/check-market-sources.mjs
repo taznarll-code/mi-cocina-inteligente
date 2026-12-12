@@ -13,6 +13,17 @@ for(const seed of ['https://radarsuper.com/mercadona','https://radarsuper.com/me
 const allowed=new Set(['tienda.mercadona.es','www.aldi.es','www.carrefour.es','supermercado.eroski.es','www.lidl.es','www.compraonline.alcampo.es','radarsuper.com','suppy.es','cestio.es']);
 const official=new Set(['tienda.mercadona.es','www.aldi.es','www.carrefour.es','supermercado.eroski.es','www.lidl.es','www.compraonline.alcampo.es']);
 const chainByHost={'tienda.mercadona.es':'Mercadona','www.aldi.es':'Aldi','www.carrefour.es':'Carrefour','supermercado.eroski.es':'Eroski','www.lidl.es':'Lidl','www.compraonline.alcampo.es':'Alcampo'};
+// Regional official sources: discovery only, never infer local price validity.
+const regionalSources=[
+ ['Agromart','https://agromart.es/es/ofertas-en-mallorca/'],
+ ['Hiper Centro','https://www.hipercentro.com/?lang=es'],
+ ['Froiz','https://froiz.es/']
+];
+for(const [store,source] of regionalSources){
+ const host=new URL(source).hostname;
+ allowed.add(host);official.add(host);chainByHost[host]=store;
+ if(!urls.includes(source))urls.push(source);
+}
 const coverage=JSON.parse(fs.readFileSync(new URL('../data/recipe-market-coverage.json',import.meta.url),'utf8'));
 const targets=coverage.rows.map(r=>({ingredient:r.ingredient,basis:r.basis,recipes:r.recipes}));
 const search=await searchMarketLinks(targets,{enabled:process.env.MARKET_SEARCH_ENABLED==='true',key:process.env.BRAVE_SEARCH_API_KEY||''});
@@ -99,7 +110,7 @@ const reviewed=candidates.map(c=>{
 });
 const reviewCounts=Object.fromEntries([...new Set(reviewed.flatMap(c=>c.reviewReasons))].map(k=>[k,reviewed.filter(c=>c.reviewReasons.includes(k)).length]));
 const unresolved=targets.map(t=>({...t,candidateCount:candidates.filter(c=>c.ingredient===t.ingredient&&c.basis===t.basis).length})).filter(t=>t.candidateCount===0).sort((a,b)=>b.recipes-a.recipes);
-const perStore=buildMarketBacklog(targets,['Mercadona','Aldi','Lidl','Carrefour','Eroski','Alcampo'],candidates);
+const perStore=buildMarketBacklog(targets,['Mercadona','Aldi','Lidl','Carrefour','Eroski','Alcampo',...regionalSources.map(x=>x[0])],candidates);
 const summary={candidateReview:{total:reviewed.length,eligible:reviewed.filter(c=>!c.reviewReasons.length).length,reasons:reviewCounts},openPrices:{status:openPrices.status,pages:openPrices.pages,observations:openPrices.observations.length},externalSearch:{status:search.status,attempts:search.attempts,links:search.links.length},discoveredLinks:discovered.size,unresolvedStoreTargets:perStore.length,unresolvedTargets:unresolved.length,checkedAt:new Date().toISOString(),note:'HTTP accessibility only. No prices or validity verified; no catalog data changed.',counts:Object.fromEntries([...new Set(results.map(x=>x.status))].map(k=>[k,results.filter(x=>x.status===k).length])),results};
 fs.mkdirSync('market-audit-output',{recursive:true});fs.writeFileSync('market-audit-output/open-prices-observations.json',JSON.stringify(openPrices,null,2));
 fs.writeFileSync('market-audit-output/source-health.json',JSON.stringify(summary,null,2));fs.writeFileSync('market-audit-output/price-candidates.json',JSON.stringify({note:'Unverified candidates only; not published or treated as live prices.',candidates:reviewed},null,2));fs.writeFileSync('market-audit-output/search-backlog.json',JSON.stringify({note:'Missing candidates are reconsidered on every scheduled run. Candidate presence does not establish a verified price.',unresolved,perStore},null,2));console.log(JSON.stringify(summary,null,2));
