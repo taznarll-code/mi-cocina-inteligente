@@ -338,15 +338,52 @@ function branchBasketCosts(items,branch,observations,today,distance,kmCost){
 }
 let marketBranchPriceRows=[];
 async function loadMarketBranchPrices(){try{const res=await fetch('./data/market-branch-prices.json',{cache:'no-store'});if(!res.ok)throw Error('prices');const d=await res.json();if(d.schema!==1||d.currency!=='EUR'||!Array.isArray(d.observations))throw Error('schema');marketBranchPriceRows=d.observations.filter(o=>o&&typeof o==='object');if(marketGeoReady)marketGeoRender()}catch{marketBranchPriceRows=[]}}
+// Optimización exacta para una o dos sucursales con precios previamente validados.
+// Costes en céntimos; distancia de ida en km. No supone stock confirmado.
+function optimizeBranchBasket(rows, itemCount, kmCost) {
+ if(!Number.isInteger(itemCount)||itemCount<1||!Number.isFinite(kmCost)||kmCost<0)return null;
+ const valid=rows.filter(r=>r.branch?.id&&Number.isFinite(r.distance)&&r.distance>=0&&Array.isArray(r.lines)&&r.lines.length===itemCount);
+ let single=null, pair=null;
+ function evaluate(stores){
+  const lines=Array.from({length:itemCount},(_,i)=>{
+   const choices=stores.map(r=>({branch:r.branch,offer:r.lines[i].offer,name:r.lines[i].name})).filter(x=>Number.isSafeInteger(x.offer?.cents)&&x.offer.cents>0);
+   return choices.sort((a,b)=>a.offer.cents-b.offer.cents)[0]||null;
+  });
+  if(lines.some(x=>!x))return null;
+  const used=stores.filter(r=>lines.some(x=>x.branch.id===r.branch.id));
+  if(used.length!==stores.length)return null;
+  const subtotal=lines.reduce((s,x)=>s+x.offer.cents,0);
+  // Separate return trips: conservative estimate, not a road route.
+  const distance=used.reduce((s,r)=>s+2*r.distance,0);
+  const travel=Math.round(distance*kmCost*100);
+  return {stores:used.map(r=>r.branch),lines,subtotal,distance,travel,total:subtotal+travel};
+ }
+ for(let i=0;i<valid.length;i++){
+  const a=evaluate([valid[i]]);if(a&&(!single||a.total<single.total))single=a;
+  for(let j=i+1;j<valid.length;j++){
+   if(valid[i].branch.id===valid[j].branch.id)continue;
+   const b=evaluate([valid[i],valid[j]]);if(b&&(!pair||b.total<pair.total))pair=b;
+  }
+ }
+ const best=pair&&(!single||pair.total<single.total)?pair:single;
+ return {single,pair,best,savings:single&&best?single.total-best.total:null};
+}
+
 function renderBranchBasketPanel(root,places,items,today,kmCost){
  if(!items.length)return;
  const rows=[];const seen=new Set();
- for(const place of places){const branch=marketDirectoryMatch(place,marketBranchDirectory,marketGeoChain(place.name,place.brand));if(!branch||seen.has(branch.id))continue;seen.add(branch.id);rows.push({branch,...branchBasketCosts(items,branch,marketBranchPriceRows,today,place.distance,kmCost)});}
+ for(const place of places){const branch=marketDirectoryMatch(place,marketBranchDirectory,marketGeoChain(place.name,place.brand));if(!branch||seen.has(branch.id))continue;seen.add(branch.id);rows.push({branch,distance:place.distance,...branchBasketCosts(items,branch,marketBranchPriceRows,today,place.distance,kmCost)});}
  rows.sort((a,b)=>(a.total??Infinity)-(b.total??Infinity)||b.covered-a.covered);
  const section=document.createElement('section'),heading=document.createElement('h4');heading.textContent='Cesta por sucursal · precios documentados';section.append(heading);
  const note=document.createElement('p');note.textContent='Solo precios anunciados para esta sucursal. Stock no confirmado. Viaje de ida y vuelta estimado en línea recta.';section.append(note);
  for(const row of rows){const line=document.createElement('p');line.textContent=row.branch.store+' · '+row.branch.name+' · '+row.covered+'/'+row.count+' productos'+(row.covered?' · '+(row.subtotal/100).toFixed(2)+' €'+(row.complete?' cesta completa':' subtotal parcial'):' · Sin precios documentados')+(row.total!==null?' · '+(row.total/100).toFixed(2)+' € con desplazamiento estimado':'');section.append(line);}
  if(!rows.length){const line=document.createElement('p');line.textContent='Sin sucursales vinculadas al directorio.';section.append(line);}
+ const result=optimizeBranchBasket(rows,items.length,kmCost);
+ const summary=document.createElement('p');
+ const euro=n=>(n/100).toFixed(2)+' €';
+ summary.textContent='Compra optimizada · '+(result?.best?'Mejor opción: '+result.best.stores.length+' sucursal(es) · '+euro(result.best.total)+' incluyendo desplazamiento estimado'+(result.savings!==null?' · Ahorro frente a una sola tienda: '+euro(result.savings):' · Sin cesta individual completa para comparar'):'Sin precios suficientes para recomendar una cesta completa.');
+ section.append(summary);
+ if(result?.best){for(const store of result.best.stores){const p=document.createElement('p');p.textContent=store.store+' · '+store.name+': '+result.best.lines.filter(x=>x.branch.id===store.id).map(x=>x.name+' ('+x.offer.packs+' env. · '+euro(x.offer.cents)+')').join(', ');section.append(p);}}
  root.append(section);
 }
 function marketScopeLabel(row){const scope=marketGeoOfferScopes.get(JSON.stringify(row))||'unknown';return ({national:'Oferta nacional documentada',regional:'Oferta regional documentada · comprobar zona',store:'Oferta de sucursal documentada · comprobar tienda',peninsula:'Referencia peninsular · no confirmada en Baleares',unknown:'Zona del precio sin confirmar'})[scope]||'Zona del precio sin confirmar'}
