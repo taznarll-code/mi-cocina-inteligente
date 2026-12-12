@@ -1,3 +1,4 @@
+import {discoverMarketLinks,buildMarketBacklog} from './market-discovery.mjs';
 import fs from 'node:fs';
 import {matchMarketIngredient} from './market-match.mjs';
 import assert from 'node:assert/strict';
@@ -25,3 +26,7 @@ for(const [name,basis,expected] of [["Tomate pera 1 kg","kg","Tomate"],["Tomate 
 const coverage=JSON.parse(fs.readFileSync(new URL('../data/recipe-market-coverage.json',import.meta.url),'utf8'));
 for(const row of coverage.rows)assert.equal(matchMarketIngredient(row.ingredient,row.basis).ingredient,row.ingredient,row.ingredient+' '+row.basis);
 console.log('All canonical ingredient targets passed: '+coverage.rows.length);
+
+assert.equal(JSON.stringify(discoverMarketLinks('<a href="/producto/leche">a</a><a href="https://evil.test/producto/a">b</a><a href="/producto/patata?x=1">c</a><a href="/cart/producto/a">d</a><a href="/producto/leche#x">e</a>','https://example.test/catalogo')),JSON.stringify(['https://example.test/producto/leche']));
+assert.equal(buildMarketBacklog([{ingredient:'Leche',basis:'l',recipes:5}],['Aldi','Lidl'],[{ingredient:'Leche',basis:'l',store:'Aldi',amount:1}])[0].store,'Lidl');
+assert.equal(buildMarketBacklog(coverage.rows,['Mercadona','Aldi','Lidl','Carrefour','Eroski','Alcampo'],[]).length,870);
