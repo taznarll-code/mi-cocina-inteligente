@@ -4,7 +4,7 @@
   "counts": {
     "recipes": 286,
     "ingredients": 145,
-    "any": 123,
+    "any": 130,
     "current": 4,
     "complete": null
   },
@@ -787,7 +787,9 @@
       "basis": "kg",
       "recipes": 2,
       "key": "pan moreno|kg",
-      "stores": [],
+      "stores": [
+        "Lidl"
+      ],
       "currentStores": []
     },
     {
@@ -893,7 +895,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "cordero|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -927,7 +931,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "atun fresco|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -1146,7 +1152,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "gamba|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -1198,7 +1206,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "pasta de aji amarillo|kg",
-      "stores": [],
+      "stores": [
+        "La Sarita"
+      ],
       "currentStores": []
     },
     {
@@ -1244,7 +1254,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "guascas|kg",
-      "stores": [],
+      "stores": [
+        "Mundofoods"
+      ],
       "currentStores": []
     },
     {
@@ -1454,7 +1466,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "patata pequena|kg",
-      "stores": [],
+      "stores": [
+        "DIA"
+      ],
       "currentStores": []
     },
     {
@@ -1468,7 +1482,7 @@
       "currentStores": []
     }
   ],
-  "marketRecords": 482,
+  "marketRecords": 494,
   "byStore": {
     "Ahorramas": {
       "any": 1,
@@ -1487,11 +1501,11 @@
       "current": 3
     },
     "Carrefour": {
-      "any": 55,
+      "any": 58,
       "current": 0
     },
     "DIA": {
-      "any": 7,
+      "any": 8,
       "current": 0
     },
     "Eroski": {
@@ -1506,12 +1520,20 @@
       "any": 1,
       "current": 0
     },
+    "La Sarita": {
+      "any": 1,
+      "current": 0
+    },
     "Lidl": {
-      "any": 6,
+      "any": 7,
       "current": 0
     },
     "Mercadona": {
       "any": 14,
+      "current": 0
+    },
+    "Mundofoods": {
+      "any": 1,
       "current": 0
     },
     "OneSupermarket": {
