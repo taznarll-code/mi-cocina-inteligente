@@ -1,5 +1,5 @@
 import {extractFlyerCandidates} from './market-flyer.mjs';
-import {discoverMarketLinks,buildMarketBacklog} from './market-discovery.mjs';
+import {discoverMarketLinks,discoverPromoImages,buildMarketBacklog} from './market-discovery.mjs';
 import fs from 'node:fs';
 import {matchMarketIngredient} from './market-match.mjs';
 import assert from 'node:assert/strict';
@@ -34,3 +34,6 @@ assert.equal(buildMarketBacklog(coverage.rows,['Mercadona','Aldi','Lidl','Carref
 
 const flyer=extractFlyerCandidates('Patatas 1 kg 1,99 €\nLeche entera 1 l 1,05 €\nPatata 1 kg desde 1,00 €\nTomate 1 kg\n2,00 €\fHuevos 12 unidades 2,50 €','https://example.test/folleto.pdf','2026-12-12');
 assert.equal(flyer.length,3);assert.equal(flyer[2].page,2);assert.equal(flyer[0].declaredValidUntil,null);assert.equal(flyer[0].status,'review_required');
+
+assert.equal(JSON.stringify(discoverPromoImages('<img src="/ofertas/semanal.jpg"><img src="/logo-ofertas.png"><img src="https://other.test/oferta.png"><img src="/foto.jpg" alt="Folleto semanal">','https://example.test/catalogo')),JSON.stringify(['https://example.test/ofertas/semanal.jpg','https://example.test/foto.jpg']));
+assert.equal(extractFlyerCandidates('Patatas 1 kg 1,99 €','https://example.test/oferta.jpg','2026-12-12','image_ocr')[0].method,'image_ocr');
