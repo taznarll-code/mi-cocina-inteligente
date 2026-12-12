@@ -22,6 +22,7 @@ jobs:
       - run: node scripts/market-refresh-priority.mjs --write
       - run: node scripts/test-market-candidate-review.mjs
       - run: node scripts/test-market-reviewed-import.mjs
+      - run: node scripts/test-market-price-evidence.mjs
       - run: node --check sw.js
   package:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
