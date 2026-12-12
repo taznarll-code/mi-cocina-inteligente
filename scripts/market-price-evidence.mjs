@@ -12,3 +12,17 @@ export function verifyPriceEvidence(o,e,branch){
  if(typeof e.locator!=='string'||!e.locator.trim())return false;
  return true;
 }
+
+ // Store the evidence in the same atomic JSON transaction as its observation.
+export function attachPriceEvidence(observations,evidence,branches){
+ if(!Array.isArray(observations)||!Array.isArray(evidence))throw Error('Missing evidence');
+ return observations.map(o=>{
+  const branch=branches.find(b=>b.id===o.branchId);
+  const matches=evidence.filter(e=>verifyPriceEvidence(o,e,branch));
+  if(matches.length!==1)throw Error('Missing or ambiguous reviewed evidence: '+o.branchId+' / '+o.ingredient);
+  return {...o,evidence:matches[0]};
+ });
+}
+export function auditPriceEvidence(observations,branches){
+ return observations.map((o,i)=>({index:i,valid:verifyPriceEvidence(o,o.evidence,branches.find(b=>b.id===o.branchId))})).filter(x=>!x.valid);
+}
