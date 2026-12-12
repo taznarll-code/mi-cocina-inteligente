@@ -23,7 +23,17 @@ const regionalSources=[
  ['Gadis','https://www.gadis.es/oportunigadis'],
  ['Ahorramás','https://www.ahorramas.com/ofertas/'],
  ['HiperDino','https://www.hiperdino.es/'],
- ['BM','https://www.bmsupermercados.es/folleto-ofertas-norte.htm']
+ ['BM','https://www.bmsupermercados.es/folleto-ofertas-norte.htm'],
+ ["DIA","https://www.dia.es/ofertas"],
+ ["Caprabo","https://www.caprabo.com/es/ofertas-y-promociones/ofertas/index.html?strid=7690&tk=0"],
+ ["Covirán","https://www.coviran.es/"],
+ ["SPAR","https://spar.es/supermercados-spar/"],
+ ["MAS","https://www.supermercadosmas.com/ofertas/todas-ofertas/"],
+ ["Lupa","https://www.lupa.com/index.php/folletos"],
+ ["Plusfresc","https://www.plusfresc.cat/ofertes/"],
+ ["Condis","https://www.condis.es/"],
+ ["Family Cash","https://www.familycash.es/"],
+ ["Alimerka","https://www.alimerka.es/area-cliente/localizador-de-supermercados/"]
 ];
 for(const [store,source] of regionalSources){
  const host=new URL(source).hostname;
