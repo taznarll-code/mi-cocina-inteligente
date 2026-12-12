@@ -58,6 +58,9 @@ jobs:
           MARKET_SEARCH_ENABLED: ${{ vars.MARKET_SEARCH_ENABLED }}
           BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
         run: node scripts/check-market-sources.mjs
+      - name: Contrast reviewed branch evidence with original sources
+        if: success() && (github.event_name != 'push' || contains(github.event.head_commit.message, '[market-live]'))
+        run: node scripts/audit-market-source-contrast.mjs
       - name: Save source health report
         if: always() && (github.event_name != 'push' || contains(github.event.head_commit.message, '[market-live]'))
         uses: actions/upload-artifact@v4
