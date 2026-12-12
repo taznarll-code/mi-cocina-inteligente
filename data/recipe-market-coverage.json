@@ -4,7 +4,7 @@
   "counts": {
     "recipes": 286,
     "ingredients": 145,
-    "any": 143,
+    "any": 145,
     "current": 4,
     "complete": null
   },
@@ -1324,7 +1324,9 @@
       "basis": "unidad",
       "recipes": 1,
       "key": "laurel|unidad",
-      "stores": [],
+      "stores": [
+        "Exotic Seeds"
+      ],
       "currentStores": []
     },
     {
@@ -1372,7 +1374,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "corazon de cordero|kg",
-      "stores": [],
+      "stores": [
+        "Casquería Lope Alonso"
+      ],
       "currentStores": []
     },
     {
@@ -1508,7 +1512,7 @@
       "currentStores": []
     }
   ],
-  "marketRecords": 507,
+  "marketRecords": 510,
   "byStore": {
     "Ahorramas": {
       "any": 1,
@@ -1534,6 +1538,10 @@
       "any": 62,
       "current": 0
     },
+    "Casquería Lope Alonso": {
+      "any": 1,
+      "current": 0
+    },
     "DIA": {
       "any": 8,
       "current": 0
@@ -1551,6 +1559,10 @@
       "current": 0
     },
     "Espacio Orgánico": {
+      "any": 1,
+      "current": 0
+    },
+    "Exotic Seeds": {
       "any": 1,
       "current": 0
     },
