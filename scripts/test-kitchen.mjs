@@ -502,3 +502,22 @@ assert.equal(directoryMatch(placeFixture,[branchFixture,{...branchFixture,id:'b'
 assert.equal(directoryMatch(placeFixture,[{...branchFixture,osmId:'osm:node:12'}]).id,'a');
 assert.equal(directoryMatch(placeFixture,[{...branchFixture,osmId:'osm:way:12'}]),null);
 console.log('PASS: official directory exact identity, postal address and ambiguity rejection');
+
+// Branch basket: no substitution across branches, no complete total for partial baskets.
+const branchBasketContext=vm.createContext({marketIngredientMatches:(a,b)=>a===b});
+vm.runInContext(main.slice(main.indexOf('function branchBasketCosts('),main.indexOf('let marketBranchPriceRows=')),branchBasketContext);
+const branchBasketFixture={id:'a',store:'Eroski'};
+const branchPriceFixture={branchId:'a',store:'Eroski',scope:'branch',status:'reviewed',stockConfirmed:false,currency:'EUR',scopeEvidence:'Fixture branch evidence',source:'https://www.eroski.es/folleto.pdf',checked:'2026-12-12',validFrom:'2026-12-10',validUntil:'2026-12-15',basis:'kg',ingredient:'Patata',amount:1,price:1.99,description:'Patatas 1 kg'};
+const branchItems=[{name:'Patata',qty:1500,unit:'g'}];
+const branchCalc=(items=branchItems,prices=[branchPriceFixture],distance=2,cost=.25)=>branchBasketContext.branchBasketCosts(items,branchBasketFixture,prices,'2026-12-12',distance,cost);
+assert.equal(branchCalc().subtotal,398);assert.equal(branchCalc().travel,100);assert.equal(branchCalc().total,498);
+assert.equal(branchCalc([...branchItems,{name:'Leche',qty:1,unit:'l'}]).total,null);
+assert.equal(branchCalc(branchItems,[{...branchPriceFixture,branchId:'b'}]).covered,0);
+assert.equal(branchCalc(branchItems,[{...branchPriceFixture,validUntil:'2026-12-11'}]).covered,0);
+assert.equal(branchCalc(branchItems,[{...branchPriceFixture,basis:'l'}]).covered,0);
+assert.equal(branchCalc(branchItems,[{...branchPriceFixture,scope:'regional'}]).covered,0);
+assert.equal(branchCalc(branchItems,[{...branchPriceFixture,validFrom:'2026-12-13'}]).covered,0);
+assert.equal(branchCalc(branchItems,[branchPriceFixture],NaN).total,null);
+assert.equal(branchCalc([]).complete,false);
+assert.equal(branchCalc(branchItems,[branchPriceFixture,{...branchPriceFixture,amount:2,price:3}]).subtotal,300);
+console.log('PASS: branch basket completeness, whole packs, date, exact branch and travel cost');
