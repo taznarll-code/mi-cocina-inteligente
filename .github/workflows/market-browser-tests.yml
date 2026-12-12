@@ -4,6 +4,7 @@ on:
     paths:
       - 'index.html'
       - 'scripts/test-market-comparator-browser.mjs'
+      - 'scripts/test-pantry-browser.mjs'
       - 'market-history.html'
       - 'assets/open-history.mjs'
       - 'data/open-prices/**'
@@ -30,3 +31,4 @@ jobs:
           for i in {1..20}; do curl -fs http://127.0.0.1:8765/market-history.html >/dev/null && break; sleep 1; done
           node scripts/test-open-history-browser.mjs
           node scripts/test-market-comparator-browser.mjs
+          node scripts/test-pantry-browser.mjs
