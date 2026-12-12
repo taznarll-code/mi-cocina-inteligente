@@ -5,7 +5,7 @@
     "recipes": 286,
     "ingredients": 145,
     "any": 145,
-    "current": 14,
+    "current": 23,
     "complete": null
   },
   "rows": [
@@ -49,10 +49,13 @@
         "Alcampo",
         "Carrefour",
         "Eroski",
+        "Gadis",
         "Lidl",
         "Mercadona"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Gadis"
+      ]
     },
     {
       "ingredient": "Tomate",
@@ -128,9 +131,12 @@
       "stores": [
         "Alcampo",
         "Carrefour",
-        "Eroski"
+        "Eroski",
+        "Gadis"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Gadis"
+      ]
     },
     {
       "ingredient": "Garbanzo cocido",
@@ -139,9 +145,12 @@
       "key": "garbanzo cocido|kg",
       "stores": [
         "Carrefour",
-        "Eroski"
+        "Eroski",
+        "Gadis"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Gadis"
+      ]
     },
     {
       "ingredient": "Tomate triturado",
@@ -195,9 +204,12 @@
       "stores": [
         "Alcampo",
         "Carrefour",
-        "Eroski"
+        "Eroski",
+        "Gadis"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Gadis"
+      ]
     },
     {
       "ingredient": "Champiñón",
@@ -259,9 +271,12 @@
       "recipes": 15,
       "key": "alubia cocida|kg",
       "stores": [
-        "Eroski"
+        "Eroski",
+        "Gadis"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Gadis"
+      ]
     },
     {
       "ingredient": "Pechuga de pollo",
@@ -402,9 +417,12 @@
       "recipes": 6,
       "key": "avena|kg",
       "stores": [
-        "Carrefour"
+        "Carrefour",
+        "Gadis"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Gadis"
+      ]
     },
     {
       "ingredient": "Pan integral",
@@ -536,9 +554,12 @@
       "key": "lenteja seca|kg",
       "stores": [
         "Carrefour",
-        "Eroski"
+        "Eroski",
+        "Gadis"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Gadis"
+      ]
     },
     {
       "ingredient": "Arroz cocido",
@@ -736,9 +757,12 @@
       "recipes": 2,
       "key": "garbanzo seco|kg",
       "stores": [
-        "Eroski"
+        "Eroski",
+        "Gadis"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Gadis"
+      ]
     },
     {
       "ingredient": "Canela",
@@ -1035,9 +1059,12 @@
       "recipes": 1,
       "key": "fideo|kg",
       "stores": [
-        "Eroski"
+        "Eroski",
+        "Gadis"
       ],
-      "currentStores": []
+      "currentStores": [
+        "Gadis"
+      ]
     },
     {
       "ingredient": "Carne picada de ternera",
@@ -1541,7 +1568,7 @@
       "currentStores": []
     }
   ],
-  "marketRecords": 521,
+  "marketRecords": 532,
   "byStore": {
     "Ahorramas": {
       "any": 1,
@@ -1598,6 +1625,10 @@
     "Fet a Sóller": {
       "any": 1,
       "current": 0
+    },
+    "Gadis": {
+      "any": 9,
+      "current": 9
     },
     "La Sarita": {
       "any": 1,
