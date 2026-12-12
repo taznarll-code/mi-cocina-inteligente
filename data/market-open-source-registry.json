@@ -22,7 +22,8 @@
       "url": "https://juntoplan.com/open-data",
       "licenseClaim": "ODbL",
       "scope": "Observed store prices; separate database required",
-      "status": "download_unverified"
+      "status": "download_unverified",
+      "note": "Price rows cite Open Prices IDs; not independent observations; avoid duplicate counting."
     },
     {
       "name": "Mallorcaflation",
@@ -36,7 +37,16 @@
       "url": "https://openfoodfacts.github.io/open-prices/guides/data/",
       "licenseClaim": "ODbL",
       "scope": "Observed prices; existing adapter",
-      "status": "existing_adapter"
+      "status": "export_documentation_verified",
+      "exports": {
+        "prices": "https://prices.openfoodfacts.org/data/prices.jsonl.gz",
+        "locations": "https://prices.openfoodfacts.org/data/locations.jsonl.gz",
+        "proofs": "https://prices.openfoodfacts.org/data/proofs.jsonl.gz",
+        "parquet": "https://huggingface.co/datasets/openfoodfacts/open-prices"
+      },
+      "refresh": "daily",
+      "licenseDocumentation": "https://openfoodfacts.github.io/open-prices/guides/data/",
+      "downloadVerified": false
     },
     {
       "name": "OpenCesta",
