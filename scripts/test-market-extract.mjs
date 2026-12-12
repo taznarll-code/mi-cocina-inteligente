@@ -1,3 +1,4 @@
+import {searchTargets,filterSearchLinks,searchMarketLinks} from './market-search.mjs';
 import {extractFlyerCandidates} from './market-flyer.mjs';
 import {discoverMarketLinks,discoverPromoImages,buildMarketBacklog} from './market-discovery.mjs';
 import fs from 'node:fs';
@@ -37,3 +38,8 @@ assert.equal(flyer.length,3);assert.equal(flyer[2].page,2);assert.equal(flyer[0]
 
 assert.equal(JSON.stringify(discoverPromoImages('<img src="/ofertas/semanal.jpg"><img src="/logo-ofertas.png"><img src="https://other.test/oferta.png"><img src="/foto.jpg" alt="Folleto semanal">','https://example.test/catalogo')),JSON.stringify(['https://example.test/ofertas/semanal.jpg','https://example.test/foto.jpg']));
 assert.equal(extractFlyerCandidates('Patatas 1 kg 1,99 €','https://example.test/oferta.jpg','2026-12-12','image_ocr')[0].method,'image_ocr');
+
+assert.equal(searchTargets(coverage.rows,0).length,6);
+assert.equal(searchTargets(coverage.rows,0)[0].ingredient,'Aceite de oliva');
+assert.equal(JSON.stringify(filterSearchLinks([{url:'https://www.aldi.es/producto/a'},{url:'http://www.aldi.es/producto/b'},{url:'https://evil.test/producto/a'}],'www.aldi.es')),JSON.stringify(['https://www.aldi.es/producto/a']));
+assert.equal((await searchMarketLinks(coverage.rows,{enabled:false,fetcher:()=>{throw Error('must not fetch')}})).attempts,0);
