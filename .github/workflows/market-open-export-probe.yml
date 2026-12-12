@@ -1,0 +1,41 @@
+name: Open Prices export probe
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/market-open-export-probe.yml'
+      - 'scripts/market-open-export.mjs'
+      - 'scripts/market-open-prices.mjs'
+      - 'scripts/import-market-open-exports.mjs'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch official exports within resource limits
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/market-exports"
+          for name in locations products prices; do
+            curl --fail --silent --show-error --proto '=https' --max-time 100 --max-filesize 100000000 --output "$RUNNER_TEMP/market-exports/$name.gz" "https://prices.openfoodfacts.org/data/$name.jsonl.gz"
+            gzip -t "$RUNNER_TEMP/market-exports/$name.gz"
+          done
+      - name: Import observations into isolated report
+        run: |
+          node scripts/import-market-open-exports.mjs "$RUNNER_TEMP/market-exports/locations.gz" "$RUNNER_TEMP/market-exports/products.gz" "$RUNNER_TEMP/market-exports/prices.gz" open-export-report.json 3650
+      - name: Print sanitized observation archive
+        run: |
+          node --input-type=module -e 'import fs from "node:fs";const r=JSON.parse(fs.readFileSync("open-export-report.json","utf8"));console.log("OPEN_ARCHIVE_JSON="+JSON.stringify({schema:r.schema,attribution:r.attribution,checkedOn:r.checkedOn,maxAge:r.maxAge,observations:r.observations,note:r.note}))'
+      - name: Preserve ODbL observations separately
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-export-report
+          path: open-export-report.json
+          retention-days: 30
+          if-no-files-found: error

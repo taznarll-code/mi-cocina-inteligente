@@ -1,0 +1,42 @@
+# Auditoría y Consolidación V15
+Hoja de ruta aprobada por el propietario el 12-12-2026.
+Base pública: 14.6.18; desarrollo: 14.6.19.
+## Reglas
+No añadir funciones indiscriminadamente. Preservar datos y capacidades existentes. Cada reparación exige comprobación de escritura, pruebas y evidencia; distinguir código implementado, pruebas aisladas y validación real. No contratar servicios sin autorización. No asignar porcentajes arbitrarios. Registrar bloqueos y resultados. No publicar v15 estable sin aceptación.
+## Orden de trabajo
+1. 14.6: cerrar comparador: integrar histórico ODbL separado, fuentes locales, cestas reales, rutas autorizadas si viables, estados desconocidos explícitos. No exigir cobertura universal imposible.
+2. 14.7: inventario: altas rápidas, variantes, escáner, cámara, fechas, envases, consumo, reposición y tickets.
+3. 14.8: cuentas y familias: recuperación, eliminación, sincronización entre dispositivos, aislamiento, revocación, restauración, seguridad Supabase. Proveedores adicionales sujetos a viabilidad y autorización.
+4. 14.9: recetas, nutrición, alérgenos, menús, fotos/licencias, aportaciones moderadas, misiones, recompensas, alarmas, notificaciones, offline, privacidad y rendimiento. Mantener pendientes del documento anterior.
+5. 15.0 Alpha: modularización gradual con regresiones, sistema visual según V15-DESIGN-MASTER.md, navegación adaptable y conservación de funciones.
+6. 15.0 Beta: pruebas reales iPhone/Safari, Android/Chrome, escritorio, usuarios simultáneos, actualización y recuperación.
+7. 15.0 estable: aceptación funcional, seguridad, accesibilidad y estabilidad. Monetización después de consolidación y autorización.
+## Hallazgos iniciales
+- index.html ~954 kB, 610 declaraciones de funciones, 24 destinos; pruebas principalmente aisladas.
+- Mensaje antiguo en ajustes afirma que no existen cuentas ni sincronización: comprobar alcance y corregir.
+- Supabase: 20/20 tablas públicas con RLS, 1 advertencia de protección contra contraseñas filtradas, 21 avisos initplan, 1 aviso de políticas permisivas múltiples, 1 FK sin índice, 5 índices sin uso, 2 tablas privadas con RLS sin políticas (revisar aislamiento intencionado). No modificar permisos sin pruebas de equivalencia.
+- Catálogo público: 532 registros, 29 dentro de vigencia declarada a fecha de auditoría, 23/145 ingredientes con referencias vigentes en auditoría estática, 43 sucursales, 0 precios específicos confirmados.
+- Rama 14.6.19: 78 observaciones históricas Open Prices, 38 ingredientes, 14 cadenas, ninguna balear aceptada; no mezclar con precios vigentes.
+## Puerta de aceptación (pendiente de validación integral)
+- [ ] Sin errores críticos de seguridad o pérdida de datos conocidos.
+- [ ] Navegación real de todas las pantallas.
+- [ ] Registro, acceso y recuperación comprobados.
+- [ ] Sincronización entre dos dispositivos.
+- [ ] Aislamiento y permisos familiares.
+- [ ] Restauración de copias.
+- [ ] Inventario, recetas y compras de extremo a extremo.
+- [ ] Comparador con límites explícitos y pruebas de cesta.
+- [ ] Restricciones de alarmas/notificaciones iOS documentadas.
+- [ ] Actualización sin pérdida de información.
+- [ ] Responsive y accesibilidad.
+- [ ] Regresión y despliegue final.
+## Registro de ejecución
+- 12-12-2026: auditoría inicial de código, documentación, CI y Supabase en lectura; no certificación integral. Próximo paso: cierre 14.6, integración visual del histórico independiente y pruebas de navegador del comparador. Revisar docs/pendientes-antes-v15.md y docs/CONSOLIDACION-14.md como antecedentes, sin descartar pendientes.
+
+- 12-12-2026: 14.6 paso 1: integración del archivo ODbL en market-history.html mediante módulo assets/open-history.mjs; filtros, paginación, atribución, descarga y exclusión del optimizador. Pruebas de lógica y estructura añadidas a CI; pendiente resultado final y prueba de navegador real. No se modifica producción.
+
+- 12-12-2026: 14.6-A02 regresión superada (49005544303). 14.6-A03 ejecución 49005664410 bloqueada durante instalación de Chromium: Playwright incompatible con Ubuntu 26.04. Fijado runner Ubuntu 24.04; pendiente nueva ejecución. No se ha probado aún la interfaz ni modificado producción.
+
+- 12-12-2026: INC-001 resuelta: ejecución 49005760267 confirma instalación Chromium en Ubuntu 24.04. INC-002: prueba de búsqueda aceite esperaba 5, devuelve correctamente 8 (5 aceite, 2 atún en aceite, 1 tortas de aceite), contrastados con archivo original. Corregida expectativa en commit 24a0f8e384dc3d2dd85117ca1ecff6a52ec4c81a. Pendiente nueva ejecución completa; no se modificó lógica de búsqueda ni producción.
+
+- 12-12-2026: INC-001 e INC-002 cerradas; navegador 49005854997 superado a 320/390/1280 px y fallo de carga simulado. Regresión 49005881976 superada. Preparados marcadores 14.6.19, caché y aviso de novedades. Pendiente verificar CI del release, publicar y validar iPhone físico. Siguiente: pruebas del comparador con cestas.
