@@ -4453,6 +4453,58 @@
       "retrieved": "2026-12-12",
       "valid": null,
       "region": "No confirmada"
+    },
+    {
+      "name": "Aceite de sésamo",
+      "description": "TIGER KHAN Aceite de sésamo 200 ml",
+      "amount": 0.2,
+      "price": 3.18,
+      "source": "https://www.compraonline.alcampo.es/categories/Alimentaci%C3%B3n/Comida-Internacional/Comida-oriental/OCComidaOriental",
+      "snapshotAge": "2 días",
+      "store": "Alcampo",
+      "basis": "l",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Leche de coco",
+      "description": "ORIGENS Leche de coco Bio 400 ml",
+      "amount": 0.4,
+      "price": 2.57,
+      "source": "https://www.compraonline.alcampo.es/categories/Alimentaci%C3%B3n/Comida-Internacional/Comida-oriental/OCComidaOriental",
+      "snapshotAge": "2 días",
+      "store": "Alcampo",
+      "basis": "l",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Leche de coco",
+      "description": "ORIGENS Leche de coco light Bio 400 ml",
+      "amount": 0.4,
+      "price": 2.57,
+      "source": "https://www.compraonline.alcampo.es/categories/Alimentaci%C3%B3n/Comida-Internacional/Comida-oriental/OCComidaOriental",
+      "snapshotAge": "2 días",
+      "store": "Alcampo",
+      "basis": "l",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Tahini",
+      "description": "PRODUCTO ALCAMPO Tahini crema de sesamo 180 g",
+      "amount": 0.18,
+      "price": 2.65,
+      "source": "https://www.compraonline.alcampo.es/categories/Alimentaci%C3%B3n/Comida-Internacional/Comida-oriental/OCComidaOriental",
+      "snapshotAge": "2 días",
+      "store": "Alcampo",
+      "basis": "kg",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
     }
   ],
   "pendingVerification": {
