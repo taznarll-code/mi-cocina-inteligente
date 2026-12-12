@@ -22,3 +22,12 @@ assert.equal(optimize(tied,1,0).best.stores[0].id,'a');
 assert.equal(optimize(tied.slice().reverse(),1,0).best.stores[0].id,'a');
 assert.equal(optimize([row('a',1,[100,null]),row('b',1,[null,100])],2,0,{maxStores:0}).best,null);
 console.log('PASS: malformed inputs, overflow, invalid routes, deterministic ties and store limit');
+
+// Fifteen higher-ranked partial stores must not exclude the sole supplier of item 3.
+const crowded=Array.from({length:15},(_,i)=>row('common-'+i,1,[100+i,100,null]));
+const rare=row('rare',2,[null,null,200]);
+let result=optimize([...crowded,rare],3,0,{maxStores:2});
+assert.equal(result.best.total,400);assert.equal(result.best.stores.length,2);assert.ok(result.best.stores.some(s=>s.id==='rare'));assert.equal(result.limited,true);
+assert.equal(optimize([...crowded,rare].reverse(),3,0,{maxStores:2}).best.total,400);
+assert.equal(optimize([...crowded,rare],3,0,{maxStores:1}).best,null);
+console.log('PASS: rare supplier preservation beyond fifteen candidates');
