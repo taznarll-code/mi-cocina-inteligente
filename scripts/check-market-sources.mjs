@@ -1,3 +1,4 @@
+import {discoverMarketLinks,buildMarketBacklog} from './market-discovery.mjs';
 import fs from 'node:fs';
 import {extractMarketCandidates} from './market-extract.mjs';
 const d=JSON.parse(fs.readFileSync(new URL('../data/supermarket-prices.json',import.meta.url),'utf8'));
@@ -8,7 +9,8 @@ const chainByHost={'www.aldi.es':'Aldi','www.carrefour.es':'Carrefour','supermer
 const coverage=JSON.parse(fs.readFileSync(new URL('../data/recipe-market-coverage.json',import.meta.url),'utf8'));
 const targets=coverage.rows.map(r=>({ingredient:r.ingredient,basis:r.basis,recipes:r.recipes}));
 const results=[],candidates=[];
-const blockedHosts=new Set();
+const blockedHosts=new Set(),queued=new Set(urls),discovered=new Set();
+const discoveryBudget=24;
 const hostOf=s=>{try{return new URL(s).hostname}catch{return ''}};
 urls.sort((a,b)=>Number(official.has(hostOf(b)))-Number(official.has(hostOf(a))));
 
@@ -20,12 +22,13 @@ for(const source of urls){
  const response=await fetch(u,{redirect:'manual',signal:AbortSignal.timeout(12000),headers:{'User-Agent':'MiCocinaInteligente-CatalogAudit/1.0','Accept':'text/html,application/json'}});
  if(response.status===429||response.status===403)blockedHosts.add(u.hostname);
  let extracted=0;
- if(response.ok&&/text\/html|application\/xhtml\+xml/i.test(response.headers.get('content-type')||'')){const html=await boundedText(response);if(html!==null){const found=extractMarketCandidates(html,source,new Date().toISOString());candidates.push(...found.map(x=>({...x,sourceType:official.has(u.hostname)?'official':'third_party',store:chainByHost[u.hostname]||null})));extracted=found.length}}
+ if(response.ok&&/text\/html|application\/xhtml\+xml/i.test(response.headers.get('content-type')||'')){const html=await boundedText(response);if(html!==null){const found=extractMarketCandidates(html,source,new Date().toISOString());candidates.push(...found.map(x=>({...x,sourceType:official.has(u.hostname)?'official':'third_party',store:chainByHost[u.hostname]||null})));extracted=found.length;if(!discovered.has(source)&&official.has(u.hostname)){for(const link of discoverMarketLinks(html,source)){if(discovered.size>=discoveryBudget)break;if(!queued.has(link)){queued.add(link);discovered.add(link);urls.push(link)}}}}}
  else await response.body?.cancel();
  results.push({source,extracted,http:response.status,status:response.ok?'reachable_unverified':response.status>=300&&response.status<400?'redirect_review':response.status===429||response.status===403?'restricted':response.status===404||response.status===410?'missing':'http_error'});
  }catch{results.push({source,status:'network_error'})}
  await new Promise(resolve=>setTimeout(resolve,1500));
 }
 const unresolved=targets.map(t=>({...t,candidateCount:candidates.filter(c=>c.ingredient===t.ingredient&&c.basis===t.basis).length})).filter(t=>t.candidateCount===0).sort((a,b)=>b.recipes-a.recipes);
-const summary={unresolvedTargets:unresolved.length,checkedAt:new Date().toISOString(),note:'HTTP accessibility only. No prices or validity verified; no catalog data changed.',counts:Object.fromEntries([...new Set(results.map(x=>x.status))].map(k=>[k,results.filter(x=>x.status===k).length])),results};
-fs.mkdirSync('market-audit-output',{recursive:true});fs.writeFileSync('market-audit-output/source-health.json',JSON.stringify(summary,null,2));fs.writeFileSync('market-audit-output/price-candidates.json',JSON.stringify({note:'Unverified candidates only; not published or treated as live prices.',candidates},null,2));fs.writeFileSync('market-audit-output/search-backlog.json',JSON.stringify({note:'Missing candidates are reconsidered on every scheduled run. Candidate presence does not establish a verified price.',unresolved},null,2));console.log(JSON.stringify(summary,null,2));
+const perStore=buildMarketBacklog(targets,['Mercadona','Aldi','Lidl','Carrefour','Eroski','Alcampo'],candidates);
+const summary={discoveredLinks:discovered.size,unresolvedStoreTargets:perStore.length,unresolvedTargets:unresolved.length,checkedAt:new Date().toISOString(),note:'HTTP accessibility only. No prices or validity verified; no catalog data changed.',counts:Object.fromEntries([...new Set(results.map(x=>x.status))].map(k=>[k,results.filter(x=>x.status===k).length])),results};
+fs.mkdirSync('market-audit-output',{recursive:true});fs.writeFileSync('market-audit-output/source-health.json',JSON.stringify(summary,null,2));fs.writeFileSync('market-audit-output/price-candidates.json',JSON.stringify({note:'Unverified candidates only; not published or treated as live prices.',candidates},null,2));fs.writeFileSync('market-audit-output/search-backlog.json',JSON.stringify({note:'Missing candidates are reconsidered on every scheduled run. Candidate presence does not establish a verified price.',unresolved,perStore},null,2));console.log(JSON.stringify(summary,null,2));
