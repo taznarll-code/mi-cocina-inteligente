@@ -3972,6 +3972,71 @@
       "retrieved": "2026-12-12",
       "valid": null,
       "region": "No confirmada"
+    },
+    {
+      "name": "Harina",
+      "store": "Eroski",
+      "description": "Harina de trigo Eroski Basic",
+      "amount": 1,
+      "basis": "kg",
+      "price": 0.72,
+      "source": "https://supermercado.eroski.es/es/supermercado/2059987-conservas-y-cocina/2059988-aceite-vinagre-sal-harina-y-pan-rallado/2059998-harina/",
+      "snapshotAge": "aprox. 7 meses",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Sal",
+      "store": "Eroski",
+      "description": "Sal marina fina Eroski Basic",
+      "amount": 1,
+      "basis": "kg",
+      "price": 0.4,
+      "source": "https://supermercado.eroski.es/es/supermercado/2059806-alimentacion/2059988-aceite-vinagre-sal-harina-y-pan-rallado/2059996-sal/",
+      "snapshotAge": "aprox. 5 meses",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Sal gruesa",
+      "store": "Eroski",
+      "description": "Sal marina gruesa Eroski Basic",
+      "amount": 1,
+      "basis": "kg",
+      "price": 0.4,
+      "source": "https://supermercado.eroski.es/es/supermercado/2059806-alimentacion/2059988-aceite-vinagre-sal-harina-y-pan-rallado/2059996-sal/",
+      "snapshotAge": "aprox. 5 meses",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Calabaza",
+      "store": "Carrefour",
+      "description": "Calabaza sepallo peso aproximado",
+      "amount": 2,
+      "basis": "kg",
+      "price": 3.78,
+      "source": "https://www.carrefour.es/supermercado/productos-frescos/verduras-y-hortalizas-calabaza/F-13rjcZ19e5/c",
+      "snapshotAge": "aprox. 4 meses",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
+    },
+    {
+      "name": "Puerro",
+      "store": "Carrefour",
+      "description": "Manojo peso aproximado",
+      "amount": 0.75,
+      "basis": "kg",
+      "price": 2.1,
+      "source": "https://www.carrefour.es/supermercado/puerro-manojo-de-750-g-aprox/R-VC4AECOMM-779201/p",
+      "snapshotAge": "aprox. 4 meses",
+      "retrieved": "2026-12-12",
+      "valid": null,
+      "region": "No confirmada"
     }
   ],
   "pendingVerification": {
