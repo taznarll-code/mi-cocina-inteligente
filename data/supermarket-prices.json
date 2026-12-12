@@ -4336,6 +4336,19 @@
       "snapshotAge": "aprox. 4 meses",
       "valid": null,
       "region": "No confirmada"
+    },
+    {
+      "name": "Almendra molida",
+      "store": "Carrefour",
+      "description": "Almendra molida Original Carrefour 125 g",
+      "amount": 0.125,
+      "basis": "kg",
+      "price": 2.35,
+      "source": "https://www.carrefour.es/supermercado/almendra-molida-original-carrefour-125-g/R-VC4AECOMM-580146/p",
+      "retrieved": "2026-12-12",
+      "snapshotAge": "aprox. 4 meses",
+      "valid": null,
+      "region": "No confirmada"
     }
   ],
   "pendingVerification": {
