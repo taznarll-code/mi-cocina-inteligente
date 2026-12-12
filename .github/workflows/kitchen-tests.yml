@@ -20,6 +20,7 @@ jobs:
       - run: node scripts/test-market-branch-optimizer.mjs
       - run: node scripts/test-market-basket-acceptance.mjs
       - run: node scripts/test-market-road-routing.mjs
+      - run: node scripts/test-market-routing-provider.mjs
       - run: node scripts/market-refresh-priority.mjs --write
       - run: node scripts/test-market-candidate-review.mjs
       - run: node scripts/test-market-reviewed-import.mjs
