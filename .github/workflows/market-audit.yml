@@ -9,6 +9,8 @@ on:
       - 'data/recipe-market-coverage.json'
       - 'scripts/audit-market.mjs'
       - 'scripts/check-market-sources.mjs'
+      - 'scripts/market-extract.mjs'
+      - 'scripts/test-market-extract.mjs'
       - '.github/workflows/market-audit.yml'
 permissions:
   contents: read
@@ -22,6 +24,8 @@ jobs:
           node-version: '22'
       - name: Validate catalog and report expired offers
         run: node scripts/audit-market.mjs
+      - name: Test structured price extraction
+        run: node scripts/test-market-extract.mjs
       - name: Check commercial source availability
         if: github.event_name != 'push'
         run: node scripts/check-market-sources.mjs
@@ -30,6 +34,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: market-source-health
-          path: market-audit-output/source-health.json
+          path: market-audit-output/*.json
           if-no-files-found: warn
           retention-days: 14
