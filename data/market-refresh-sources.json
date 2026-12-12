@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "reviewedOn": "2026-12-12",
+  "note": "Discovery queue only. Not a price feed. Search index and opened snapshot dates disagree; no current or local prices accepted.",
+  "sources": [
+    {
+      "store": "Alcampo",
+      "url": "https://www.compraonline.alcampo.es/promotions/Frescos/Verduras-y-hortalizas/OC1702",
+      "targets": [
+        "Ajo",
+        "Zanahoria",
+        "Pimiento"
+      ],
+      "status": "snapshot-date-conflict"
+    },
+    {
+      "store": "Carrefour",
+      "url": "https://www.carrefour.es/supermercado/hortalizasguisos25/hortalizasguisos25/g",
+      "targets": [
+        "Ajo",
+        "Zanahoria",
+        "Pimiento",
+        "Calabacín"
+      ],
+      "status": "snapshot-date-conflict"
+    },
+    {
+      "store": "Alcampo",
+      "url": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/conservas-vegetales/tomates-triturados/OC100401008",
+      "targets": [
+        "Tomate triturado"
+      ],
+      "status": "snapshot-date-conflict"
+    },
+    {
+      "store": "Eroski",
+      "url": "https://supermercado.eroski.es/es/supermercado/eroski/2059806-alimentacion/2060001-conservas-vegetales/2060003-tomate-natural/",
+      "targets": [
+        "Tomate triturado"
+      ],
+      "status": "pending-review"
+    },
+    {
+      "store": "Alcampo",
+      "url": "https://www.compraonline.alcampo.es/offers/ofertones-del-fin-de-semana-10-12-2026-13-12-2026/promo-ui-339181d410cc4752847757c645cdb02d",
+      "targets": [
+        "Ajo",
+        "Zanahoria"
+      ],
+      "status": "dated-listing-detail-inaccessible"
+    },
+    {
+      "store": "Agromart",
+      "url": "https://agromart.es/es/ofertas-en-mallorca/",
+      "targets": [
+        "Calabacín",
+        "Pimiento",
+        "Tomate",
+        "Patata"
+      ],
+      "status": "stale-snapshot"
+    },
+    {
+      "store": "Eroski",
+      "url": "https://quecomprar.org/eroski/palma-de-mallorca/",
+      "targets": [],
+      "status": "third-party-discovery-only"
+    },
+    {
+      "store": "Multiple",
+      "url": "https://mallorcaflation.com/index.html",
+      "targets": [],
+      "status": "third-party-permission-pending"
+    },
+    {
+      "store": "Multiple",
+      "url": "https://quecomprar.org/ofertas/palma-de-mallorca/",
+      "targets": [],
+      "status": "third-party-discovery-only"
+    },
+    {
+      "store": "Eroski",
+      "url": "https://quefalta.es/supermercados/eroski/verduras-y-hortalizas/",
+      "targets": [
+        "Ajo",
+        "Zanahoria"
+      ],
+      "status": "third-party-reference-only"
+    }
+  ]
+}

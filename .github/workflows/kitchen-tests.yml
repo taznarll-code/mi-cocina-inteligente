@@ -19,6 +19,12 @@ jobs:
       - run: node scripts/test-market-branch-flyers.mjs
       - run: node scripts/test-market-branch-optimizer.mjs
       - run: node scripts/test-market-road-routing.mjs
+      - run: node scripts/market-refresh-priority.mjs --write
+      - run: node scripts/test-market-candidate-review.mjs
+      - run: node scripts/test-market-reviewed-import.mjs
+      - run: node scripts/test-market-price-evidence.mjs
+      - run: node scripts/audit-market-evidence.mjs
+      - run: node scripts/test-market-source-contrast.mjs
       - run: node --check sw.js
   package:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

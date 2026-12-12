@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {mergeReviewedBranchPrices as merge} from './market-reviewed-import.mjs';
+const today='2026-12-12', branches=[{id:'a',store:'Aldi'}];
+const good={branchId:'a',store:'Aldi',status:'reviewed',scope:'branch',scopeEvidence:'Official branch flyer identifies store A',source:'https://www.aldi.es/ofertas.html',ingredient:'Ajo',description:'Ajo 500 g',currency:'EUR',basis:'kg',amount:.5,price:2,checked:today,validFrom:today,validUntil:'2026-12-13',stockConfirmed:false,conditionsConfirmed:true,conditional:false,conditionsEvidence:'Unconditional advertised package price',reviewedBy:'reviewer',reviewedAt:today};
+assert.equal(merge([], [good], branches,today).accepted.length,1);
+assert.equal(merge([good],[good],branches,today).duplicates.length,1);
+assert.equal(merge([], [good,{...good,price:3}],branches,today).accepted.length,0);
+assert.equal(merge([], [good,{...good,price:3,validUntil:'2026-12-14'}],branches,today).accepted.length,0);
+for(const patch of [{conditional:true},{conditionsConfirmed:false},{reviewedBy:''},{branchId:'unknown'},{source:'https://example.org/'},{validFrom:'2026-12-13'},{stockConfirmed:true},{reviewedAt:'2026-12-11'}])assert.equal(merge([], [{...good,...patch}],branches,today).accepted.length,0);
+console.log('reviewed import tests passed');

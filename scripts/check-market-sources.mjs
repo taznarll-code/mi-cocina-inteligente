@@ -1,3 +1,4 @@
+import {reviewCandidate} from './market-candidate-review.mjs';
 import {collectOpenPrices} from './market-open-prices.mjs';
 import {searchMarketLinks} from './market-search.mjs';
 import {extractFlyerCandidates} from './market-flyer.mjs';
@@ -127,16 +128,7 @@ const openPrices=await collectOpenPrices();
 // Review gate: no extracted candidate is automatically published.
 const today=new Date().toISOString().slice(0,10);
 const targetKeys=new Set(targets.map(t=>JSON.stringify([t.ingredient,t.basis])));
-const reviewed=candidates.map(c=>{
- const reasons=[];
- if(!targetKeys.has(JSON.stringify([c.ingredient,c.basis])))reasons.push('ingredient_or_basis_unmatched');
- if(!Number.isFinite(c.amount)||c.amount<=0||!Number.isFinite(c.price)||c.price<=0||c.currency!=='EUR'||(c.basis==='unidad'&&!Number.isInteger(c.amount)))reasons.push('invalid_or_unknown_format');
- if(!c.declaredValidUntil||c.declaredValidUntil<today)reasons.push('validity_unconfirmed_or_expired');
- if(!c.store)reasons.push('store_unconfirmed');
- if(c.sourceType!=='official')reasons.push('source_requires_review');
- if(!c.region||c.region!=='Mallorca')reasons.push('regional_availability_unconfirmed');
- return {...c,reviewReasons:reasons,reviewStatus:reasons.length?'needs_review':'eligible_for_manual_confirmation'};
-});
+const reviewed=candidates.map(c=>reviewCandidate(c,today,targetKeys));
 // Prioritize review without promoting unverified prices to the public catalog.
 const frequency=new Map(targets.map(t=>[JSON.stringify([t.ingredient,t.basis]),t.recipes]));
 const pendingReview=reviewed.filter(c=>c.sourceType==='official'&&c.store&&c.currency==='EUR'&&Number.isFinite(c.amount)&&c.amount>0&&Number.isFinite(c.price)&&c.price>0&&targetKeys.has(JSON.stringify([c.ingredient,c.basis]))&&['inferred_from_name','explicit_schema_size'].includes(c.formatStatus)&&(c.basis!=='unidad'||Number.isInteger(c.amount)));
@@ -147,8 +139,8 @@ for(const c of pendingReview){
  grouped.get(id).push(c);
 }
 const reviewQueue=[...grouped.values()].map(group=>{
- const c=group[0],conflict=new Set(group.map(x=>JSON.stringify([x.price,x.declaredValidUntil]))).size>1;
- return {...c,recipesAffected:frequency.get(JSON.stringify([c.ingredient,c.basis]))||0,conflict,reviewReasons:[...new Set([...c.reviewReasons,...(conflict?['conflicting_observations']:[])])],reviewStatus:'manual_confirmation_required'};
+ const c=group[0],conflict=new Set(group.map(x=>JSON.stringify([x.price,x.declaredValidUntil,x.declaredValidFrom??null,x.region??null]))).size>1;
+ return {...c,recipesAffected:frequency.get(JSON.stringify([c.ingredient,c.basis]))||0,conflict,reviewReasons:[...new Set([...group.flatMap(x=>x.reviewReasons),...(conflict?['conflicting_observations']:[])])],reviewStatus:'manual_confirmation_required'};
 }).sort((a,b)=>Number(a.conflict)-Number(b.conflict)||b.recipesAffected-a.recipesAffected||a.reviewReasons.length-b.reviewReasons.length);
 const reviewCounts=Object.fromEntries([...new Set(reviewed.flatMap(c=>c.reviewReasons))].map(k=>[k,reviewed.filter(c=>c.reviewReasons.includes(k)).length]));
 const unresolved=targets.map(t=>({...t,candidateCount:candidates.filter(c=>c.ingredient===t.ingredient&&c.basis===t.basis).length})).filter(t=>t.candidateCount===0).sort((a,b)=>b.recipes-a.recipes);
