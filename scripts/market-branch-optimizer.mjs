@@ -1,24 +1,26 @@
 // Search up to five stores; bounded candidate pool, all single stores evaluated.
 export function optimizeBranchBasket(rows,itemCount,kmCost,options={}){
- if(!Number.isInteger(itemCount)||itemCount<1||!Number.isFinite(kmCost)||kmCost<0)return null;
- const maxStores=Math.min(5,Math.max(1,Math.trunc(Number(options.maxStores)||2)));
+ if(!Array.isArray(rows)||!Number.isSafeInteger(itemCount)||itemCount<1||!Number.isFinite(kmCost)||kmCost<0)return null;
+ const requested=Number(options.maxStores??2);
+ const maxStores=Number.isFinite(requested)?Math.min(5,Math.max(1,Math.trunc(requested))):2;
  const minSavings=Number.isFinite(options.minSavings)?Math.max(0,Math.round(options.minSavings*100)):0;
- const valid=[...new Map(rows.filter(r=>r.branch?.id&&Number.isFinite(r.distance)&&r.distance>=0&&Array.isArray(r.lines)&&r.lines.length===itemCount).map(r=>[r.branch.id,r])).values()];
+ const valid=[...new Map(rows.filter(r=>r?.branch?.id&&Number.isFinite(r.distance)&&r.distance>=0&&Array.isArray(r.lines)&&r.lines.length===itemCount&&r.lines.every(l=>l&&typeof l==='object')).map(r=>[r.branch.id,r])).values()].sort((a,b)=>String(a.branch.id).localeCompare(String(b.branch.id),'en'));
  const byCount=Array(maxStores+1).fill(null);
  const good=o=>Number.isSafeInteger(o?.cents)&&o.cents>0;
  function evaluate(stores){
-  const lines=Array.from({length:itemCount},(_,i)=>stores.map(r=>({branch:r.branch,offer:r.lines[i].offer,name:r.lines[i].name})).filter(x=>good(x.offer)).sort((a,b)=>a.offer.cents-b.offer.cents)[0]||null);
+  const lines=Array.from({length:itemCount},(_,i)=>stores.map(r=>({branch:r.branch,offer:r.lines[i].offer,name:r.lines[i].name})).filter(x=>good(x.offer)).sort((a,b)=>a.offer.cents-b.offer.cents||String(a.branch.id).localeCompare(String(b.branch.id),'en'))[0]||null);
   if(lines.some(x=>!x))return;
   const used=stores.filter(r=>lines.some(x=>x.branch.id===r.branch.id));
   if(used.length!==stores.length)return;
   const subtotal=lines.reduce((s,x)=>s+x.offer.cents,0);
   const route=typeof options.route==='function'?options.route(used):null;
-  if(options.requireRoad&&!route)return;
+  if(options.requireRoad&&(!route||!Number.isFinite(route.km)||route.km<0))return;
   const distance=route?.km??used.reduce((s,r)=>s+2*r.distance,0);
   if(!Number.isFinite(distance)||distance<0)return;
   const travel=Math.round(distance*kmCost*100);
+  if(!Number.isSafeInteger(subtotal)||!Number.isSafeInteger(travel)||!Number.isSafeInteger(subtotal+travel))return;
   const plan={stores:used.map(r=>r.branch),lines,subtotal,distance,travel,total:subtotal+travel,route:route||null};
-  const old=byCount[used.length];if(!old||plan.total<old.total)byCount[used.length]=plan;
+  const old=byCount[used.length];if(!old||plan.total<old.total||(plan.total===old.total&&plan.distance<old.distance))byCount[used.length]=plan;
  }
  valid.forEach(r=>evaluate([r]));
  // Prefer stores with more covered items, low aggregate prices and low travel.
