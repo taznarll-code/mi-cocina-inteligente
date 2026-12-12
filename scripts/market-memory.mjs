@@ -9,6 +9,24 @@ export function mergeMarketMemory(previous,current,now=new Date().toISOString())
  }
  return {schema:1,attribution:current.attribution||previous.attribution,updatedAt:now,note:'Historical external observations only. Not current or verified local prices.',observations:[...records.values()].sort((a,b)=>a.id-b.id)};
 }
+export function marketHistoricalChanges(observations){
+ const groups=new Map();
+ for(const x of observations){
+  if(!/^\d{8,14}$/.test(x.productCode||'')||!Number.isSafeInteger(x.territory?.locationId)||x.territory.locationId<=0||!x.store||!x.postal||!['kg','l','unidad'].includes(x.basis)||!Number.isFinite(x.amount)||x.amount<=0||!Number.isFinite(x.price)||x.price<=0||!/^\d{4}-\d{2}-\d{2}$/.test(x.purchasedOn||''))continue;
+  const key=JSON.stringify([x.productCode,x.territory.locationId,x.store,x.postal,x.basis,x.amount]);
+  if(!groups.has(key))groups.set(key,new Map());
+  const days=groups.get(key);if(!days.has(x.purchasedOn))days.set(x.purchasedOn,[]);
+  days.get(x.purchasedOn).push(x);
+ }
+ const changes=[];
+ for(const days of groups.values()){
+  const dates=[...days.keys()].sort().filter(d=>new Set(days.get(d).map(x=>x.price)).size===1);
+  if(dates.length<2)continue;
+  const previous=days.get(dates.at(-2))[0],latest=days.get(dates.at(-1))[0],delta=latest.price-previous.price;
+  changes.push({productCode:latest.productCode,name:latest.name,store:latest.store,territory:latest.territory,basis:latest.basis,amount:latest.amount,previousDate:previous.purchasedOn,latestDate:latest.purchasedOn,previousPrice:previous.price,latestPrice:latest.price,change:Number(delta.toFixed(4)),percent:Number((delta/previous.price*100).toFixed(2)),direction:delta<0?'down':delta>0?'up':'unchanged',status:'historical_observation_not_live',sourceIds:[previous.id,latest.id]});
+ }
+ return changes.sort((a,b)=>Math.abs(b.percent)-Math.abs(a.percent));
+}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const [prior,input,out]=process.argv.slice(2);
  if(!prior||!input||!out)throw Error('Expected previous archive, audit input, output');
@@ -17,5 +35,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const merged=mergeMarketMemory(previous,current);
  fs.writeFileSync(out+'.tmp',JSON.stringify(merged,null,2));
  fs.renameSync(out+'.tmp',out);
+ const changes=marketHistoricalChanges(merged.observations);
+ const report=out.replace(/\.json$/,'')+'-changes.json';
+ fs.writeFileSync(report,JSON.stringify({schema:1,attribution:merged.attribution,note:'Historical comparisons only; not verified current offers.',changes},null,2));
  console.log(JSON.stringify({previous:previous.observations.length,incoming:current.observations.length,total:merged.observations.length}));
 }
