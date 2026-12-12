@@ -28,7 +28,8 @@ export function optimizeBranchBasket(rows,itemCount,kmCost,options={}){
  if(maxStores>1)visit(0,[]);
  const single=byCount[1],pair=byCount[2]||null;
  let best=single;
- for(const plan of byCount.slice(2)){if(plan&&(!best||(plan.total<best.total&&best.total-plan.total>=minSavings)))best=plan;}
+ for(const plan of byCount.slice(2)){if(plan&&(!single||single.total-plan.total>=minSavings)&&(!best||plan.total<best.total))best=plan;}
+ if(best){const simplest=byCount.filter(Boolean).find(p=>p.total-best.total<minSavings&&(!single||p.stores.length===1||single.total-p.total>=minSavings));if(simplest)best=simplest;}
  const cheapest=byCount.filter(Boolean).sort((a,b)=>a.total-b.total||a.stores.length-b.stores.length)[0]||null;
  return {single,pair,best,cheapest,byCount,savings:single&&best?single.total-best.total:null,limited:valid.length>pool.length&&maxStores>1};
 }
