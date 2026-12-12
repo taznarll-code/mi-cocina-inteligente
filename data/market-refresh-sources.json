@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "reviewedOn": "2026-12-12",
+  "note": "Discovery queue only. Not a price feed. Search index and opened snapshot dates disagree; no current or local prices accepted.",
+  "sources": [
+    {
+      "store": "Alcampo",
+      "url": "https://www.compraonline.alcampo.es/promotions/Frescos/Verduras-y-hortalizas/OC1702",
+      "targets": [
+        "Ajo",
+        "Zanahoria",
+        "Pimiento"
+      ],
+      "status": "snapshot-date-conflict"
+    },
+    {
+      "store": "Carrefour",
+      "url": "https://www.carrefour.es/supermercado/hortalizasguisos25/hortalizasguisos25/g",
+      "targets": [
+        "Ajo",
+        "Zanahoria",
+        "Pimiento",
+        "Calabacín"
+      ],
+      "status": "snapshot-date-conflict"
+    },
+    {
+      "store": "Alcampo",
+      "url": "https://www.compraonline.alcampo.es/categories/alimentaci%C3%B3n/conservas-vegetales/tomates-triturados/OC100401008",
+      "targets": [
+        "Tomate triturado"
+      ],
+      "status": "snapshot-date-conflict"
+    },
+    {
+      "store": "Eroski",
+      "url": "https://supermercado.eroski.es/es/supermercado/eroski/2059806-alimentacion/2060001-conservas-vegetales/2060003-tomate-natural/",
+      "targets": [
+        "Tomate triturado"
+      ],
+      "status": "pending-review"
+    }
+  ]
+}
