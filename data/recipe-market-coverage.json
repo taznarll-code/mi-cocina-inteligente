@@ -4,7 +4,7 @@
   "counts": {
     "recipes": 286,
     "ingredients": 145,
-    "any": 107,
+    "any": 112,
     "current": 4,
     "complete": null
   },
@@ -945,7 +945,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "alubia blanca seca|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -1050,7 +1052,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "pinones|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -1058,7 +1062,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "queso parmesano|kg",
-      "stores": [],
+      "stores": [
+        "Carrefour"
+      ],
       "currentStores": []
     },
     {
@@ -1094,7 +1100,9 @@
       "basis": "kg",
       "recipes": 1,
       "key": "pasta de tamarindo|kg",
-      "stores": [],
+      "stores": [
+        "OneSupermarket"
+      ],
       "currentStores": []
     },
     {
@@ -1254,7 +1262,9 @@
       "basis": "l",
       "recipes": 1,
       "key": "kecap manis|l",
-      "stores": [],
+      "stores": [
+        "OneSupermarket"
+      ],
       "currentStores": []
     },
     {
@@ -1435,7 +1445,7 @@
       "currentStores": []
     }
   ],
-  "marketRecords": 450,
+  "marketRecords": 460,
   "byStore": {
     "Alcampo": {
       "any": 38,
@@ -1446,7 +1456,7 @@
       "current": 3
     },
     "Carrefour": {
-      "any": 45,
+      "any": 48,
       "current": 0
     },
     "DIA": {
@@ -1466,7 +1476,7 @@
       "current": 0
     },
     "OneSupermarket": {
-      "any": 4,
+      "any": 6,
       "current": 0
     }
   }
