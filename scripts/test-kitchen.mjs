@@ -432,3 +432,12 @@ assert.ok(main.includes('function foodVisionCancel()'));
 assert.ok(main.includes('loaded.dispose?.();return'));
 assert.ok(main.includes('foodVisionModel=null;throw err'));
 console.log('PASS: photo cancellation and model recovery guards');
+
+// Explicitly regional offers must not enter the general shopping pool.
+const regionContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function marketUnrestrictedRegion('),main.indexOf('function marketScopeLabel(')),regionContext);
+for(const value of [undefined,null,'No confirmada','Nacional','España',' national '])assert.equal(regionContext.marketUnrestrictedRegion(value),true,String(value));
+for(const value of ['Galicia','Mallorca','Madrid','Península','Sucursal 123'])assert.equal(regionContext.marketUnrestrictedRegion(value),false,value);
+assert.ok(main.includes('marketProductOffers=uniqueProducts.filter(x=>marketUnrestrictedRegion(x.region))'));
+assert.ok(main.includes('[...marketProductOffers,...marketRegionalProductOffers]'));
+console.log('PASS: regional price isolation from general shopping pool');
