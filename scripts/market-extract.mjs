@@ -4,7 +4,7 @@ export function inferMarketFormat(name){
  const s=String(name).normalize('NFKC').toLowerCase().trim();
  const unknown={amount:null,basis:null,formatStatus:'unknown'};
  if(/\b(?:aprox(?:imadamente)?|variable|granel|desde|escurrido|por\s+(?:kg|kilo|litro))\b|€\s*\//i.test(s))return unknown;
- const unit='(?:kg|g|ml|cl|l|litros?|unidades|uds?\\.?|ud\\.?)';
+ const unit='(?:kg|g|ml|cl|l|litros?|unidad(?:es)?|uds?\\.?|ud\\.?)';
  const n='(?:\\d+(?:[.,]\\d+)?)';
  const multipack=new RegExp('\\b(\\d+)\\s*[x×]\\s*('+n+')\\s*('+unit+')(?=$|[^a-z])','gi');
  const simple=new RegExp('\\b('+n+')\\s*('+unit+')(?=$|[^a-z])','gi');
@@ -13,6 +13,11 @@ export function inferMarketFormat(name){
  const hits=[...s.matchAll(simple)];if(hits.length!==1)return unknown;
  if(/\b\d+\s*[x×]/.test(s)||/\b(?:pack|lote)\s+de\s+\d+\b/.test(s)||/\d\s*[-–/]\s*\d/.test(s))return unknown;
  return convert(hits[0][1],hits[0][2],1);
+}
+export function normalizeCandidatePrice(price,format){
+ if(!Number.isFinite(price)||price<=0||!format||!['kg','l','unidad'].includes(format.basis)||!Number.isFinite(format.amount)||format.amount<=0||(format.basis==='unidad'&&!Number.isInteger(format.amount)))return null;
+ const value=price/format.amount;
+ return Number.isFinite(value)?Number(value.toFixed(6)):null;
 }
 export function extractMarketCandidates(html,source,observedAt){
  const results=[],seen=new Set();
@@ -29,7 +34,7 @@ export function extractMarketCandidates(html,source,observedAt){
     const valid=/^\d{4}-\d{2}-\d{2}$/.test(raw)&&!Number.isNaN(Date.parse(raw))&&new Date(raw).toISOString().slice(0,10)===raw?raw:null;
     const format=inferMarketFormat(name);
     const k=JSON.stringify([name,price,valid]);if(seen.has(k))continue;seen.add(k);
-    results.push({name,price,currency:'EUR',source,observedAt,declaredValidUntil:valid,region:null,...format,...matchMarketIngredient(name,format.basis),status:'review_required'});
+    results.push({name,price,currency:'EUR',source,observedAt,declaredValidUntil:valid,region:null,...format,unitPrice:normalizeCandidatePrice(price,format),...matchMarketIngredient(name,format.basis),status:'review_required'});
    }
   }
   for(const y of Object.values(x))visit(y,depth+1);
