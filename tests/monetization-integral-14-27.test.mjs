@@ -240,3 +240,28 @@ test('Edge HTTP adapter preserves raw webhook bytes and blocks unauthorized chec
  assert.equal((await invoke(h,'webhook',{'content-type':'application/json','stripe-signature':'signed'},'{"test":true} ')).status,200);
  assert.equal(checkoutCalls,1);assert.equal(webhookCalls,1);
 });
+
+test('deployed Edge diagnostic rejects purchases and verifies authenticated read-only access',async()=>{
+ const source=readFileSync(new URL('../supabase/functions/premium-sandbox/index.ts',import.meta.url),'utf8').replace('(req: Request)','(req)').replace('(status:number,data:Record<string,unknown>)','(status,data)');
+ let handler, calls=[], authOK=true, verified=true, rpcOK=true, validResult=true;
+ const remote=async(url,options)=>{
+ calls.push({url,options});
+ if(url.endsWith('/auth/v1/user'))return {ok:authOK,json:async()=>({id:'synthetic',is_anonymous:false,email_confirmed_at:verified?'2026-12-13T00:00:00Z':null})};
+ assert.equal(url,'https://example.test/rest/v1/rpc/kitchen_premium_my_entitlement');
+ assert.equal(options.body,'{}');
+ return {ok:rpcOK,json:async()=>validResult?{premium:false}:{unexpected:true}};
+ };
+ new Script(source).runInNewContext({Deno:{serve:h=>{handler=h},env:{get:k=>({SUPABASE_URL:'https://example.test',SUPABASE_ANON_KEY:'synthetic'})[k]}},fetch:remote,URL,Response,AbortSignal,JSON});
+ const request=(path='health',method='GET',auth='Bearer synthetic')=>handler(new Request('https://example.test/functions/v1/premium-sandbox/'+path,{method,headers:auth?{authorization:auth}:{}}));
+ assert.equal((await request('checkout','POST')).status,503);
+ assert.equal((await request('webhook','POST')).status,503);
+ assert.equal((await request('health','GET','')).status,401);
+ assert.equal(calls.length,0);
+ authOK=false;assert.equal((await request()).status,401);assert.equal(calls.length,1);
+ authOK=true;verified=false;assert.equal((await request()).status,403);assert.equal(calls.length,2);
+ verified=true;rpcOK=false;assert.equal((await request()).status,503);
+ rpcOK=true;validResult=false;assert.equal((await request()).status,503);
+ validResult=true;const result=await request();assert.equal(result.status,200);assert.deepEqual(await result.json(),{service:'premium-sandbox',version:'14.27.0',enabled:false,database:'ok'});
+ assert.equal(result.headers.get('cache-control'),'no-store');
+ assert.ok(calls.every(c=>c.options.redirect==='error'));
+});
