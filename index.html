@@ -1399,7 +1399,7 @@ function quickProductPriceRows(r,stores,catalog,today,manualLookup,typed=[],hist
  const target=clean(r.name),aliases={'tomates frescos en rama':['tomate en rama','tomate rama carrefour'],'tomate triturado en lata':['eroski basic lata']};
  return stores.map(store=>{
  const entries=basis==='kg'?catalog.filter(p=>Array.isArray(p)&&p[1]===store&&p[7]<=today&&Number.isFinite(p[3])&&p[3]>0&&Math.abs(p[4]-amount)<1e-8&&(clean(p[2])===target||(aliases[target]||[]).includes(clean(p[2])))):[];
- const typedRows=typed.filter(p=>p.store===store&&clean(p.name)===target&&p.basis===basis&&Math.abs(p.amount-amount)<1e-8&&p.checked<=today).sort((a,b)=>b.checked.localeCompare(a.checked));const live=typedRows.find(p=>p.valid>=today);if(live)return {store,price:live.price,date:live.checked,valid:live.valid,state:'current',source:live.source};const current=entries.filter(p=>p[5]>=today).sort((a,b)=>a[3]-b[3])[0],old=entries.sort((a,b)=>b[7].localeCompare(a[7]))[0];
+ const typedRows=typed.filter(p=>p.store===store&&clean(p.name)===target&&p.basis===basis&&Math.abs(p.amount-amount)<1e-8&&p.checked<=today).sort((a,b)=>b.checked.localeCompare(a.checked));const live=typedRows.find(p=>p.valid>=today&&(!p.validFrom||(marketValidDate(p.validFrom)&&p.validFrom<=today)));if(live)return {store,price:live.price,date:live.checked,valid:live.valid,state:'current',source:live.source};const current=entries.filter(p=>p[5]>=today).sort((a,b)=>a[3]-b[3])[0],old=entries.sort((a,b)=>b[7].localeCompare(a[7]))[0];
  if(current)return {store,price:current[3],date:current[7],valid:current[5],state:'current'};
  const m=manualLookup(store,basis);if(m&&Number.isFinite(m.price)&&m.price>0&&Math.abs(m.amount-amount)<1e-8)return {store,price:m.price,date:new Date(m.date).toLocaleDateString('sv-SE'),state:'manual'};
  if(old)return {store,price:old[3],date:old[7],valid:old[5],state:'old'};if(typedRows.length)return {store,price:typedRows[0].price,date:typedRows[0].checked,valid:typedRows[0].valid,state:'old'};
@@ -1473,7 +1473,7 @@ function recipePriceCoverage(source,offers,typed,archive,typedArchive,today){
  const key=(n,b)=>marketIngredientKey(n)+'|'+b;
  function add(n,b,p,a,date,until){if(!b||!Number.isFinite(p)||p<=0||!Number.isFinite(a)||a<=0||!date||date>today)return;const keys=[key(n,b)];if(b==='l'&&marketIngredientMatches(n,'Aceite de oliva'))keys.push(key('Aceite de oliva',b));for(const k of keys){known.add(k);if(until&&until>=today)valid.add(k)}}
  for(const x of offers)add(x[0],'kg',x[3],x[4],x[7],x[5]);
- for(const x of typed)add(x.name,x.basis,x.price,x.amount,x.checked,x.valid);
+ for(const x of typed)add(x.name,x.basis,x.price,x.amount,x.checked,(!x.validFrom||(marketValidDate(x.validFrom)&&x.validFrom<=today))?x.valid:null);
  for(const x of archive)add(x.ingredient,'kg',x.price,x.kg,x.retrieved,null);
  for(const x of typedArchive)add(x.name,x.basis,x.price,x.amount,x.retrieved,null);
  let complete=0,liveComplete=0;
