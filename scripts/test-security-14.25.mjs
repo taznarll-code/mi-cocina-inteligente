@@ -21,3 +21,9 @@ assert.ok(script.includes("url:cloud.url,token:cloud.token"),'Session records in
 assert.ok(script.includes("if(cloud.token||cloud.household||cloud.saving||cloud.loading)"),'Active session prevents project switching');
 assert.ok(script.includes("if(cloud.dirty||cloud.saving||cloud.loading)"),'Logout must not discard pending changes');
 console.log('PASS: legacy session guards present');
+
+assert.ok(html.includes('<meta name="referrer" content="no-referrer">'));
+assert.ok(script.includes("cloud.loading=true;try{let memberships="));
+assert.ok(script.includes("finally{if(ownsLoad)cloud.loading=false}"));
+assert.ok(script.includes("credentials:'omit',referrerPolicy:'no-referrer'"));
+console.log('PASS: referrer policy and legacy read guards');
