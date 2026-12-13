@@ -1,7 +1,7 @@
 // Server-only sandbox webhook core. Not an HTTP endpoint; never grants Premium.
 import {createHmac,timingSafeEqual} from 'node:crypto';
 import {validateCheckout} from './premium-checkout-validation.mjs';
-export async function processTestWebhook({raw,signature,secret,now=Math.floor(Date.now()/1000),retrieveSession,findOrder,recordEvent,reconcileRefund}){
+export async function processTestWebhook({raw,signature,secret,now=Math.floor(Date.now()/1000),retrieveSession,findOrder,recordEvent,reconcileRefund,reconcileDispute}){
  if(!Buffer.isBuffer(raw)||raw.length>262144||typeof signature!=='string'||signature.length>4096||typeof secret!=='string'||!secret.startsWith('whsec_')||!Number.isSafeInteger(now))return {status:400};
  const parts=signature.split(',').map(s=>s.trim());
  const ts=parts.filter(s=>/^t=\d+$/.test(s));
@@ -17,6 +17,12 @@ export async function processTestWebhook({raw,signature,secret,now=Math.floor(Da
  if(typeof chargeId!=='string'||!/^ch_[A-Za-z0-9]+$/.test(chargeId))return {status:400};
  if(typeof reconcileRefund!=='function')return {status:503};
  try{return await reconcileRefund(chargeId)}catch{return {status:503}}
+ }
+ if(['charge.dispute.created','charge.dispute.updated','charge.dispute.closed','charge.dispute.funds_withdrawn','charge.dispute.funds_reinstated'].includes(e.type)){
+ const disputeId=e.data?.object?.id;
+ if(typeof disputeId!=='string'||!/^dp_[A-Za-z0-9]+$/.test(disputeId))return {status:400};
+ if(typeof reconcileDispute!=='function')return {status:503};
+ try{return await reconcileDispute(disputeId)}catch{return {status:503}}
  }
  if(!['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(e.type))return {status:200,ignored:true};
  const id=e.data?.object?.id;
