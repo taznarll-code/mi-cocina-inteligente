@@ -160,3 +160,9 @@ assert.equal(normalizeOpenPriceExport(packageRow,'2026-12-13').amount,.5);
 assert.equal(normalizeOpenPriceExport({...packageRow,product_product_name:'Patatas 1 kg'},'2026-12-13'),null);
 assert.equal(normalizeOpenPriceExport({...packageRow,product_product_name:'Patatas a granel'},'2026-12-13'),null);
 console.log('PASS: explicit export package format and conflicting quantity rejection');
+
+const regionalMatch=(await import('./market-match.mjs')).matchMarketIngredient;
+for(const [name,basis,ingredient] of [['Cebes 1 kg','kg','Cebolla'],['Pastanagues 500 g','kg','Zanahoria'],['Tomàquets de ramellet 1 kg','kg','Tomate de ramellet'],['Ous 12 ud','unidad','Huevo'],['Llet sencera 1 l','l','Leche']])assert.equal(regionalMatch(name,basis).ingredient,ingredient);
+assert.equal(regionalMatch('Patates fregides 500 g','kg').ingredient,null);
+assert.equal(regionalMatch('Cebes amb salsa 500 g','kg').ingredient,null);
+console.log('PASS: regional simple ingredient labels without prepared food substitution');
