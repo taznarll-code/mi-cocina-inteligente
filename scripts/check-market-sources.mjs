@@ -1,4 +1,4 @@
-import {reviewCandidate} from './market-candidate-review.mjs';
+import {reviewCandidate,candidateForManualQueue} from './market-candidate-review.mjs';
 import {collectOpenPrices} from './market-open-prices.mjs';
 import {searchMarketLinks} from './market-search.mjs';
 import {extractFlyerCandidates} from './market-flyer.mjs';
@@ -131,7 +131,7 @@ const targetKeys=new Set(targets.map(t=>JSON.stringify([t.ingredient,t.basis])))
 const reviewed=candidates.map(c=>reviewCandidate(c,today,targetKeys));
 // Prioritize review without promoting unverified prices to the public catalog.
 const frequency=new Map(targets.map(t=>[JSON.stringify([t.ingredient,t.basis]),t.recipes]));
-const pendingReview=reviewed.filter(c=>c.sourceType==='official'&&c.store&&c.currency==='EUR'&&Number.isFinite(c.amount)&&c.amount>0&&Number.isFinite(c.price)&&c.price>0&&targetKeys.has(JSON.stringify([c.ingredient,c.basis]))&&['inferred_from_name','explicit_schema_size'].includes(c.formatStatus)&&(c.basis!=='unidad'||Number.isInteger(c.amount)));
+const pendingReview=reviewed.filter(c=>candidateForManualQueue(c,targetKeys));
 const grouped=new Map();
 for(const c of pendingReview){
  const id=JSON.stringify([c.store,c.source,c.name,c.amount,c.basis]);
