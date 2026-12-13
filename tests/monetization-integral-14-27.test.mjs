@@ -131,3 +131,30 @@ test('sandbox checkout uses verified identity, fixed price and idempotent sessio
  stored=order;session={...session,livemode:true};await assert.rejects(create({token:'valid',requestId}));
  session={...session,livemode:false,url:'https://example.test/'};await assert.rejects(create({token:'valid',requestId}));
 });
+
+import {createSandboxHttpHandler} from '../premium-sandbox-http.mjs';
+test('sandbox HTTP handler protects routes and preserves signed raw body',async()=>{
+ const secret='whsec_synthetic',id='12345678-1234-1234-1234-123456789012',owner='22345678-1234-1234-1234-123456789012',requestId='32345678-1234-1234-1234-123456789012';
+ const order={id,user_id:owner,environment:'test',amount_minor:499,currency:'EUR'};
+ const session={id:'cs_test_abc123',payment_intent:'pi_abc123',livemode:false,mode:'payment',status:'complete',payment_status:'paid',client_reference_id:id,metadata:{order_id:id,user_id:owner},amount_total:499,currency:'eur',url:'https://checkout.stripe.com/c/pay/cs_test_abc123'};
+ let writes=0;
+ const deps={db:{query:async(sql)=>{if(sql.includes('record_test_payment'))writes++;return {rows:sql.includes('create_test_order')?[{order_data:order}]:[order]}}},stripe:{checkout:{sessions:{create:async()=>session,retrieve:async()=>session}}},webhookSecret:secret,verifyAccount:async token=>token==='valid'?{id:owner}:null};
+ const invoke=async(handler,url,headers={},body='',method='POST')=>{let status,result;await handler({url,headers,method,async *[Symbol.asyncIterator](){yield Buffer.from(body)}},{writeHead(s){status=s},end(s){result=s?JSON.parse(s):null}});return {status,result};};
+ const h=createSandboxHttpHandler({...deps,enabled:true}),off=createSandboxHttpHandler(deps);
+ const headers={origin:'https://taznarll-code.github.io',authorization:'Bearer valid','content-type':'application/json'};
+ const body=JSON.stringify({requestId});
+ assert.equal((await invoke(off,'/test/checkout',headers,body)).status,503);
+ assert.equal((await invoke(h,'/test/checkout',headers,body)).status,200);
+ assert.equal((await invoke(h,'/test/checkout',{...headers,origin:'https://example.test'},body)).status,403);
+ assert.equal((await invoke(h,'/test/checkout',{...headers,authorization:''},body)).status,401);
+ assert.equal((await invoke(h,'/test/checkout',headers,'{')).status,400);
+ assert.equal((await invoke(h,'/test/checkout',headers,'x'.repeat(262145))).status,413);
+ assert.equal((await invoke(h,'/test/checkout',headers,body,'GET')).status,405);
+ assert.equal((await invoke(h,'/missing',headers,body)).status,404);
+ const raw=JSON.stringify({id:'evt_abc123',livemode:false,type:'checkout.session.completed',data:{object:{id:session.id}}});
+ const t=Math.floor(Date.now()/1000),signature='t='+t+',v1='+createHmac('sha256',secret).update(t+'.').update(raw).digest('hex');
+ assert.equal((await invoke(h,'/test/webhook',{'content-type':'application/json','stripe-signature':signature},raw)).status,200);
+ assert.equal(writes,1);
+ assert.equal((await invoke(h,'/test/webhook',{'content-type':'application/json','stripe-signature':signature},raw+' ')).status,400);
+ assert.equal(writes,1);
+});
