@@ -1,5 +1,4 @@
 import {createAdPolicy} from './ad-policy.mjs';
-// Release gate: no SDK, provider, consent or reward service connected.
-// Never delay native file chooser or camera permission with an awaited advert.
+// Release gate remains closed: no SDK or advertising provider.
 const policy=createAdPolicy();
-window.kitchenAdOpportunity=placement=>{void policy.request(placement,{enabled:false,consent:false,online:navigator.onLine,rewardKnown:false,adFreeUntil:0}).catch(()=>{});};
+window.kitchenAdOpportunity=placement=>{try{const context=window.kitchenAdContext?.()||{};void policy.request(placement,{...context,enabled:false,online:navigator.onLine}).catch(()=>{});}catch{}};
