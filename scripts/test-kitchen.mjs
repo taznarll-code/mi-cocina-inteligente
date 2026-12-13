@@ -330,6 +330,9 @@ console.log('PASS: FEFO forecast, horizons and best-before distinction');
 
 
 const bubbleContext=vm.createContext({ingredientKey:x=>x.toLowerCase(),Date});
+const bubbleDateStart=main.indexOf('function marketValidDate('),bubbleDateEnd=main.indexOf('\n',bubbleDateStart);
+assert.ok(bubbleDateStart>=0&&bubbleDateEnd>bubbleDateStart);
+vm.runInContext(main.slice(bubbleDateStart,bubbleDateEnd),bubbleContext);
 vm.runInContext(main.slice(main.indexOf('function marketIngredientKey('),main.indexOf('function publishedMarketOffer(')),bubbleContext);
 vm.runInContext(main.slice(main.indexOf('function marketBubbleReferences('),main.indexOf('function marketBubbleMarkup(')),bubbleContext);
 assert.equal(bubbleContext.marketIngredientKey('AOVE'),'aceite de oliva virgen extra');
