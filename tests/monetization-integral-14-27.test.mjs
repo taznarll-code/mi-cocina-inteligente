@@ -68,3 +68,14 @@ test('premium panel keeps purchases disabled and validates account entitlement',
  response={premium:true,server_time:'2026-12-13T18:00:00Z'};const p=api.load(button);personal.user='account-b';await p;assert.doesNotMatch(out.textContent,/Premium activo/);assert.equal(refresh,2);assert.equal(button.disabled,false);
  personal.user='';assert.equal(api.panel(),'');
 });
+
+import {validateCheckout} from '../premium-checkout-validation.mjs';
+
+test('checkout validation accepts only matching paid test orders',()=>{
+ const order={id:'order-1',user_id:'account-a',environment:'test',amount_minor:499,currency:'EUR'};
+ const session={id:'cs_test_abc123',payment_intent:'pi_abc123',livemode:false,mode:'payment',status:'complete',payment_status:'paid',client_reference_id:order.id,metadata:{order_id:order.id,user_id:order.user_id},amount_total:499,currency:'eur'};
+ assert.equal(validateCheckout(session,order),true);
+ for(const patch of [{livemode:true},{livemode:undefined},{mode:'subscription'},{status:'open'},{payment_status:'unpaid'},{payment_status:'no_payment_required'},{amount_total:498},{amount_total:'499'},{currency:'usd'},{client_reference_id:'other'},{metadata:{order_id:order.id,user_id:'account-b'}},{metadata:{order_id:'other',user_id:order.user_id}},{metadata:null},{id:'cs_live_abc'},{payment_intent:null}])assert.equal(validateCheckout({...session,...patch},order),false,JSON.stringify(patch));
+ for(const patch of [{environment:'live'},{amount_minor:0},{amount_minor:4.99},{currency:'eur'},{id:''},{user_id:''}])assert.equal(validateCheckout(session,{...order,...patch}),false,JSON.stringify(patch));
+ assert.equal(validateCheckout(null,order),false);assert.equal(validateCheckout(session,null),false);
+});
