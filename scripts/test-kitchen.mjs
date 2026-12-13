@@ -687,3 +687,13 @@ assert.equal(backupContext.backupEnvelopeData({version:1,data:backupFixture}).se
 assert.equal(backupContext.backupLocalValid({id:'b',format:2,checksum,data:backupFixture}),true);
 assert.equal(backupContext.backupLocalValid({id:'b',format:2,checksum:'bad',data:backupFixture}),false);
 console.log('PASS: backup format compatibility and accidental corruption detection');
+
+const syncFailureContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function familySyncFailure('),main.indexOf('async function familyAction(')),syncFailureContext);
+assert.equal(syncFailureContext.familySyncFailure('read',403,true).clear,true);
+assert.equal(syncFailureContext.familySyncFailure('write',500,true).clear,false);
+assert.equal(syncFailureContext.familySyncFailure('readAfterWrite',500,true).state,'Escritura aceptada; lectura pendiente');
+assert.equal(syncFailureContext.familySyncFailure('read',undefined,false).state,'Sin conexión');
+assert.ok(main.includes('if(!reading&&familySyncBlocked)'));
+assert.ok(main.includes('familyAction(async()=>{},automatic,true)'));
+console.log('PASS: family synchronization failure classification and write guard');
