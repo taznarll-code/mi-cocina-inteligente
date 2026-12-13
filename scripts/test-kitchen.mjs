@@ -599,3 +599,17 @@ assert.equal(opportunityContext.marketHistoricalOpportunity(opportunityPoints.sl
 assert.equal(opportunityContext.marketHistoricalOpportunity(opportunityPoints,'2026-12-25'),null);
 assert.equal(opportunityContext.marketHistoricalOpportunity([...opportunityPoints,{date:'2026-12-04',rate:4}],'2026-12-13'),null);
 console.log('PASS: historical savings lead evidence, freshness and conflict rejection');
+
+
+const bulkContext=vm.createContext({ingredientKey:x=>x.toLowerCase(),unitFactor:(a,b)=>a===b?1:a==='g'&&b==='kg'?.001:a==='kg'&&b==='g'?1000:0,uid:()=> 'new-id'});
+vm.runInContext(main.slice(main.indexOf('function familyRestockShopping('),main.indexOf('function familyRestockScreen(')),bulkContext);
+const bulkHome={shopping:[{id:'a',name:'Arroz',unit:'kg',qty:1,done:false},{id:'b',name:'Yogur',unit:'ud',qty:2,done:true}]};
+const bulkRows=[{name:'Arroz',unit:'g',suggested:500},{name:'Yogur',unit:'ud',suggested:2.1},{name:'Arroz',unit:'g',suggested:500},{name:'Leche',unit:'ml',suggested:0}];
+const bulk=bulkContext.familyRestockShopping(bulkHome,bulkRows);
+assert.equal(bulk.count,2);assert.equal(bulk.shopping.length,3);assert.equal(bulk.shopping[0].qty,1.5);assert.equal(bulk.shopping[1].qty,2);assert.equal(bulk.shopping[2].qty,3);assert.equal(bulkHome.shopping[0].qty,1);
+assert.equal(bulkContext.familyRestockShopping(bulkHome,[]).count,0);
+let writes=0;Object.assign(bulkContext,{family:{rows:[{...bulkHome,id:'h'}],selected:'h',busy:false},familyCanEdit:()=>false,navigator:{onLine:true},familyBudgetPatch:()=>{writes++},familyRestockRows:()=>bulkRows,familyRestockMinimums:()=>({}),familyRestockHorizon:7,confirm:()=>true});
+bulkContext.familyRestockAddAll();assert.equal(writes,0);
+bulkContext.familyCanEdit=()=>true;bulkContext.familyRestockAddAll();assert.equal(writes,1);
+bulkContext.family.busy=true;bulkContext.familyRestockAddAll();assert.equal(writes,1);
+console.log('PASS: family bulk restock merges units, preserves completed items and checks permissions');
