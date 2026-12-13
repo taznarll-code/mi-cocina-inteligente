@@ -26,3 +26,17 @@ test('referral draft survives reload, expires and clears',()=>{
  api.save(code);field.value=code;api.clear();assert.equal(field.value,'');assert.equal(api.read(),'');
  api.save(code);map.set('micocina_referral_draft_v1','not-json');assert.equal(api.read(),'');
 });
+
+test('signup sends referral only for valid new registration, never password login',async()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const source=html.split('\n').find(l=>l.startsWith('async function personalLogin('));
+ assert.ok(source);
+ const calls=[],statuses=[],fields={personalEmail:{value:'synthetic@example.test'},personalPass:{value:'test-password'},personalReferralCode:{value:'ab'.repeat(16)}};
+ const context={personal:{busy:false,user:''},cloud:{},document:{getElementById:k=>fields[k]},crypto:{getRandomValues:b=>b,subtle:{digest:async()=>new ArrayBuffer(32)}},TextEncoder,personalBase64:()=> 'synthetic-pkce',sessionStorage:{setItem(){},removeItem(){}},personalRedirect:'https://example.test/',personalRequest:async(url,options)=>{calls.push({url,payload:JSON.parse(options.body)});return {}},personalStatus:s=>statuses.push(s),referralDraftClear:()=>{fields.personalReferralCode.value=''},personalStoreSession(){},personalLoadAccount:async()=>{}};
+ const login=new Script(source+';personalLogin').runInNewContext(context);
+ await login(true);assert.equal(calls.length,1);assert.match(calls[0].url,/signup/);assert.equal(calls[0].payload.data.kitchen_referral_code,'AB'.repeat(16));assert.equal(fields.personalReferralCode.value,'');
+ fields.personalPass.value='test-password';fields.personalReferralCode.value='AB'.repeat(16);
+ await login(false);assert.equal(calls.length,2);assert.match(calls[1].url,/grant_type=password/);assert.equal(calls[1].payload.data,undefined);
+ fields.personalPass.value='test-password';fields.personalReferralCode.value='invalid';
+ await login(true);assert.equal(calls.length,2);assert.match(statuses.at(-1),/32 caracteres/);assert.equal(context.personal.busy,false);
+});
