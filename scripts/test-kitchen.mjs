@@ -578,3 +578,12 @@ assert.equal(commercialSeries([chartBase,chartNext])[0].points[1].rate,1.5);
 for(const patch of [{amount:2},{region:'Madrid'},{store:'Lidl'},{description:'Arroz integral'},{source:'https://example.net/arroz'},{retrieved:'2026-12-14'}])assert.equal(commercialSeries([chartBase,{...chartNext,...patch}]).length,0);
 assert.equal(commercialSeries([chartBase,chartNext,{...chartNext,price:3}]).length,0);
 console.log('PASS: historical commercial charts reject incompatible and contradictory observations');
+
+const opportunityContext=vm.createContext({marketValidDate:x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))});
+vm.runInContext(main.slice(main.indexOf('function marketHistoricalOpportunity('),main.indexOf('function marketOpportunityMarkup(')),opportunityContext);
+const opportunityPoints=[{date:'2026-12-01',rate:3},{date:'2026-12-02',rate:3},{date:'2026-12-03',rate:10},{date:'2026-12-04',rate:2}];
+assert.equal(opportunityContext.marketHistoricalOpportunity(opportunityPoints,'2026-12-13').median,3);
+assert.equal(opportunityContext.marketHistoricalOpportunity(opportunityPoints.slice(1),'2026-12-13'),null);
+assert.equal(opportunityContext.marketHistoricalOpportunity(opportunityPoints,'2026-12-25'),null);
+assert.equal(opportunityContext.marketHistoricalOpportunity([...opportunityPoints,{date:'2026-12-04',rate:4}],'2026-12-13'),null);
+console.log('PASS: historical savings lead evidence, freshness and conflict rejection');
