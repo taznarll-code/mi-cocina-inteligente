@@ -102,3 +102,18 @@ assert.equal(ctx.personalRecoveryMergeMissing(current,recovered,[key,key]),null)
 assert.equal(ctx.personalRecoveryMergeMissing(current,recovered,[JSON.stringify(['pantry','a'])]),null);
 assert.equal(ctx.personalRecoveryMergeMissing(current,recovered,[]),null);
 console.log('PASS: recovery comparison, additive selection, existing record protection and duplicate rejection');
+
+const differences=ctx.personalRecoveryDifferences(current,recovered);
+assert.equal(differences.length,1);
+assert.equal(differences[0].current.qty,1);
+assert.equal(differences[0].record.qty,9);
+const replaceKey=JSON.stringify(['pantry','a']);
+const replaced=ctx.personalRecoveryReplaceSelected(current,recovered,[replaceKey]);
+assert.equal(replaced.pantry[0].qty,9);
+assert.equal(current.pantry[0].qty,1);
+assert.equal(replaced.pantry.length,1);
+assert.equal(replaced.shopping.length,0);
+assert.equal(ctx.personalRecoveryReplaceSelected(current,recovered,[replaceKey,replaceKey]),null);
+assert.equal(ctx.personalRecoveryReplaceSelected(current,recovered,[JSON.stringify(['pantry','b'])]),null);
+assert.equal(ctx.personalRecoveryReplaceSelected(current,recovered,[]),null);
+console.log('PASS: explicit replacement, no quantity aggregation, source preservation and invalid selection rejection');
