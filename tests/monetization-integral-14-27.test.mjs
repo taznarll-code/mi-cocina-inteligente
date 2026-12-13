@@ -96,3 +96,22 @@ test('sandbox webhook rejects invalid signatures and mismatched canonical paymen
  assert.equal(records.length,1);
  assert.equal((await processTestWebhook({...args,recordEvent:async()=>{throw Error('offline')}})).status,503);
 });
+
+import {createSandboxPayments} from '../premium-sandbox-server.mjs';
+test('sandbox server connects signed payment to parameterized atomic database adapter',async()=>{
+ const secret='whsec_synthetic',id='12345678-1234-1234-1234-123456789012',owner='22345678-1234-1234-1234-123456789012';
+ const order={id,user_id:owner,environment:'test',amount_minor:499,currency:'EUR'};
+ const session={id:'cs_test_abc123',payment_intent:'pi_abc123',livemode:false,mode:'payment',status:'complete',payment_status:'paid',client_reference_id:id,metadata:{order_id:id,user_id:owner},amount_total:499,currency:'eur'};
+ const event={id:'evt_abc123',livemode:false,type:'checkout.session.completed',data:{object:{id:session.id}}};
+ const raw=Buffer.from(JSON.stringify(event)),t=Math.floor(Date.now()/1000),signature='t='+t+',v1='+createHmac('sha256',secret).update(t+'.').update(raw).digest('hex');
+ const calls=[];let canonical=session;
+ const db={query:async(sql,params)=>{calls.push({sql,params});return {rows:sql.startsWith('select id,')?[order]:[]}}};
+ const stripe={checkout:{sessions:{retrieve:async()=>canonical}}};
+ const server=createSandboxPayments({db,stripe,webhookSecret:secret});
+ assert.equal((await server.webhook(raw,signature)).status,200);
+ assert.equal(calls.length,2);assert.deepEqual(calls[0].params,[id]);assert.deepEqual(calls[1].params,[event.id,id,session.payment_intent]);assert.match(calls[1].sql,/record_test_payment/);
+ assert.equal((await server.webhook(raw,'invalid')).status,400);assert.equal(calls.length,2);
+ canonical={...session,client_reference_id:"invalid"};assert.equal((await server.webhook(raw,signature)).status,400);assert.equal(calls.length,2);
+ canonical={...session,amount_total:1};assert.equal((await server.webhook(raw,signature)).status,400);assert.equal(calls.length,3);
+ assert.throws(()=>createSandboxPayments({db,stripe,webhookSecret:''}));
+});
