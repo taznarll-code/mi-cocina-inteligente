@@ -7,7 +7,7 @@ const store=new Map();
 const sessionStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
 const data={pantry:[{id:'a',name:'Leche',qty:1}],shopping:[],catalog:[],servings:2};
 const personal={user:'account-a',version:4,dirty:true,busy:false};
-const ctx=vm.createContext({sessionStorage,personal,db:structuredClone(data),navigator:{onLine:true},personalSaveConflict:false,personalSaveRetry:0,personalLastSync:'',personalStatus:()=>{},diagnosticSend:()=>{},personalQueueSave:()=>{},personalRecoveryAutoQueue:()=>{}});
+const ctx=vm.createContext({structuredClone,sessionStorage,personal,db:structuredClone(data),navigator:{onLine:true},personalSaveConflict:false,personalSaveRetry:0,personalLastSync:'',personalStatus:message=>{console.log('Sync status:',message)},diagnosticSend:()=>{},personalQueueSave:()=>{},personalRecoveryAutoQueue:()=>{}});
 vm.runInContext(extract('function validKitchenData(','let recipeAvailabilityCache')+extract('function personalPendingKey(','function personalQueueSave(')+extract('async function personalSave(){','async function personalLogout()'),ctx);
 assert.equal(ctx.personalPendingWrite(),true);
 assert.equal(ctx.personalPendingRead('account-b'),null);
@@ -35,7 +35,7 @@ console.log('PASS: pending account isolation, reload decisions, offline guard, u
 
 ctx.crypto=(await import('node:crypto')).webcrypto;
 ctx.TextEncoder=TextEncoder;ctx.TextDecoder=TextDecoder;ctx.btoa=btoa;ctx.atob=atob;
-vm.runInContext(extract('async function personalRecoveryCryptoKey(','async function personalRecoveryCreate('),ctx);
+// Crypto helpers already loaded with pending helpers.
 const password='recovery test phrase 2026';
 const sealed=await ctx.personalRecoverySeal('account-a',4,data,password);
 assert.equal(sealed.format,1);
@@ -71,7 +71,7 @@ assert.equal(await ctx.personalRecoveryAutoFlush(),false);
 assert.equal(ctx.localStorage.getItem(ctx.personalRecoveryFileKey('account-a')),JSON.stringify(autoRecord));
 console.log('PASS: auto encrypted snapshot, account switch and lock during encryption');
 
-vm.runInContext(extract('function personalRecoveryPortableRecord(','function personalRecoveryExportEncrypted('),ctx);
+// Portable record helper already loaded.
 const portable=ctx.personalRecoveryPortableRecord(sealed);
 assert.equal(JSON.stringify(portable),JSON.stringify(sealed));
 assert.throws(()=>ctx.personalRecoveryPortableRecord({...sealed,format:2}));
