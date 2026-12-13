@@ -1,0 +1,40 @@
+name: Open Prices export check
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/open-prices-import-check.yml'
+      - 'scripts/import-open-prices-export.py'
+      - 'scripts/merge-open-prices-export.mjs'
+      - 'scripts/market-open-prices.mjs'
+permissions:
+  contents: read
+jobs:
+  export-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download and validate official export
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet 'pyarrow==20.0.0'
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          curl --fail --location --proto '=https' --proto-redir '=https' --max-time 180 --max-filesize 250000000 --output "$temp/prices.parquet" 'https://huggingface.co/datasets/openfoodfacts/open-prices/resolve/main/prices.parquet'
+          python scripts/import-open-prices-export.py "$temp/prices.parquet" "$temp/spanish.json"
+          mkdir -p export-check
+          printf '{"observations":[]}' > export-check/observations.json
+          node scripts/merge-open-prices-export.mjs "$temp/spanish.json" export-check/observations.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validated-historical-export
+          path: export-check/observations.json
+          retention-days: 7
+          if-no-files-found: error
