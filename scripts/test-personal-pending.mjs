@@ -118,7 +118,9 @@ assert.equal(ctx.personalRecoveryReplaceSelected(current,recovered,[JSON.stringi
 assert.equal(ctx.personalRecoveryReplaceSelected(current,recovered,[]),null);
 console.log('PASS: explicit replacement, no quantity aggregation, source preservation and invalid selection rejection');
 
-ctx.clearTimeout=clearTimeout;ctx.confirm=()=>true;ctx.alert=()=>{};ctx.render=()=>{};ctx.backupDownload=()=>{};
+ctx.clearTimeout=clearTimeout;ctx.confirm=()=>true;ctx.alert=()=>{};ctx.render=()=>{};
+ctx.prompt=()=>password;ctx.Blob=Blob;let downloaded=[];ctx.URL={createObjectURL:blob=>{downloaded.push(blob);return 'blob:test'},revokeObjectURL:()=>{}};ctx.document={createElement:()=>({click(){}})};ctx.setTimeout=()=>0;
+ctx.backupDownload=()=>{throw Error('Plaintext export forbidden')};
 personal.user='account-a';personal.busy=false;personal.dirty=true;ctx.personalSaveConflict=true;
 const localBefore=JSON.stringify(ctx.db);
 ctx.personalRequest=async()=>[{version:9,data:recovered}];
@@ -128,4 +130,6 @@ assert.equal(ctx.personalSaveConflict,true);
 await ctx.personalConflictLoadRemote('account-a',localBefore,9);
 assert.equal(JSON.stringify(ctx.db),JSON.stringify(recovered));
 assert.equal(personal.version,9);assert.equal(personal.dirty,false);assert.equal(ctx.personalSaveConflict,false);
+assert.equal(downloaded.length,2);
+const exported=JSON.parse(await downloaded[0].text());assert.equal(exported.type,'micocina-encrypted-recovery');assert.equal(JSON.stringify((await ctx.personalRecoveryUnseal('account-a',exported.record,password)).data),localBefore);
 console.log('PASS: cloud conflict recovery rejects changed remote version and loads verified remote without writing');
