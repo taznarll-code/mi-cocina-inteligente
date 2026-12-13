@@ -629,3 +629,15 @@ const advice=adviceContext.familyOfferAdvice({name:'Arroz',unit:'g',suggested:15
 assert.equal(advice.length,2);assert.equal(advice[0].fit,'exact');assert.equal(advice[1].fit,'review');assert.equal(advice[1].extra,3);assert.equal(advice[1].extraDays,15);
 assert.equal(adviceContext.familyOfferAdvice({name:'Arroz',unit:'g',suggested:2000,ordered:0,rate:null},[],{},'2026-12-13').length,0);
 console.log('PASS: household offer fit, surplus and insufficient consumption evidence');
+
+
+const chainNetContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function optimizeBranchBasket('),main.indexOf('function renderBranchBasketPanel('))+main.slice(main.indexOf('function familyChainNetPlan('),main.indexOf('function familyChainNetRefresh(')),chainNetContext);
+const chainItems=[{name:'Arroz',offers:[{store:'A',cost:10},{store:'B',cost:1}]},{name:'Leche',offers:[{store:'A',cost:1},{store:'B',cost:10}]}];
+const chainLocations=[{store:'A',distance:1},{store:'B',distance:2}];
+const chainCheap=chainNetContext.familyChainNetPlan(chainItems,chainLocations,0.5,3,5);
+assert.equal(chainCheap.best.stores.length,2);assert.equal(chainCheap.best.subtotal,200);assert.equal(chainCheap.best.travel,300);assert.equal(chainCheap.best.total,500);assert.equal(chainCheap.savings,700);
+assert.equal(chainNetContext.familyChainNetPlan(chainItems,chainLocations,5,3,5).best.stores.length,1);
+assert.equal(chainNetContext.familyChainNetPlan(chainItems,[],0.5).best,null);
+assert.equal(chainNetContext.familyChainNetPlan([...chainItems,{name:'Huevos',offers:[]}],chainLocations,0.5).best,null);
+console.log('PASS: family chain basket net costs and incomplete coverage');
