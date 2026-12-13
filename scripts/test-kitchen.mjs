@@ -674,3 +674,16 @@ assert.ok(main.includes("const diagnosticVersion='"+releaseMeta.version+"'"));
 assert.ok(main.includes('Novedades · v'+releaseMeta.version));
 assert.ok(releaseWorker.includes("mi-cocina-shell-"+releaseMeta.version));
 console.log('PASS: synchronized release metadata');
+
+const backupContext=vm.createContext({validKitchenData});
+vm.runInContext(main.slice(main.indexOf('function backupChecksum('),main.indexOf('function backupRead(')),backupContext);
+const backupFixture={pantry:[{id:'p',name:'Arroz'}],shopping:[],catalog:[],servings:2};
+const checksum=backupContext.backupChecksum(backupFixture);
+assert.equal(backupContext.backupEnvelopeData({version:2,data:backupFixture,checksum}).servings,2);
+assert.throws(()=>backupContext.backupEnvelopeData({version:2,data:{...backupFixture,servings:3},checksum}));
+assert.throws(()=>backupContext.backupEnvelopeData({version:3,data:backupFixture}));
+assert.throws(()=>backupContext.backupEnvelopeData({version:1,data:{...backupFixture,pantry:[...backupFixture.pantry,...backupFixture.pantry]}}));
+assert.equal(backupContext.backupEnvelopeData({version:1,data:backupFixture}).servings,2);
+assert.equal(backupContext.backupLocalValid({id:'b',format:2,checksum,data:backupFixture}),true);
+assert.equal(backupContext.backupLocalValid({id:'b',format:2,checksum:'bad',data:backupFixture}),false);
+console.log('PASS: backup format compatibility and accidental corruption detection');
