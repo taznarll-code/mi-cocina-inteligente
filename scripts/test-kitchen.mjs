@@ -621,3 +621,11 @@ const wasteRows=wasteContext.familyWasteForecast([{name:'Yogur',rate:1,minimum:0
 assert.equal(wasteRows.length,2);assert.equal(wasteRows[0].name,'Yogur');assert.equal(wasteRows[1].excess,400);assert.equal(wasteRows[1].avoidPurchase,300);
 assert.equal(wasteContext.familyWasteForecast([{name:'Arroz',rate:100,minimum:0,effective:600,ordered:200,loss:0}],7)[0].avoidPurchase,100);
 console.log('PASS: waste forecast respects consumption evidence and minimums');
+
+
+const adviceContext=vm.createContext({unitFactor:(a,b)=>a===b?1:a==='g'&&b==='kg'?.001:0,familyCatalogCandidates:()=>[{store:'A',name:'Arroz',basis:'kg',rate:1.7,cost:3.4,packs:2},{store:'B',name:'Arroz',basis:'kg',rate:1.1,cost:5.5,packs:1}],marketCommercialSeries:()=>[],marketHistoricalOpportunity:()=>null});
+vm.runInContext(main.slice(main.indexOf('function familyOfferAdvice('),main.indexOf('function familyOfferAdviceScreen(')),adviceContext);
+const advice=adviceContext.familyOfferAdvice({name:'Arroz',unit:'g',suggested:1500,ordered:500,rate:200},[],{},'2026-12-13');
+assert.equal(advice.length,2);assert.equal(advice[0].fit,'exact');assert.equal(advice[1].fit,'review');assert.equal(advice[1].extra,3);assert.equal(advice[1].extraDays,15);
+assert.equal(adviceContext.familyOfferAdvice({name:'Arroz',unit:'g',suggested:2000,ordered:0,rate:null},[],{},'2026-12-13').length,0);
+console.log('PASS: household offer fit, surplus and insufficient consumption evidence');
