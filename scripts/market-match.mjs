@@ -147,7 +147,12 @@ const rules=[
  ["Caldo","l",/\b(?:caldo)\b/,/\b(?:pollo|carne|pescado|concentrado|pastillas|polvo)\b/]
 ];
 export function matchMarketIngredient(name,basis){
- const s=String(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ let s=String(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ // Conservative regional names; preserve exclusions and ambiguity checks below.
+ const aliases=[[/\btomaquets? (?:de )?ramellet\b/g,'tomate de ramellet'],[/\b(?:patates|patata)\b/g,'patata'],[/\bcebes?\b/g,'cebolla'],[/\bpastanagues?\b/g,'zanahoria'],[/\balberginies?\b/g,'berenjena'],[/\bcarabassons?\b/g,'calabacin'],[/\bcarabasses?\b/g,'calabaza'],[/\bmongetes verdes\b/g,'judias verdes'],[/\bous\b/g,'huevos'],[/\bllet sencera\b/g,'leche entera']];
+ // Only apply to simple labels with optional package size, never prepared dishes.
+ if(/^(?:tomaquets? (?:de )?ramellet|patates|patata|cebes?|pastanagues?|alberginies?|carabassons?|carabasses?|mongetes verdes|ous|llet sencera)(?:\s+\d+(?:[.,]\d+)?\s*(?:kg|g|ml|cl|l|uds?\.?|unidades?))?$/.test(s.trim()))for(const [pattern,replacement] of aliases)s=s.replace(pattern,replacement);
+
  if(/\b(?:con|sabor|rellenos?|rellenas?|preparados?|preparadas?|ensalada|guiso|surtido|mezcla|pizza|hamburguesa|croquetas?|sopa)\b/.test(s)||(/\bcrema\b/.test(s)&&!/\bcrema de cacahuetes?\b/.test(s))||(/\btortillas?\b/.test(s)&&!/\btortillas? de (?:maiz|trigo)\b/.test(s)))return {ingredient:null,matchStatus:'unmatched_or_ambiguous'};
  const matches=rules.filter(([,b,yes,no])=>basis===b&&yes.test(s)&&!no.test(s));
  return matches.length===1?{ingredient:matches[0][0],matchStatus:'candidate_review'}:{ingredient:null,matchStatus:'unmatched_or_ambiguous'};
