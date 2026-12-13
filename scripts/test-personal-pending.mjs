@@ -55,7 +55,7 @@ assert.equal((html.match(/function personalRecoveryOpen\(/g)||[]).length,1);
 console.log('PASS: encrypted snapshot, incorrect password, account binding, tampering and random salt/IV');
 
 ctx.clearTimeout=clearTimeout;ctx.setTimeout=setTimeout;ctx.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
-vm.runInContext(extract('let personalRecoveryAuto=null','async function personalRecoveryCryptoKey('),ctx);
+// Automatic recovery functions are already loaded by the pending-helper extraction.
 const salt=ctx.crypto.getRandomValues(new Uint8Array(16));
 ctx.autoTestState={user:'account-a',salt,key:await ctx.personalRecoveryCryptoKey(password,salt)};
 vm.runInContext('personalRecoveryAuto=autoTestState',ctx);
