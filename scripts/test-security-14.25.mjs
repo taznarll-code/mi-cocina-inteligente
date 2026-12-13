@@ -27,3 +27,17 @@ assert.ok(script.includes("cloud.loading=true;try{let memberships="));
 assert.ok(script.includes("finally{if(ownsLoad)cloud.loading=false}"));
 assert.ok(script.includes("credentials:'omit',referrerPolicy:'no-referrer'"));
 console.log('PASS: referrer policy and legacy read guards');
+
+const isolationStart=script.indexOf('function cloudEnterData('),isolationEnd=script.indexOf('function cloudMessage(',isolationStart);
+assert.ok(isolationStart>=0&&isolationEnd>isolationStart);
+const isolation=vm.createContext({structuredClone,validKitchenData:x=>Array.isArray(x?.pantry),seed:{pantry:[],shopping:[],catalog:[],servings:3},cloud:{guest:null},db:{pantry:[{name:'Guest'}]}});
+vm.runInContext(script.slice(isolationStart,isolationEnd),isolation);
+isolation.cloudEnterData({pantry:[{name:'Family'}]});
+assert.equal(isolation.db.pantry[0].name,'Family');
+isolation.cloudEnterData({pantry:[{name:'Updated family'}]});
+assert.equal(isolation.cloud.guest.pantry[0].name,'Guest');
+isolation.cloudLeaveData();
+assert.equal(isolation.db.pantry[0].name,'Guest');
+assert.equal(isolation.cloud.guest,null);
+assert.throws(()=>isolation.cloudEnterData({invalid:true}));
+console.log('PASS: legacy household isolation and guest restoration');
