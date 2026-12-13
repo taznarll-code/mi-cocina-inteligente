@@ -8,7 +8,7 @@ on:
       - 'scripts/merge-open-prices-export.mjs'
       - 'scripts/market-open-prices.mjs'
 permissions:
-  contents: read
+  contents: write
 jobs:
   export-check:
     runs-on: ubuntu-latest
@@ -38,3 +38,25 @@ jobs:
           path: export-check/observations.json
           retention-days: 7
           if-no-files-found: error
+      - name: Persist validated export independently
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          mkdir -p market-memory
+          git fetch --no-tags origin refs/heads/market-history-data
+          parent=$(git rev-parse FETCH_HEAD)
+          git show "$parent:commercial-memory.json" > market-memory/previous.json
+          node scripts/market-memory.mjs market-memory/previous.json export-check/observations.json market-memory/commercial-memory.json
+          export GIT_INDEX_FILE="$RUNNER_TEMP/export-history-index"
+          git read-tree --empty
+          for name in commercial-memory.json commercial-memory-changes.json; do
+            blob=$(git hash-object -w "market-memory/$name")
+            git update-index --add --cacheinfo "100644,$blob,$name"
+          done
+          tree=$(git write-tree)
+          if [ "$tree" = "$(git rev-parse "$parent^{tree}")" ]; then exit 0; fi
+          export GIT_AUTHOR_NAME="github-actions[bot]" GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+          commit=$(git commit-tree "$tree" -p "$parent" -m "Import validated public historical prices")
+          git push origin "$commit:refs/heads/market-history-data"
+          test "$(git ls-remote --heads origin refs/heads/market-history-data | cut -f1)" = "$commit"
