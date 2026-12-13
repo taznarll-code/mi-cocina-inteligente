@@ -341,3 +341,16 @@ test('signed dispute events reconcile canonical states and isolate mismatched pa
  assert.equal(writes.length,count);
  assert.ok(calls.every(c=>c.method==='GET'&&new URL(c.url).origin==='https://api.stripe.com'));
 });
+
+test('Edge bootstrap rejects privileged identities and live configuration before serving',async()=>{
+ const {initializeEdgeSandbox}=await import('../premium-edge-bootstrap.mjs');
+ let opened=0,closed=0;
+ const env={PREMIUM_SANDBOX_ENABLED:'true',PREMIUM_DATABASE_URL:'postgresql://kitchen_premium_sandbox:synthetic@db.evxuploifsajbobvqfry.supabase.co/postgres?sslmode=verify-full',STRIPE_TEST_SECRET_KEY:'sk_test_synthetic',STRIPE_TEST_WEBHOOK_SECRET:'whsec_synthetic',SUPABASE_URL:'https://evxuploifsajbobvqfry.supabase.co',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_synthetic'};
+ let role={role:'kitchen_premium_sandbox',rolbypassrls:false,rolsuper:false,rolcreaterole:false,rolcreatedb:false};
+ class Pool{constructor(){opened++;}async query(sql){return {rows:sql==='select 1'?[{}]:[role]};}async end(){closed++;}}
+ const disabled=await initializeEdgeSandbox({env:{},Pool});assert.equal((await disabled.handler(new Request('https://example.invalid/premium-sandbox/checkout'))).status,503);
+ for(const patch of [{STRIPE_TEST_SECRET_KEY:'sk_live_synthetic'},{PREMIUM_DATABASE_URL:env.PREMIUM_DATABASE_URL.replace('kitchen_premium_sandbox','postgres')},{PREMIUM_DATABASE_URL:env.PREMIUM_DATABASE_URL.replace('db.evxuploifsajbobvqfry.supabase.co','example.invalid')}])await assert.rejects(initializeEdgeSandbox({env:{...env,...patch},Pool}));
+ assert.equal(opened,0);
+ role={...role,rolsuper:true};await assert.rejects(initializeEdgeSandbox({env,Pool}));assert.equal(closed,1);
+ role={...role,rolsuper:false};const active=await initializeEdgeSandbox({env,Pool});assert.equal((await active.handler(new Request('https://example.invalid/premium-sandbox/checkout'))).status,403);await active.close();assert.equal(closed,2);
+});
