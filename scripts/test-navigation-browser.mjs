@@ -33,6 +33,36 @@ for(const width of [320,390,1280]){
  assert.deepEqual(errors,[],'JavaScript error in '+tab+' at '+width);
  }
  console.log('PASS: all '+destinations.length+' guest navigation routes at '+width+'px');
+ await page.locator('#tabs [data-tab="inventario"]').click();
+ const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('micocina_v1')||'null'));
+ const food=page.locator('#addFood');
+ await food.locator('[name=name]').fill('Tomate de prueba');
+ await food.locator('[name=qty]').fill('2');
+ await food.locator('[name=unit]').selectOption('ud');
+ await food.getByRole('button',{name:'+ Añadir alimento',exact:true}).click();
+ assert.equal((await state()).pantry.find(x=>x.name==='Tomate de prueba').qty,2);
+ await page.locator('#tabs [data-tab="compra"]').click();
+ const shop=page.locator('#addShopping');
+ const add=async(name,qty)=>{await shop.locator('[name=name]').fill(name);await shop.locator('[name=qty]').fill(qty);await shop.getByRole('button',{name:'Añadir a la lista'}).click()};
+ page.on('dialog',d=>d.accept());
+ await add('   ','1');
+ assert.equal((await state()).shopping.length,0);
+ await add('Leche de prueba','2');
+ await add('Leche de prueba','3');
+ assert.equal((await state()).shopping.length,1);
+ assert.equal((await state()).shopping[0].qty,5);
+ const item=page.locator('#app .item').filter({hasText:'Leche de prueba'}).first();
+ await item.locator('input[type=checkbox]').check();
+ assert.equal((await state()).shopping[0].done,true);
+ await item.getByRole('button',{name:'Guardar en despensa'}).click();
+ assert.equal((await state()).shopping.length,0);
+ assert.equal((await state()).pantry.find(x=>x.name==='Leche de prueba').qty,5);
+ await page.reload();
+ await page.getByRole('button',{name:'Continuar como invitado'}).click();
+ await page.locator('#tabs [data-tab="inventario"]').click();
+ assert.equal((await state()).pantry.length,2);
+ assert.deepEqual(errors,[]);
+ console.log('PASS: pantry creation, shopping validation, merging, purchase and persistence at '+width+'px');
  await page.close();
 }
 }finally{await browser.close()}
