@@ -70,3 +70,15 @@ assert.equal(await inflight,false);
 assert.equal(await ctx.personalRecoveryAutoFlush(),false);
 assert.equal(ctx.localStorage.getItem(ctx.personalRecoveryFileKey('account-a')),JSON.stringify(autoRecord));
 console.log('PASS: auto encrypted snapshot, account switch and lock during encryption');
+
+vm.runInContext(extract('function personalRecoveryPortableRecord(','function personalRecoveryExportEncrypted('),ctx);
+const portable=ctx.personalRecoveryPortableRecord(sealed);
+assert.equal(JSON.stringify(portable),JSON.stringify(sealed));
+assert.throws(()=>ctx.personalRecoveryPortableRecord({...sealed,format:2}));
+assert.throws(()=>ctx.personalRecoveryPortableRecord({...sealed,salt:'bad'}));
+assert.throws(()=>ctx.personalRecoveryPortableRecord({...sealed,iv:'bad'}));
+assert.throws(()=>ctx.personalRecoveryPortableRecord({...sealed,cipher:'!!!invalid!!!'}));
+assert.throws(()=>ctx.personalRecoveryPortableRecord({...sealed,cipher:'AAAA'}));
+const restored=await ctx.personalRecoveryUnseal('account-a',JSON.parse(JSON.stringify({type:'micocina-encrypted-recovery',record:portable})).record,password);
+assert.equal(JSON.stringify(restored.data),JSON.stringify(data));
+console.log('PASS: portable encrypted recovery record, malformed file rejection and cross-device serialization');
