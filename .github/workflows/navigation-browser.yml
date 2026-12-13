@@ -1,0 +1,22 @@
+name: Full navigation browser tests
+on:
+  push:
+    paths:
+      - 'index.html'
+      - 'scripts/test-navigation-browser.mjs'
+      - '.github/workflows/navigation-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  navigation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/test-navigation-browser.mjs
