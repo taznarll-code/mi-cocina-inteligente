@@ -62,10 +62,12 @@ test('premium panel keeps purchases disabled and validates account entitlement',
  const personal={user:'account-a',token:'test'},out={isConnected:true,textContent:''},button={isConnected:true,disabled:false};let response={premium:true,server_time:'2026-12-13T18:00:00Z'},refresh=0;
  const api=new Script(lines.join('\n')+';({panel:premiumPanel,load:premiumPanelLoad})').runInNewContext({personal,card:s=>s,document:{getElementById:()=>out},personalRequest:async()=>response,kitchenAdRewardClear(){},kitchenAdRewardRefresh:async()=>{refresh++}});
  assert.match(api.panel(),/disabled>Comprar Premium/);
- await api.load(button);assert.match(out.textContent,/Premium activo/);
+ await api.load(button);assert.match(out.textContent,/Premium recuperado/);
  response={...response,premium:false};await api.load(button);assert.match(out.textContent,/Cuenta gratuita/);
  response={premium:'true'};await api.load(button);assert.match(out.textContent,/No se pudo/);
- response={premium:true,server_time:'2026-12-13T18:00:00Z'};const p=api.load(button);personal.user='account-b';await p;assert.doesNotMatch(out.textContent,/Premium activo/);assert.equal(refresh,2);assert.equal(button.disabled,false);
+ response={premium:true,server_time:'2026-12-13T18:00:00Z'};const p=api.load(button);personal.user='account-b';await p;assert.doesNotMatch(out.textContent,/Premium recuperado/);assert.equal(refresh,2);assert.equal(button.disabled,false);
+ personal.user='account-a';personal.token='session-1';const q=api.load(button);personal.token='session-2';await q;assert.doesNotMatch(out.textContent,/Premium recuperado/);assert.equal(refresh,2);
+ await api.load(button);assert.match(out.textContent,/Premium recuperado/);assert.equal(refresh,3);
  personal.user='';assert.equal(api.panel(),'');
 });
 
