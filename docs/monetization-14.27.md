@@ -12,3 +12,9 @@
 - Recompensa vinculada a cuenta y sincronizada entre dispositivos. Invitados sin cuenta no tienen contador de referidos. No prometer detección infalible de fraude.
 - Probar límites de ciclo, concurrencia, caducidad, duplicados, fallos de red, denegación de consentimiento, accesibilidad y ausencia de anuncios fuera de eventos.
 - Antes de activar proveedor: verificar políticas vigentes para web/PWA, formatos de transición, privacidad y tratamiento de menores. No activar anuncios reales ni contratar servicios sin autorización.
+
+## Código personal de referido — requisito confirmado
+- Asignar automáticamente a cada cuenta un código aleatorio, único, permanente e intransferible (ejemplo MC-7K9X2P); no derivarlo de datos personales. Unicidad comprobada en servidor y reintento ante colisión.
+- Dos vías equivalentes: enlace de invitación con parámetro ref y campo opcional de código manual en el formulario de alta. Mostrar el código atribuido antes de confirmar y permitir corregirlo antes del registro.
+- Conservar la atribución pendiente durante la verificación de correo; confirmar una sola relación invitador-invitado por cuenta nueva, del lado servidor. No permitir cambiar el invitador tras confirmar el registro ni atribuir cuentas preexistentes.
+- Mostrar código, acción copiar/compartir, progreso 0/3 y caducidad de recompensa en el panel privado. No revelar correos ni identidades de invitados sin base legítima. Durante siete días activos no acreditar conversiones adicionales ni acumularlas para otro ciclo.
