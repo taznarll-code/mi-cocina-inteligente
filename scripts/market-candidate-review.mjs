@@ -23,3 +23,11 @@ export function reviewCandidate(c,today,targetKeys){
 export function candidateForManualQueue(c,targetKeys){
  return ['official','official_flyer','official_promo_image'].includes(c.sourceType)&&!!c.store&&c.currency==='EUR'&&['kg','l','unidad'].includes(c.basis)&&Number.isFinite(c.amount)&&c.amount>0&&Number.isFinite(c.price)&&c.price>0&&targetKeys.has(JSON.stringify([c.ingredient,c.basis]))&&['inferred_from_name','explicit_schema_size'].includes(c.formatStatus)&&(c.basis!=='unidad'||Number.isInteger(c.amount));
 }
+
+// Review gaps first; priority is not authorization to publish.
+export function rankManualCandidates(rows,targets,today){
+ const missing=new Set(targets.filter(t=>!t.currentStores?.length).map(t=>JSON.stringify([t.ingredient,t.basis])));
+ const key=c=>JSON.stringify([c.ingredient,c.basis]);
+ const dated=c=>date(c.declaredValidUntil)&&c.declaredValidUntil>=today&&(!c.declaredValidFrom||(date(c.declaredValidFrom)&&c.declaredValidFrom<=today));
+ return rows.map(c=>({...c,coverageGap:missing.has(key(c)),datedCandidate:dated(c)})).sort((a,b)=>Number(a.conflict)-Number(b.conflict)||Number(b.coverageGap)-Number(a.coverageGap)||Number(b.datedCandidate)-Number(a.datedCandidate)||(b.recipesAffected||0)-(a.recipesAffected||0)||a.reviewReasons.length-b.reviewReasons.length);
+}
