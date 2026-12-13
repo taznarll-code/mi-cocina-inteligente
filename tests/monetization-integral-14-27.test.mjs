@@ -221,3 +221,22 @@ test('sandbox PostgreSQL requires verified TLS and cleans up failed connections'
  const pool=await connectSandboxDatabase(url,Pool);assert.equal(config.ssl.rejectUnauthorized,true);assert.equal(config.max,3);assert.equal(new URL(config.connectionString).searchParams.has('sslmode'),false);await pool.end();
  fail=true;await assert.rejects(connectSandboxDatabase(url,Pool));assert.equal(closed,2);
 });
+
+import {createEdgeSandboxHandler} from '../premium-edge-http.mjs';
+test('Edge HTTP adapter preserves raw webhook bytes and blocks unauthorized checkout',async()=>{
+ const origin='https://taznarll-code.github.io';
+ let checkoutCalls=0,webhookCalls=0;
+ const deps={checkout:async args=>{checkoutCalls++;assert.equal(args.token,'valid');assert.equal(args.requestId,'request');return {environment:'test'}},webhook:async(raw,sig)=>{webhookCalls++;assert.equal(new TextDecoder().decode(raw),'{"test":true} ');assert.equal(sig,'signed');return {status:200}}};
+ const h=createEdgeSandboxHandler({...deps,enabled:true}),off=createEdgeSandboxHandler(deps);
+ const invoke=(handler,path,headers={},body='{}',method='POST')=>handler(new Request('https://example.test/functions/v1/premium-sandbox/'+path,{method,headers,...(method==='POST'?{body}:{})}));
+ const headers={origin,authorization:'Bearer valid','content-type':'application/json'};
+ assert.equal((await invoke(off,'checkout',headers)).status,503);
+ assert.equal((await invoke(h,'checkout',headers,JSON.stringify({requestId:'request'}))).status,200);
+ assert.equal((await invoke(h,'checkout',{...headers,origin:'https://example.test'})).status,403);
+ assert.equal((await invoke(h,'checkout',{...headers,authorization:''})).status,401);
+ assert.equal((await invoke(h,'checkout',headers,'{')).status,400);
+ assert.equal((await invoke(h,'checkout',headers,'x'.repeat(262145))).status,413);
+ assert.equal((await invoke(h,'checkout',headers,'','OPTIONS')).status,204);
+ assert.equal((await invoke(h,'webhook',{'content-type':'application/json','stripe-signature':'signed'},'{"test":true} ')).status,200);
+ assert.equal(checkoutCalls,1);assert.equal(webhookCalls,1);
+});
