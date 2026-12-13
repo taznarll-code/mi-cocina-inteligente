@@ -31,3 +31,13 @@ export function rankManualCandidates(rows,targets,today){
  const dated=c=>date(c.declaredValidUntil)&&c.declaredValidUntil>=today&&(!c.declaredValidFrom||(date(c.declaredValidFrom)&&c.declaredValidFrom<=today));
  return rows.map(c=>({...c,coverageGap:missing.has(key(c)),datedCandidate:dated(c)})).sort((a,b)=>Number(a.conflict)-Number(b.conflict)||Number(b.coverageGap)-Number(a.coverageGap)||Number(b.datedCandidate)-Number(a.datedCandidate)||(b.recipesAffected||0)-(a.recipesAffected||0)||a.reviewReasons.length-b.reviewReasons.length);
 }
+
+// Cross-source agreement is a review hint, not proof of price or availability.
+export function contrastManualCandidates(rows,observations,today){
+ const norm=v=>String(v||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+ const host=v=>{try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password?u.hostname.replace(/^www\./,''):''}catch{return ''}};
+ const key=c=>JSON.stringify([norm(c.store),norm(c.name),norm(c.ingredient),c.basis,c.amount,norm(c.region),c.declaredValidFrom||null,c.declaredValidUntil||null]);
+ const groups=new Map();
+ for(const c of observations){if(!host(c.source)||!c.store||!c.name||!c.ingredient||!Number.isFinite(c.amount)||c.amount<=0||!Number.isFinite(c.price)||c.price<=0||c.currency!=='EUR'||String(c.observedAt||'').slice(0,10)!==today||!date(c.declaredValidUntil)||c.declaredValidUntil<today||(c.declaredValidFrom&&(!date(c.declaredValidFrom)||c.declaredValidFrom>today)))continue;const k=key(c);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(c)}
+ return rows.map(c=>{const peers=(groups.get(key(c))||[]).filter(p=>host(p.source)!==host(c.source));const matches=peers.filter(p=>Math.round(p.price*100)===Math.round(c.price*100)),differences=peers.filter(p=>Math.round(p.price*100)!==Math.round(c.price*100));return {...c,crossSource:{matchingHosts:[...new Set(matches.map(p=>host(p.source)))],differentPriceHosts:[...new Set(differences.map(p=>host(p.source)))],status:differences.length?'price_difference_review':matches.length?'agreement_review':'no_comparable_source'},conflict:!!c.conflict||differences.length>0,reviewReasons:[...new Set([...c.reviewReasons,...(differences.length?['cross_source_price_difference']:[])])]}});
+}
