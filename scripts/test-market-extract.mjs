@@ -141,3 +141,10 @@ assert.equal(historicalPriceBaselines(history.slice(1),{today:'2026-12-12'}).len
 assert.equal(historicalPriceBaselines([...history,{...history[3],price:5}],{today:'2026-12-12'}).length,0);
 assert.equal(historicalPriceBaselines(history,{today:'2027-04-01'}).length,0);
 console.log('PASS: historical median, minimum evidence and conflicting latest price');
+
+const {normalizeOpenPriceExport}=await import('./market-open-prices.mjs');
+const exportRow={id:9001,type:'PRODUCT',product_code:'8412345678905',product_name:'Patatas 1 kg',product_product_name:'Patatas 1 kg',product_quantity:'1 kg',price:'1.99',price_per:null,currency:'EUR',duplicate_of:null,price_is_discounted:false,date:'2026-12-10',location_id:42,location_type:'OSM',location_osm_address_country_code:'ES',location_osm_address_postcode:'07001',location_osm_address_city:'Palma',location_osm_name:'Aldi',location_osm_brand:'Aldi',owner:'not-imported'};
+const normalizedExport=normalizeOpenPriceExport(exportRow,'2026-12-13');
+assert.ok(normalizedExport);assert.equal(normalizedExport.territory.province,'Illes Balears');assert.equal(normalizedExport.price,1.99);assert.equal(normalizedExport.territory.currentPriceConfirmed,false);assert.equal('owner' in normalizedExport,false);
+for(const patch of [{location_osm_address_country_code:'FR'},{duplicate_of:1},{price_is_discounted:true},{date:'2026-12-14'}])assert.equal(normalizeOpenPriceExport({...exportRow,...patch},'2026-12-13'),null);
+console.log('PASS: public export adapter, Spanish territory, privacy and exclusions');
