@@ -158,3 +158,12 @@ test('sandbox HTTP handler protects routes and preserves signed raw body',async(
  assert.equal((await invoke(h,'/test/webhook',{'content-type':'application/json','stripe-signature':signature},raw+' ')).status,400);
  assert.equal(writes,1);
 });
+
+import {readSandboxConfig} from '../premium-sandbox-config.mjs';
+test('sandbox configuration is disabled by default and rejects production or insecure credentials',()=>{
+ const env={PREMIUM_SANDBOX_ENABLED:'true',STRIPE_TEST_SECRET_KEY:'sk_test_synthetic',STRIPE_TEST_WEBHOOK_SECRET:'whsec_synthetic',PREMIUM_DATABASE_URL:'postgresql://test:synthetic@localhost/db?sslmode=verify-full',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_synthetic',PORT:'8787'};
+ assert.deepEqual(readSandboxConfig({}),{enabled:false});
+ assert.deepEqual(readSandboxConfig({...env,PREMIUM_SANDBOX_ENABLED:'false'}),{enabled:false});
+ assert.equal(readSandboxConfig(env).enabled,true);
+ for(const patch of [{STRIPE_TEST_SECRET_KEY:'sk_live_synthetic'},{STRIPE_TEST_SECRET_KEY:''},{STRIPE_TEST_WEBHOOK_SECRET:''},{PREMIUM_DATABASE_URL:'postgresql://test:synthetic@localhost/db?sslmode=require'},{PREMIUM_DATABASE_URL:'invalid'},{SUPABASE_PUBLISHABLE_KEY:'sb_secret_synthetic'},{PORT:'0'},{PORT:'65536'}])assert.throws(()=>readSandboxConfig({...env,...patch}));
+});
