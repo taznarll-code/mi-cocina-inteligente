@@ -137,7 +137,7 @@ async function personalRecoverySeal(user,version,data,password){
  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode('micocina-recovery-v1:'+user)},key,plain);
  return {format:1,salt:personalRecoveryEncode(salt),iv:personalRecoveryEncode(iv),cipher:personalRecoveryEncode(new Uint8Array(cipher))};
 }
-async function personalRecoveryOpen(user,record,password){
+async function personalRecoveryUnseal(user,record,password){
  if(!user||record?.format!==1||typeof record.cipher!=='string'||record.cipher.length>16000000)throw Error('Copia no válida.');
  const salt=personalRecoveryDecode(record.salt),iv=personalRecoveryDecode(record.iv);if(salt.length!==16||iv.length!==12)throw Error('Copia no válida.');
  const key=await personalRecoveryCryptoKey(password,salt),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode('micocina-recovery-v1:'+user)},key,personalRecoveryDecode(record.cipher));
@@ -153,7 +153,7 @@ async function personalRecoveryCreate(){
 async function personalRecoveryDownload(){
  if(!personal.user||personal.busy)return;const owner=personal.user;
  try{const raw=localStorage.getItem(personalRecoveryFileKey(owner));if(!raw)return alert('No hay copia cifrada en este navegador.');const password=prompt('Contraseña de recuperación para desbloquear la copia y descargar tus datos.');if(password===null)return;
- const value=await personalRecoveryOpen(owner,JSON.parse(raw),password);if(personal.user!==owner)return;
+ const value=await personalRecoveryUnseal(owner,JSON.parse(raw),password);if(personal.user!==owner)return;
  backupDownload(value.data);personalStatus('Copia recuperada. La descarga JSON no está cifrada.');}catch{personalStatus('No se pudo desbloquear la copia. Comprueba la contraseña y su integridad.')}
 }
 function personalRecoveryRemove(){
