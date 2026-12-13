@@ -280,7 +280,7 @@ assert.ok(main.includes("familySection==='activity'"));
 console.log('PASS: household activity administrator screen');
 
 const notificationContext=vm.createContext({familyValidItems:x=>x||[],familyExpenseRows:h=>h.expenses||[],familyPermissionFields:[['can_pantry'],['can_shopping']],Date});
-vm.runInContext(main.slice(main.indexOf('function familyNotificationRows('),main.indexOf('function familyNotificationKey(')),notificationContext);
+vm.runInContext(main.slice(main.indexOf('function familyNotificationRows('),main.indexOf('function familySmartNoticeRows(')),notificationContext);
 const notificationDate=new Date(2026,11,11,12);
 const notificationHome={id:'h',pantry:[{id:'p',name:'Leche',expiry:'2026-12-12'}],shopping:[{id:'s',name:'Pan',done:false}],expenses:[{date:'2026-12-10',cents:8500}],budget_cents:10000};
 const alerts=notificationContext.familyNotificationRows(notificationHome,[],'u',notificationDate);
@@ -697,3 +697,11 @@ assert.equal(syncFailureContext.familySyncFailure('read',undefined,false).state,
 assert.ok(main.includes('if(!reading&&familySyncBlocked)'));
 assert.ok(main.includes('familyAction(async()=>{},automatic,true)'));
 console.log('PASS: family synchronization failure classification and write guard');
+
+const smartNoticeContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function familySmartNoticeRows('),main.indexOf('function familyAllNotificationRows(')),smartNoticeContext);
+const smartNotices=smartNoticeContext.familySmartNoticeRows([{suggested:2},{suggested:0}],[{loss:2,avoidPurchase:1}],{goal:1000,savings:1000},'2026-12','2026-12-07');
+assert.equal(smartNotices.length,4);assert.equal(new Set(smartNotices.map(x=>x.id)).size,4);
+assert.ok(smartNotices.some(x=>x.id==='shopping:restock:2026-12-07'));
+assert.equal(smartNoticeContext.familySmartNoticeRows([],[],{goal:0,savings:0},'2026-12','2026-12-07').length,0);
+console.log('PASS: grouped smart notifications and declared savings goal');
