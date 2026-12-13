@@ -15,3 +15,9 @@ assert.equal(c.cloudPublicKey(jwt('anon')),true);
 for(const key of ['sb_secret_example',jwt('service_role'),jwt('authenticated'),'invalid','',null])assert.equal(c.cloudPublicKey(key),false);
 assert.ok(/function initializeCloud\(\).*cloudPublicKey\(c.key\)/.test(script),'Stored keys must be validated before use');
 console.log('PASS: cloud key allowlist and stored configuration guard');
+
+assert.ok(script.includes("sess.url!==cloud.url"),'Sessions must be bound to the configured project');
+assert.ok(script.includes("url:cloud.url,token:cloud.token"),'Session records include project URL');
+assert.ok(script.includes("if(cloud.token||cloud.household||cloud.saving||cloud.loading)"),'Active session prevents project switching');
+assert.ok(script.includes("if(cloud.dirty||cloud.saving||cloud.loading)"),'Logout must not discard pending changes');
+console.log('PASS: legacy session guards present');
