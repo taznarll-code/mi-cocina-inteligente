@@ -354,3 +354,23 @@ test('Edge bootstrap rejects privileged identities and live configuration before
  role={...role,rolsuper:true};await assert.rejects(initializeEdgeSandbox({env,Pool}));assert.equal(closed,1);
  role={...role,rolsuper:false};const active=await initializeEdgeSandbox({env,Pool});assert.equal((await active.handler(new Request('https://example.invalid/premium-sandbox/checkout'))).status,403);await active.close();assert.equal(closed,2);
 });
+
+test('split Edge services reject cross-route requests and unsigned notifications',async()=>{
+ const {createEdgeSandboxRuntime}=await import('../premium-edge-runtime.mjs');
+ let checkoutCalls=0,webhookCalls=0;
+ const checkout=createEdgeSandboxHandler({enabled:true,service:'checkout',checkout:async()=>{checkoutCalls++;return {environment:'test'};}});
+ const webhook=createEdgeSandboxHandler({enabled:true,service:'webhook',webhook:async()=>{webhookCalls++;return {status:200};}});
+ const req=(path,body={requestId:'11111111-1111-4111-8111-111111111111'},signed=true)=>new Request('https://example.invalid'+path,{method:'POST',headers:{origin:'https://taznarll-code.github.io',authorization:'Bearer synthetic','content-type':'application/json',...(signed?{'stripe-signature':'synthetic'}:{})},body:JSON.stringify(body)});
+ assert.equal((await checkout(req('/premium-sandbox-webhook'))).status,404);
+ assert.equal((await checkout(req('/premium-sandbox/webhook'))).status,404);
+ assert.equal((await webhook(req('/premium-sandbox/checkout'))).status,404);
+ assert.equal((await webhook(req('/premium-sandbox-webhook',{},false))).status,400);
+ assert.equal((await checkout(req('/premium-sandbox/checkout',{requestId:'x',amount:1}))).status,400);
+ assert.equal(checkoutCalls,0);assert.equal(webhookCalls,0);
+ assert.equal((await checkout(req('/premium-sandbox/checkout'))).status,200);
+ assert.equal((await webhook(req('/functions/v1/premium-sandbox-webhook'))).status,200);
+ assert.equal(checkoutCalls,1);assert.equal(webhookCalls,1);
+ const db={query:async()=>({rows:[]})};
+ assert.doesNotThrow(()=>createEdgeSandboxRuntime({enabled:true,service:'checkout',db,stripe:{checkout:{sessions:{create:async()=>({})}}},verifyAccount:async()=>null}));
+ assert.doesNotThrow(()=>createEdgeSandboxRuntime({enabled:true,service:'webhook',db,stripe:{checkout:{sessions:{retrieve:async()=>({})}}},webhookSecret:'whsec_synthetic'}));
+});
