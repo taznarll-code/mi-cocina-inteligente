@@ -8,3 +8,21 @@ test('all fail-closed gates and reward',async()=>{let calls=0;const p=createAdPo
 test('cooldown and simultaneous requests',async()=>{let now=1000,resolve;const p=createAdPolicy({clock:()=>now,provider:()=>new Promise(r=>resolve=r)});const first=p.request('scanner_open',ok);assert.equal(await p.request('tool_open',ok),false);resolve(true);assert.equal(await first,true);now+=119999;assert.equal(await p.request('tool_open',ok),false);now++;const next=p.request('tool_open',ok);resolve(true);assert.equal(await next,true);});
 test('provider failure does not consume cooldown',async()=>{let count=0;const p=createAdPolicy({clock:()=>1000,provider:async()=>{if(++count===1)throw Error('offline');return true;}});assert.equal(await p.request('tool_open',ok),false);assert.equal(await p.request('tool_open',ok),true);});
 test('inline JavaScript parses and release gate stays closed',()=>{const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){if(!m[1].includes('src='))new Script(m[2]);}const bridge=readFileSync(new URL('../ad-bridge.mjs',import.meta.url),'utf8');assert.match(bridge,/enabled:false/);assert.match(bridge,/createAdPolicy\(\)/);});
+
+test('referral draft survives reload, expires and clears',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const start=html.indexOf("const referralDraftKey=");
+ const end=html.indexOf("async function personalStart()",start);
+ assert.ok(start>=0&&end>start);
+ const map=new Map(), field={value:''};let now=100000;
+ const context={sessionStorage:{getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)},document:{getElementById:()=>field},Date:{now:()=>now}};
+ const script=new Script(html.slice(start,end)+';({save:referralDraftSave,read:referralDraftRead,clear:referralDraftClear})');
+ let api=script.runInNewContext(context);
+ const code='ab'.repeat(16);
+ api.save(code);assert.equal(api.read(),code.toUpperCase());
+ api=script.runInNewContext(context);assert.equal(api.read(),code.toUpperCase());
+ now+=86400000;assert.equal(api.read(),'');assert.equal(map.size,0);
+ api.save(code);api.save('invalid');assert.equal(api.read(),'');
+ api.save(code);field.value=code;api.clear();assert.equal(field.value,'');assert.equal(api.read(),'');
+ api.save(code);map.set('micocina_referral_draft_v1','not-json');assert.equal(api.read(),'');
+});
