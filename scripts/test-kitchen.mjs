@@ -613,3 +613,11 @@ bulkContext.familyRestockAddAll();assert.equal(writes,0);
 bulkContext.familyCanEdit=()=>true;bulkContext.familyRestockAddAll();assert.equal(writes,1);
 bulkContext.family.busy=true;bulkContext.familyRestockAddAll();assert.equal(writes,1);
 console.log('PASS: family bulk restock merges units, preserves completed items and checks permissions');
+
+
+const wasteContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function familyWasteForecast('),main.indexOf('function familyWasteForecastScreen(')),wasteContext);
+const wasteRows=wasteContext.familyWasteForecast([{name:'Yogur',rate:1,minimum:0,effective:4,ordered:0,loss:2},{name:'Arroz',rate:100,minimum:0,effective:800,ordered:300,loss:0},{name:'Leche',rate:null,minimum:0,effective:1000,ordered:500,loss:0},{name:'Huevos',rate:1,minimum:12,effective:10,ordered:2,loss:0}],7);
+assert.equal(wasteRows.length,2);assert.equal(wasteRows[0].name,'Yogur');assert.equal(wasteRows[1].excess,400);assert.equal(wasteRows[1].avoidPurchase,300);
+assert.equal(wasteContext.familyWasteForecast([{name:'Arroz',rate:100,minimum:0,effective:600,ordered:200,loss:0}],7)[0].avoidPurchase,100);
+console.log('PASS: waste forecast respects consumption evidence and minimums');
