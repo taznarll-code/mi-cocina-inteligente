@@ -641,3 +641,18 @@ assert.equal(chainNetContext.familyChainNetPlan(chainItems,chainLocations,5,3,5)
 assert.equal(chainNetContext.familyChainNetPlan(chainItems,[],0.5).best,null);
 assert.equal(chainNetContext.familyChainNetPlan([...chainItems,{name:'Huevos',offers:[]}],chainLocations,0.5).best,null);
 console.log('PASS: family chain basket net costs and incomplete coverage');
+
+
+const economyContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function marketEconomicPrefs('),main.indexOf('let marketEconomy=')),economyContext);
+const defaults=economyContext.marketEconomicPrefs(null);
+assert.equal(defaults.maxStores,3);assert.equal(defaults.minSavings,5);assert.equal(defaults.radius,5);
+const car=economyContext.marketEconomicPrefs({mode:'car',consumption:7,fuel:1.6,maxStores:4,priority:'comfort'});
+assert.ok(Math.abs(economyContext.marketEconomicKm(car)-.112)<1e-9);
+assert.equal(economyContext.marketEconomicLimits(car).maxStores,1);
+assert.equal(economyContext.marketEconomicKm({...car,mode:'walk'}),0);
+assert.equal(economyContext.marketEconomicKm({...car,mode:'bike'}),0);
+assert.equal(economyContext.marketEconomicLimits({...car,priority:'saving'}).minSavings,0);
+assert.equal(economyContext.marketEconomicPrefs({radius:999,manual:-1,consumption:Infinity}).manual,.25);
+assert.equal(economyContext.marketEconomicPrefs(JSON.parse(JSON.stringify(car))).maxStores,4);
+console.log('PASS: economic preferences, fuel costs, priorities and validation');
