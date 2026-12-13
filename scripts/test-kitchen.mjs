@@ -567,3 +567,14 @@ const chartSeries=historyChartContext.marketHistorySeries([{price:4,amount:2,dat
 assert.equal(chartSeries.length,2);assert.equal(chartSeries[0].rate,3);assert.equal(chartSeries[1].rate,2);
 assert.equal(historyChartContext.marketHistorySeries(Array.from({length:40},(_,i)=>({price:1,amount:1,date:i}))).length,30);
 console.log('PASS: manual history chart normalized prices, sorting and bounded records');
+
+const commercialSeriesContext=vm.createContext({marketIngredientMatches:(a,b)=>a===b,marketValidDate:x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))});
+vm.runInContext(main.slice(main.indexOf('function marketCommercialSeries('),main.indexOf('function marketCommercialChart(')),commercialSeriesContext);
+const chartBase={name:'Arroz',store:'Aldi',basis:'kg',description:'Arroz 1 kg',amount:1,region:'Mallorca',source:'https://example.org/arroz',retrieved:'2026-12-01',price:2};
+const chartNext={...chartBase,retrieved:'2026-12-02',price:1.5};
+const commercialSeries=rows=>commercialSeriesContext.marketCommercialSeries(rows,'Arroz','kg','Aldi','2026-12-13');
+assert.equal(commercialSeries([chartBase,chartNext]).length,1);
+assert.equal(commercialSeries([chartBase,chartNext])[0].points[1].rate,1.5);
+for(const patch of [{amount:2},{region:'Madrid'},{store:'Lidl'},{description:'Arroz integral'},{source:'https://example.net/arroz'},{retrieved:'2026-12-14'}])assert.equal(commercialSeries([chartBase,{...chartNext,...patch}]).length,0);
+assert.equal(commercialSeries([chartBase,chartNext,{...chartNext,price:3}]).length,0);
+console.log('PASS: historical commercial charts reject incompatible and contradictory observations');
