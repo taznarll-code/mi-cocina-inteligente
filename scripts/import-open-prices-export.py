@@ -8,12 +8,15 @@ import pyarrow.dataset as ds
 def main():
     source, output = sys.argv[1:3]
     today = dt.date.today()
+    days = int(sys.argv[3]) if len(sys.argv) > 3 else 365
+    if not 1 <= days <= 365:
+        raise ValueError('Invalid history window')
     fields = ['id','type','product_code','product_name','price','price_per','currency','duplicate_of','price_is_discounted','date','location_id','location_type','location_osm_address_country_code','location_osm_address_postcode','location_osm_address_city','location_osm_name','location_osm_brand','product_product_name','product_quantity']
     dataset = ds.dataset(source, format='parquet')
     missing = set(fields) - set(dataset.schema.names)
     if missing:
         raise ValueError(f'Missing export columns: {sorted(missing)}')
-    expr = (ds.field('location_osm_address_country_code') == 'ES') & (ds.field('currency') == 'EUR') & (ds.field('date') >= today - dt.timedelta(days=90)) & (ds.field('date') <= today) & (ds.field('price_is_discounted') == False) & ds.field('duplicate_of').is_null()
+    expr = (ds.field('location_osm_address_country_code') == 'ES') & (ds.field('currency') == 'EUR') & (ds.field('date') >= today - dt.timedelta(days=days)) & (ds.field('date') <= today) & (ds.field('price_is_discounted') == False) & ds.field('duplicate_of').is_null()
     rows = []
     for batch in dataset.to_batches(columns=fields, filter=expr, batch_size=4096):
         rows.extend(batch.to_pylist())
