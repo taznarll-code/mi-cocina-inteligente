@@ -8,12 +8,20 @@ export function spanishPostalTerritory(postal){
  return province?{country:'ES',province,postal}:null;
 }
 const chains=['Mercadona','Aldi','Lidl','Carrefour','Eroski','Alcampo','Agromart','Hiper Centro','Froiz','Bonpreu / Esclat','Consum','Gadis','Ahorramás','HiperDino','BM','DIA','Caprabo','Covirán','SPAR','MAS','Lupa','Plusfresc','Condis','Family Cash','Alimerka'];
+// Exact normalized aliases only; conflicting brand and shop identities require review.
+const storeKey=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
+const storeAliases=new Map(chains.map(c=>[storeKey(c),c]));
+for(const [alias,chain] of [['Eroski Center','Eroski'],['Eroski City','Eroski'],['Eroski/City','Eroski'],['Carrefour Market','Carrefour'],['Carrefour Express','Carrefour'],['Carrefour Contact','Carrefour'],['Alcampo Supermercado','Alcampo'],['Mi Alcampo','Alcampo'],['Dia Market','DIA'],['Dia Maxi','DIA'],['La Plaza de Dia','DIA'],['Bonpreu','Bonpreu / Esclat'],['Bon Preu','Bonpreu / Esclat'],['Esclat','Bonpreu / Esclat'],['SuperDino','HiperDino'],['Hiper Dino','HiperDino'],['SPAR Express','SPAR'],['BM Supermercados','BM']])storeAliases.set(storeKey(alias),chain);
+export function recognizeOpenPriceStore(loc){
+ const matches=[...new Set([loc.osm_brand,loc.osm_name].map(v=>storeAliases.get(storeKey(v))).filter(Boolean))];
+ return matches.length===1?matches[0]:null;
+}
 export function normalizeOpenPrice(r,today,{maxAge=90,onReject=()=>{}}={}){
  const reject=reason=>{onReject(reason);return null};
  const loc=r.location||{},p=r.product||{};
  if(!Number.isSafeInteger(r.id)||r.id<=0||r.currency!=='EUR'||r.duplicate_of!=null||r.price_is_discounted!==false||loc.type!=='OSM'||String(loc.osm_address_country_code).toUpperCase()!=='ES')return reject('invalid_observation_or_location');
  const postal=String(loc.osm_address_postcode||'');const territory=spanishPostalTerritory(postal);if(!territory)return reject('invalid_spanish_postal');
- const store=chains.find(c=>[loc.osm_brand,loc.osm_name].some(x=>String(x||'').trim().toLowerCase()===c.toLowerCase()));if(!store)return reject('unrecognized_store');
+ const store=recognizeOpenPriceStore(loc);if(!store)return reject('unrecognized_store');
  const date=String(r.date||'');const age=(Date.parse(today)-Date.parse(date))/86400000;
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(age)||new Date(date).toISOString().slice(0,10)!==date||age<0||age>maxAge)return reject('invalid_observation_date');
  const price=Number(r.price);if(!Number.isFinite(price)||price<=0||price>1000)return reject('invalid_price');
