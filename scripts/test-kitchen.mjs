@@ -732,3 +732,14 @@ assert.equal(prefsSnapshotContext.familyPrefsSnapshotValid({...prefsFixture,form
 assert.equal(prefsSnapshotContext.familyPrefsSnapshotValid({...prefsFixture,horizon:90}),false);
 assert.equal(prefsSnapshotContext.familyPrefsSnapshotValid({...prefsFixture,minimums:{rice:{name:'Arroz',unit:'g',qty:-1}}}),false);
 console.log('PASS: personal family preference snapshot validation');
+
+const renderMemoContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function familyMemoRead('),main.indexOf('function familyRenderForecast(')),renderMemoContext);
+let memoCalls=0;const memoMap=new Map();const memoCompute=()=>++memoCalls;
+assert.equal(renderMemoContext.familyMemoRead(memoMap,'a',memoCompute),1);
+assert.equal(renderMemoContext.familyMemoRead(memoMap,'a',memoCompute),1);
+assert.equal(renderMemoContext.familyMemoRead(memoMap,'b',memoCompute),2);
+assert.equal(renderMemoContext.familyMemoRead(null,'a',memoCompute),3);
+assert.equal(renderMemoContext.familyMemoRead(new Map(),'a',memoCompute),4);
+assert.ok(main.includes('finally{recipeAvailabilityCache=null;familyRenderMemo=null}'));
+console.log('PASS: render-scoped memo reuse and isolation');
