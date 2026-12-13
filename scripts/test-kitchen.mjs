@@ -551,3 +551,12 @@ assert.equal(historicalContext.recipePriceCoverage(campaignRecipe,[],futureCampa
 assert.equal(historicalContext.recipePriceCoverage(campaignRecipe,[],futureCampaign,[],[],'2026-12-14').live,1);
 assert.equal(historicalContext.recipePriceCoverage(campaignRecipe,[],futureCampaign,[],[],'2026-12-21').live,0);
 console.log('PASS: campaign start and expiry boundaries');
+
+// A future campaign must not affect shopping recommendations or family budgets.
+bubbleContext.marketValidDate=historicalContext.marketValidDate;
+const futureOffer={...futureCampaign[0],store:'Aldi',description:'Arroz 1 kg',source:'https://www.aldi.es/ofertas.html'};
+assert.equal(bubbleContext.marketBubbleReferences('Arroz',1,'kg',['Aldi'],[],'2026-12-13',()=>null,[futureOffer])[0].state,'missing');
+assert.equal(bubbleContext.marketBubbleReferences('Arroz',1,'kg',['Aldi'],[],'2026-12-14',()=>null,[futureOffer])[0].state,'current');
+assert.equal(typedFamilyContext.familyCatalogCandidates({name:'Arroz',qty:1,unit:'kg'},[],'2026-12-13',[futureOffer]).length,0);
+assert.equal(typedFamilyContext.familyCatalogCandidates({name:'Arroz',qty:1,unit:'kg'},[],'2026-12-14',[futureOffer]).length,1);
+console.log('PASS: future campaigns excluded from shopping and family plans');
