@@ -154,3 +154,9 @@ for(const [name,expected] of [['Eroski City','Eroski'],['Carrefour Express','Car
 assert.equal(recognizeOpenPriceStore({osm_brand:'Eroski',osm_name:'Eroski Center'}),'Eroski');
 assert.equal(recognizeOpenPriceStore({osm_brand:'Aldi',osm_name:'Lidl'}),null);
 console.log('PASS: exact store aliases and conflicting identities');
+
+const packageRow={...exportRow,product_name:'Patatas',product_product_name:'Patatas',product_quantity:'500 g'};
+assert.equal(normalizeOpenPriceExport(packageRow,'2026-12-13').amount,.5);
+assert.equal(normalizeOpenPriceExport({...packageRow,product_product_name:'Patatas 1 kg'},'2026-12-13'),null);
+assert.equal(normalizeOpenPriceExport({...packageRow,product_product_name:'Patatas a granel'},'2026-12-13'),null);
+console.log('PASS: explicit export package format and conflicting quantity rejection');
