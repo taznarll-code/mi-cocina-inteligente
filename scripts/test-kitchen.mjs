@@ -656,3 +656,12 @@ assert.equal(economyContext.marketEconomicLimits({...car,priority:'saving'}).min
 assert.equal(economyContext.marketEconomicPrefs({radius:999,manual:-1,consumption:Infinity}).manual,.25);
 assert.equal(economyContext.marketEconomicPrefs(JSON.parse(JSON.stringify(car))).maxStores,4);
 console.log('PASS: economic preferences, fuel costs, priorities and validation');
+
+
+const savingsContext=vm.createContext({Date});
+vm.runInContext(main.slice(main.indexOf('function familySavingsReport('),main.indexOf('function familySavingsKey(')),savingsContext);
+const savingsEntries=[{date:'2026-12-07',kind:'comparison',baseline:1500,actual:1000,reference:'Ticket A'},{date:'2026-12-07',kind:'comparison',baseline:1500,actual:1000,reference:' ticket a '},{date:'2026-12-01',kind:'waste',baseline:300,actual:0,reference:'Compra evitada'},{date:'2026-12-14',kind:'comparison',baseline:1000,actual:1,reference:'Futuro'},{date:'2026-11-31',kind:'comparison',baseline:1000,actual:0,reference:'Fecha invalida'}];
+const savingsReport=savingsContext.familySavingsReport([{date:'2026-12-10',cents:2000,category:'Supermercado'},{date:'2026-12-10',cents:999,category:'Otros'}],[{date:'2026-12-10',kind:'waste',cost_cents:200},{date:'2026-12-10',kind:'waste'}],savingsEntries,'2026-12-13');
+assert.equal(savingsReport.records.length,2);assert.equal(savingsReport.periods[0].savings,500);assert.equal(savingsReport.periods[1].savings,800);assert.equal(savingsReport.periods[2].savings,800);assert.equal(savingsReport.periods[1].spent,2000);assert.equal(savingsReport.periods[1].loss,200);assert.equal(savingsReport.periods[1].unpriced,1);assert.equal(savingsReport.months.length,6);assert.equal(savingsReport.months[5].spent,2000);
+assert.equal(savingsContext.familySavingsReport([],[],[],'2026-12-13').periods[1].count,0);
+console.log('PASS: savings periods, duplicate references, spending and declared waste');
