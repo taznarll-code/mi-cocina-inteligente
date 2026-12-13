@@ -374,3 +374,14 @@ test('split Edge services reject cross-route requests and unsigned notifications
  assert.doesNotThrow(()=>createEdgeSandboxRuntime({enabled:true,service:'checkout',db,stripe:{checkout:{sessions:{create:async()=>({})}}},verifyAccount:async()=>null}));
  assert.doesNotThrow(()=>createEdgeSandboxRuntime({enabled:true,service:'webhook',db,stripe:{checkout:{sessions:{retrieve:async()=>({})}}},webhookSecret:'whsec_synthetic'}));
 });
+
+test('Edge entry remains disabled without secrets and retries failed initialization safely',async()=>{
+ const {createPremiumEntry}=await import('../supabase/functions/_shared/premium-entry.mjs');
+ let enabled=false,attempts=0;
+ const readEnv=k=>k==='PREMIUM_SANDBOX_ENABLED'?(enabled?'true':'false'):undefined;
+ const handler=createPremiumEntry({service:'webhook',readEnv,initialize:async({service})=>{assert.equal(service,'webhook');if(++attempts===1)throw Error('synthetic');return {handler:async()=>new Response('ok')};}});
+ const req=()=>new Request('https://example.invalid/premium-sandbox-webhook',{method:'POST'});
+ assert.equal((await handler(req())).status,503);assert.equal(attempts,0);
+ enabled=true;assert.equal((await handler(req())).status,503);
+ assert.equal((await handler(req())).status,200);assert.equal((await handler(req())).status,200);assert.equal(attempts,2);
+});
