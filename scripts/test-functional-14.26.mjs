@@ -83,3 +83,17 @@ assert.equal(econ.weeklyEstimate([{name:'Arroz',qty:1,unit:'invalid'}]).covered,
 assert.equal(econ.weeklyEstimate([{name:'Arroz',qty:0,unit:'g'}]).covered,0);
 assert.equal(econ.weeklyEstimate([{name:'Arroz',qty:500,unit:'g'},{name:'Arroz',qty:500,unit:'g'}]).total,3.98);
 console.log('PASS: weekly economic estimates, complete packs, stale prices, invalid amounts and cent totals');
+
+const netStart=html.indexOf('function marketNetPlan('),netEnd=html.indexOf('function marketTravelCosts(',netStart);
+assert.ok(netStart>=0&&netEnd>netStart);
+const net=vm.createContext({});
+vm.runInContext(html.slice(netStart,netEnd),net);
+const basket=[{offers:[{name:'A',total:3,rate:3},{name:'B',total:6,rate:6}]},{offers:[{name:'A',total:6,rate:6},{name:'B',total:3,rate:3}]}];
+assert.equal(net.marketNetPlan(basket,['A','B'],{A:1,B:5}).total,1000);
+assert.equal(net.marketNetPlan(basket,['A','B'],{A:1,B:1}).total,800);
+assert.equal(net.marketNetPlan(basket,['A','B'],{A:1,B:1}).used.length,2);
+assert.equal(net.marketNetPlan(basket,['A','B'],{A:1}),null);
+assert.equal(net.marketNetPlan([{offers:[]}],['A'],{A:0}),null);
+assert.equal(net.marketNetPlan(basket,['A'],{A:1e20}),null);
+assert.ok(html.includes('].filter(marketStoreVisible),locations=names.map(store=>'));
+console.log('PASS: net basket travel costs, complete coverage, safe cents and family store filter');
