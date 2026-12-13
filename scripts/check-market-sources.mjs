@@ -47,6 +47,15 @@ for(const seed of diaCategorySeeds)if(!urls.includes(seed))urls.push(seed);
 const mallorcaSeeds=['https://www.eroski.es/localizador-de-tiendas/supermercado/baleares/palma/eroskicenter-son-moix/','https://www.eroski.es/localizador-de-tiendas/supermercado/baleares/palma/eroskicity-indioteria/','https://agromart.es/ofertes-a-mallorca/','https://www.hipercentro.com/tiendas/?lang=es'];
 allowed.add('www.eroski.es');official.add('www.eroski.es');chainByHost['www.eroski.es']='Eroski';
 for(const seed of mallorcaSeeds)if(!urls.includes(seed))urls.push(seed);
+// Read the maintained discovery queue; never grant new hosts automatic trust.
+const configured=JSON.parse(fs.readFileSync(new URL('../data/market-refresh-sources.json',import.meta.url),'utf8'));
+const configuredSeeds=[];
+for(const entry of configured.sources||[]){
+ try{const u=new URL(entry.url);if(u.protocol!=='https:'||u.username||u.password||u.port||!official.has(u.hostname)||chainByHost[u.hostname]!==entry.store)continue;
+ if(!configuredSeeds.includes(u.href))configuredSeeds.push(u.href);
+ if(!urls.includes(u.href))urls.push(u.href);
+ }catch{}
+}
 const coverage=JSON.parse(fs.readFileSync(new URL('../data/recipe-market-coverage.json',import.meta.url),'utf8'));
 const targets=coverage.rows.map(r=>({ingredient:r.ingredient,basis:r.basis,recipes:r.recipes}));
 const search=await searchMarketLinks(targets,{enabled:process.env.MARKET_SEARCH_ENABLED==='true',key:process.env.BRAVE_SEARCH_API_KEY||''});
@@ -71,7 +80,7 @@ const referenceStore=u=>chainByHost[u.hostname]||(u.hostname==='radarsuper.com'&
 let ocrPagesRemaining=12;
 let imageOcrRemaining=8;
 const hostOf=s=>{try{return new URL(s).hostname}catch{return ''}};
-urls.sort((a,b)=>Number(mallorcaSeeds.includes(b))-Number(mallorcaSeeds.includes(a))||Number(diaCategorySeeds.includes(b))-Number(diaCategorySeeds.includes(a))||Number(official.has(hostOf(b)))-Number(official.has(hostOf(a))));
+urls.sort((a,b)=>Number(mallorcaSeeds.includes(b))-Number(mallorcaSeeds.includes(a))||Number(configuredSeeds.includes(b))-Number(configuredSeeds.includes(a))||Number(diaCategorySeeds.includes(b))-Number(diaCategorySeeds.includes(a))||Number(official.has(hostOf(b)))-Number(official.has(hostOf(a))));
 
 async function boundedText(response){const reader=response.body?.getReader();if(!reader)return '';const decoder=new TextDecoder();let size=0,text='';try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>2_000_000){await reader.cancel();return null}text+=decoder.decode(value,{stream:true})}return text+decoder.decode()}finally{reader.releaseLock()}}
 async function readFlyer(response,source){
@@ -145,6 +154,6 @@ const reviewQueue=[...grouped.values()].map(group=>{
 const reviewCounts=Object.fromEntries([...new Set(reviewed.flatMap(c=>c.reviewReasons))].map(k=>[k,reviewed.filter(c=>c.reviewReasons.includes(k)).length]));
 const unresolved=targets.map(t=>({...t,candidateCount:candidates.filter(c=>c.ingredient===t.ingredient&&c.basis===t.basis).length})).filter(t=>t.candidateCount===0).sort((a,b)=>b.recipes-a.recipes);
 const perStore=buildMarketBacklog(targets,['Mercadona','Aldi','Lidl','Carrefour','Eroski','Alcampo',...regionalSources.map(x=>x[0])],candidates);
-const summary={candidateReview:{total:reviewed.length,eligible:reviewed.filter(c=>!c.reviewReasons.length).length,reasons:reviewCounts},openPrices:{status:openPrices.status,pages:openPrices.pages,observations:openPrices.observations.length},externalSearch:{status:search.status,attempts:search.attempts,links:search.links.length},discoveredLinks:discovered.size,unresolvedStoreTargets:perStore.length,unresolvedTargets:unresolved.length,checkedAt:new Date().toISOString(),note:'HTTP accessibility only. No prices or validity verified; no catalog data changed.',counts:Object.fromEntries([...new Set(results.map(x=>x.status))].map(k=>[k,results.filter(x=>x.status===k).length])),results};
+const summary={candidateReview:{total:reviewed.length,eligible:reviewed.filter(c=>!c.reviewReasons.length).length,reasons:reviewCounts},openPrices:{status:openPrices.status,pages:openPrices.pages,observations:openPrices.observations.length},externalSearch:{status:search.status,attempts:search.attempts,links:search.links.length},configuredOfficialSeeds:configuredSeeds.length,discoveredLinks:discovered.size,unresolvedStoreTargets:perStore.length,unresolvedTargets:unresolved.length,checkedAt:new Date().toISOString(),note:'HTTP accessibility only. No prices or validity verified; no catalog data changed.',counts:Object.fromEntries([...new Set(results.map(x=>x.status))].map(k=>[k,results.filter(x=>x.status===k).length])),results};
 fs.mkdirSync('market-audit-output',{recursive:true});fs.writeFileSync('market-audit-output/open-prices-observations.json',JSON.stringify(openPrices,null,2));
 fs.writeFileSync('market-audit-output/source-health.json',JSON.stringify(summary,null,2));fs.writeFileSync('market-audit-output/price-candidates.json',JSON.stringify({note:'Unverified candidates only; not published or treated as live prices.',candidates:reviewed},null,2));fs.writeFileSync('market-audit-output/priority-review.json',JSON.stringify({note:'Review queue only; no automatic publication or local price confirmation.',total:reviewQueue.length,candidates:reviewQueue},null,2));fs.writeFileSync('market-audit-output/search-backlog.json',JSON.stringify({note:'Missing candidates are reconsidered on every scheduled run. Candidate presence does not establish a verified price.',unresolved,perStore},null,2));console.log(JSON.stringify(summary,null,2));
