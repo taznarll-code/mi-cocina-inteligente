@@ -17,10 +17,10 @@ test('referral draft survives reload, expires and clears',()=>{
  const map=new Map(), field={value:''};let now=100000;
  const context={sessionStorage:{getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)},document:{getElementById:()=>field},Date:{now:()=>now}};
  const script=new Script(html.slice(start,end)+';({save:referralDraftSave,read:referralDraftRead,clear:referralDraftClear})');
- let api=script.runInNewContext(context);
+ let api=script.runInNewContext({...context});
  const code='ab'.repeat(16);
  api.save(code);assert.equal(api.read(),code.toUpperCase());
- api=script.runInNewContext(context);assert.equal(api.read(),code.toUpperCase());
+ api=script.runInNewContext({...context});assert.equal(api.read(),code.toUpperCase());
  now+=86400000;assert.equal(api.read(),'');assert.equal(map.size,0);
  api.save(code);api.save('invalid');assert.equal(api.read(),'');
  api.save(code);field.value=code;api.clear();assert.equal(field.value,'');assert.equal(api.read(),'');
