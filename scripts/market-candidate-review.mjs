@@ -18,3 +18,8 @@ export function reviewCandidate(c,today,targetKeys){
  if(c.territoryEvidenceConfirmed!==true)reasons.push('territory_evidence_unconfirmed');
  return {...c,reviewReasons:reasons,reviewStatus:reasons.length?'needs_review':'eligible_for_manual_confirmation'};
 }
+
+// Official flyer/OCR observations enter the manual queue, never automatic publication.
+export function candidateForManualQueue(c,targetKeys){
+ return ['official','official_flyer','official_promo_image'].includes(c.sourceType)&&!!c.store&&c.currency==='EUR'&&['kg','l','unidad'].includes(c.basis)&&Number.isFinite(c.amount)&&c.amount>0&&Number.isFinite(c.price)&&c.price>0&&targetKeys.has(JSON.stringify([c.ingredient,c.basis]))&&['inferred_from_name','explicit_schema_size'].includes(c.formatStatus)&&(c.basis!=='unidad'||Number.isInteger(c.amount));
+}
