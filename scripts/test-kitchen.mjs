@@ -713,3 +713,13 @@ assert.equal(dashboardContext.familyDashboardPrefs({alerts:false}).alerts,false)
 const dashboard=dashboardContext.familyDashboardSummary([{suggested:2}],[{loss:1,avoidPurchase:2}],[{id:'a',priority:3},{id:'b',priority:2}],new Set(['a']),1000,{periods:[{}, {savings:500,count:1}]});
 assert.equal(dashboard.restock,1);assert.equal(dashboard.risk,1);assert.equal(dashboard.avoid,1);assert.equal(dashboard.unread,1);assert.equal(dashboard.priority[0].id,'b');assert.equal(dashboard.savings,500);
 console.log('PASS: dashboard preferences and summary');
+
+const scopeContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function marketLocalScopeAllowed('),main.indexOf('function marketComparableCatalog(')),scopeContext);
+assert.equal(scopeContext.marketLocalScopeAllowed('peninsula',true),false);
+assert.equal(scopeContext.marketLocalScopeAllowed('unknown',true),false);
+assert.equal(scopeContext.marketLocalScopeAllowed('regional',true),false);
+assert.equal(scopeContext.marketLocalScopeAllowed('national',true),true);
+assert.equal(scopeContext.marketLocalScopeAllowed('unknown',false),true);
+assert.ok(main.includes("o.dataset.familyMarketNational==='yes'"));
+console.log('PASS: conservative local basket scope');
