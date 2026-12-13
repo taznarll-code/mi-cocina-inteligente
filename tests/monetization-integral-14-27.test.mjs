@@ -281,3 +281,34 @@ test('ad entitlement cache discards old sessions and in-flight responses',async(
  const pending=api.refresh();personal.user='';personal.token='';api.clear();settle(true);await pending;assert.equal(window.kitchenAdContext().rewardKnown,false);
  personal.user='account-b';personal.token='session-d';const fresh=api.refresh();settle(true);await fresh;assert.equal(window.kitchenAdContext().premium,true);now+=60001;assert.equal(window.kitchenAdContext().premium,null);
 });
+
+test('signed refund notifications reconcile only successful canonical refunds',async()=>{
+ const secret='whsec_synthetic',now=Math.floor(Date.now()/1000),calls=[],writes=[];
+ const charge={id:'ch_test1',livemode:false,paid:true,currency:'eur',amount:499,payment_intent:'pi_test1'};
+ const refund=(id,amount,status='succeeded')=>({id,amount,status,currency:'eur',livemode:false,charge:charge.id});
+ let pages=[[refund('re_first',200),refund('re_pending',299,'pending')]],live=false,fail=false;
+ const stripe=connectTestStripe('sk_test_synthetic',async(url,opts)=>{
+ calls.push({url,method:opts.method});const u=new URL(url);
+ if(fail)return {ok:false};
+ if(u.pathname==='/v1/charges/ch_test1')return {ok:true,json:async()=>({...charge,livemode:live})};
+ assert.equal(u.pathname,'/v1/refunds');assert.equal(u.searchParams.get('charge'),charge.id);
+ const index=u.searchParams.has('starting_after')?1:0;
+ return {ok:true,json:async()=>({data:pages[index],has_more:index<pages.length-1})};
+ });
+ const payments=createSandboxPayments({stripe,webhookSecret:secret,db:{query:async(sql,args)=>{assert.match(sql,/record_test_refund/);writes.push(args);return {rows:[]};}}});
+ const event={id:'evt_refund1',livemode:false,type:'refund.updated',data:{object:{charge:charge.id,amount:1}}};
+ const send=async(e=event,bad=false)=>{const raw=Buffer.from(JSON.stringify(e));const sig=createHmac('sha256',secret).update(now+'.').update(raw).digest('hex');return payments.webhook(raw,'t='+now+',v1='+(bad?'0'.repeat(64):sig));};
+ assert.equal((await send(event,true)).status,400);assert.equal(calls.length,0);
+ assert.equal((await send()).status,200);assert.deepEqual(writes.at(-1),['pi_test1',200]);
+ pages=[[refund('re_first',200)],[refund('re_second',299)]];assert.equal((await send()).status,200);assert.deepEqual(writes.at(-1),['pi_test1',499]);
+ assert.equal((await send()).status,200);assert.deepEqual(writes.at(-1),['pi_test1',499]);
+ const count=writes.length;
+ pages=[[refund('re_first',200)],[refund('re_first',200)]];assert.equal((await send()).status,400);
+ pages=[[refund('re_bad',500)]];assert.equal((await send()).status,400);
+ pages=[[refund('re_wrong',499)]];pages[0][0].charge='ch_other';assert.equal((await send()).status,400);
+ assert.equal(writes.length,count);
+ live=true;assert.equal((await send()).status,503);live=false;
+ fail=true;assert.equal((await send()).status,503);assert.equal(writes.length,count);
+ assert.equal((await send({...event,livemode:true})).status,400);
+ assert.ok(calls.every(c=>c.method==='GET'&&new URL(c.url).origin==='https://api.stripe.com'));
+});
