@@ -115,3 +115,19 @@ test('sandbox server connects signed payment to parameterized atomic database ad
  canonical={...session,amount_total:1};assert.equal((await server.webhook(raw,signature)).status,400);assert.equal(calls.length,3);
  assert.throws(()=>createSandboxPayments({db,stripe,webhookSecret:''}));
 });
+
+import {createTestCheckout} from '../premium-test-checkout.mjs';
+test('sandbox checkout uses verified identity, fixed price and idempotent session creation',async()=>{
+ const id='12345678-1234-1234-1234-123456789012',owner='22345678-1234-1234-1234-123456789012',requestId='32345678-1234-1234-1234-123456789012';
+ const order={id,user_id:owner,environment:'test',amount_minor:499,currency:'EUR'};
+ let stored=order,session={id:'cs_test_abc123',livemode:false,url:'https://checkout.stripe.com/c/pay/cs_test_abc123'},calls=[],queries=[];
+ const create=createTestCheckout({db:{query:async(sql,params)=>{queries.push({sql,params});return {rows:[{order_data:stored}]}}},stripe:{checkout:{sessions:{create:async(...args)=>{calls.push(args);return session}}}},verifyAccount:async token=>token==='valid'?{id:owner}:null});
+ await assert.rejects(create({token:'bad',requestId}));assert.equal(queries.length,0);
+ await assert.rejects(create({token:'valid',requestId:'bad'}));assert.equal(queries.length,0);
+ const result=await create({token:'valid',requestId,amount:1,user_id:'other'});
+ assert.equal(result.environment,'test');assert.equal(result.orderId,id);assert.deepEqual(queries[0].params,[owner,requestId]);assert.equal(calls[0][0].line_items[0].price_data.unit_amount,499);assert.equal(calls[0][0].metadata.user_id,owner);assert.equal(calls[0][0].mode,'payment');
+ await create({token:'valid',requestId});assert.equal(calls[0][1].idempotencyKey,calls[1][1].idempotencyKey);
+ stored={...order,amount_minor:1};await assert.rejects(create({token:'valid',requestId}));assert.equal(calls.length,2);
+ stored=order;session={...session,livemode:true};await assert.rejects(create({token:'valid',requestId}));
+ session={...session,livemode:false,url:'https://example.test/'};await assert.rejects(create({token:'valid',requestId}));
+});
