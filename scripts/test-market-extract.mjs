@@ -132,3 +132,12 @@ assert.equal(extract({...p,name:'Patatas a granel',size:'1 kg'})[0].amount,null)
 assert.equal(extract({...p,name:'Patatas',size:'large'})[0].amount,null);
 assert.equal(extract({...p,name:'Patatas',size:'6 x 500 g'})[0].amount,3);
 console.log('PASS: explicit schema package sizes and conflicting format rejection');
+
+const {historicalPriceBaselines}=await import('./market-memory.mjs');
+const history=[['2026-12-01',2],['2026-12-02',3],['2026-12-03',10],['2026-12-04',1.5]].map(([purchasedOn,price],i)=>({...identified,id:200+i,purchasedOn,price}));
+const baseline=historicalPriceBaselines(history,{today:'2026-12-12'});
+assert.equal(baseline.length,1);assert.equal(baseline[0].medianPrice,3);assert.equal(baseline[0].percentVsMedian,-50);assert.equal(baseline[0].priorDays,3);
+assert.equal(historicalPriceBaselines(history.slice(1),{today:'2026-12-12'}).length,0);
+assert.equal(historicalPriceBaselines([...history,{...history[3],price:5}],{today:'2026-12-12'}).length,0);
+assert.equal(historicalPriceBaselines(history,{today:'2027-04-01'}).length,0);
+console.log('PASS: historical median, minimum evidence and conflicting latest price');
