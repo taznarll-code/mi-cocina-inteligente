@@ -705,3 +705,11 @@ assert.equal(smartNotices.length,4);assert.equal(new Set(smartNotices.map(x=>x.i
 assert.ok(smartNotices.some(x=>x.id==='shopping:restock:2026-12-07'));
 assert.equal(smartNoticeContext.familySmartNoticeRows([],[],{goal:0,savings:0},'2026-12','2026-12-07').length,0);
 console.log('PASS: grouped smart notifications and declared savings goal');
+
+const dashboardContext=vm.createContext({familyNoticePriority:n=>n.priority});
+vm.runInContext(main.slice(main.indexOf('const familyDashboardSections='),main.indexOf('function familyDashboardKey('))+main.slice(main.indexOf('function familyDashboardSummary('),main.indexOf('function familyDashboardMarkup(')),dashboardContext);
+assert.equal(dashboardContext.familyDashboardPrefs(null).alerts,true);
+assert.equal(dashboardContext.familyDashboardPrefs({alerts:false}).alerts,false);
+const dashboard=dashboardContext.familyDashboardSummary([{suggested:2}],[{loss:1,avoidPurchase:2}],[{id:'a',priority:3},{id:'b',priority:2}],new Set(['a']),1000,{periods:[{}, {savings:500,count:1}]});
+assert.equal(dashboard.restock,1);assert.equal(dashboard.risk,1);assert.equal(dashboard.avoid,1);assert.equal(dashboard.unread,1);assert.equal(dashboard.priority[0].id,'b');assert.equal(dashboard.savings,500);
+console.log('PASS: dashboard preferences and summary');
