@@ -18,6 +18,8 @@ on:
       - 'scripts/market-search.mjs'
       - 'scripts/market-open-prices.mjs'
       - 'scripts/market-memory.mjs'
+      - 'scripts/import-open-prices-export.py'
+      - 'scripts/merge-open-prices-export.mjs'
       - 'scripts/test-market-extract.mjs'
       - 'scripts/market-candidate-review.mjs'
       - 'scripts/test-market-candidate-review.mjs'
@@ -63,6 +65,18 @@ jobs:
       - name: Contrast reviewed branch evidence with original sources
         if: success() && (github.event_name != 'push' || contains(github.event.head_commit.message, '[market-live]'))
         run: node scripts/audit-market-source-contrast.mjs
+      - name: Import official Open Prices Parquet fallback
+        if: success() && (github.event_name != 'push' || contains(github.event.head_commit.message, '[market-live]'))
+        timeout-minutes: 8
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet 'pyarrow==20.0.0'
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          curl --fail --location --proto '=https' --proto-redir '=https' --max-time 180 --max-filesize 250000000 --output "$temp/prices.parquet" 'https://huggingface.co/datasets/openfoodfacts/open-prices/resolve/main/prices.parquet'
+          python scripts/import-open-prices-export.py "$temp/prices.parquet" "$temp/spanish.json"
+          node scripts/merge-open-prices-export.mjs "$temp/spanish.json" market-audit-output/open-prices-observations.json
       - name: Save source health report
         if: always() && (github.event_name != 'push' || contains(github.event.head_commit.message, '[market-live]'))
         uses: actions/upload-artifact@v4
