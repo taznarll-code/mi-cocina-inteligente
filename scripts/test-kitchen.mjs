@@ -745,3 +745,5 @@ assert.ok(main.includes('finally{recipeAvailabilityCache=null;familyRenderMemo=n
 console.log('PASS: render-scoped memo reuse and isolation');
 
 await import('./test-security-14.25.mjs');
+
+await import('./test-functional-14.26.mjs');
