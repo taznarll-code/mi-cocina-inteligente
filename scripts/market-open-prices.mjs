@@ -43,3 +43,8 @@ export async function collectOpenPrices({fetcher=fetch,now=new Date(),maxPages=3
  }
  return {attribution,checkedAt:now.toISOString(),status,pages,requests,zones,observations:[...entries.values()]};
 }
+
+// Adapt only the public fields required from the official flattened Parquet export.
+export function normalizeOpenPriceExport(row,today,options={}){
+ return normalizeOpenPrice({id:row.id,type:row.type,product_code:row.product_code,product_name:row.product_name,price:row.price,price_per:row.price_per,currency:row.currency,duplicate_of:row.duplicate_of,price_is_discounted:row.price_is_discounted,date:row.date,location_id:row.location_id,location:{type:row.location_type,osm_address_country_code:row.location_osm_address_country_code,osm_address_postcode:row.location_osm_address_postcode,osm_address_city:row.location_osm_address_city,osm_name:row.location_osm_name,osm_brand:row.location_osm_brand},product:{product_name:row.product_product_name||row.product_name,quantity:row.product_quantity}},today,options);
+}
