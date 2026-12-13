@@ -1,5 +1,8 @@
-// Diagnostic only. No payment processing or database mutations.
-Deno.serve(async (req: Request) => {
+// Authenticated sandbox checkout; deployment lock remains off.
+import pg from "npm:pg@8.16.3";
+import {initializeEdgeSandbox} from "../_shared/premium-edge-bootstrap.mjs";
+import {createPremiumEntry} from "../_shared/premium-entry.mjs";
+const diagnostic=async (req: Request) => {
  const reply=(status:number,data:Record<string,unknown>)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json","cache-control":"no-store","x-content-type-options":"nosniff"}});
  const path=new URL(req.url).pathname;
  if(req.method!=="GET"||!["/premium-sandbox/health","/functions/v1/premium-sandbox/health"].includes(path))return reply(503,{service:"premium-sandbox",enabled:false,error:"Sandbox disabled"});
@@ -18,4 +21,5 @@ Deno.serve(async (req: Request) => {
  if(typeof result?.premium!=="boolean")return reply(503,{enabled:false,database:"unavailable"});
  return reply(200,{service:"premium-sandbox",version:"14.27.0",enabled:false,database:"ok"});
  }catch{return reply(503,{enabled:false,database:"unavailable"});}
-});
+};
+Deno.serve(createPremiumEntry({service:'checkout',readEnv:(key:string)=>key==='PREMIUM_SANDBOX_ENABLED'?'false':Deno.env.get(key),initialize:initializeEdgeSandbox,Pool:pg.Pool,diagnostic}));
