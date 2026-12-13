@@ -1,4 +1,4 @@
-import {inferMarketFormat} from './market-extract.mjs';
+import {inferMarketFormat,resolveMarketFormat} from './market-extract.mjs';
 import {matchMarketIngredient} from './market-match.mjs';
 export const attribution={source:'Open Prices / Open Food Facts',license:'ODbL-1.0',url:'https://prices.openfoodfacts.org/',licenseUrl:'https://opendatacommons.org/licenses/odbl/1-0/'};
 const provinces=["Álava","Albacete","Alicante","Almería","Ávila","Badajoz","Illes Balears","Barcelona","Burgos","Cáceres","Cádiz","Castellón","Ciudad Real","Córdoba","A Coruña","Cuenca","Girona","Granada","Guadalajara","Gipuzkoa","Huelva","Huesca","Jaén","León","Lleida","La Rioja","Lugo","Madrid","Málaga","Murcia","Navarra","Ourense","Asturias","Palencia","Las Palmas","Pontevedra","Salamanca","Santa Cruz de Tenerife","Cantabria","Segovia","Sevilla","Soria","Tarragona","Teruel","Toledo","Valencia","Valladolid","Bizkaia","Zamora","Zaragoza","Ceuta","Melilla"];
@@ -26,7 +26,7 @@ export function normalizeOpenPrice(r,today,{maxAge=90,onReject=()=>{}}={}){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(age)||new Date(date).toISOString().slice(0,10)!==date||age<0||age>maxAge)return reject('invalid_observation_date');
  const price=Number(r.price);if(!Number.isFinite(price)||price<=0||price>1000)return reject('invalid_price');
  const name=String(p.product_name||r.product_name||'').trim().slice(0,180);if(!name)return reject('missing_product_name');
- let format;if(r.price_per==='KILOGRAM'||r.price_per==='KG')format={amount:1,basis:'kg'};else if(r.price_per==='UNIT'||(r.price_per===null&&r.type==='PRODUCT'&&/^\d{8,14}$/.test(String(r.product_code||'')))){format=inferMarketFormat(name);if(!format.amount)format=inferMarketFormat(name+' '+String(p.quantity||''));}else return reject('unsupported_price_basis');
+ let format;if(r.price_per==='KILOGRAM'||r.price_per==='KG')format={amount:1,basis:'kg'};else if(r.price_per==='UNIT'||(r.price_per===null&&r.type==='PRODUCT'&&/^\d{8,14}$/.test(String(r.product_code||'')))){format=resolveMarketFormat(name,p.quantity);}else return reject('unsupported_price_basis');
  if(!format.amount)return reject('unknown_package_format');
  const match=matchMarketIngredient(name,format.basis);if(!match.ingredient)return reject('unmatched_recipe_ingredient');
  const codes=[r.product_code,p.code].filter(x=>x!=null).map(String);const productCode=codes.length&&codes.every(x=>x===codes[0])&&/^\d{8,14}$/.test(codes[0])?codes[0]:null;
