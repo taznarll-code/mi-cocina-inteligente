@@ -1,3 +1,4 @@
+import vm from 'node:vm';
 import fs from 'node:fs';
 const data=JSON.parse(fs.readFileSync(new URL('../data/supermarket-prices.json',import.meta.url),'utf8'));
 const today=new Date().toISOString().slice(0,10);
@@ -18,22 +19,32 @@ for(const group of ['offers','historicalOffers','productOffers','historicalProdu
  stores[x.store]=(stores[x.store]||0)+1;
  }
 }
-const coverage=JSON.parse(fs.readFileSync(new URL('../data/recipe-market-coverage.json',import.meta.url),'utf8'));
-const aliases={patatas:'patata',huevos:'huevo',cebollas:'cebolla',zanahorias:'zanahoria',tomates:'tomate',papas:'patata',ajos:'ajo',pimientos:'pimiento',calabacines:'calabacin',berenjenas:'berenjena','garbanzos cocidos':'garbanzo cocido','garbanzos secos':'garbanzo seco','lentejas secas':'lenteja seca',pasta:'pasta seca','aceite de oliva virgen extra':'aceite de oliva',aove:'aceite de oliva'};
-const key=n=>{const k=String(n).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');return aliases[k]||k};
-const current=[...data.offers.map(x=>({name:x[0],basis:'kg',store:x[1],valid:x[5],checked:x[7]})),...data.productOffers].filter(x=>date(x.valid)&&date(x.checked)&&x.checked<=today&&x.valid>=today&&(!x.validFrom||(date(x.validFrom)&&x.validFrom<=today)));
-const all=[...data.offers.map(x=>({name:x[0],basis:'kg',store:x[1]})),...data.historicalOffers.map(x=>({name:x.ingredient,basis:'kg',store:x.store})),...data.productOffers,...(data.historicalProductOffers||[])];
-const match=(r,x)=>x.basis===r.basis&&(key(x.name)===key(r.ingredient)||(key(r.ingredient)==='aceite de oliva'&&key(x.name)==='aceite de oliva suave'));
-const rows=coverage.rows.map(r=>({...r,stores:[...new Set(all.filter(x=>match(r,x)).map(x=>x.store))].sort(),currentStores:[...new Set(current.filter(x=>match(r,x)).map(x=>x.store))].sort()}));
+// Use the same built-in recipe catalogue and coverage engine as the browser.
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const slice=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);if(i<0||j<=i)throw Error('Missing browser source: '+a);return html.slice(i,j)};
+const context=vm.createContext({db:{},norm:n=>String(n||'').trim().toLocaleLowerCase('es'),fetch:async()=>({ok:true,json:async()=>data})});
+vm.runInContext(slice('const recipes=[','const recipeCatalogStatus=')+'\n'+slice('function ingredientKey(','function unitFactor(')+'\n'+slice('const supermarketStores=',';')+';',context);
+vm.runInContext(slice('function marketValidDate(','\n')+'\n'+slice('function validMarketOffer(','\n')+'\n'+slice('function marketIngredientKey(','function publishedMarketOffer(')+'\n'+slice('function recipePriceCoverage(','function recipePriceCoverageMarkup('),context);
+const recipes=vm.runInContext('recipes',context);
+const allowed=vm.runInContext('supermarketStores.map(x=>x[0])',context);
+const offers=data.offers.filter(context.validMarketOffer);
+const typed=data.productOffers.filter(x=>allowed.includes(x.store)&&context.marketValidDate(x.checked)&&context.marketValidDate(x.valid)&&x.checked<=x.valid);
+const archive=data.historicalOffers;
+const typedArchive=data.historicalProductOffers||[];
+const result=context.recipePriceCoverage(recipes,offers,typed,archive,typedArchive,today);
+const storeResults=Object.fromEntries(Object.keys(stores).map(store=>[store,context.recipePriceCoverage(recipes,offers.filter(x=>x[1]===store),typed.filter(x=>x.store===store),archive.filter(x=>x.store===store),typedArchive.filter(x=>x.store===store),today)]));
+const rows=result.rows.map((r,i)=>({ingredient:r.name,basis:r.basis,recipes:r.count,key:context.marketIngredientKey(r.name)+'|'+r.basis,stores:Object.keys(storeResults).filter(k=>storeResults[k].rows[i].known).sort(),currentStores:Object.keys(storeResults).filter(k=>storeResults[k].rows[i].live).sort()}));
+const coverage={counts:{recipes:recipes.length}};
+const current=[...offers.filter(x=>x[7]<=today&&x[5]>=today),...typed.filter(x=>x.checked<=today&&x.valid>=today)];
 const total=rows.length,any=rows.filter(r=>r.stores.length).length,active=rows.filter(r=>r.currentStores.length).length;
 const pct=n=>total?Math.round(n/total*10000)/100:0;
 const byStore=Object.fromEntries(Object.keys(stores).sort().map(s=>[s,{any:rows.filter(r=>r.stores.includes(s)).length,current:rows.filter(r=>r.currentStores.includes(s)).length}]));
 const priorities=rows.filter(r=>!r.currentStores.length).sort((a,b)=>b.recipes-a.recipes).slice(0,20).map(r=>({ingredient:r.ingredient,basis:r.basis,recipes:r.recipes}));
 const missing=rows.filter(r=>!r.stores.length).map(r=>({ingredient:r.ingredient,basis:r.basis,recipes:r.recipes}));
-const report={today,stores,records:seen.size,currentRecords:current.length,currentIngredients:active,coverage:{total,any,current:active,anyPercent:pct(any),currentPercent:pct(active),localAvailabilityVerified:false,completeRecipes:null},byStore,priorities,missing,errors,warnings};
+const report={today,stores,records:seen.size,currentRecords:current.length,currentIngredients:active,coverage:{total,any,current:active,anyPercent:pct(any),currentPercent:pct(active),localAvailabilityVerified:false,completeRecipes:result.complete,liveCompleteRecipes:result.liveComplete},byStore,priorities,missing,errors,warnings};
 console.log(JSON.stringify(report,null,2));
 if(process.argv.includes('--refresh-coverage')&&!errors.length){
- const updated={...coverage,date:today,scope:'Static ingredient targets; conservative name and unit matching; no local verification; complete recipe count not recalculated',counts:{...coverage.counts,ingredients:total,any,current:active,complete:null},rows,marketRecords:seen.size,byStore};
+ const updated={...coverage,date:today,scope:'Built-in recipe catalogue and browser coverage engine; national references only, no local verification',counts:{...coverage.counts,ingredients:total,any,current:active,complete:result.complete,liveComplete:result.liveComplete},rows,marketRecords:seen.size,byStore};
  fs.writeFileSync(new URL('../data/recipe-market-coverage.json',import.meta.url),JSON.stringify(updated,null,2)+'\n');
 }
 if(errors.length)process.exitCode=1;
