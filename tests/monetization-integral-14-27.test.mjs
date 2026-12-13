@@ -385,3 +385,11 @@ test('Edge entry remains disabled without secrets and retries failed initializat
  enabled=true;assert.equal((await handler(req())).status,503);
  assert.equal((await handler(req())).status,200);assert.equal((await handler(req())).status,200);assert.equal(attempts,2);
 });
+
+test('deployed Edge package matches tested source modules',async()=>{
+ const names=['premium-edge-bootstrap.mjs','premium-edge-runtime.mjs','premium-edge-http.mjs','premium-sandbox-stripe.mjs','premium-sandbox-auth.mjs','premium-sandbox-postgres.mjs','premium-test-checkout.mjs','premium-sandbox-server.mjs','premium-webhook-test.mjs','premium-checkout-validation.mjs','premium-refund-reconciliation.mjs','premium-dispute-reconciliation.mjs'];
+ for(const name of names)assert.equal(readFileSync(new URL('../supabase/functions/_shared/'+name,import.meta.url),'utf8'),readFileSync(new URL('../'+name,import.meta.url),'utf8'),name);
+ const {initializeEdgeSandbox}=await import('../supabase/functions/_shared/premium-edge-bootstrap.mjs');
+ const runtime=await initializeEdgeSandbox({env:{},service:'webhook'});
+ assert.equal((await runtime.handler(new Request('https://example.invalid/premium-sandbox-webhook',{method:'POST'}))).status,503);
+});
