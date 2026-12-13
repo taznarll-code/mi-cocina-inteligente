@@ -317,6 +317,18 @@ assert.equal(restockContext.familyRestockRows({...restockHome,food_usage:[]},{},
 assert.ok(main.includes("familySection==='restock'"));
 console.log('PASS: recorded consumption, pending purchase subtraction and insufficient history');
 
+const expiryHome={pantry:[{name:'Yogur',unit:'ud',qty:4,expiry:'2026-12-12',expiryType:'Caducidad'},{name:'Yogur',unit:'ud',qty:2,expiry:'2026-12-30',expiryType:'Caducidad'}],shopping:[],food_usage:[1,2,3].map(d=>({name:'Yogur',unit:'ud',qty:10,kind:'used',date:'2026-12-0'+d}))};
+const expiryNow=new Date(2026,11,11,12);
+const expiryForecast=restockContext.familyRestockRows(expiryHome,{},expiryNow,7)[0];
+assert.equal(expiryForecast.loss,2);assert.equal(expiryForecast.effective,4);assert.equal(expiryForecast.suggested,3);
+assert.equal(restockContext.familyRestockRows(expiryHome,{},expiryNow,3)[0].suggested,0);
+assert.equal(restockContext.familyRestockRows(expiryHome,{},expiryNow,14)[0].suggested,10);
+const bestBefore={...expiryHome,pantry:expiryHome.pantry.map(p=>({...p,expiryType:'Consumo preferente'}))};
+assert.equal(restockContext.familyRestockRows(bestBefore,{},expiryNow,7)[0].loss,0);
+assert.equal(restockContext.familyRestockRows({...expiryHome,food_usage:[]},{},expiryNow,7)[0].loss,0);
+console.log('PASS: FEFO forecast, horizons and best-before distinction');
+
+
 const bubbleContext=vm.createContext({ingredientKey:x=>x.toLowerCase(),Date});
 vm.runInContext(main.slice(main.indexOf('function marketIngredientKey('),main.indexOf('function publishedMarketOffer(')),bubbleContext);
 vm.runInContext(main.slice(main.indexOf('function marketBubbleReferences('),main.indexOf('function marketBubbleMarkup(')),bubbleContext);
