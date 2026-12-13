@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {createAdPolicy} from '../ad-policy.mjs';
+let time=1000000,calls=0;
+const ctx={enabled:true,consent:true,online:true,rewardKnown:true,adFreeUntil:0};
+const p=createAdPolicy({clock:()=>time,provider:async()=>{calls++;return true}});
+assert.equal(await p.request('recipes',ctx),false);
+assert.equal(await p.request('scanner_open',{...ctx,consent:false}),false);
+assert.equal(await p.request('scanner_open',{...ctx,rewardKnown:false}),false);
+assert.equal(await p.request('scanner_open',{...ctx,adFreeUntil:time+1}),false);
+assert.equal(await p.request('scanner_open',ctx),true);
+assert.equal(await p.request('tool_open',ctx),false);
+time+=120000;
+assert.equal(await p.request('tools_menu_open',ctx),true);
+assert.equal(calls,2);
+assert.equal(await createAdPolicy().request('scanner_open',ctx),false);
+assert.equal(await createAdPolicy({provider:async()=>{throw Error('offline')}}).request('scanner_open',ctx),false);
+console.log('PASS: advertising placement allowlist, consent, rewards, cooldown and fail-open');
