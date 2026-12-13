@@ -541,3 +541,13 @@ console.log('PASS: branch basket completeness, whole packs, date, exact branch a
  const prediction=integration.familyRestockRows(integrated,{},new Date(2026,11,12,12))[0];
  assert.equal(prediction.unit,'ml');assert.equal(prediction.days,3);assert.equal(prediction.rate,100);assert.equal(prediction.available,100);assert.equal(prediction.ordered,50);assert.equal(prediction.suggested,550);
  console.log('PASS: shared consumption feeds real restock calculation across units');
+
+// Future campaigns are documented, but must not count as active.
+historicalContext.marketValidDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value));
+const campaignRecipe=[{ingredients:[['Arroz',100,'g']]}];
+const futureCampaign=[{name:'Arroz',basis:'kg',price:2,amount:1,checked:'2026-12-13',validFrom:'2026-12-14',valid:'2026-12-20'}];
+assert.equal(historicalContext.recipePriceCoverage(campaignRecipe,[],futureCampaign,[],[],'2026-12-13').known,1);
+assert.equal(historicalContext.recipePriceCoverage(campaignRecipe,[],futureCampaign,[],[],'2026-12-13').live,0);
+assert.equal(historicalContext.recipePriceCoverage(campaignRecipe,[],futureCampaign,[],[],'2026-12-14').live,1);
+assert.equal(historicalContext.recipePriceCoverage(campaignRecipe,[],futureCampaign,[],[],'2026-12-21').live,0);
+console.log('PASS: campaign start and expiry boundaries');
