@@ -19,6 +19,8 @@ on:
       - 'scripts/market-open-prices.mjs'
       - 'scripts/market-memory.mjs'
       - 'scripts/test-market-extract.mjs'
+      - 'scripts/market-candidate-review.mjs'
+      - 'scripts/test-market-candidate-review.mjs'
       - '.github/workflows/market-audit.yml'
 permissions:
   contents: write
