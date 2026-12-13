@@ -43,10 +43,12 @@ assert.throws(()=>isolation.cloudEnterData({invalid:true}));
 console.log('PASS: legacy household isolation and guest restoration');
 
 const pendingStart=script.indexOf('function cloudPendingKey('),pendingEnd=script.indexOf('function scheduleCloudSave(',pendingStart);
-const storage=new Map();const pending=vm.createContext({cloud:{url:'https://a.supabase.co',household:'one',version:3},db:{pantry:[{name:'Pending'}]},validKitchenData:x=>Array.isArray(x?.pantry),sessionStorage:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)??null,removeItem:k=>storage.delete(k)}});
+const storage=new Map();const pending=vm.createContext({cloud:{url:'https://a.supabase.co',household:'one',user:'alice',version:3},db:{pantry:[{name:'Pending'}]},validKitchenData:x=>Array.isArray(x?.pantry),sessionStorage:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)??null,removeItem:k=>storage.delete(k)}});
 vm.runInContext(script.slice(pendingStart,pendingEnd),pending);
 assert.equal(pending.cloudPendingWrite(),true);assert.equal(pending.cloudPendingRead().version,3);
 pending.cloud.household='two';assert.equal(pending.cloudPendingRead(),null);
 pending.cloud.household='one';pending.cloud.url='https://b.supabase.co';assert.equal(pending.cloudPendingRead(),null);
 pending.cloud.url='https://a.supabase.co';assert.equal(pending.cloudPendingRead().data.pantry[0].name,'Pending');pending.cloudPendingClear();assert.equal(pending.cloudPendingRead(),null);
 console.log('PASS: pending legacy data scoped to project and household');
+
+pending.cloud.user='bob';assert.equal(pending.cloudPendingRead(),null);pending.cloud.user='';assert.equal(pending.cloudPendingWrite(),false);pending.cloud.user='alice';assert.equal(pending.cloudPendingWrite(),true);pending.cloud.user='bob';assert.equal(pending.cloudPendingRead(),null);pending.cloud.user='alice';assert.equal(pending.cloudPendingRead().version,3);pending.cloudPendingClear();console.log('PASS: pending data scoped to authenticated user');
