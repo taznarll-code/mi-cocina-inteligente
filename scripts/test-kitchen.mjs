@@ -723,3 +723,12 @@ assert.equal(scopeContext.marketLocalScopeAllowed('national',true),true);
 assert.equal(scopeContext.marketLocalScopeAllowed('unknown',false),true);
 assert.ok(main.includes("o.dataset.familyMarketNational==='yes'"));
 console.log('PASS: conservative local basket scope');
+
+const prefsSnapshotContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function familyPrefsSnapshotValid('),main.indexOf('function familyPrefsSnapshot(')),prefsSnapshotContext);
+const prefsFixture={format:1,dashboard:{alerts:true},minimums:{rice:{name:'Arroz',unit:'g',qty:100}},savings:{goal:5000,entries:[]},economy:{},horizon:7};
+assert.equal(prefsSnapshotContext.familyPrefsSnapshotValid(prefsFixture),true);
+assert.equal(prefsSnapshotContext.familyPrefsSnapshotValid({...prefsFixture,format:2}),false);
+assert.equal(prefsSnapshotContext.familyPrefsSnapshotValid({...prefsFixture,horizon:90}),false);
+assert.equal(prefsSnapshotContext.familyPrefsSnapshotValid({...prefsFixture,minimums:{rice:{name:'Arroz',unit:'g',qty:-1}}}),false);
+console.log('PASS: personal family preference snapshot validation');
