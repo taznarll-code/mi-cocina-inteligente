@@ -587,3 +587,8 @@ assert.equal(opportunityContext.marketHistoricalOpportunity(opportunityPoints.sl
 assert.equal(opportunityContext.marketHistoricalOpportunity(opportunityPoints,'2026-12-25'),null);
 assert.equal(opportunityContext.marketHistoricalOpportunity([...opportunityPoints,{date:'2026-12-04',rate:4}],'2026-12-13'),null);
 console.log('PASS: historical savings lead evidence, freshness and conflict rejection');
+
+assert.equal(restockContext.familyRestockRows(restockHome,{},new Date(2026,11,11,12),3)[0].suggested,0);
+assert.equal(restockContext.familyRestockRows(restockHome,{},new Date(2026,11,11,12),14)[0].suggested,270);
+assert.equal(restockContext.familyRestockRows(restockHome,{},new Date(2026,11,11,12),99)[0].suggested,60);
+console.log('PASS: family replenishment horizons and safe default');
