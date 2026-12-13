@@ -40,3 +40,17 @@ test('signup sends referral only for valid new registration, never password logi
  fields.personalPass.value='test-password';fields.personalReferralCode.value='invalid';
  await login(true);assert.equal(calls.length,2);assert.match(statuses.at(-1),/32 caracteres/);assert.equal(context.personal.busy,false);
 });
+
+test('maintenance risk metrics render only for authorized current account',async()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const source=html.split('\n').find(l=>l.startsWith('async function monetizationAdminOpen('));
+ assert.ok(source);
+ const out={isConnected:true,textContent:'',innerHTML:''},button={isConnected:true,disabled:false},personal={user:'maintainer'};
+ const valid={authorized:true,server_time:'2026-12-13T18:00:00Z',referrals:{attributed_accounts:12,verified_accounts:9,pending_accounts:3,credited_accounts:6,not_credited_accounts:3},rewards:{active_cycles:1,expired_cycles:1,total_cycles:2},risk_signals:{flagged_inviters:1,recent_flags:1,peak_hourly_count:12}};
+ let response=valid;
+ const open=new Script(source+';monetizationAdminOpen').runInNewContext({personal,document:{getElementById:()=>out},esc:s=>String(s),personalRequest:async()=>response});
+ await open(button);assert.match(out.innerHTML,/Invitadores marcados/);assert.match(out.innerHTML,/Pico de registros por hora/);assert.match(out.innerHTML,/<b>12<\/b>/);assert.equal(button.disabled,false);
+ out.innerHTML='';response={authorized:false};await open(button);assert.match(out.textContent,/Acceso reservado/);assert.equal(out.innerHTML,'');
+ response={...valid,risk_signals:{...valid.risk_signals,peak_hourly_count:-1}};await open(button);assert.match(out.textContent,/No se pudieron/);assert.equal(out.innerHTML,'');
+ response=valid;const pending=open(button);personal.user='other';await pending;assert.equal(out.innerHTML,'');assert.equal(button.disabled,false);
+});
