@@ -312,3 +312,32 @@ test('signed refund notifications reconcile only successful canonical refunds',a
  assert.equal((await send({...event,livemode:true})).status,400);
  assert.ok(calls.every(c=>c.method==='GET'&&new URL(c.url).origin==='https://api.stripe.com'));
 });
+
+test('signed dispute events reconcile canonical states and isolate mismatched payments',async()=>{
+ const secret='whsec_synthetic',now=Math.floor(Date.now()/1000),calls=[],writes=[];
+ const charge={id:'ch_test1',livemode:false,paid:true,currency:'eur',amount:499,payment_intent:'pi_test1'};
+ const canonical={id:'dp_test1',livemode:false,currency:'eur',amount:499,charge:charge.id,payment_intent:charge.payment_intent,status:'needs_response'};
+ let dispute={...canonical},currentCharge={...charge},fail=false;
+ const stripe=connectTestStripe('sk_test_synthetic',async(url,opts)=>{
+ calls.push({url,method:opts.method});if(fail)return {ok:false};
+ if(url.endsWith('/disputes/dp_test1'))return {ok:true,json:async()=>dispute};
+ assert.equal(url,'https://api.stripe.com/v1/charges/ch_test1');return {ok:true,json:async()=>currentCharge};
+ });
+ const payments=createSandboxPayments({stripe,webhookSecret:secret,db:{query:async(sql,args)=>{assert.match(sql,/record_test_dispute/);writes.push(args);return {rows:[]};}}});
+ const event={id:'evt_dispute1',livemode:false,type:'charge.dispute.updated',data:{object:{id:canonical.id,status:'won'}}};
+ const send=async(e=event,bad=false)=>{const raw=Buffer.from(JSON.stringify(e));const sig=createHmac('sha256',secret).update(now+'.').update(raw).digest('hex');return payments.webhook(raw,'t='+now+',v1='+(bad?'0'.repeat(64):sig));};
+ assert.equal((await send(event,true)).status,400);assert.equal(calls.length,0);
+ for(const [status,state] of [['needs_response','open'],['under_review','open'],['warning_needs_response','open'],['warning_under_review','open'],['won','won'],['lost','lost']]){
+ dispute={...canonical,status};assert.equal((await send()).status,200);assert.deepEqual(writes.at(-1),['pi_test1','dp_test1',state]);
+ }
+ const count=writes.length;
+ dispute={...canonical,status:'warning_closed'};assert.equal((await send()).status,503);
+ dispute={...canonical,payment_intent:'pi_other'};assert.equal((await send()).status,400);
+ dispute={...canonical,amount:500};assert.equal((await send()).status,400);
+ dispute={...canonical,livemode:true};assert.equal((await send()).status,503);
+ dispute={...canonical};currentCharge={...charge,amount:500};assert.equal((await send()).status,400);
+ currentCharge={...charge};fail=true;assert.equal((await send()).status,503);
+ assert.equal((await send({...event,livemode:true})).status,400);
+ assert.equal(writes.length,count);
+ assert.ok(calls.every(c=>c.method==='GET'&&new URL(c.url).origin==='https://api.stripe.com'));
+});
