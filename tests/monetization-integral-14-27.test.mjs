@@ -79,3 +79,20 @@ test('checkout validation accepts only matching paid test orders',()=>{
  for(const patch of [{environment:'live'},{amount_minor:0},{amount_minor:4.99},{currency:'eur'},{id:''},{user_id:''}])assert.equal(validateCheckout(session,{...order,...patch}),false,JSON.stringify(patch));
  assert.equal(validateCheckout(null,order),false);assert.equal(validateCheckout(session,null),false);
 });
+
+import {processTestWebhook} from '../premium-webhook-test.mjs';
+import {createHmac} from 'node:crypto';
+test('sandbox webhook rejects invalid signatures and mismatched canonical payments',async()=>{
+ const secret='whsec_synthetic',now=1800000000;
+ const event={id:'evt_abc123',livemode:false,type:'checkout.session.completed',data:{object:{id:'cs_test_abc123'}}};
+ const order={id:'order-1',user_id:'account-a',environment:'test',amount_minor:499,currency:'EUR'};
+ const session={id:'cs_test_abc123',payment_intent:'pi_abc123',livemode:false,mode:'payment',status:'complete',payment_status:'paid',client_reference_id:order.id,metadata:{order_id:order.id,user_id:order.user_id},amount_total:499,currency:'eur'};
+ const raw=Buffer.from(JSON.stringify(event));
+ const sign=(body,t=now)=>'t='+t+',v1='+createHmac('sha256',secret).update(t+'.').update(body).digest('hex');
+ const records=[];const args={raw,signature:sign(raw),secret,now,retrieveSession:async()=>session,findOrder:async()=>order,recordEvent:async e=>records.push(e)};
+ assert.equal((await processTestWebhook(args)).status,200);assert.equal(records.length,1);assert.equal(records[0].environment,'test');
+ for(const patch of [{signature:'invalid'},{signature:sign(raw,now-301)},{raw:Buffer.from('{}')},{retrieveSession:async()=>({...session,amount_total:1})},{retrieveSession:async()=>({...session,id:'cs_test_other'})},{findOrder:async()=>({...order,user_id:'other'})}])assert.equal((await processTestWebhook({...args,...patch})).status,400);
+ const live=Buffer.from(JSON.stringify({...event,livemode:true}));assert.equal((await processTestWebhook({...args,raw:live,signature:sign(live)})).status,400);
+ assert.equal(records.length,1);
+ assert.equal((await processTestWebhook({...args,recordEvent:async()=>{throw Error('offline')}})).status,503);
+});
