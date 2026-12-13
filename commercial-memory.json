@@ -6,7 +6,7 @@
     "url": "https://prices.openfoodfacts.org/",
     "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/"
   },
-  "updatedAt": "2026-12-13T14:09:03.130Z",
+  "updatedAt": "2026-12-13T14:10:58.954Z",
   "note": "Historical external observations only. Not current or verified local prices.",
   "observations": [
     {
@@ -140,6 +140,32 @@
       "sourceUrl": "https://prices.openfoodfacts.org/api/v1/prices/218876"
     },
     {
+      "id": 222907,
+      "productCode": "8410184027878",
+      "ingredient": "Arroz",
+      "name": "Basmati original Arroz",
+      "store": "Carrefour",
+      "postal": "28038",
+      "basis": "kg",
+      "amount": 1,
+      "price": 3.49,
+      "unitPrice": 3.49,
+      "purchasedOn": "2026-02-15",
+      "region": "Madrid",
+      "territory": {
+        "country": "ES",
+        "province": "Madrid",
+        "postal": "28038",
+        "municipality": "Madrid",
+        "locationId": 5300,
+        "scope": "observed_postal",
+        "currentPriceConfirmed": false
+      },
+      "status": "external_observation_review",
+      "source": "Open Prices",
+      "sourceUrl": "https://prices.openfoodfacts.org/api/v1/prices/222907"
+    },
+    {
       "id": 232578,
       "productCode": "8414807501837",
       "ingredient": "Arroz",
@@ -164,6 +190,32 @@
       "status": "external_observation_review",
       "source": "Open Prices",
       "sourceUrl": "https://prices.openfoodfacts.org/api/v1/prices/232578"
+    },
+    {
+      "id": 236605,
+      "productCode": "8420690581061",
+      "ingredient": "Lenteja roja",
+      "name": "Lentejas rojas",
+      "store": "Carrefour",
+      "postal": "28038",
+      "basis": "kg",
+      "amount": 0.5,
+      "price": 2.49,
+      "unitPrice": 4.98,
+      "purchasedOn": "2026-03-02",
+      "region": "Madrid",
+      "territory": {
+        "country": "ES",
+        "province": "Madrid",
+        "postal": "28038",
+        "municipality": "Madrid",
+        "locationId": 5300,
+        "scope": "observed_postal",
+        "currentPriceConfirmed": false
+      },
+      "status": "external_observation_review",
+      "source": "Open Prices",
+      "sourceUrl": "https://prices.openfoodfacts.org/api/v1/prices/236605"
     },
     {
       "id": 259660,
@@ -738,6 +790,32 @@
       "sourceUrl": "https://prices.openfoodfacts.org/api/v1/prices/282560"
     },
     {
+      "id": 282729,
+      "productCode": "8431876343557",
+      "ingredient": "Arroz",
+      "name": "Arroz largo categoría 1",
+      "store": "Carrefour",
+      "postal": "15701",
+      "basis": "kg",
+      "amount": 1,
+      "price": 1.09,
+      "unitPrice": 1.09,
+      "purchasedOn": "2026-06-10",
+      "region": "A Coruña",
+      "territory": {
+        "country": "ES",
+        "province": "A Coruña",
+        "postal": "15701",
+        "municipality": "Santiago de Compostela",
+        "locationId": 6232,
+        "scope": "observed_postal",
+        "currentPriceConfirmed": false
+      },
+      "status": "external_observation_review",
+      "source": "Open Prices",
+      "sourceUrl": "https://prices.openfoodfacts.org/api/v1/prices/282729"
+    },
+    {
       "id": 284612,
       "productCode": "4335619263758",
       "ingredient": "Avena",
@@ -842,6 +920,32 @@
       "sourceUrl": "https://prices.openfoodfacts.org/api/v1/prices/330085"
     },
     {
+      "id": 335432,
+      "productCode": "8431876342512",
+      "ingredient": "Pan",
+      "name": "Pan de Pipas",
+      "store": "Carrefour",
+      "postal": "28012",
+      "basis": "kg",
+      "amount": 0.083,
+      "price": 1.09,
+      "unitPrice": 13.1325,
+      "purchasedOn": "2026-09-25",
+      "region": "Madrid",
+      "territory": {
+        "country": "ES",
+        "province": "Madrid",
+        "postal": "28012",
+        "municipality": "Madrid",
+        "locationId": 7394,
+        "scope": "observed_postal",
+        "currentPriceConfirmed": false
+      },
+      "status": "external_observation_review",
+      "source": "Open Prices",
+      "sourceUrl": "https://prices.openfoodfacts.org/api/v1/prices/335432"
+    },
+    {
       "id": 347013,
       "productCode": "8402001019944",
       "ingredient": "Leche de coco",
@@ -868,6 +972,32 @@
       "sourceUrl": "https://prices.openfoodfacts.org/api/v1/prices/347013"
     },
     {
+      "id": 350831,
+      "productCode": "8410320077941",
+      "ingredient": "Pavo",
+      "name": "Finíssimas, Pechuga de Pavo Braseada",
+      "store": "Carrefour",
+      "postal": "36393",
+      "basis": "kg",
+      "amount": 0.11,
+      "price": 2.05,
+      "unitPrice": 18.6364,
+      "purchasedOn": "2026-10-17",
+      "region": "Pontevedra",
+      "territory": {
+        "country": "ES",
+        "province": "Pontevedra",
+        "postal": "36393",
+        "municipality": "Baiona",
+        "locationId": 7655,
+        "scope": "observed_postal",
+        "currentPriceConfirmed": false
+      },
+      "status": "external_observation_review",
+      "source": "Open Prices",
+      "sourceUrl": "https://prices.openfoodfacts.org/api/v1/prices/350831"
+    },
+    {
       "id": 355907,
       "productCode": "8431876270716",
       "ingredient": "Sal",
@@ -892,6 +1022,32 @@
       "status": "external_observation_review",
       "source": "Open Prices",
       "sourceUrl": "https://prices.openfoodfacts.org/api/v1/prices/355907"
+    },
+    {
+      "id": 357277,
+      "productCode": "3560071247980",
+      "ingredient": "Fresa",
+      "name": "Kefir Liquido Fresa",
+      "store": "Carrefour",
+      "postal": "28012",
+      "basis": "kg",
+      "amount": 0.5,
+      "price": 1.78,
+      "unitPrice": 3.56,
+      "purchasedOn": "2026-11-01",
+      "region": "Madrid",
+      "territory": {
+        "country": "ES",
+        "province": "Madrid",
+        "postal": "28012",
+        "municipality": "Madrid",
+        "locationId": 7394,
+        "scope": "observed_postal",
+        "currentPriceConfirmed": false
+      },
+      "status": "external_observation_review",
+      "source": "Open Prices",
+      "sourceUrl": "https://prices.openfoodfacts.org/api/v1/prices/357277"
     },
     {
       "id": 364490,
