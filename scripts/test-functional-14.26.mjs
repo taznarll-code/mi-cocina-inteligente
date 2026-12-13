@@ -55,3 +55,16 @@ assert.equal(calc.calculateRecipeData({ingredients:[['Arroz',100,'g']]},[{name:'
 assert.equal(calc.calculateRecipeData({ingredients:[['Arroz',100,'g']]},[{name:'Arroz',qty:100,unit:'g',expiry:'2000-01-01',expiryType:'Caducidad'}],1).missing[0].qty,100);
 assert.equal(calc.calculateRecipeData({ingredients:[['Sal',.0000002,'kg']]},[],1).missing[0].qty,.000001);
 console.log('PASS: recipe servings, unit conversions, lot allocation, expiry and tiny shortages');
+
+const weekStart=html.indexOf('function weeklyMissing('),weekEnd=html.indexOf('function weeklyBudgetSet(',weekStart);
+assert.ok(weekStart>=0&&weekEnd>weekStart);
+const week=vm.createContext({db:{pantry:[],shopping:[{name:'Arroz',qty:.5,unit:'kg',done:false}]},recipes:[{name:'A'},{name:'B'}],weeklyDate:()=> '2026-12-13',ingredientKey:s=>s.toLowerCase(),unitFactor:calc.unitFactor,num:Number,confirm:()=>true,alert:()=>{},render:()=>{},weeklyAllocate:r=>({left:[],missing:[r.name==='A'?{name:'Arroz',qty:.5,unit:'kg'}:{name:'Arroz',qty:500,unit:'g'}]}),addShop:(name,qty,unit)=>added.push({name,qty,unit})});
+const added=[];
+week.db.weeklyPlan={servings:1,meals:[{index:0,name:'A',date:'2026-12-13'},{index:1,name:'B',date:'2026-12-14'}]};
+vm.runInContext(html.slice(weekStart,weekEnd),week);
+assert.equal(week.weeklyMissing().length,1);
+assert.equal(week.weeklyMissing()[0].qty,1000);
+week.weeklyShop();
+assert.equal(added.length,1);assert.equal(added[0].qty,500);assert.equal(added[0].unit,'g');
+week.db.weeklyPlan.meals[0].done=true;added.length=0;week.weeklyShop();assert.equal(added.length,0);
+console.log('PASS: weekly requirements consolidate compatible units before subtracting pending purchases');
