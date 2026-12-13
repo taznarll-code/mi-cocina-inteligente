@@ -209,3 +209,15 @@ test('Supabase authentication validates server identity and rejects anonymous ac
  assert.equal(await fetchVerifiedUser({...args,url:'https://example.test'},remote),null);
  assert.equal(await fetchVerifiedUser({...args,token:'bad'},remote),null);assert.equal(calls,3);
 });
+
+import {connectSandboxDatabase} from '../premium-sandbox-postgres.mjs';
+test('sandbox PostgreSQL requires verified TLS and cleans up failed connections',async()=>{
+ const url='postgresql://test:synthetic@localhost/db?sslmode=verify-full';let calls=0,closed=0,config,fail=false;
+ class Pool{constructor(c){config=c;calls++}async query(sql){assert.equal(sql,'select 1');if(fail)throw Error('offline');return {rows:[{}]}}async end(){closed++}}
+ await assert.rejects(connectSandboxDatabase(url.replace('verify-full','require'),Pool));
+ await assert.rejects(connectSandboxDatabase(url+'&sslmode=disable',Pool));
+ await assert.rejects(connectSandboxDatabase(url+'&sslcert=x',Pool));
+ assert.equal(calls,0);
+ const pool=await connectSandboxDatabase(url,Pool);assert.equal(config.ssl.rejectUnauthorized,true);assert.equal(config.max,3);assert.equal(new URL(config.connectionString).searchParams.has('sslmode'),false);await pool.end();
+ fail=true;await assert.rejects(connectSandboxDatabase(url,Pool));assert.equal(closed,2);
+});
