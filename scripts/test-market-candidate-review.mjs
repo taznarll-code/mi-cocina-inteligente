@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {reviewCandidate,candidateForManualQueue} from './market-candidate-review.mjs';
+import {reviewCandidate,candidateForManualQueue,rankManualCandidates} from './market-candidate-review.mjs';
 const today='2026-12-12', targets=new Set([JSON.stringify(['Ajo','kg'])]);
 const good={ingredient:'Ajo',basis:'kg',name:'Ajo 500 g',amount:.5,price:2,currency:'EUR',formatStatus:'inferred_from_name',declaredValidUntil:today,observedAt:today+'T12:00:00Z',store:'Alcampo',sourceType:'official',source:'https://www.compraonline.alcampo.es/',region:'Mallorca',conditionsConfirmed:true,territoryEvidenceConfirmed:true};
 const review=x=>reviewCandidate({...good,...x},today,targets);
@@ -12,3 +12,9 @@ for(const patch of [{sourceType:'third_party'},{amount:0},{price:NaN},{basis:'un
 assert.ok(review({sourceType:'official_flyer'}).reviewReasons.includes('source_requires_review'));
 assert.ok(review({sourceType:'official_promo_image'}).reviewReasons.includes('source_requires_review'));
 console.log('PASS: official flyer and OCR manual review queue, no automatic approval');
+
+const rows=[{...good,ingredient:'Ajo',recipesAffected:100,reviewReasons:[],conflict:false},{...good,ingredient:'Arroz',recipesAffected:10,reviewReasons:['conditions_unconfirmed'],conflict:false},{...good,ingredient:'Arroz',recipesAffected:999,reviewReasons:[],conflict:true}];
+const ranked=rankManualCandidates(rows,[{ingredient:'Ajo',basis:'kg',currentStores:['Aldi']},{ingredient:'Arroz',basis:'kg',currentStores:[]}],today);
+assert.equal(ranked[0].ingredient,'Arroz');assert.equal(ranked[0].coverageGap,true);assert.equal(ranked[2].conflict,true);
+assert.deepEqual(ranked[0].reviewReasons,['conditions_unconfirmed']);
+console.log('PASS: prioritize uncovered ingredients without waiving review');
