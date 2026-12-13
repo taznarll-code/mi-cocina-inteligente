@@ -1,7 +1,7 @@
 // PostgreSQL adapter. Driver injected for tests; actual pg package required at runtime.
 export async function connectSandboxDatabase(connectionString,Pool){
  const url=new URL(connectionString);
- if(!['postgres:','postgresql:'].includes(url.protocol)||url.searchParams.get('sslmode')!=='verify-full'||!url.password)throw Error('Verified database TLS required');
+ if(!['postgres:','postgresql:'].includes(url.protocol)||url.searchParams.getAll('sslmode').length!==1||url.searchParams.get('sslmode')!=='verify-full'||!url.password)throw Error('Verified database TLS required');
  // Reject additional options which could override TLS verification.
  for(const k of url.searchParams.keys())if(k!=='sslmode')throw Error('Unexpected database option');
  if(typeof Pool!=='function')throw Error('PostgreSQL driver required');
