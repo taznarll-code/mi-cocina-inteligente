@@ -54,3 +54,17 @@ test('maintenance risk metrics render only for authorized current account',async
  response={...valid,risk_signals:{...valid.risk_signals,peak_hourly_count:-1}};await open(button);assert.match(out.textContent,/No se pudieron/);assert.equal(out.innerHTML,'');
  response=valid;const pending=open(button);personal.user='other';await pending;assert.equal(out.innerHTML,'');assert.equal(button.disabled,false);
 });
+
+test('premium panel keeps purchases disabled and validates account entitlement',async()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const lines=html.split('\n').filter(l=>l.startsWith('function premiumPanel(')||l.startsWith('async function premiumPanelLoad('));
+ assert.equal(lines.length,2);
+ const personal={user:'account-a',token:'test'},out={isConnected:true,textContent:''},button={isConnected:true,disabled:false};let response={premium:true,server_time:'2026-12-13T18:00:00Z'},refresh=0;
+ const api=new Script(lines.join('\n')+';({panel:premiumPanel,load:premiumPanelLoad})').runInNewContext({personal,card:s=>s,document:{getElementById:()=>out},personalRequest:async()=>response,kitchenAdRewardClear(){},kitchenAdRewardRefresh:async()=>{refresh++}});
+ assert.match(api.panel(),/disabled>Comprar Premium/);
+ await api.load(button);assert.match(out.textContent,/Premium activo/);
+ response={...response,premium:false};await api.load(button);assert.match(out.textContent,/Cuenta gratuita/);
+ response={premium:'true'};await api.load(button);assert.match(out.textContent,/No se pudo/);
+ response={premium:true,server_time:'2026-12-13T18:00:00Z'};const p=api.load(button);personal.user='account-b';await p;assert.doesNotMatch(out.textContent,/Premium activo/);assert.equal(refresh,2);assert.equal(button.disabled,false);
+ personal.user='';assert.equal(api.panel(),'');
+});
