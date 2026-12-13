@@ -35,7 +35,7 @@ const result=context.recipePriceCoverage(recipes,offers,typed,archive,typedArchi
 const storeResults=Object.fromEntries(Object.keys(stores).map(store=>[store,context.recipePriceCoverage(recipes,offers.filter(x=>x[1]===store),typed.filter(x=>x.store===store),archive.filter(x=>x.store===store),typedArchive.filter(x=>x.store===store),today)]));
 const rows=result.rows.map((r,i)=>({ingredient:r.name,basis:r.basis,recipes:r.count,key:context.marketIngredientKey(r.name)+'|'+r.basis,stores:Object.keys(storeResults).filter(k=>storeResults[k].rows[i].known).sort(),currentStores:Object.keys(storeResults).filter(k=>storeResults[k].rows[i].live).sort()}));
 const coverage={counts:{recipes:recipes.length}};
-const current=[...offers.filter(x=>x[7]<=today&&x[5]>=today),...typed.filter(x=>x.checked<=today&&x.valid>=today)];
+const current=[...offers.filter(x=>x[7]<=today&&x[5]>=today),...typed.filter(x=>x.checked<=today&&x.valid>=today&&(!x.validFrom||(date(x.validFrom)&&x.validFrom<=today)))];
 const total=rows.length,any=rows.filter(r=>r.stores.length).length,active=rows.filter(r=>r.currentStores.length).length;
 const pct=n=>total?Math.round(n/total*10000)/100:0;
 const byStore=Object.fromEntries(Object.keys(stores).sort().map(s=>[s,{any:rows.filter(r=>r.stores.includes(s)).length,current:rows.filter(r=>r.currentStores.includes(s)).length}]));
