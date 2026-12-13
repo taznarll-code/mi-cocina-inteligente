@@ -267,3 +267,17 @@ test('deployed Edge diagnostic rejects purchases and verifies authenticated read
  assert.equal(result.headers.get('cache-control'),'no-store');
  assert.ok(calls.every(c=>c.options.redirect==='error'));
 });
+
+test('ad entitlement cache discards old sessions and in-flight responses',async()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const lines=html.split('\n').filter(l=>l.startsWith('async function kitchenAdRewardRefresh(')||l.startsWith('function kitchenAdRewardClear(')||l.startsWith('window.kitchenAdContext='));
+ assert.equal(lines.length,3);
+ const personal={user:'account-a',token:'session-a'},window={},queue=[];let now=100;
+ const api=new Script('let kitchenAdRewardCache=null,kitchenAdRewardPending=null;\n'+lines.join('\n')+';({refresh:kitchenAdRewardRefresh,clear:kitchenAdRewardClear})').runInNewContext({personal,window,navigator:{onLine:true},performance:{now:()=>now},kitchenAdPreference:()=>'allow',personalRequest:()=>new Promise(resolve=>queue.push(resolve))});
+ const settle=(premium)=>{const a=queue.splice(0,2);assert.equal(a.length,2);a[0]({active:false,server_time:'2026-12-13T00:00:00Z'});a[1]({premium,server_time:'2026-12-13T00:00:00Z'});};
+ const first=api.refresh();settle(true);await first;assert.equal(window.kitchenAdContext().premium,true);
+ personal.token='session-b';assert.equal(window.kitchenAdContext().premium,null);
+ const old=api.refresh();personal.token='session-c';const current=api.refresh();settle(true);await old;assert.equal(window.kitchenAdContext().premium,null);settle(false);await current;assert.equal(window.kitchenAdContext().premium,false);
+ const pending=api.refresh();personal.user='';personal.token='';api.clear();settle(true);await pending;assert.equal(window.kitchenAdContext().rewardKnown,false);
+ personal.user='account-b';personal.token='session-d';const fresh=api.refresh();settle(true);await fresh;assert.equal(window.kitchenAdContext().premium,true);now+=60001;assert.equal(window.kitchenAdContext().premium,null);
+});
