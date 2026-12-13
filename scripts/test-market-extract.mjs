@@ -148,3 +148,9 @@ const normalizedExport=normalizeOpenPriceExport(exportRow,'2026-12-13');
 assert.ok(normalizedExport);assert.equal(normalizedExport.territory.province,'Illes Balears');assert.equal(normalizedExport.price,1.99);assert.equal(normalizedExport.territory.currentPriceConfirmed,false);assert.equal('owner' in normalizedExport,false);
 for(const patch of [{location_osm_address_country_code:'FR'},{duplicate_of:1},{price_is_discounted:true},{date:'2026-12-14'}])assert.equal(normalizeOpenPriceExport({...exportRow,...patch},'2026-12-13'),null);
 console.log('PASS: public export adapter, Spanish territory, privacy and exclusions');
+
+const {recognizeOpenPriceStore}=await import('./market-open-prices.mjs');
+for(const [name,expected] of [['Eroski City','Eroski'],['Carrefour Express','Carrefour'],['Bon Preu','Bonpreu / Esclat'],['Ahorramas','Ahorramás'],['SuperDino','HiperDino'],['Tienda cerca de Aldi',null]])assert.equal(recognizeOpenPriceStore({osm_name:name}),expected);
+assert.equal(recognizeOpenPriceStore({osm_brand:'Eroski',osm_name:'Eroski Center'}),'Eroski');
+assert.equal(recognizeOpenPriceStore({osm_brand:'Aldi',osm_name:'Lidl'}),null);
+console.log('PASS: exact store aliases and conflicting identities');
