@@ -117,3 +117,15 @@ assert.equal(ctx.personalRecoveryReplaceSelected(current,recovered,[replaceKey,r
 assert.equal(ctx.personalRecoveryReplaceSelected(current,recovered,[JSON.stringify(['pantry','b'])]),null);
 assert.equal(ctx.personalRecoveryReplaceSelected(current,recovered,[]),null);
 console.log('PASS: explicit replacement, no quantity aggregation, source preservation and invalid selection rejection');
+
+ctx.clearTimeout=clearTimeout;ctx.confirm=()=>true;ctx.alert=()=>{};ctx.render=()=>{};ctx.backupDownload=()=>{};
+personal.user='account-a';personal.busy=false;personal.dirty=true;ctx.personalSaveConflict=true;
+const localBefore=JSON.stringify(ctx.db);
+ctx.personalRequest=async()=>[{version:9,data:recovered}];
+await ctx.personalConflictLoadRemote('account-a',localBefore,8);
+assert.equal(JSON.stringify(ctx.db),localBefore);
+assert.equal(ctx.personalSaveConflict,true);
+await ctx.personalConflictLoadRemote('account-a',localBefore,9);
+assert.equal(JSON.stringify(ctx.db),JSON.stringify(recovered));
+assert.equal(personal.version,9);assert.equal(personal.dirty,false);assert.equal(ctx.personalSaveConflict,false);
+console.log('PASS: cloud conflict recovery rejects changed remote version and loads verified remote without writing');
