@@ -133,3 +133,13 @@ assert.equal(personal.version,9);assert.equal(personal.dirty,false);assert.equal
 assert.equal(downloaded.length,2);
 const exported=JSON.parse(await downloaded[0].text());assert.equal(exported.type,'micocina-encrypted-recovery');assert.equal(JSON.stringify((await ctx.personalRecoveryUnseal('account-a',exported.record,password)).data),localBefore);
 console.log('PASS: cloud conflict recovery rejects changed remote version and loads verified remote without writing');
+
+// Manual refresh must never overwrite edits made while a read is in flight.
+ctx.profileUpdateStatus=()=>{};ctx.personalSaveConflict=false;personal.dirty=false;personal.busy=false;personal.version=9;ctx.navigator.onLine=true;
+vm.runInContext(extract('function profileSyncLabel(){','function profileUpdateStatus(){'),ctx);
+assert.match(ctx.profileSyncLabel(),/Última versión confirmada/);
+ctx.navigator.onLine=false;assert.match(ctx.profileSyncLabel(),/Sin conexión/);ctx.navigator.onLine=true;
+ctx.personalRequest=async()=>[{version:10,data:{...recovered,servings:5}}];await ctx.profileSyncNow();assert.equal(personal.version,10);assert.equal(ctx.db.servings,5);
+ctx.personalRequest=async()=>[{version:9,data:recovered}];await ctx.profileSyncNow();assert.equal(personal.version,10);assert.equal(ctx.db.servings,5);
+ctx.personalRequest=async()=>{ctx.db.servings=7;personal.dirty=true;return [{version:11,data:recovered}]};await ctx.profileSyncNow();assert.equal(ctx.db.servings,7);assert.equal(personal.version,10);assert.equal(personal.dirty,true);assert.equal(personal.busy,false);
+console.log('PASS: manual sync, offline label, stale remote rejection and concurrent local edit protection');
