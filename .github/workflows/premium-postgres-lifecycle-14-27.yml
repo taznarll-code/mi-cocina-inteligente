@@ -39,5 +39,6 @@ jobs:
           done
           psql -v ON_ERROR_STOP=1 -f tests/premium-lifecycle-14-27.sql
 
+          psql -v ON_ERROR_STOP=1 -f database/premium_sandbox_external_auth_14_27.sql
           psql -v ON_ERROR_STOP=1 -f database/premium_sandbox_role_14_27.sql
           psql -v ON_ERROR_STOP=1 -f tests/premium-sandbox-role-14-27.sql
