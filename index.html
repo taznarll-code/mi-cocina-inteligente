@@ -262,6 +262,37 @@ function personalRecoveryCompare(current,recovered){
  const otherKeys=[...new Set([...Object.keys(current),...Object.keys(recovered)])].filter(k=>!['pantry','shopping','catalog'].includes(k));
  return {sections:result,otherChanged:otherKeys.filter(k=>!equal(current[k],recovered[k])).length,equal:equal(current,recovered)};
 }
+function personalRecoveryMissing(current,recovered){
+ personalRecoveryCompare(current,recovered);
+ return ['pantry','shopping','catalog'].flatMap(section=>{
+ const ids=new Set(current[section].map(x=>x.id));
+ return recovered[section].filter(x=>!ids.has(x.id)).map(record=>({section,record}));
+ });
+}
+function personalRecoveryMergeMissing(current,recovered,selection){
+ if(!Array.isArray(selection)||!selection.length)return null;
+ const missing=personalRecoveryMissing(current,recovered),available=new Map(missing.map(x=>[JSON.stringify([x.section,x.record.id]),x]));
+ const seen=new Set(),next=structuredClone(current);
+ for(const key of selection){
+ if(typeof key!=='string'||seen.has(key)||!available.has(key))return null;
+ seen.add(key);const {section,record}=available.get(key);
+ if(section==='pantry'&&!pantryValidatedFields(record))return null;
+ if(section==='shopping'&&(!Number.isFinite(Number(record.qty))||Number(record.qty)<=0||!['g','kg','ml','l','ud'].includes(record.unit)))return null;
+ next[section].push(structuredClone(record));
+ }
+ return validKitchenData(next)?next:null;
+}
+async function personalRecoveryApplyMissing(value,selection,owner,original,version){
+ if(personal.user!==owner||personal.busy||personalSaveConflict||personal.dirty||personal.version!==version||JSON.stringify(db)!==original)return alert('Los datos actuales han cambiado o están pendientes de sincronizar. Guarda y vuelve a comparar.');
+ const next=personalRecoveryMergeMissing(db,value.data,selection);
+ if(!next)return alert('Selección no válida. No se ha modificado ningún dato.');
+ if(!confirm('¿Recuperar '+selection.length+' registros ausentes? Comprueba que no sean productos consumidos o compras ya completadas. No se reemplazará ningún registro existente.'))return;
+ // Preserve the imported encrypted source: automatic snapshot refresh must not overwrite it.
+ personalRecoveryAutoLock();
+ const before=db;db=next;personal.dirty=true;
+ if(!personalPendingWrite()){db=before;personal.dirty=false;return personalStatus('No se pudo proteger la recuperación temporal. No se han aplicado cambios.');}
+ personalSchedule();render();personalStatus('Registros recuperados localmente. Pendientes de confirmación en la nube.');
+}
 async function personalRecoveryPreview(){
  if(!personal.user||personal.busy||personalRecoveryImportBusy)return;
  const owner=personal.user;personalRecoveryImportBusy=true;
@@ -273,6 +304,16 @@ async function personalRecoveryPreview(){
  const report=personalRecoveryCompare(db,value.data),out=document.getElementById('personalRecoveryComparison');
  if(!out)return;
  out.innerHTML='<h4>Comparación de recuperación</h4><p>Versión actual: '+esc(String(personal.version??'Nueva'))+' · Versión de copia: '+esc(String(value.version??'Nueva'))+'</p>'+report.sections.map(s=>'<div class="panel"><strong>'+esc(s.label)+'</strong><p>Actual: '+s.current+' · Copia: '+s.recovered+'</p><p>Solo en copia: '+s.added+' · Solo en actual: '+s.removed+' · Diferentes: '+s.changed+' · Iguales: '+s.same+'</p></div>').join('')+'<p>Otros apartados diferentes: '+report.otherChanged+'</p><p class="muted">Comparación informativa. Los registros exclusivos de la copia no son necesariamente nuevos. No se han modificado los datos activos ni la nube.</p>';
+ const missing=personalRecoveryMissing(db,value.data),original=JSON.stringify(db),version=personal.version;
+ if(missing.length){
+ const form=document.createElement('form');
+ const title=document.createElement('h4');title.textContent='Recuperar registros ausentes';form.append(title);
+ const warning=document.createElement('p');warning.className='muted';warning.textContent='Selecciona solo registros que realmente necesites. Los productos consumidos o eliminados voluntariamente también pueden aparecer aquí. Primero guarda los cambios pendientes.';form.append(warning);
+ for(const item of missing.slice(0,200)){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.name='recover';input.value=JSON.stringify([item.section,item.record.id]);label.append(input,document.createTextNode(' '+({pantry:'Inventario',shopping:'Compra',catalog:'Catálogo'}[item.section])+' · '+item.record.name+(item.record.qty!=null?' · '+item.record.qty+' '+(item.record.unit||''):'')+(item.record.expiry?' · '+item.record.expiry:'')));form.append(label);}
+ if(missing.length>200){const p=document.createElement('p');p.textContent='Se muestran los primeros 200 registros; vuelve a comparar después de recuperar los seleccionados.';form.append(p);}
+ const button=document.createElement('button');button.type='submit';button.className='secondary';button.textContent='Recuperar seleccionados';form.append(button);
+ form.addEventListener('submit',e=>{e.preventDefault();void personalRecoveryApplyMissing(value,new FormData(form).getAll('recover'),owner,original,version);});out.append(form);
+ }
  }catch(e){if(personal.user===owner)personalStatus('No se pudo comparar la copia. Comprueba contraseña, integridad e identificadores.');}
  finally{personalRecoveryImportBusy=false;}
 }
