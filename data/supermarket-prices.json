@@ -6664,7 +6664,7 @@
       "price": 2.9,
       "basis": "kg",
       "source": "https://www.biobardales.com/inicio",
-      "snapshotAge": "2 días",
+      "snapshotAge": "9 meses",
       "evidenceType": "Catálogo comercial",
       "retrieved": "2026-12-13",
       "valid": null,
@@ -6672,17 +6672,17 @@
     },
     {
       "name": "Vainilla",
-      "store": "La Vainilla",
-      "description": "Vainilla pura molida 10 g",
-      "amount": 0.01,
-      "price": 8.99,
+      "store": "Mercat Central de València",
+      "description": "Vainilla molida Vanilla planifolia 6 g",
+      "amount": 0.006,
+      "price": 4.6,
       "basis": "kg",
-      "source": "https://lavainilla.es/producto/10-gramos-de-vainilla-molida/",
-      "snapshotAge": "1 mes",
+      "source": "https://www.mercadocentralvalencia.es/Mercado/ProductosFamilia?ComprarWeb=False&FamiliaId=3&PuestoId=224&SeccionId=6",
+      "snapshotAge": "6 meses",
       "evidenceType": "Catálogo comercial",
       "retrieved": "2026-12-13",
       "valid": null,
-      "region": "No confirmada"
+      "region": "Valencia; no confirmada en Mallorca"
     },
     {
       "name": "Bizcocho de soletilla",
