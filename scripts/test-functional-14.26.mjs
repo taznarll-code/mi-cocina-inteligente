@@ -73,7 +73,7 @@ const priceStart=html.indexOf('function purchaseNeed('),priceEnd=html.indexOf('f
 const estimateStart=html.indexOf('function weeklyEstimate('),estimateEnd=html.indexOf('function weeklyOptimizationMetrics(',estimateStart);
 assert.ok(priceStart>=0&&priceEnd>priceStart&&estimateStart>=0&&estimateEnd>estimateStart);
 const offers={A:{price:1.99,amount:.5,date:Date.now()},B:{price:3.49,amount:1,date:Date.now()},C:{price:.01,amount:1,date:Date.now()-8*86400000},D:{price:Infinity,amount:1,date:Date.now()}};
-const econ=vm.createContext({supermarketStores:Object.keys(offers).map(k=>[k]),readMarketPrice:(k,b,s)=>k==='Arroz'?offers[s]:null,publishedMarketPrices:[],weeklyDate:()=> '2026-12-13',marketIngredientKey:x=>x});
+const econ=vm.createContext({supermarketStores:Object.keys(offers).map(k=>[k]),readMarketPrice:(k,b,s)=>k==='Arroz'?offers[s]:null,publishedMarketPrices:[],weeklyDate:()=> '2026-12-13',marketIngredientKey:x=>x,marketValidDate:s=>/^\\d{4}-\\d{2}-\\d{2}$/.test(s)});
 vm.runInContext(html.slice(priceStart,priceEnd)+html.slice(estimateStart,estimateEnd),econ);
 assert.equal(econ.weeklyEstimate([{name:'Arroz',qty:750,unit:'g'}]).total,3.49);
 assert.equal(econ.weeklyEstimate([{name:'Arroz',qty:500,unit:'g'}]).total,1.99);
@@ -115,3 +115,17 @@ await sync.familyAction(async()=>{writes++});assert.equal(writes,2,'No repeat of
 failRead=false;await sync.familyAction(async()=>{},false,true);assert.equal(sync.familySyncBlocked,false);
 sync.document.activeElement={closest:()=>true};household.version=3;sync.family.rows=[{...household,version:2}];await sync.familyAction(async()=>{},true,true);assert.equal(sync.familySyncBlocked,true);assert.equal(sync.family.rows[0].version,2);
 console.log('PASS: family synchronization offline protection, write confirmation, blocked retries and active form preservation');
+
+const bubbleStart=html.indexOf('function marketBubbleReferences('),bubbleEnd=html.indexOf('function marketHistoricalReference(',bubbleStart);
+const dateStart=html.indexOf('function marketValidDate('),dateEnd=html.indexOf('\n',dateStart);
+const commercial=vm.createContext({marketIngredientKey:x=>x.toLowerCase(),marketIngredientMatches:(a,b)=>a===b});
+vm.runInContext(html.slice(dateStart,dateEnd)+'\n'+html.slice(bubbleStart,bubbleEnd),commercial);
+const ref=(price,valid,checked)=>['Arroz','A','Arroz',price,1,valid,'source',checked];
+const bubble=(rows,manual=()=>null)=>commercial.marketBubbleReferences('Arroz',1,'kg',['A'],rows,'2026-12-13',manual)[0];
+assert.equal(bubble([ref(2,'2026-12-13','2026-12-12')]).state,'current');
+assert.equal(bubble([ref(2,'2026-12-12','2026-12-11')]).state,'old');
+assert.equal(bubble([ref(2,'2026-99-99','2026-12-12')]).state,'missing');
+assert.equal(bubble([ref(2,'2026-12-31','2026-12-14')]).state,'missing');
+assert.equal(bubble([ref(Infinity,'2026-12-31','2026-12-12')]).state,'missing');
+assert.equal(bubble([],()=>({price:2,amount:1,date:Date.now()+86400000})).state,'missing');
+console.log('PASS: commercial reference date validity, expiry, finite prices and future manual timestamps');
