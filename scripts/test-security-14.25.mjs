@@ -23,7 +23,12 @@ assert.ok(script.includes("if(cloud.dirty||cloud.saving||cloud.loading)"),'Logou
 console.log('PASS: legacy session guards present');
 
 assert.ok(html.includes('<meta name="referrer" content="no-referrer">'));
-assert.ok(script.includes("cloud.loading=true;try{let memberships="));
+const loadStart=script.indexOf('async function cloudLoadHousehold('),loadEnd=script.indexOf('async function cloudCreateHousehold(',loadStart);
+const loadSource=script.slice(loadStart,loadEnd);
+assert.ok(loadSource.includes('cloud.loading=true'));
+assert.ok(loadSource.includes("cloudRequest('/auth/v1/user')"));
+assert.ok(loadSource.indexOf('cloud.user=me.id')<loadSource.indexOf("cloudRequest('/rest/v1/household_members"));
+assert.ok(loadSource.includes('finally{cloud.loading=false}'));
 assert.ok(script.includes("finally{if(ownsLoad)cloud.loading=false}"));
 assert.ok(script.includes("credentials:'omit',referrerPolicy:'no-referrer'"));
 console.log('PASS: referrer policy and legacy read guards');
