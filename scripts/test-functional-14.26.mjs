@@ -68,3 +68,18 @@ week.weeklyShop();
 assert.equal(added.length,1);assert.equal(added[0].qty,500);assert.equal(added[0].unit,'g');
 week.db.weeklyPlan.meals[0].done=true;added.length=0;week.weeklyShop();assert.equal(added.length,0);
 console.log('PASS: weekly requirements consolidate compatible units before subtracting pending purchases');
+
+const priceStart=html.indexOf('function purchaseNeed('),priceEnd=html.indexOf('function marketKey(',priceStart);
+const estimateStart=html.indexOf('function weeklyEstimate('),estimateEnd=html.indexOf('function weeklyOptimizationMetrics(',estimateStart);
+assert.ok(priceStart>=0&&priceEnd>priceStart&&estimateStart>=0&&estimateEnd>estimateStart);
+const offers={A:{price:1.99,amount:.5,date:Date.now()},B:{price:3.49,amount:1,date:Date.now()},C:{price:.01,amount:1,date:Date.now()-8*86400000},D:{price:Infinity,amount:1,date:Date.now()}};
+const econ=vm.createContext({supermarketStores:Object.keys(offers).map(k=>[k]),readMarketPrice:(k,b,s)=>k==='Arroz'?offers[s]:null,publishedMarketPrices:[],weeklyDate:()=> '2026-12-13',marketIngredientKey:x=>x});
+vm.runInContext(html.slice(priceStart,priceEnd)+html.slice(estimateStart,estimateEnd),econ);
+assert.equal(econ.weeklyEstimate([{name:'Arroz',qty:750,unit:'g'}]).total,3.49);
+assert.equal(econ.weeklyEstimate([{name:'Arroz',qty:500,unit:'g'}]).total,1.99);
+const partial=econ.weeklyEstimate([{name:'Arroz',qty:750,unit:'g'},{name:'Leche',qty:1,unit:'l'}]);
+assert.equal(partial.covered,1);assert.equal(partial.unknown[0],'Leche');assert.equal(partial.total,3.49);
+assert.equal(econ.weeklyEstimate([{name:'Arroz',qty:1,unit:'invalid'}]).covered,0);
+assert.equal(econ.weeklyEstimate([{name:'Arroz',qty:0,unit:'g'}]).covered,0);
+assert.equal(econ.weeklyEstimate([{name:'Arroz',qty:500,unit:'g'},{name:'Arroz',qty:500,unit:'g'}]).total,3.98);
+console.log('PASS: weekly economic estimates, complete packs, stale prices, invalid amounts and cent totals');
