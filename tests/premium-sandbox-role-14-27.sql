@@ -8,7 +8,12 @@ declare u uuid:='11111111-1111-4111-8111-111111111111'; o uuid;
 begin
  if exists(select 1 from kitchen_premium_private.purchases where environment='live') then raise exception 'Live data visible';end if;
  if has_table_privilege(current_user,'kitchen_premium_private.entitlements','INSERT,UPDATE,DELETE,SELECT') then raise exception 'Entitlement access';end if;
- if has_table_privilege(current_user,'auth.users','INSERT,UPDATE,DELETE') then raise exception 'Auth write access';end if;
+ if has_schema_privilege(current_user,'auth','USAGE') then raise exception 'Auth schema access';end if;
+ begin
+ perform id from auth.users where id=u;
+ raise exception 'Auth read allowed';
+ exception when insufficient_privilege then null;
+ end;
  if has_table_privilege(current_user,'kitchen_premium_private.purchases','DELETE') then raise exception 'Delete access';end if;
  o:=(kitchen_premium_private.create_test_order(u,gen_random_uuid())->>'id')::uuid;
  perform kitchen_premium_private.record_test_payment('evt_role1',o,'pi_role1');
