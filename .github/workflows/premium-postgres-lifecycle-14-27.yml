@@ -1,0 +1,40 @@
+name: Premium PostgreSQL lifecycle
+on:
+  push:
+    branches: [monetization-14.27]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lifecycle:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: synthetic_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: synthetic_ci_only
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          create role anon;
+          create role authenticated;
+          create schema auth;
+          create table auth.users(id uuid primary key,email_confirmed_at timestamptz,is_anonymous boolean,deleted_at timestamptz,banned_until timestamptz);
+          create function auth.uid() returns uuid language sql stable as $$ select null::uuid $$;
+          SQL
+      - run: |
+          set -e
+          for name in entitlements purchase_ledger test_orders test_payment_events test_refunds test_disputes test_reconciliation; do
+            psql -v ON_ERROR_STOP=1 -f "database/premium_${name}_14_27.sql"
+          done
+          psql -v ON_ERROR_STOP=1 -f tests/premium-lifecycle-14-27.sql
