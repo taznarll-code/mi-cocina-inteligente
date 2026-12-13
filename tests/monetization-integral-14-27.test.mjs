@@ -183,3 +183,29 @@ test('sandbox startup remains disabled and closes database on startup failure',a
  const result=await startSandbox({...deps,env,serverFactory:()=>new FakeServer()});
  assert.equal(result.enabled,true);assert.equal(result.server.requestTimeout,15000);await result.close();assert.equal(closed,2);
 });
+
+import {connectTestStripe} from '../premium-sandbox-stripe.mjs';
+import {fetchVerifiedUser} from '../premium-sandbox-auth.mjs';
+test('Stripe transport uses sandbox key, encoded price and fixed origin',async()=>{
+ const calls=[];let data={livemode:false,id:'cs_test_abc123'};
+ const client=connectTestStripe('sk_test_synthetic',async(url,opts)=>{calls.push({url,opts});return {ok:true,json:async()=>data}});
+ const id='12345678-1234-1234-1234-123456789012';
+ await client.checkout.sessions.create({mode:'payment',line_items:[{quantity:1,price_data:{unit_amount:499,currency:'eur'}}]},{idempotencyKey:'premium-test-'+id});
+ assert.equal(calls[0].url,'https://api.stripe.com/v1/checkout/sessions');
+ assert.equal(calls[0].opts.body.get('line_items[0][price_data][unit_amount]'),'499');
+ assert.equal(calls[0].opts.headers['Idempotency-Key'],'premium-test-'+id);
+ await client.checkout.sessions.retrieve('cs_test_abc123');assert.equal(calls[1].opts.method,'GET');assert.equal(calls[1].opts.redirect,'error');
+ assert.throws(()=>connectTestStripe('sk_live_synthetic'));
+ assert.throws(()=>client.checkout.sessions.retrieve('cs_live_abc'));
+ data={livemode:true};await assert.rejects(client.checkout.sessions.retrieve('cs_test_abc123'));
+});
+test('Supabase authentication validates server identity and rejects anonymous accounts',async()=>{
+ const args={url:'https://evxuploifsajbobvqfry.supabase.co',key:'sb_publishable_synthetic',token:'abc.def.ghi'};
+ let user={id:'12345678-1234-1234-1234-123456789012',email_confirmed_at:'2026-12-13T18:00:00Z',is_anonymous:false},calls=0;
+ const remote=async(url,opts)=>{calls++;assert.equal(url,args.url+'/auth/v1/user');assert.equal(opts.headers.Authorization,'Bearer '+args.token);assert.equal(opts.redirect,'error');return {ok:true,json:async()=>user}};
+ assert.deepEqual(await fetchVerifiedUser(args,remote),{id:user.id});
+ user={...user,is_anonymous:true};assert.equal(await fetchVerifiedUser(args,remote),null);
+ user={...user,is_anonymous:false,email_confirmed_at:null};assert.equal(await fetchVerifiedUser(args,remote),null);
+ assert.equal(await fetchVerifiedUser({...args,url:'https://example.test'},remote),null);
+ assert.equal(await fetchVerifiedUser({...args,token:'bad'},remote),null);assert.equal(calls,3);
+});
