@@ -82,3 +82,23 @@ assert.throws(()=>ctx.personalRecoveryPortableRecord({...sealed,cipher:'AAAA'}))
 const restored=await ctx.personalRecoveryUnseal('account-a',JSON.parse(JSON.stringify({type:'micocina-encrypted-recovery',record:portable})).record,password);
 assert.equal(JSON.stringify(restored.data),JSON.stringify(data));
 console.log('PASS: portable encrypted recovery record, malformed file rejection and cross-device serialization');
+
+ctx.pantryValidatedFields=x=>x.name&&x.qty>0?x:null;
+const current={...data,pantry:[{id:'a',name:'Leche',qty:1,unit:'l'}],shopping:[],catalog:[]};
+const recovered={...current,pantry:[{id:'a',name:'Leche',qty:9,unit:'l'},{id:'b',name:'Arroz',qty:2,unit:'kg'}],shopping:[{id:'s',name:'Huevos',qty:12,unit:'ud'}]};
+const comparison=ctx.personalRecoveryCompare(current,recovered);
+assert.equal(comparison.sections[0].changed,1);
+assert.equal(comparison.sections[0].added,1);
+assert.equal(comparison.sections[1].added,1);
+assert.equal(ctx.personalRecoveryCompare(current,JSON.parse(JSON.stringify(current))).equal,true);
+assert.throws(()=>ctx.personalRecoveryCompare(current,{...recovered,pantry:[...recovered.pantry,recovered.pantry[0]]}));
+const key=JSON.stringify(['pantry','b']);
+const merged=ctx.personalRecoveryMergeMissing(current,recovered,[key]);
+assert.equal(merged.pantry.length,2);
+assert.equal(merged.pantry[0].qty,1);
+assert.equal(current.pantry.length,1);
+assert.equal(merged.shopping.length,0);
+assert.equal(ctx.personalRecoveryMergeMissing(current,recovered,[key,key]),null);
+assert.equal(ctx.personalRecoveryMergeMissing(current,recovered,[JSON.stringify(['pantry','a'])]),null);
+assert.equal(ctx.personalRecoveryMergeMissing(current,recovered,[]),null);
+console.log('PASS: recovery comparison, additive selection, existing record protection and duplicate rejection');
