@@ -1,7 +1,7 @@
 // Server-only sandbox webhook core. Not an HTTP endpoint; never grants Premium.
 import {createHmac,timingSafeEqual} from 'node:crypto';
 import {validateCheckout} from './premium-checkout-validation.mjs';
-export async function processTestWebhook({raw,signature,secret,now=Math.floor(Date.now()/1000),retrieveSession,findOrder,recordEvent}){
+export async function processTestWebhook({raw,signature,secret,now=Math.floor(Date.now()/1000),retrieveSession,findOrder,recordEvent,reconcileRefund}){
  if(!Buffer.isBuffer(raw)||raw.length>262144||typeof signature!=='string'||signature.length>4096||typeof secret!=='string'||!secret.startsWith('whsec_')||!Number.isSafeInteger(now))return {status:400};
  const parts=signature.split(',').map(s=>s.trim());
  const ts=parts.filter(s=>/^t=\d+$/.test(s));
@@ -12,6 +12,12 @@ export async function processTestWebhook({raw,signature,secret,now=Math.floor(Da
  if(!parts.some(s=>/^v1=[a-fA-F0-9]{64}$/.test(s)&&timingSafeEqual(expected,Buffer.from(s.slice(3),'hex'))))return {status:400};
  let e;try{e=JSON.parse(raw.toString('utf8'))}catch{return {status:400}}
  if(e?.livemode!==false||typeof e.id!=='string'||!/^evt_[a-zA-Z0-9]+$/.test(e.id))return {status:400};
+ if(['charge.refunded','refund.created','refund.updated','refund.failed'].includes(e.type)){
+ const chargeId=e.type==='charge.refunded'?e.data?.object?.id:e.data?.object?.charge;
+ if(typeof chargeId!=='string'||!/^ch_[A-Za-z0-9]+$/.test(chargeId))return {status:400};
+ if(typeof reconcileRefund!=='function')return {status:503};
+ try{return await reconcileRefund(chargeId)}catch{return {status:503}}
+ }
  if(!['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(e.type))return {status:200,ignored:true};
  const id=e.data?.object?.id;
  if(typeof id!=='string'||!/^cs_test_[a-zA-Z0-9]+$/.test(id))return {status:400};
