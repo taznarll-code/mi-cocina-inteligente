@@ -1506,6 +1506,19 @@ function marketPublicHistoryRows(d,today){
  if(d?.schema!==1||!Array.isArray(d.observations)||d.observations.length>50000)throw Error('Invalid public archive');
  return d.observations.filter(x=>x&&x.status==='external_observation_review'&&x.territory?.country==='ES'&&x.territory.currentPriceConfirmed===false&&typeof x.name==='string'&&typeof x.store==='string'&&typeof x.ingredient==='string'&&/^\d{8,14}$/.test(x.productCode||'')&&Number.isSafeInteger(x.territory.locationId)&&x.territory.locationId>0&&['kg','l','unidad'].includes(x.basis)&&Number.isFinite(x.amount)&&x.amount>0&&Number.isFinite(x.price)&&x.price>0&&marketValidDate(x.purchasedOn)&&x.purchasedOn<=today).map(x=>({name:x.ingredient,description:x.name,store:x.store,basis:x.basis,amount:x.amount,price:x.price,retrieved:x.purchasedOn,region:x.region||'',branchId:String(x.territory.locationId),source:'https://prices.openfoodfacts.org/',productCode:x.productCode}));
 }
+// Historical leads require a recent observation and three prior comparable dates.
+function marketHistoricalOpportunity(points,today){
+ if(!Array.isArray(points)||points.length<4||!marketValidDate(today))return null;
+ const days=new Map();for(const p of points){if(!marketValidDate(p.date)||p.date>today||!Number.isFinite(p.rate)||p.rate<=0)continue;const age=(Date.parse(today)-Date.parse(p.date))/86400000;if(age>90)continue;if(!days.has(p.date))days.set(p.date,new Set());days.get(p.date).add(p.rate)}
+ const dates=[...days.keys()].sort(),latestDate=dates.at(-1);if(!latestDate||days.get(latestDate).size!==1||(Date.parse(today)-Date.parse(latestDate))/86400000>14)return null;
+ const prior=dates.slice(0,-1).filter(d=>days.get(d).size===1).map(d=>[...days.get(d)][0]).sort((a,b)=>a-b);if(prior.length<3)return null;
+ const m=Math.floor(prior.length/2),median=prior.length%2?prior[m]:(prior[m-1]+prior[m])/2,latest=[...days.get(latestDate)][0],saving=median-latest,percent=saving/median*100;
+ return saving>=.25&&percent>=10?{latestDate,latest,median,saving,percent,priorDays:prior.length}:null;
+}
+function marketOpportunityMarkup(groups,basis,today){
+ const leads=groups.map(g=>({g,lead:marketHistoricalOpportunity(g.points,today)})).filter(x=>x.lead).sort((a,b)=>b.lead.percent-a.lead.percent).slice(0,5);
+ return leads.length?'<section><h4>Posibles oportunidades históricas</h4>'+leads.map(({g,lead})=>'<p><strong>'+esc(g.description)+'</strong> · '+esc(g.region||'Zona sin confirmar')+' · '+lead.percent.toFixed(1)+' % inferior a su mediana ('+lead.median.toFixed(2)+' → '+lead.latest.toFixed(2)+' €/'+esc(basis)+') · '+esc(lead.latestDate)+' · '+lead.priorDays+' días anteriores. Comprueba el precio actual antes de comprar.</p>').join('')+'</section>':'<p class="muted">Sin oportunidades históricas con evidencia suficiente.</p>';
+}
 async function marketPublicHistoryLoad(button){
  const root=button.parentElement,out=root.querySelector('[data-public-history-results]');if(!out||button.disabled)return;
  button.disabled=true;out.textContent='Consultando archivo histórico público…';
@@ -1513,7 +1526,7 @@ async function marketPublicHistoryLoad(button){
  if(!marketPublicHistoryPromise)marketPublicHistoryPromise=fetch('https://raw.githubusercontent.com/taznarll-code/mi-cocina-inteligente/market-history-data/commercial-memory.json',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw Error('Archive unavailable');return r.json()}).catch(e=>{marketPublicHistoryPromise=null;throw e});
  const archive=await marketPublicHistoryPromise,today=new Date().toLocaleDateString('sv-SE'),rows=marketPublicHistoryRows(archive,today);
  const groups=marketCommercialSeries(rows,root.dataset.name,root.dataset.basis,root.dataset.store,today);
- out.innerHTML=groups.length?marketCommercialFigures(groups,root.dataset.basis):'<p class="muted">No hay dos observaciones comparables para este producto y supermercado. No se estiman precios.</p>';
+ out.innerHTML=groups.length?marketCommercialFigures(groups,root.dataset.basis)+marketOpportunityMarkup(groups,root.dataset.basis,today):'<p class="muted">No hay dos observaciones comparables para este producto y supermercado. No se estiman precios.</p>';
  }catch{out.textContent='Historial no disponible. Puedes volver a intentarlo.'}finally{button.disabled=false}
 }
 function marketCommercialChart(name,basis,store,today){
