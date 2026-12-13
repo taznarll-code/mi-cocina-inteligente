@@ -560,3 +560,10 @@ assert.equal(bubbleContext.marketBubbleReferences('Arroz',1,'kg',['Aldi'],[],'20
 assert.equal(typedFamilyContext.familyCatalogCandidates({name:'Arroz',qty:1,unit:'kg'},[],'2026-12-13',[futureOffer]).length,0);
 assert.equal(typedFamilyContext.familyCatalogCandidates({name:'Arroz',qty:1,unit:'kg'},[],'2026-12-14',[futureOffer]).length,1);
 console.log('PASS: future campaigns excluded from shopping and family plans');
+
+const historyChartContext=vm.createContext({});
+vm.runInContext(main.slice(main.indexOf('function marketHistorySeries('),main.indexOf('function marketHistoryChart(')),historyChartContext);
+const chartSeries=historyChartContext.marketHistorySeries([{price:4,amount:2,date:3},{price:3,amount:1,date:1},{price:1,amount:0,date:2}]);
+assert.equal(chartSeries.length,2);assert.equal(chartSeries[0].rate,3);assert.equal(chartSeries[1].rate,2);
+assert.equal(historyChartContext.marketHistorySeries(Array.from({length:40},(_,i)=>({price:1,amount:1,date:i}))).length,30);
+console.log('PASS: manual history chart normalized prices, sorting and bounded records');
