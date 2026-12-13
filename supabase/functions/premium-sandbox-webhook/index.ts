@@ -1,3 +1,6 @@
-// Stripe test webhook entrypoint. Hard-disabled until the signed handler is deployed and configured.
-// No JWT is required by Stripe; no requests are processed by this placeholder.
-Deno.serve((_request: Request)=>new Response(JSON.stringify({service:"premium-sandbox-webhook",enabled:false,error:"Sandbox disabled"}),{status:503,headers:{"content-type":"application/json","cache-control":"no-store","x-content-type-options":"nosniff"}}));
+// Stripe sandbox webhook. Explicitly disabled unless server-side configuration enables it.
+import pg from "npm:pg@8.16.3";
+import {initializeEdgeSandbox} from "../_shared/premium-edge-bootstrap.mjs";
+import {createPremiumEntry} from "../_shared/premium-entry.mjs";
+const handler=createPremiumEntry({service:"webhook",readEnv:(key:string)=>Deno.env.get(key),initialize:initializeEdgeSandbox,Pool:pg.Pool});
+Deno.serve(handler);
