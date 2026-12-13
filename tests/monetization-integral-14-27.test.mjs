@@ -167,3 +167,19 @@ test('sandbox configuration is disabled by default and rejects production or ins
  assert.equal(readSandboxConfig(env).enabled,true);
  for(const patch of [{STRIPE_TEST_SECRET_KEY:'sk_live_synthetic'},{STRIPE_TEST_SECRET_KEY:''},{STRIPE_TEST_WEBHOOK_SECRET:''},{PREMIUM_DATABASE_URL:'postgresql://test:synthetic@localhost/db?sslmode=require'},{PREMIUM_DATABASE_URL:'invalid'},{SUPABASE_PUBLISHABLE_KEY:'sb_secret_synthetic'},{PORT:'0'},{PORT:'65536'}])assert.throws(()=>readSandboxConfig({...env,...patch}));
 });
+
+import {startSandbox} from '../premium-sandbox-start.mjs';
+import {EventEmitter} from 'node:events';
+test('sandbox startup remains disabled and closes database on startup failure',async()=>{
+ let connections=0,closed=0;
+ const env={PREMIUM_SANDBOX_ENABLED:'true',STRIPE_TEST_SECRET_KEY:'sk_test_synthetic',STRIPE_TEST_WEBHOOK_SECRET:'whsec_synthetic',PREMIUM_DATABASE_URL:'postgresql://test:synthetic@localhost/db?sslmode=verify-full',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_synthetic',PORT:'8787'};
+ const db={query:async()=>({rows:[]}),end:async()=>{closed++}};
+ const stripe={checkout:{sessions:{create:async()=>null,retrieve:async()=>null}}};
+ const deps={connectDatabase:async()=>{connections++;return db},connectStripe:async()=>stripe,fetchUser:async()=>null};
+ assert.deepEqual(await startSandbox({...deps,env:{}}),{enabled:false});assert.equal(connections,0);
+ await assert.rejects(startSandbox({...deps,env:{...env,STRIPE_TEST_SECRET_KEY:'sk_live_synthetic'}}));assert.equal(connections,0);
+ await assert.rejects(startSandbox({...deps,env,connectStripe:async()=>{throw Error('offline')}}));assert.equal(closed,1);
+ class FakeServer extends EventEmitter{listen(port,host,cb){assert.equal(port,8787);assert.equal(host,'127.0.0.1');this.listening=true;cb()}close(cb){this.listening=false;cb?.()}}
+ const result=await startSandbox({...deps,env,serverFactory:()=>new FakeServer()});
+ assert.equal(result.enabled,true);assert.equal(result.server.requestTimeout,15000);await result.close();assert.equal(closed,2);
+});
