@@ -743,3 +743,5 @@ assert.equal(renderMemoContext.familyMemoRead(null,'a',memoCompute),3);
 assert.equal(renderMemoContext.familyMemoRead(new Map(),'a',memoCompute),4);
 assert.ok(main.includes('finally{recipeAvailabilityCache=null;familyRenderMemo=null}'));
 console.log('PASS: render-scoped memo reuse and isolation');
+
+await import('./test-security-14.25.mjs');
