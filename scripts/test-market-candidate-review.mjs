@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {reviewCandidate,candidateForManualQueue,rankManualCandidates} from './market-candidate-review.mjs';
+import {reviewCandidate,candidateForManualQueue,rankManualCandidates,contrastManualCandidates} from './market-candidate-review.mjs';
 const today='2026-12-12', targets=new Set([JSON.stringify(['Ajo','kg'])]);
 const good={ingredient:'Ajo',basis:'kg',name:'Ajo 500 g',amount:.5,price:2,currency:'EUR',formatStatus:'inferred_from_name',declaredValidUntil:today,observedAt:today+'T12:00:00Z',store:'Alcampo',sourceType:'official',source:'https://www.compraonline.alcampo.es/',region:'Mallorca',conditionsConfirmed:true,territoryEvidenceConfirmed:true};
 const review=x=>reviewCandidate({...good,...x},today,targets);
@@ -18,3 +18,11 @@ const ranked=rankManualCandidates(rows,[{ingredient:'Ajo',basis:'kg',currentStor
 assert.equal(ranked[0].ingredient,'Arroz');assert.equal(ranked[0].coverageGap,true);assert.equal(ranked[2].conflict,true);
 assert.deepEqual(ranked[0].reviewReasons,['conditions_unconfirmed']);
 console.log('PASS: prioritize uncovered ingredients without waiving review');
+
+const base={...good,reviewReasons:['conditions_unconfirmed'],conflict:false};
+const peer={...base,source:'https://example.org/product'};
+assert.equal(contrastManualCandidates([base],[peer],today)[0].crossSource.status,'agreement_review');
+assert.equal(contrastManualCandidates([base],[{...peer,price:3}],today)[0].conflict,true);
+for(const patch of [{amount:1},{region:'Madrid'},{store:'Aldi'},{declaredValidUntil:'2026-12-11'},{observedAt:'2026-12-11T12:00:00Z'},{source:'https://www.compraonline.alcampo.es/other'}])assert.equal(contrastManualCandidates([base],[{...peer,...patch}],today)[0].crossSource.status,'no_comparable_source');
+assert.deepEqual(contrastManualCandidates([base],[peer],today)[0].reviewReasons,base.reviewReasons);
+console.log('PASS: cross-source agreement is not publication approval');
