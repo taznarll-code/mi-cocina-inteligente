@@ -665,3 +665,12 @@ const savingsReport=savingsContext.familySavingsReport([{date:'2026-12-10',cents
 assert.equal(savingsReport.records.length,2);assert.equal(savingsReport.periods[0].savings,500);assert.equal(savingsReport.periods[1].savings,800);assert.equal(savingsReport.periods[2].savings,800);assert.equal(savingsReport.periods[1].spent,2000);assert.equal(savingsReport.periods[1].loss,200);assert.equal(savingsReport.periods[1].unpriced,1);assert.equal(savingsReport.months.length,6);assert.equal(savingsReport.months[5].spent,2000);
 assert.equal(savingsContext.familySavingsReport([],[],[],'2026-12-13').periods[1].count,0);
 console.log('PASS: savings periods, duplicate references, spending and declared waste');
+
+// Release metadata must agree across the deployable shell and service worker.
+const releaseFs=await import('node:fs/promises');
+const releaseMeta=JSON.parse(await releaseFs.readFile(new URL('../version.json',import.meta.url),'utf8'));
+const releaseWorker=await releaseFs.readFile(new URL('../sw.js',import.meta.url),'utf8');
+assert.ok(main.includes("const diagnosticVersion='"+releaseMeta.version+"'"));
+assert.ok(main.includes('Novedades · v'+releaseMeta.version));
+assert.ok(releaseWorker.includes("mi-cocina-shell-"+releaseMeta.version));
+console.log('PASS: synchronized release metadata');
