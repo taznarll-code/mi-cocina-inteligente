@@ -1,0 +1,83 @@
+name: Premium subscription PostgreSQL sandbox tests
+on:
+  push:
+    branches: [premium-subscription-prototype]
+    paths:
+      - 'backend/premium-subscription-*.sql'
+      - '.github/workflows/premium-subscription-sandbox-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  postgres:
+    if: github.ref == 'refs/heads/premium-subscription-prototype'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local_test_only
+          POSTGRES_DB: subscription_test
+        options: >-
+          --health-cmd "pg_isready -U postgres -d subscription_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify transactions on disposable PostgreSQL
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg() { docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d subscription_test "$@"; }
+          pg <<'SQL'
+          create role anon;
+          create role authenticated;
+          create schema auth;
+          create table auth.users(id uuid primary key);
+          insert into auth.users values ('00000000-0000-0000-0000-000000000001');
+          SQL
+          pg < backend/premium-subscription-storage-draft.sql
+          pg < backend/premium-subscription-transaction-draft.sql
+          pg <<'SQL'
+          insert into kitchen_subscription_sandbox.subscriptions(subscription_id,user_id,status)
+          values ('sub_test1','00000000-0000-0000-0000-000000000001','incomplete');
+          SQL
+          call="select kitchen_subscription_sandbox.apply_event('evt_renew','sub_test1',1,'paid','2026-12-01T00:00:00Z','2027-01-01T00:00:00Z')"
+          pg -Atq -c "$call" > "$RUNNER_TEMP/renew1" &
+          a=$!
+          pg -Atq -c "$call" > "$RUNNER_TEMP/renew2" &
+          b=$!
+          wait "$a"
+          wait "$b"
+          test "$(sort "$RUNNER_TEMP/renew1" "$RUNNER_TEMP/renew2" | tr '\n' ' ')" = "applied duplicate "
+          pg <<'SQL'
+          do $$
+          begin
+            if (select count(*) from kitchen_subscription_sandbox.events)<>1 then raise exception 'Duplicate event'; end if;
+            if not exists(select 1 from kitchen_subscription_sandbox.subscriptions where subscription_id='sub_test1' and revision=1 and verified and paid_until='2027-01-01T00:00:00Z') then raise exception 'Invalid renewal'; end if;
+            if has_function_privilege('anon','kitchen_subscription_sandbox.apply_event(text,text,bigint,text,timestamptz,timestamptz)','execute') or has_function_privilege('authenticated','kitchen_subscription_sandbox.apply_event(text,text,bigint,text,timestamptz,timestamptz)','execute') then raise exception 'Unsafe grants'; end if;
+          end $$;
+          begin;
+          select kitchen_subscription_sandbox.apply_event('evt_rollback','sub_test1',2,'revoked');
+          rollback;
+          do $$
+          begin
+            if exists(select 1 from kitchen_subscription_sandbox.events where event_id='evt_rollback') then raise exception 'Rollback leaked event'; end if;
+            if not exists(select 1 from kitchen_subscription_sandbox.subscriptions where subscription_id='sub_test1' and revision=1 and not revoked) then raise exception 'Rollback leaked state'; end if;
+            if kitchen_subscription_sandbox.apply_event('evt_stale','sub_test1',1,'revoked')<>'revision_conflict' then raise exception 'Stale revision accepted'; end if;
+            if kitchen_subscription_sandbox.apply_event('evt_bad','sub_test1',2,'paid','2027-02-01','2027-01-01')<>'invalid_period' then raise exception 'Invalid period accepted'; end if;
+            if kitchen_subscription_sandbox.apply_event('evt_fail','sub_test1',2,'payment_failed')<>'applied' then raise exception 'Payment failure not applied'; end if;
+            if not exists(select 1 from kitchen_subscription_sandbox.subscriptions where subscription_id='sub_test1' and status='past_due' and paid_until='2027-01-01T00:00:00Z') then raise exception 'Failure extended paid access'; end if;
+            if kitchen_subscription_sandbox.apply_event('evt_cancel','sub_test1',3,'cancel_scheduled')<>'applied' then raise exception 'Cancel not applied'; end if;
+            if not exists(select 1 from kitchen_subscription_sandbox.subscriptions where subscription_id='sub_test1' and status='canceled_at_period_end' and paid_until='2027-01-01T00:00:00Z') then raise exception 'Cancel altered paid period'; end if;
+            if kitchen_subscription_sandbox.apply_event('evt_revoke','sub_test1',4,'revoked')<>'applied' then raise exception 'Revocation failed'; end if;
+            if kitchen_subscription_sandbox.apply_event('evt_again','sub_test1',5,'paid','2027-01-01','2027-02-01')<>'revoked' then raise exception 'Revocation bypass'; end if;
+          end $$;
+          SQL
+          echo "Concurrency, rollback, access privileges and lifecycle checks passed."
