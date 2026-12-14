@@ -86,7 +86,7 @@ function accessShow(){document.body.classList.add('access-locked');document.getE
 function accessEnter(){document.getElementById('accessScreen').hidden=true;document.getElementById('kitchenShell').inert=false;document.body.classList.remove('access-locked')}
 function accessGuest(){if(personal.busy)return;accessEnter();go('inicio')}
 function accessReady(){if(personal.user){accessEnter();return}accessShow();if(!personalLastStatus)document.getElementById('accessStatus').textContent='Elige cómo quieres acceder.'}
-const personalRedirect='https://taznarll-code.github.io/mi-cocina-inteligente/';
+const personalRedirect=location.origin==='https://mi-cocina-inteligente.taznarll.workers.dev'?'https://mi-cocina-inteligente.taznarll.workers.dev/':'https://taznarll-code.github.io/mi-cocina-inteligente/';
 const personalProviders=['google','apple','azure','facebook'];
 const personalEnabledProviders=['google'];
 function personalBase64(bytes){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
