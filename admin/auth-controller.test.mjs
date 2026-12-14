@@ -16,3 +16,12 @@ const c=fixture({factors:[{id:'factor',status:'verified'}]});await c.auth.login(
 const d=fixture({invalid:true});await d.auth.login('test@example.invalid','synthetic');assert.equal(d.state.stage,'error');assert.equal(d.rpcs,0);
 const e=fixture({level:'aal2'});let release;e.client.rpc=()=>new Promise(r=>release=r);const pending=e.auth.login('test@example.invalid','synthetic');while(!release)await new Promise(r=>setImmediate(r));await e.auth.logout();release({data:{registered_accounts:2}});await pending;assert.equal(e.state.stage,'locked');
 console.log('Authentication controller checks passed with simulated SDK responses');
+
+const recovery=fixture();let removed=[],created=0;
+recovery.client.auth.mfa.listFactors=async()=>({data:{totp:[],all:[{id:'pending-admin',status:'unverified',factor_type:'totp',friendly_name:'Mi Cocina Admin'},{id:'other',status:'unverified',factor_type:'totp',friendly_name:'Other app'}]}});
+recovery.client.auth.mfa.unenroll=async({factorId})=>{removed.push(factorId);return {data:{}}};
+recovery.client.auth.mfa.enroll=async()=>{created++;return {data:{id:'new-factor',totp:{secret:'TEST_ONLY'}}}};
+await recovery.auth.login('test@example.invalid','synthetic');await recovery.auth.enroll();
+assert.deepEqual(removed,['pending-admin']);assert.equal(created,1);assert.equal(recovery.state.stage,'enrollment');
+const preserve=fixture({factors:[{id:'verified',status:'verified'}]});preserve.client.auth.mfa.unenroll=async()=>{throw Error('Must not remove verified factor')};preserve.client.auth.mfa.enroll=async()=>{throw Error('Must not enroll duplicate')};await preserve.auth.login('test@example.invalid','synthetic');await preserve.auth.enroll();assert.equal(preserve.state.stage,'challenge');
+console.log('Incomplete enrollment recovery and verified factor preservation passed');
