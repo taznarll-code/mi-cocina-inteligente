@@ -981,7 +981,7 @@ function receiptPaperBounds(data,w,h){
   let best=null,start=-1,last=-1;
   for(let x=0;x<w;x++){
    const k=(y*w+x)*4,R=data[k],G=data[k+1],B=data[k+2],hi=Math.max(R,G,B),lo=Math.min(R,G,B);
-   if(lo>125&&hi-lo<48){if(start<0||x-last>Math.max(3,w*.035)){if(start>=0&&last-start>=min&&(!best||last-start>best.r-best.l))best={l:start,r:last};start=x}last=x}
+   if(lo>150&&hi-lo<30){if(start<0||x-last>Math.max(3,w*.02)){if(start>=0&&last-start>=min&&(!best||last-start>best.r-best.l))best={l:start,r:last};start=x}last=x}
   }
   if(start>=0&&last-start>=min&&(!best||last-start>best.r-best.l))best={l:start,r:last};
   if(best&&best.r-best.l<w*.92)bands.push({y,...best});
@@ -994,7 +994,7 @@ function receiptPaperBounds(data,w,h){
  const yt=a[0].y,yb=a[n-1].y,dy=avg(hi,'y')-avg(lo,'y');
  if(dy<=0)return null;
  const edge=(key,y)=>avg(lo,key)+(avg(hi,key)-avg(lo,key))*(y-avg(lo,'y'))/dy;
- const top=Math.max(0,yt-step*3),bottom=Math.min(h-1,yb+step*3),pad=w*.035;
+ if(yb-yt<h*.50)return null;const top=0,bottom=h-1,pad=w*.07;
  const q={top,bottom,tl:Math.max(0,edge('l',top)-pad),tr:Math.min(w-1,edge('r',top)+pad),bl:Math.max(0,edge('l',bottom)-pad),br:Math.min(w-1,edge('r',bottom)+pad)};
  const tw=q.tr-q.tl,bw=q.br-q.bl;
  if(Math.min(tw,bw)<w*.15||Math.max(tw,bw)/Math.min(tw,bw)>1.65||(bottom-top)/Math.max(tw,bw)<1.15)return null;
