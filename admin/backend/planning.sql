@@ -1,14 +1,6 @@
 begin;
-create table kitchen_admin_private.recurring_costs(
- id uuid primary key default gen_random_uuid(), request_id uuid not null unique,
- category text not null check(category in ('hosting','domain','api','advertising','software','other')),
- description text not null check(char_length(btrim(description)) between 1 and 200),
- amount_cents integer not null check(amount_cents between 1 and 100000000),
- frequency text not null check(frequency in ('monthly','quarterly','annual')),
- created_at timestamptz not null default now(), ended_at timestamptz,
- end_reason text check(end_reason is null or char_length(btrim(end_reason)) between 1 and 200),
- check((ended_at is null)=(end_reason is null))
-);
+alter table kitchen_admin_private.recurring_costs add column end_reason text check(end_reason is null or char_length(btrim(end_reason)) between 1 and 200);
+alter table kitchen_admin_private.recurring_costs add constraint recurring_costs_end_reason_check check((ended_at is null)=(end_reason is null));
 alter table kitchen_admin_private.recurring_costs enable row level security;
 revoke all on kitchen_admin_private.recurring_costs from public,anon,authenticated;
 create function public.kitchen_admin_recurring_add(p_request_id uuid,p_category text,p_description text,p_amount_cents integer,p_frequency text) returns uuid language plpgsql security definer set search_path='' as $$
