@@ -983,7 +983,7 @@ function receiptPrepareRows(rows){
  if(!lots)return null;
  const total=pantryValidatedFields({...row,expiry:row.expiry||'',expiryType:row.expiryType||'Caducidad'});
  if(!total)return null;
- const link=receiptCatalogLink(row,db.catalog,receiptPriceStore,row.catalogBarcode);if(row.catalogBarcode&&!link.barcode)return null;inventory.push(...lots.map(lot=>({...lot,...link})));commercial.push({...row,name:total.name,qty:total.qty,unit:total.unit});
+ const link=row.catalogBarcode?receiptCatalogLink(row,db.catalog,receiptPriceStore,row.catalogBarcode):{};if(row.catalogBarcode&&!link.barcode)return null;inventory.push(...lots.map(lot=>({...lot,...link})));commercial.push({...row,name:total.name,qty:total.qty,unit:total.unit});
  }
  return {inventory,commercial};
 }
