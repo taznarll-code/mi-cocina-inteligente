@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import Stripe from 'stripe';
+import {createStripeSignatureVerifier} from './premium-subscription-stripe-signature.mjs';
+const stripe=new Stripe('sk_test_synthetic_local_only');
+const secret='whsec_synthetic_local_only';
+const verify=createStripeSignatureVerifier(stripe,secret);
+const payload=JSON.stringify({id:'evt_test1',object:'event',livemode:false,type:'invoice.paid'});
+const raw=new TextEncoder().encode(payload);
+const sign=(p=payload,timestamp=Math.floor(Date.now()/1000),s=secret)=>stripe.webhooks.generateTestHeaderString({payload:p,secret:s,timestamp});
+assert.equal((await verify(raw,sign())).id,'evt_test1');
+await assert.rejects(verify(raw,sign(payload,Math.floor(Date.now()/1000)-301)));
+await assert.rejects(verify(raw,sign(payload+' ')));
+await assert.rejects(verify(raw,sign(payload,Math.floor(Date.now()/1000),'whsec_other')));
+await assert.rejects(verify(raw,'invalid'));
+const live=JSON.stringify({id:'evt_test2',object:'event',livemode:true,type:'invoice.paid'});
+await assert.rejects(verify(new TextEncoder().encode(live),sign(live)));
+await assert.rejects(verify(raw,sign(),9999));
+console.log('7 official SDK signature scenarios passed; no API calls');
