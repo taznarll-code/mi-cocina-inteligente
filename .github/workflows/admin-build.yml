@@ -1,0 +1,48 @@
+name: Mi Cocina Admin build
+on:
+  push:
+    branches: [mi-cocina-admin]
+    paths:
+      - 'admin/**'
+      - '.github/workflows/admin-build.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/mi-cocina-admin'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build isolated administrative assets
+        run: |
+          set -euo pipefail
+          mkdir -p admin-dist/vendor "$RUNNER_TEMP/admin-sdk"
+          cp admin/index.html admin/manifest.webmanifest admin/icon.svg admin/auth-controller.mjs admin/client.mjs admin-dist/
+          cd "$RUNNER_TEMP/admin-sdk"
+          npm init -y >/dev/null
+          npm install --ignore-scripts --no-audit --no-fund --save-exact @supabase/supabase-js@2.95.0 esbuild@0.25.12
+          printf "export { createClient } from '@supabase/supabase-js';\n" > entry.mjs
+          node_modules/.bin/esbuild entry.mjs --bundle --platform=browser --format=esm --outfile="$GITHUB_WORKSPACE/admin-dist/vendor/supabase.mjs" --minify
+      - name: Check packaged application
+        run: |
+          set -euo pipefail
+          node admin/auth-controller.test.mjs
+          test -s admin-dist/vendor/supabase.mjs
+          node --check admin-dist/vendor/supabase.mjs
+          node --check admin-dist/client.mjs
+          node --check admin-dist/auth-controller.mjs
+          test ! -e admin-dist/backend
+          test ! -e admin-dist/README.md
+          test "$(find admin-dist -type f | wc -l)" -eq 6
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mi-cocina-admin-build
+          path: admin-dist/
+          retention-days: 7
