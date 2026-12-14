@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Mi Cocina Admin",
+  "short_name": "Cocina Admin",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f2",
+  "theme_color": "#172d26",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
