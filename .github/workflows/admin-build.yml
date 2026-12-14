@@ -6,6 +6,9 @@ on:
       - 'admin/**'
       - '.github/workflows/admin-build.yml'
   workflow_dispatch:
+concurrency:
+  group: mi-cocina-admin-publication
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -38,6 +41,8 @@ jobs:
           node --check admin-dist/vendor/supabase.mjs
           node --check admin-dist/client.mjs
           node --check admin-dist/auth-controller.mjs
+          node -e 'const fs=require("node:fs");const s=fs.readFileSync("admin-dist/index.html","utf8");fs.writeFileSync(process.env.RUNNER_TEMP+"/admin-inline.mjs",s.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1]);'
+          node --check "$RUNNER_TEMP/admin-inline.mjs"
           test ! -e admin-dist/backend
           test ! -e admin-dist/README.md
           test "$(find admin-dist -type f | wc -l)" -eq 6
@@ -56,6 +61,7 @@ jobs:
           const csp="default-src 'none'; script-src 'self' "+hash('script')+"; style-src 'self' "+hash('style')+"; connect-src https://evxuploifsajbobvqfry.supabase.co; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
           fs.writeFileSync('admin-dist/_headers',['/*','  Cache-Control: no-store','  X-Robots-Tag: noindex, nofollow, noarchive','  X-Content-Type-Options: nosniff','  Referrer-Policy: no-referrer','  X-Frame-Options: DENY','  Permissions-Policy: geolocation=(), camera=(), microphone=()','  Content-Security-Policy: '+csp,''].join('\n'));
           NODE
+          printf '%s\n' '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex"><title>No encontrado</title><p>Recurso no disponible.</p><a href="/">Volver al acceso</a></html>' > admin-dist/404.html
       - name: Create or validate dedicated Pages project
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
@@ -86,11 +92,11 @@ jobs:
           grep -Fq 'Acceso del propietario' "$RUNNER_TEMP/admin-index.html"
           grep -i '^content-security-policy:' "$RUNNER_TEMP/admin-headers.txt"
           grep -i '^cache-control:.*no-store' "$RUNNER_TEMP/admin-headers.txt"
-          curl --fail --silent --show-error "$site/manifest.webmanifest" | jq -e '.name=="Mi Cocina Admin" and .display=="standalone"'
-          curl --fail --silent --show-error "$site/vendor/supabase.mjs" -o "$RUNNER_TEMP/admin-sdk.mjs"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 4 "$site/manifest.webmanifest" | jq -e '.name=="Mi Cocina Admin" and .display=="standalone"'
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 4 "$site/vendor/supabase.mjs" -o "$RUNNER_TEMP/admin-sdk.mjs"
           test -s "$RUNNER_TEMP/admin-sdk.mjs"
-          curl --fail --silent --show-error "$site/client.mjs" | grep -Fq 'mi-cocina-admin-auth'
-          for path in backend/read-model-draft.sql README.md auth-controller.test.mjs; do
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 4 "$site/client.mjs" | grep -Fq 'mi-cocina-admin-auth'
+          for path in backend/read-model-draft.sql backend/finance-read-model.sql backend/growth-read-model.sql README.md auth-controller.test.mjs; do
             status=$(curl --silent --show-error -o /dev/null -w '%{http_code}' "$site/$path")
             test "$status" = 404 || { echo "::error::Unexpected status for excluded file $path: $status"; exit 1; }
           done
