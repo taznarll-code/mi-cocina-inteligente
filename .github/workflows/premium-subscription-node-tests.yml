@@ -28,3 +28,5 @@ jobs:
         run: node backend/premium-subscription-stripe-adapter.test.mjs
       - name: Test synthetic webhook signatures
         run: node backend/premium-subscription-webhook.test.mjs
+      - name: Test Stripe read-only snapshot reader
+        run: node backend/premium-subscription-stripe-read.test.mjs
