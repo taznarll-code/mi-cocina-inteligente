@@ -24,3 +24,5 @@ jobs:
         run: npm install --no-save --ignore-scripts --no-audit --no-fund stripe@23.3.0
       - name: Verify signatures with official SDK
         run: node backend/premium-subscription-stripe-signature.test.mjs
+      - name: Test composed signed receiver
+        run: node backend/premium-subscription-stripe-signature-integration.test.mjs
