@@ -1,6 +1,6 @@
 begin;
 alter table kitchen_admin_private.recurring_costs add column end_reason text check(end_reason is null or char_length(btrim(end_reason)) between 1 and 200);
-alter table kitchen_admin_private.recurring_costs add constraint recurring_costs_end_reason_check check((ended_at is null)=(end_reason is null));
+alter table kitchen_admin_private.recurring_costs add constraint recurring_costs_end_state_consistency check((ended_at is null)=(end_reason is null));
 alter table kitchen_admin_private.recurring_costs enable row level security;
 revoke all on kitchen_admin_private.recurring_costs from public,anon,authenticated;
 create function public.kitchen_admin_recurring_add(p_request_id uuid,p_category text,p_description text,p_amount_cents integer,p_frequency text) returns uuid language plpgsql security definer set search_path='' as $$
