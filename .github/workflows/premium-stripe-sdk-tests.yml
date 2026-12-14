@@ -1,0 +1,26 @@
+name: Premium Stripe official SDK tests
+on:
+  push:
+    branches: [premium-subscription-prototype]
+    paths:
+      - 'backend/premium-subscription-stripe-signature*.mjs'
+      - '.github/workflows/premium-stripe-sdk-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  signatures:
+    if: github.ref == 'refs/heads/premium-subscription-prototype'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned SDK in isolated checkout
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund stripe@23.3.0
+      - name: Verify signatures with official SDK
+        run: node backend/premium-subscription-stripe-signature.test.mjs
