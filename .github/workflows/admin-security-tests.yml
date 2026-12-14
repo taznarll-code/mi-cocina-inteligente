@@ -1,0 +1,79 @@
+name: Mi Cocina Admin security sandbox
+on:
+  push:
+    branches: [mi-cocina-admin]
+    paths:
+      - 'admin/backend/**'
+      - '.github/workflows/admin-security-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  security:
+    if: github.ref == 'refs/heads/mi-cocina-admin'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: sandbox_only
+          POSTGRES_DB: admin_test
+        options: >-
+          --health-cmd "pg_isready -U postgres -d admin_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test owner authorization in disposable database
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          pg() { docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d admin_test "$@"; }
+          pg <<'SQL'
+          create role anon;
+          create role authenticated;
+          create schema auth;
+          create table auth.users(id uuid primary key,deleted_at timestamptz,is_anonymous boolean,email_confirmed_at timestamptz,banned_until timestamptz,last_sign_in_at timestamptz,created_at timestamptz default now());
+          create table auth.sessions(id uuid primary key,user_id uuid,aal text,not_after timestamptz);
+          create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
+          create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('test.jwt',true),''),'{}')::jsonb$$;
+          create schema kitchen_premium_private;
+          create table kitchen_premium_private.entitlements(user_id uuid,granted_at timestamptz,revoked_at timestamptz);
+          create table kitchen_premium_private.purchases(environment text,status text,currency text,amount_minor int,refunded_minor int,verified_at timestamptz);
+          insert into auth.users(id,is_anonymous,email_confirmed_at) values ('00000000-0000-0000-0000-000000000001',false,now()),('00000000-0000-0000-0000-000000000002',false,now());
+          insert into auth.sessions values ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','aal2',now()+interval '1 hour');
+          SQL
+          pg < admin/backend/read-model-draft.sql
+          pg <<'SQL'
+          insert into kitchen_admin_private.owner(user_id) values ('00000000-0000-0000-0000-000000000001');
+          do $$
+          begin
+            if has_schema_privilege('authenticated','kitchen_admin_private','usage') or has_schema_privilege('anon','kitchen_admin_private','usage') then raise exception 'Unexpected schema access';end if;
+            if has_function_privilege('authenticated','kitchen_admin_private.overview()','execute') or has_function_privilege('anon','kitchen_admin_private.accounts(integer,integer)','execute') then raise exception 'Unexpected execute grant';end if;
+            begin perform kitchen_admin_private.overview();raise exception 'Anonymous allowed';exception when insufficient_privilege then null;end;
+            perform set_config('test.uid','00000000-0000-0000-0000-000000000002',true);
+            perform set_config('test.jwt','{"aal":"aal2","session_id":"10000000-0000-0000-0000-000000000001"}',true);
+            begin perform kitchen_admin_private.accounts();raise exception 'Nonowner allowed';exception when insufficient_privilege then null;end;
+            perform set_config('test.uid','00000000-0000-0000-0000-000000000001',true);
+            perform set_config('test.jwt','{"aal":"aal1","session_id":"10000000-0000-0000-0000-000000000001"}',true);
+            begin perform kitchen_admin_private.overview();raise exception 'AAL1 allowed';exception when insufficient_privilege then null;end;
+            perform set_config('test.jwt','{"aal":"aal2","session_id":"10000000-0000-0000-0000-000000000001"}',true);
+            if kitchen_admin_private.overview()->>'registered_accounts'<>'2' then raise exception 'Owner overview invalid';end if;
+            if jsonb_array_length(kitchen_admin_private.accounts(1,0))<>1 then raise exception 'Pagination invalid';end if;
+            begin perform kitchen_admin_private.accounts(101,0);raise exception 'Invalid limit accepted';exception when invalid_parameter_value then null;end;
+            update auth.sessions set not_after=now()-interval '1 minute';
+            begin perform kitchen_admin_private.overview();raise exception 'Expired session allowed';exception when insufficient_privilege then null;end;
+            update auth.sessions set not_after=now()+interval '1 hour';
+            update auth.users set banned_until=now()+interval '1 hour' where id=auth.uid();
+            begin perform kitchen_admin_private.overview();raise exception 'Banned owner allowed';exception when insufficient_privilege then null;end;
+            update auth.users set banned_until=null where id=auth.uid();
+            delete from kitchen_admin_private.owner;
+            begin perform kitchen_admin_private.overview();raise exception 'Revoked owner allowed';exception when insufficient_privilege then null;end;
+          end $$;
+          SQL
+          echo "Owner-only authorization checks passed."
