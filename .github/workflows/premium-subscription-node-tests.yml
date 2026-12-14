@@ -1,0 +1,30 @@
+name: Premium subscription Node sandbox tests
+on:
+  push:
+    branches: [premium-subscription-prototype]
+    paths:
+      - 'backend/premium-subscription-*.mjs'
+      - '.github/workflows/premium-subscription-node-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sandbox:
+    if: github.ref == 'refs/heads/premium-subscription-prototype'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test expiry
+        run: node backend/premium-subscription-prototype.test.mjs
+      - name: Test renewal events
+        run: node backend/premium-subscription-events.test.mjs
+      - name: Test Stripe snapshot adapter
+        run: node backend/premium-subscription-stripe-adapter.test.mjs
+      - name: Test synthetic webhook signatures
+        run: node backend/premium-subscription-webhook.test.mjs
