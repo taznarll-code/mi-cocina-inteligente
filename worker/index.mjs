@@ -1,3 +1,4 @@
+export {RoadQuota} from './road-quota.mjs';
 import {createRoadHandler} from './road-handler.mjs';
 import {authorizeRoadUser,limitRoadUser} from './road-access.mjs';
 const road=createRoadHandler({authorize:authorizeRoadUser,limit:limitRoadUser});
