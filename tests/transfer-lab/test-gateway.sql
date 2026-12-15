@@ -46,10 +46,10 @@ REVOKE ALL ON FUNCTION transfer_lab.gateway_transfer(text,uuid,uuid) FROM PUBLIC
 GRANT EXECUTE ON FUNCTION transfer_lab.gateway_transfer(text,uuid,uuid) TO transfer_lab_gateway;
 ALTER FUNCTION transfer_lab.gateway_transfer(text,uuid,uuid) OWNER TO transfer_lab_executor;
 SET LOCAL ROLE transfer_lab_executor;
-DO $ BEGIN
+DO $$ BEGIN
  IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND (rolsuper OR rolbypassrls OR rolcanlogin)) THEN RAISE EXCEPTION 'executor privileges excessive'; END IF;
  IF has_table_privilege(current_user,'transfer_lab.unrelated_private','SELECT') OR has_table_privilege(current_user,'transfer_lab.users','DELETE') OR has_column_privilege(current_user,'transfer_lab.households','expenses','UPDATE') THEN RAISE EXCEPTION 'executor scope excessive'; END IF;
-END $;
+END $$;
 RESET ROLE;
 INSERT INTO transfer_lab.users(id) VALUES ('00000000-0000-0000-0000-000000001220'),('00000000-0000-0000-0000-000000001230'),('00000000-0000-0000-0000-000000001240');
 INSERT INTO transfer_lab.sessions VALUES ('00000000-0000-0000-0000-000000001221','00000000-0000-0000-0000-000000001220',now(),NULL),('00000000-0000-0000-0000-000000001231','00000000-0000-0000-0000-000000001230',now(),NULL),('00000000-0000-0000-0000-000000001241','00000000-0000-0000-0000-000000001240',now(),NULL);
