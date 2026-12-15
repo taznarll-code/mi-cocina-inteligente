@@ -905,6 +905,18 @@ function marketGeoRender(){if(!marketGeoRoot?.isConnected||!marketGeoLast)return
 async function marketGeoLookup(lat,lon,radius,signal,fetcher=fetch){
  const query='[out:json][timeout:12];nwr["shop"="supermarket"](around:'+(radius*1000+100)+','+lat+','+lon+');out center 500;';
  let partial=null;
+ if(typeof location!=='undefined'&&location.origin==='https://mi-cocina-inteligente.taznarll.workers.dev'){
+  const attempt=new AbortController(),cancel=()=>attempt.abort(),timer=setTimeout(cancel,30000);
+  signal.addEventListener('abort',cancel,{once:true});
+  try{
+   if(signal.aborted)throw Error('Cancelled');
+   const r=await fetcher('/api/market/discovery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat,lon,radius,consent:true}),signal:attempt.signal,credentials:'omit',cache:'no-store'});
+   if(r.ok){const data=await r.json();if(Array.isArray(data.elements)){if(!data.remark&&data.elements.length<500)return data;partial=data;}}
+  }catch{}finally{clearTimeout(timer);signal.removeEventListener('abort',cancel);}
+  if(signal.aborted)throw Error('Cancelled');
+  if(partial)return partial;
+  throw Error('Supermarket providers unavailable');
+ }
  for(const endpoint of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
   if(signal.aborted)throw Error('Cancelled');
   const attempt=new AbortController(),cancel=()=>attempt.abort(),timer=setTimeout(cancel,16000);
@@ -942,7 +954,7 @@ async function marketGeoRefresh(){
   }
  }finally{if(marketGeoController===controller)marketGeoController=null}
 }
-function marketGeoStart(el){marketGeoStop();const root=el.closest('[data-market-geo]');if(!root)return;const status=root.querySelector('[data-geo-status]');if(!navigator.geolocation){status.textContent='Este navegador no admite ubicación.';return}if(!confirm('¿Permitir ubicación mientras utilizas esta sección y enviar una posición aproximada a OpenStreetMap/Overpass (incluido un servidor alternativo si falla el principal) para encontrar supermercados?'))return;marketGeoRoot=root;const gen=marketGeoGeneration;status.textContent='Solicitando permiso de ubicación…';marketGeoWatch=navigator.geolocation.watchPosition(pos=>{if(gen!==marketGeoGeneration||!root.isConnected||document.hidden){if(gen===marketGeoGeneration)marketGeoStop();return}const first=!marketGeoLast;marketGeoLast={lat:pos.coords.latitude,lon:pos.coords.longitude,accuracy:pos.coords.accuracy};marketGeoRender();if(first||Date.now()-marketGeoStamp>=60000)void marketGeoRefresh()},err=>{if(gen!==marketGeoGeneration)return;marketGeoStop();status.textContent=err.code===1?'Permiso de ubicación denegado.':'No se pudo obtener la ubicación. Inténtalo de nuevo.'},{enableHighAccuracy:false,maximumAge:15000,timeout:20000});marketGeoTimer=setTimeout(()=>marketGeoStop(),300000)}
+function marketGeoStart(el){marketGeoStop();const root=el.closest('[data-market-geo]');if(!root)return;const status=root.querySelector('[data-geo-status]');if(!navigator.geolocation){status.textContent='Este navegador no admite ubicación.';return}if(!confirm('¿Permitir ubicación mientras utilizas esta sección y enviar una posición aproximada a OpenStreetMap/Overpass a través del servidor de la aplicación (incluido un proveedor alternativo si falla el principal) para encontrar supermercados?'))return;marketGeoRoot=root;const gen=marketGeoGeneration;status.textContent='Solicitando permiso de ubicación…';marketGeoWatch=navigator.geolocation.watchPosition(pos=>{if(gen!==marketGeoGeneration||!root.isConnected||document.hidden){if(gen===marketGeoGeneration)marketGeoStop();return}const first=!marketGeoLast;marketGeoLast={lat:pos.coords.latitude,lon:pos.coords.longitude,accuracy:pos.coords.accuracy};marketGeoRender();if(first||Date.now()-marketGeoStamp>=60000)void marketGeoRefresh()},err=>{if(gen!==marketGeoGeneration)return;marketGeoStop();status.textContent=err.code===1?'Permiso de ubicación denegado.':'No se pudo obtener la ubicación. Inténtalo de nuevo.'},{enableHighAccuracy:false,maximumAge:15000,timeout:20000});marketGeoTimer=setTimeout(()=>marketGeoStop(),300000)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)marketGeoStop()});window.addEventListener('pagehide',marketGeoStop);
 
 function marketCommunityMarkup(name,basis,store){return '<div class="market-community" data-community-name="'+esc(name)+'" data-community-basis="'+esc(basis)+'" data-community-store="'+esc(store)+'"><button type="button" class="secondary" onclick="marketCommunityLoad(this)">👥 Consultar aportaciones de usuarios</button><div data-community-results role="status" aria-live="polite"></div></div>'}
