@@ -27,3 +27,14 @@ const r=await handle(req(),env);assert.equal(r.status,200);assert.equal(r.header
 assert.equal((await createGoogleHandler({...deps,lookup:async()=>({status:'rate_limited'})})(req(),env)).status,429);
 assert.equal((await worker.fetch(req(),{})).status,503);
 console.log('PASS: Google endpoint disabled by default, authorization, consent, request bounds, quota ordering and runtime dispatch (mock)');
+
+// A failed auth request must never reserve quota or reach the paid provider.
+const before=[quota,calls];
+assert.equal((await createGoogleHandler({...deps,authorize:async()=>({diagnostic:'transport'})})(req(),env)).status,503);
+assert.deepEqual([quota,calls],before);
+const savedFetch=globalThis.fetch;
+try{
+ globalThis.fetch=async(url,opts)=>{assert.equal(url,'https://evxuploifsajbobvqfry.supabase.co/auth/v1/user');assert.equal(opts.redirect,'manual');return Response.json({id,is_anonymous:false});};
+ const direct=createGoogleHandler({reserve:async()=>true,lookup:deps.lookup});
+ assert.equal((await direct(req(),{...env,ROAD_AUTH_PUBLISHABLE_KEY:'test-only'})).status,200);
+}finally{globalThis.fetch=savedFetch;}
