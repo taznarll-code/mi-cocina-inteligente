@@ -23,6 +23,8 @@ jobs:
           node scripts/test-google-quota.mjs
           node scripts/test-google-handler.mjs
           node scripts/test-google-client.mjs
+          node scripts/test-google-auth-probe.mjs
+          node scripts/test-google-auth-bridge.mjs
       - name: Compile isolated Worker without publication
         run: |
           set -euo pipefail
