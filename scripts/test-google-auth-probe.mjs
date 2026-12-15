@@ -43,3 +43,11 @@ for(const [diagnostic,code] of [['transport','D06'],['bad_request','D07'],['thro
  const r=await createGoogleAuthProbe({authorize:async()=>({diagnostic})})(req(),env);
  assert.equal(r.status,503);assert.equal((await r.json()).code,code);
 }
+
+// Simulate a runtime API which requires the global receiver.
+const originalFetch=globalThis.fetch;
+try{
+ globalThis.fetch=function(url,options){assert.equal(this,globalThis);return Promise.resolve(Response.json({id,is_anonymous:false}));};
+ assert.deepEqual(await authorizeLabUser(token,env),{id});
+}finally{globalThis.fetch=originalFetch;}
+console.log('PASS: global fetch receiver preserved');
