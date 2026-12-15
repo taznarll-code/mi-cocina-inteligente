@@ -18,7 +18,7 @@ async function emptyBody(request){
 }
 // Separate diagnostic authorization from the road routing implementation.
 // Cloudflare fetch does not support every browser cache mode.
-export async function authorizeLabUser(token,env,{fetcher=fetch}={}){
+export async function authorizeLabUser(token,env,{fetcher=(...args)=>globalThis.fetch(...args)}={}){
  let response;
  try{
   response=await fetcher('https://evxuploifsajbobvqfry.supabase.co/auth/v1/user',{
