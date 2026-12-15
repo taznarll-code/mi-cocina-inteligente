@@ -111,7 +111,9 @@ jobs:
             matched=0
             for file in index.html version.json data/market-regional-inventory.json; do
               temp=$(mktemp)
-              http=$(curl --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://mi-cocina-inteligente.taznarll.workers.dev/$file" -o "$temp" -w '%{http_code}') || http=000
+              route="$file"
+              if [ "$file" = index.html ]; then route=""; fi
+              http=$(curl --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://mi-cocina-inteligente.taznarll.workers.dev/$route" -o "$temp" -w '%{http_code}') || http=000
               if [ "$http" = 200 ] && cmp -s "dist/$file" "$temp"; then
                 matched=$((matched+1))
                 echo "$file HTTP $http exact match"
