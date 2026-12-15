@@ -46,4 +46,11 @@ jobs:
           PGUSER: postgres
           PGDATABASE: transfer_lab
         run: bash tests/transfer-lab/test-cancel-concurrency.sh
+      - name: Validate acceptance versus cancellation
+        env:
+          PGPASSWORD: lab-only-password
+          PGHOST: localhost
+          PGUSER: postgres
+          PGDATABASE: transfer_lab
+        run: bash tests/transfer-lab/test-accept-first.sh
 
