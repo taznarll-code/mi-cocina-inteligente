@@ -1638,6 +1638,16 @@ const advertisingPlacementPolicy=Object.freeze({
  excludesActiveCooking:true
 });
 function advertisingPlacementPreview(section){return advertisingPlacementPolicy.candidateSections.includes(section)?'planned_review_only':'excluded';}
+// Pure planning rule only; never authorizes or loads an advertisement.
+function advertisingEligibilityPreview({section,originApproved,consentConfigured,consentPermitsAds,premium,entitlementVerified,activeCooking}={}){
+ if(!advertisingPlacementPolicy.candidateSections.includes(section))return 'section_excluded';
+ if(activeCooking!==false)return 'cooking_or_unknown';
+ if(premium===true)return 'premium_excluded';
+ if(entitlementVerified!==true||premium!==false)return 'entitlement_unverified';
+ if(originApproved!==true)return 'origin_unapproved';
+ if(consentConfigured!==true||consentPermitsAds!==true)return 'consent_unverified';
+ return 'planning_only_disabled';
+}
 function commercialPremiumPanel(){return card('<h3>Estado de mi cuenta</h3><p id="commercialPremiumStatus" role="status">Estado comercial pendiente de verificar.</p><button type="button" class="secondary" onclick="commercialPremiumCheck()">Verificar mi acceso Premium</button>')}
 async function commercialPremiumCheck(){const uid=personal.user,el=document.getElementById('commercialPremiumStatus');if(!uid||!personal.token||!el)return;el.textContent='Verificando con el servidor…';try{const result=await personalRequest('/rest/v1/rpc/kitchen_premium_my_entitlement',{method:'POST',body:'{}',cache:'no-store'});if(uid!==personal.user||document.getElementById('commercialPremiumStatus')!==el)return;if(typeof result?.premium!=='boolean'||!Number.isFinite(Date.parse(result.server_time)))throw Error('Invalid response');el.textContent=result.premium?'Derecho Premium comercial confirmado por el servidor.':'Cuenta gratuita · Sin derecho Premium comercial activo.';}catch{if(uid===personal.user&&document.getElementById('commercialPremiumStatus')===el)el.textContent='No se ha podido verificar el acceso. No se concede ningún derecho nuevo.';}}
 async function profileGoogleLabCheck(button){
