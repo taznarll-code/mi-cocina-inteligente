@@ -9,14 +9,12 @@ export async function authorizeRoadUser(token,env,{fetcher=fetch}={}){
   return typeof user.id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user.id)&&user.is_anonymous!==true?{id:user.id}:null;
  }catch{return null;}
 }
-// Both limits must be configured; missing bindings or errors deny the request.
-// Cloudflare rate-limit counters are local to a location, not a global spending cap.
+// Global quota is reserved atomically before contacting the provider.
 export async function limitRoadUser(id,env){
- if(!env.ROAD_USER_LIMIT?.limit||!env.ROAD_SHARED_LIMIT?.limit)return false;
+ if(!env.ROAD_QUOTA?.idFromName||!env.ROAD_QUOTA?.get)return false;
  try{
-  const user=await env.ROAD_USER_LIMIT.limit({key:id});
-  if(user?.success!==true)return false;
-  const shared=await env.ROAD_SHARED_LIMIT.limit({key:'road-matrix'});
-  return shared?.success===true;
+  const stub=env.ROAD_QUOTA.get(env.ROAD_QUOTA.idFromName('global-road-quota-v1'));
+  const r=await stub.fetch('https://quota.internal/',{method:'POST',body:JSON.stringify({user:id})});
+  return r.status===204;
  }catch{return false;}
 }
