@@ -25,6 +25,38 @@ CREATE TABLE transfer_parity.requests (
  expires_at timestamptz NOT NULL, CHECK(owner_id<>recipient_id)
 );
 CREATE UNIQUE INDEX one_pending ON transfer_parity.requests(household_id) WHERE status='pending';
+-- Reproduce the observed production guards with a synthetic auth.uid() equivalent.
+CREATE FUNCTION transfer_parity.actor() RETURNS uuid LANGUAGE sql STABLE SET search_path='' AS $$
+ SELECT nullif(current_setting('transfer_parity.actor',true),'')::uuid
+$$;
+CREATE FUNCTION transfer_parity.is_owner(hid uuid) RETURNS boolean LANGUAGE sql STABLE SET search_path='' AS $$
+ SELECT EXISTS(SELECT 1 FROM transfer_parity.kitchen_households WHERE id=hid AND owner_id=transfer_parity.actor())
+$$;
+CREATE FUNCTION transfer_parity.guard_household_permissions() RETURNS trigger LANGUAGE plpgsql SET search_path='' AS $$
+DECLARE m transfer_parity.kitchen_household_invites%ROWTYPE;
+BEGIN
+ IF transfer_parity.actor() IS NULL THEN RAISE EXCEPTION 'Authentication required' USING ERRCODE='42501'; END IF;
+ IF transfer_parity.actor()=old.owner_id THEN RETURN new; END IF;
+ SELECT * INTO m FROM transfer_parity.kitchen_household_invites WHERE household_id=old.id AND invitee_id=transfer_parity.actor() AND accepted;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Membership required' USING ERRCODE='42501'; END IF;
+ IF (new.pantry IS DISTINCT FROM old.pantry AND NOT m.can_pantry) OR (new.shopping IS DISTINCT FROM old.shopping AND NOT m.can_shopping) OR (new.budget_cents IS DISTINCT FROM old.budget_cents AND NOT m.can_budget) OR (new.expenses IS DISTINCT FROM old.expenses AND NOT m.can_expenses) OR (new.food_usage IS DISTINCT FROM old.food_usage AND NOT m.can_usage) THEN RAISE EXCEPTION 'Household permission denied' USING ERRCODE='42501'; END IF;
+ RETURN new;
+END $$;
+CREATE FUNCTION transfer_parity.guard_invite_permissions() RETURNS trigger LANGUAGE plpgsql SET search_path='' AS $$
+BEGIN
+ IF transfer_parity.actor() IS NULL THEN RAISE EXCEPTION 'Authentication required' USING ERRCODE='42501'; END IF;
+ IF new.accepted IS DISTINCT FROM old.accepted AND (transfer_parity.actor()<>old.invitee_id OR old.accepted OR NOT new.accepted OR old.expires_at<=now()) THEN RAISE EXCEPTION 'Only recipient may accept invitation' USING ERRCODE='42501'; END IF;
+ IF row(new.can_pantry,new.can_shopping,new.can_budget,new.can_expenses,new.can_usage) IS DISTINCT FROM row(old.can_pantry,old.can_shopping,old.can_budget,old.can_expenses,old.can_usage) AND NOT transfer_parity.is_owner(old.household_id) THEN RAISE EXCEPTION 'Only owner may change permissions' USING ERRCODE='42501'; END IF;
+ RETURN new;
+END $$;
+CREATE FUNCTION transfer_parity.guard_member_name() RETURNS trigger LANGUAGE plpgsql SET search_path='' AS $$
+BEGIN
+ IF new.member_name IS DISTINCT FROM old.member_name AND NOT transfer_parity.is_owner(old.household_id) THEN RAISE EXCEPTION 'Only owner may change member name' USING ERRCODE='42501'; END IF;
+ RETURN new;
+END $$;
+CREATE TRIGGER guard_household_permissions BEFORE UPDATE ON transfer_parity.kitchen_households FOR EACH ROW EXECUTE FUNCTION transfer_parity.guard_household_permissions();
+CREATE TRIGGER guard_invite_permissions BEFORE UPDATE ON transfer_parity.kitchen_household_invites FOR EACH ROW EXECUTE FUNCTION transfer_parity.guard_invite_permissions();
+CREATE TRIGGER guard_member_name BEFORE UPDATE ON transfer_parity.kitchen_household_invites FOR EACH ROW EXECUTE FUNCTION transfer_parity.guard_member_name();
 CREATE FUNCTION transfer_parity.accept_transfer(p_request uuid,p_actor uuid,p_session uuid)
 RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
 DECLARE h transfer_parity.kitchen_households%ROWTYPE; q transfer_parity.requests%ROWTYPE; hid uuid;
@@ -59,6 +91,20 @@ DECLARE h constant uuid:='00000000-0000-0000-0000-000000001410'; r constant uuid
 BEGIN
  SELECT to_jsonb(x)-'owner_id'-'version' INTO original FROM transfer_parity.kitchen_households x WHERE id=h;
  SELECT to_jsonb(x)-'owner_id' INTO member_original FROM transfer_parity.kitchen_household_invites x WHERE household_id=h AND invitee_id='00000000-0000-0000-0000-000000001440';
+ PERFORM set_config('transfer_parity.actor','00000000-0000-0000-0000-000000001440',true);
+ BEGIN
+ UPDATE transfer_parity.kitchen_households SET expenses='[99]' WHERE id=h;
+ RAISE EXCEPTION 'member changed restricted expenses';
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN
+ UPDATE transfer_parity.kitchen_household_invites SET can_expenses=true WHERE household_id=h AND invitee_id=transfer_parity.actor();
+ RAISE EXCEPTION 'member escalated permissions';
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN
+ UPDATE transfer_parity.kitchen_household_invites SET member_name='Changed' WHERE household_id=h AND invitee_id=transfer_parity.actor();
+ RAISE EXCEPTION 'member changed name';
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ PERFORM set_config('transfer_parity.actor',r::text,true);
  PERFORM transfer_parity.accept_transfer('00000000-0000-0000-0000-000000001401',r,'00000000-0000-0000-0000-000000001431');
  DELETE FROM transfer_lab.users WHERE id='00000000-0000-0000-0000-000000001420';
  IF NOT EXISTS(SELECT 1 FROM transfer_parity.kitchen_households x WHERE id=h AND owner_id=r AND version=8 AND to_jsonb(x)-'owner_id'-'version'=original) THEN RAISE EXCEPTION 'household payload changed'; END IF;
