@@ -1,0 +1,32 @@
+name: Household transfer PostgreSQL laboratory
+on:
+  pull_request:
+    paths:
+      - 'tests/transfer-lab/**'
+      - '.github/workflows/household-transfer-postgres.yml'
+permissions:
+  contents: read
+jobs:
+  persistence:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: lab-only-password
+          POSTGRES_DB: transfer_lab
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate isolated schema and constraints
+        env:
+          PGPASSWORD: lab-only-password
+        run: |
+          psql -h localhost -U postgres -d transfer_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/schema.sql
+          psql -h localhost -U postgres -d transfer_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/test.sql
