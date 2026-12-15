@@ -204,14 +204,20 @@
       "store": "Lidl",
       "name": "Aragón 201",
       "address": "C/ Aragón, 201",
-      "postal": null,
+      "postal": "07008",
       "source": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/c-aragon-201/",
       "municipality": "Palma",
       "island": "Mallorca",
       "country": "ES",
       "osmId": null,
-      "coordinates": null,
-      "priceConfirmed": false
+      "coordinates": {
+        "lat": 39.58652,
+        "lon": 2.6735
+      },
+      "priceConfirmed": false,
+      "geoSource": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/c-aragon-201/",
+      "geoChecked": "2026-12-15",
+      "geoStatus": "official_store_directions"
     },
     {
       "id": "lidl-aragon-42",
@@ -238,14 +244,20 @@
       "store": "Lidl",
       "name": "México",
       "address": "Avda. de Mexico, 5",
-      "postal": null,
+      "postal": "07007",
       "source": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/avda-de-mexico-5/",
       "municipality": "Palma",
       "island": "Mallorca",
       "country": "ES",
-      "osmId": null,
-      "coordinates": null,
-      "priceConfirmed": false
+      "osmId": "osm:node:11138582020",
+      "coordinates": {
+        "lat": 39.5662,
+        "lon": 2.6681
+      },
+      "priceConfirmed": false,
+      "geoSource": "https://mapcarta.com/es/N11138582020",
+      "geoChecked": "2026-12-15",
+      "geoStatus": "osm_derived_exact_address_match"
     },
     {
       "id": "lidl-vileta",
@@ -278,8 +290,14 @@
       "island": "Mallorca",
       "country": "ES",
       "osmId": null,
-      "coordinates": null,
-      "priceConfirmed": false
+      "coordinates": {
+        "lat": 39.59561,
+        "lon": 2.65231
+      },
+      "priceConfirmed": false,
+      "geoSource": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/carrer-de-leocadia-de-togores-s-n/",
+      "geoChecked": "2026-12-15",
+      "geoStatus": "official_store_directions"
     },
     {
       "id": "lidl-rossell",
@@ -292,22 +310,34 @@
       "island": "Mallorca",
       "country": "ES",
       "osmId": null,
-      "coordinates": null,
-      "priceConfirmed": false
+      "coordinates": {
+        "lat": 39.55582,
+        "lon": 2.69187
+      },
+      "priceConfirmed": false,
+      "geoSource": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/carrer-del-cardenal-rossell-1/",
+      "geoChecked": "2026-12-15",
+      "geoStatus": "official_store_directions"
     },
     {
       "id": "lidl-pobanya",
       "store": "Lidl",
       "name": "Son Pobanya",
       "address": "C. de Son Pobanya 14",
-      "postal": null,
+      "postal": "07007",
       "source": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/c-de-son-pobanya-14/",
       "municipality": "Palma",
       "island": "Mallorca",
       "country": "ES",
       "osmId": null,
-      "coordinates": null,
-      "priceConfirmed": false
+      "coordinates": {
+        "lat": 39.56679,
+        "lon": 2.6812
+      },
+      "priceConfirmed": false,
+      "geoSource": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/c-de-son-pobanya-14/",
+      "geoChecked": "2026-12-15",
+      "geoStatus": "official_store_directions"
     },
     {
       "id": "aldi-uruguai",
@@ -683,6 +713,26 @@
       },
       "priceConfirmed": false,
       "geoSource": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/carrer-de-l-uruguai-4/",
+      "geoChecked": "2026-12-15",
+      "geoStatus": "official_store_directions"
+    },
+    {
+      "id": "lidl-america",
+      "store": "Lidl",
+      "name": "Avenida América",
+      "address": "Avda. América, s/n",
+      "postal": "07600",
+      "source": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/avda-america-s-n/",
+      "municipality": "Palma",
+      "island": "Mallorca",
+      "country": "ES",
+      "osmId": null,
+      "coordinates": {
+        "lat": 39.51024,
+        "lon": 2.75669
+      },
+      "priceConfirmed": false,
+      "geoSource": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/avda-america-s-n/",
       "geoChecked": "2026-12-15",
       "geoStatus": "official_store_directions"
     }
