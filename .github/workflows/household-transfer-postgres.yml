@@ -82,4 +82,8 @@ jobs:
         env:
           PGPASSWORD: lab-only-password
         run: psql -h localhost -U postgres -d transfer_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/test-client-role.sql
+      - name: Validate trusted gateway allowlist and fail-closed access
+        env:
+          PGPASSWORD: lab-only-password
+        run: psql -h localhost -U postgres -d transfer_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/test-gateway-role.sql
 
