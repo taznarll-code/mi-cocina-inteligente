@@ -23,7 +23,7 @@ export async function authorizeLabUser(token,env,{fetcher=(...args)=>globalThis.
  try{
   response=await fetcher('https://evxuploifsajbobvqfry.supabase.co/auth/v1/user',{
    headers:{apikey:env.ROAD_AUTH_PUBLISHABLE_KEY,Authorization:'Bearer '+token,'Cache-Control':'no-store'},
-   redirect:'error',signal:AbortSignal.timeout(5000)
+   redirect:'manual',signal:AbortSignal.timeout(5000)
   });
  }catch(error){
   // Classify locally; never return or log raw exception text or credentials.
@@ -32,6 +32,8 @@ export async function authorizeLabUser(token,env,{fetcher=(...args)=>globalThis.
   const category=/illegal invocation|incompatible receiver/i.test(message)?'receiver':/header|invalid character/i.test(message)?'headers':/redirect/i.test(message)?'redirect':/timeout|abort/i.test(name+' '+message)?'timeout':/dns|resolve|connection|network|tls|certificate/i.test(message)?'network':/not a function|not defined|unsupported/i.test(message)?'runtime':'other';
   return {diagnostic:'transport',category};
  }
+ // Never follow a redirect with authentication headers, even to the same origin.
+ if(response.status>=300&&response.status<400)return {diagnostic:'transport',category:'redirect'};
  if(response.status===401||response.status===403)return null;
  // A malformed JWT can be rejected as HTTP 400 before auth service processing.
  if(response.status===400)return {diagnostic:'bad_request'};
