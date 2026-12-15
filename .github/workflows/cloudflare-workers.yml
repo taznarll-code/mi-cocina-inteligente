@@ -15,7 +15,11 @@ on:
       enable_road_pilot:
         description: 'Enable authenticated road routing pilot'
         type: boolean
-        default: false
+        default: true
+      enable_private_auth_probe:
+        description: 'Enable private identity diagnostic (no Google Places calls)'
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
@@ -66,6 +70,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
           ROAD_PILOT: ${{ inputs.enable_road_pilot }}
+          AUTH_PROBE: ${{ inputs.enable_private_auth_probe }}
           CLOUDFLARE_ACCOUNT_ID: bba1159d631c927f77931bc202a3dc04
         run: |
           set -euo pipefail
@@ -73,6 +78,10 @@ jobs:
           if [ "$ROAD_PILOT" = true ]; then
             node -e "const fs=require('fs'),p='wrangler.deploy.json',c=JSON.parse(fs.readFileSync(p));c.vars.ROAD_ROUTING_ENABLED='true';fs.writeFileSync(p,JSON.stringify(c))"
           fi
+          if [ "$AUTH_PROBE" = true ]; then
+            node -e "const fs=require('fs'),p='wrangler.deploy.json',c=JSON.parse(fs.readFileSync(p));c.vars.GOOGLE_AUTH_PROBE_ENABLED='true';fs.writeFileSync(p,JSON.stringify(c))"
+          fi
+          node -e "const c=require('./wrangler.deploy.json');if(c.vars.GOOGLE_PLACES_ENABLED!=='false')process.exit(1)"
           npx --yes wrangler@4.173.1 deploy --config wrangler.deploy.json
           # A successful upload can precede propagation to the public edge.
           verified=false
@@ -95,3 +104,14 @@ jobs:
             test "$status" = 503
             node -e "if(JSON.parse(require('fs').readFileSync('/tmp/road-response.json','utf8')).status!=='not_configured')process.exit(1)"
           fi
+          probe_status=$(curl --silent --show-error --max-time 20 -o /tmp/probe-response.json -w '%{http_code}' -X POST -H 'Origin: https://mi-cocina-inteligente.taznarll.workers.dev' https://mi-cocina-inteligente.taznarll.workers.dev/api/market/google-auth-probe)
+          if [ "$AUTH_PROBE" = true ]; then
+            test "$probe_status" = 401
+            node -e "if(JSON.parse(require('fs').readFileSync('/tmp/probe-response.json','utf8')).status!=='unauthorized')process.exit(1)"
+          else
+            test "$probe_status" = 503
+            node -e "if(JSON.parse(require('fs').readFileSync('/tmp/probe-response.json','utf8')).status!=='not_configured')process.exit(1)"
+          fi
+          places_status=$(curl --silent --show-error --max-time 20 -o /tmp/places-response.json -w '%{http_code}' -X POST https://mi-cocina-inteligente.taznarll.workers.dev/api/market/google-prototype)
+          test "$places_status" = 503
+          node -e "if(JSON.parse(require('fs').readFileSync('/tmp/places-response.json','utf8')).status!=='not_configured')process.exit(1)"
