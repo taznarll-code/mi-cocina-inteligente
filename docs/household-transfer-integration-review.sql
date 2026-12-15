@@ -94,5 +94,29 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION kitchen_household_private.accept_transfer(uuid,uuid,uuid) FROM PUBLIC,anon,authenticated;
 
+-- Dedicated role, deliberately not granted to API roles. This is a review candidate.
+CREATE ROLE kitchen_transfer_executor NOLOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS;
+GRANT USAGE ON SCHEMA public,auth,kitchen_household_private TO kitchen_transfer_executor;
+GRANT EXECUTE ON FUNCTION auth.uid(),auth.jwt() TO kitchen_transfer_executor;
+GRANT SELECT ON auth.users,auth.sessions TO kitchen_transfer_executor;
+-- Needed by FOR SHARE. Existing auth schema protections must be audited separately;
+-- do not grant any role membership in this executor to a browser or API role.
+GRANT UPDATE(id) ON auth.users,auth.sessions TO kitchen_transfer_executor;
+GRANT SELECT ON public.kitchen_households,public.kitchen_household_invites,kitchen_household_private.transfer_requests TO kitchen_transfer_executor;
+GRANT UPDATE(owner_id,version) ON public.kitchen_households TO kitchen_transfer_executor;
+GRANT UPDATE(owner_id),DELETE ON public.kitchen_household_invites TO kitchen_transfer_executor;
+GRANT INSERT,UPDATE(status) ON kitchen_household_private.transfer_requests TO kitchen_transfer_executor;
+CREATE POLICY transfer_executor_households ON public.kitchen_households TO kitchen_transfer_executor USING(true) WITH CHECK(true);
+CREATE POLICY transfer_executor_invites ON public.kitchen_household_invites TO kitchen_transfer_executor USING(true) WITH CHECK(true);
+CREATE POLICY transfer_executor_requests ON kitchen_household_private.transfer_requests TO kitchen_transfer_executor USING(true) WITH CHECK(true);
+GRANT EXECUTE ON FUNCTION kitchen_household_private.require_transfer_session(uuid,uuid),kitchen_household_private.propose_transfer(uuid,uuid,uuid,uuid),kitchen_household_private.cancel_transfer(uuid,uuid,uuid),kitchen_household_private.accept_transfer(uuid,uuid,uuid) TO kitchen_transfer_executor;
+-- No exposed RPC yet. Explicitly refuse browser role membership and direct invocation.
+DO $$
+BEGIN
+ IF pg_has_role('authenticated','kitchen_transfer_executor','MEMBER') OR pg_has_role('anon','kitchen_transfer_executor','MEMBER') THEN RAISE EXCEPTION 'unsafe executor membership'; END IF;
+ IF has_function_privilege('authenticated','kitchen_household_private.accept_transfer(uuid,uuid,uuid)','EXECUTE') OR has_function_privilege('anon','kitchen_household_private.accept_transfer(uuid,uuid,uuid)','EXECUTE') THEN RAISE EXCEPTION 'unsafe direct access'; END IF;
+ IF has_column_privilege('kitchen_transfer_executor','public.kitchen_households','expenses','UPDATE') THEN RAISE EXCEPTION 'unsafe expense privilege'; END IF;
+END $$;
+
 -- Intentional rollback: no changes persist if this draft is executed for syntax review.
 ROLLBACK;
