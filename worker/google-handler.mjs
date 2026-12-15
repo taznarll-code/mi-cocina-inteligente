@@ -1,9 +1,9 @@
 import {googleNearby} from './google-places.mjs';
 import {reserveGoogleCall} from './google-quota.mjs';
-import {authorizeRoadUser} from './road-access.mjs';
+import {authorizeLabUser} from './google-auth-probe.mjs';
 const reply=(status,data)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 // Prototype only: explicit opt-in, authenticated testers, no persistence.
-export function createGoogleHandler({authorize=authorizeRoadUser,reserve=reserveGoogleCall,lookup=googleNearby}={}){
+export function createGoogleHandler({authorize=authorizeLabUser,reserve=reserveGoogleCall,lookup=googleNearby}={}){
  return async(request,env)=>{
   if(request.method!=='POST')return reply(405,{status:'method_not_allowed'});
   if(env.GOOGLE_PLACES_ENABLED!=='true'||!env.GOOGLE_MAPS_API_KEY||!env.GOOGLE_TESTER_ID)return reply(503,{status:'not_configured'});
@@ -15,6 +15,7 @@ export function createGoogleHandler({authorize=authorizeRoadUser,reserve=reserve
   if(p?.consent!==true||!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||Math.abs(p.lat)>90||Math.abs(p.lon)>180||![5,10,20].includes(p.radius))return reply(400,{status:'invalid_request'});
   try{
    const user=await authorize(token.slice(7),env);
+   if(user?.diagnostic)return reply(503,{status:'unavailable'});
    if(!user?.id||user.id!==env.GOOGLE_TESTER_ID)return reply(403,{status:'forbidden'});
    if(await reserve(env)!==true)return reply(429,{status:'rate_limited'});
    const result=await lookup(p.lat,p.lon,p.radius,{apiKey:env.GOOGLE_MAPS_API_KEY});
