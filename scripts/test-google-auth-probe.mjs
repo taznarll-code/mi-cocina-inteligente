@@ -32,7 +32,7 @@ console.log('PASS: empty POST stream accepted, nonempty or excessive chunks reje
 const runAuth=fetcher=>authorizeLabUser(token,env,{fetcher});
 assert.deepEqual(await runAuth(async(url,opts)=>{assert.equal(url,'https://evxuploifsajbobvqfry.supabase.co/auth/v1/user');assert.equal(opts.cache,undefined);assert.equal(opts.headers['Cache-Control'],'no-store');return Response.json({id,is_anonymous:false})}),{id});
 assert.equal(await runAuth(async()=>new Response(null,{status:401})),null);
-assert.deepEqual(await runAuth(async()=>{throw Error('offline')}),{diagnostic:'transport'});
+assert.deepEqual(await runAuth(async()=>{throw Error('offline')}),{diagnostic:'transport',category:'other'});
 assert.deepEqual(await runAuth(async()=>new Response(null,{status:500})),{diagnostic:'upstream'});
 assert.equal(await runAuth(async()=>Response.json({id,is_anonymous:true})),null);
 assert.equal((await createGoogleAuthProbe({authorize:async()=>({diagnostic:'transport'})})(req(),env)).status,503);
@@ -51,3 +51,10 @@ try{
  assert.deepEqual(await authorizeLabUser(token,env),{id});
 }finally{globalThis.fetch=originalFetch;}
 console.log('PASS: global fetch receiver preserved');
+
+for(const [message,category,code] of [['Illegal invocation','receiver','E01'],['Invalid header value','headers','E02'],['Unexpected redirect','redirect','E03'],['Timeout','timeout','E04'],['DNS resolution failed','network','E05'],['timeoutFactory is not a function','timeout','E04'],['fetch is not a function','runtime','E06'],['unknown','other','E07']]){
+ const result=await runAuth(async()=>{throw Error(message)});
+ assert.deepEqual(result,{diagnostic:'transport',category});
+ const r=await createGoogleAuthProbe({authorize:async()=>result})(req(),env);
+ assert.equal(r.status,503);assert.equal((await r.json()).code,code);
+}
