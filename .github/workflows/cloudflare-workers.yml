@@ -69,11 +69,20 @@ jobs:
             node -e "const fs=require('fs'),p='wrangler.deploy.json',c=JSON.parse(fs.readFileSync(p));c.vars.ROAD_ROUTING_ENABLED='true';fs.writeFileSync(p,JSON.stringify(c))"
           fi
           npx --yes wrangler@4.173.1 deploy --config wrangler.deploy.json
-          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 https://mi-cocina-inteligente.taznarll.workers.dev/ -o /tmp/published-index.html
-          cmp dist/index.html /tmp/published-index.html
-          curl --fail --silent --show-error https://mi-cocina-inteligente.taznarll.workers.dev/version.json -o /tmp/published-version.json
-          cmp dist/version.json /tmp/published-version.json
-          status=$(curl --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 -o /tmp/road-response.json -w '%{http_code}' -X POST https://mi-cocina-inteligente.taznarll.workers.dev/api/market/road-matrix)
+          # A successful upload can precede propagation to the public edge.
+          verified=false
+          for attempt in 1 2 3 4 5 6; do
+            if curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://mi-cocina-inteligente.taznarll.workers.dev/?deploy=${GITHUB_SHA}&attempt=$attempt" -o /tmp/published-index.html &&
+               cmp -s dist/index.html /tmp/published-index.html &&
+               curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://mi-cocina-inteligente.taznarll.workers.dev/version.json?deploy=${GITHUB_SHA}&attempt=$attempt" -o /tmp/published-version.json &&
+               cmp -s dist/version.json /tmp/published-version.json; then
+              verified=true
+              break
+            fi
+            sleep 5
+          done
+          test "$verified" = true || { echo "::error::Public files do not match deployment after retries"; exit 1; }
+          status=$(curl --silent --show-error --max-time 20 -o /tmp/road-response.json -w '%{http_code}' -X POST https://mi-cocina-inteligente.taznarll.workers.dev/api/market/road-matrix)
           if [ "$ROAD_PILOT" = true ]; then
             test "$status" = 403
             node -e "if(JSON.parse(require('fs').readFileSync('/tmp/road-response.json','utf8')).status!=='forbidden')process.exit(1)"
