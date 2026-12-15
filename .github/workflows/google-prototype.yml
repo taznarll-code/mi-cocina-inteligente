@@ -1,0 +1,30 @@
+name: Google Places - isolated prototype validation
+on:
+  pull_request:
+    paths:
+      - 'worker/google-*.mjs'
+      - 'scripts/test-google-*.mjs'
+      - '.github/workflows/google-prototype.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate isolated prototype
+        run: |
+          set -euo pipefail
+          node scripts/test-google-places.mjs
+          node scripts/test-google-quota.mjs
+          node scripts/test-google-handler.mjs
+          node scripts/test-google-client.mjs
+      - name: Compile isolated Worker without publication
+        run: |
+          set -euo pipefail
+          printf '%s\n' '{"name":"mi-cocina-google-lab","main":"worker/google-lab.mjs","compatibility_date":"2026-12-08","workers_dev":false,"preview_urls":false,"vars":{"GOOGLE_PLACES_ENABLED":"false"},"durable_objects":{"bindings":[{"name":"GOOGLE_QUOTA","class_name":"GoogleQuota"}]},"migrations":[{"tag":"google-lab-quota-v1","new_sqlite_classes":["GoogleQuota"]}]}' > wrangler.google-lab.json
+          npx --yes wrangler@4.173.1 deploy --dry-run --outdir /tmp/google-lab-build --config wrangler.google-lab.json
