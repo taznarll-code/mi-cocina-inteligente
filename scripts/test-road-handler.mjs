@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {createRoadHandler} from '../worker/road-handler.mjs';
+const url='https://kitchen.example/api/market/road-matrix';
+const env={ROAD_ROUTING_ENABLED:'true',ROAD_ROUTING_API_KEY:'synthetic'};
+const points=[[2.65,39.57],[2.66,39.58]];
+const matrix={km:[[0,1],[2,0]],seconds:[[0,100],[200,0]]};
+let calls=0;
+const handler=createRoadHandler({authorize:async token=>token==='synthetic-test-token-12345'?{id:'test-user'}:null,limit:async id=>id==='test-user',lookup:async(p,opts)=>{calls++;assert.deepEqual(p,points);assert.equal(opts.apiKey,'synthetic');assert.equal(opts.consent,true);return {status:'ok',matrix};}});
+function request(body={consent:true,points},headers={},method='POST'){return new Request(url,{method,headers:{Origin:new URL(url).origin,'Content-Type':'application/json',Authorization:'Bearer synthetic-test-token-12345',...headers},...(method==='POST'?{body:JSON.stringify(body)}:{})});}
+assert.equal((await handler(request(),{})).status,503);
+assert.equal((await handler(request({}, {},'GET'),env)).status,405);
+assert.equal((await handler(request(undefined,{Origin:'https://other.example'}),env)).status,403);
+assert.equal((await handler(request(undefined,{'Content-Type':'text/plain'}),env)).status,415);
+assert.equal((await handler(request(undefined,{Authorization:''}),env)).status,401);
+assert.equal((await handler(request({consent:false,points}),env)).status,400);
+assert.equal((await handler(request({consent:true,points:[[999,0],[0,0]]}),env)).status,400);
+assert.equal((await handler(request({consent:true,points,padding:'x'.repeat(5000)}),env)).status,413);
+assert.equal((await handler(request(undefined,{Authorization:'Bearer wrong-token-1234567890'}),env)).status,401);
+assert.equal(calls,0);
+const ok=await handler(request(),env);assert.equal(ok.status,200);assert.equal(ok.headers.get('Cache-Control'),'no-store');assert.deepEqual(await ok.json(),{status:'ok',matrix});assert.equal(calls,1);
+const denied=createRoadHandler({authorize:async()=>({id:'test-user'}),limit:async()=>false,lookup:async()=>{throw Error('must not call')}});
+assert.equal((await denied(request(),env)).status,429);
+const missing=createRoadHandler();assert.equal((await missing(request(),env)).status,503);
+console.log('PASS: routing handler disabled by default, authorization, consent, request bounds and rate-limit hooks');
