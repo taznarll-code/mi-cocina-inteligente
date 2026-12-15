@@ -36,15 +36,27 @@ const storeResults=Object.fromEntries(Object.keys(stores).map(store=>[store,cont
 const rows=result.rows.map((r,i)=>({ingredient:r.name,basis:r.basis,recipes:r.count,key:context.marketIngredientKey(r.name)+'|'+r.basis,stores:Object.keys(storeResults).filter(k=>storeResults[k].rows[i].known).sort(),currentStores:Object.keys(storeResults).filter(k=>storeResults[k].rows[i].live).sort()}));
 const coverage={counts:{recipes:recipes.length}};
 const current=[...offers.filter(x=>x[7]<=today&&x[5]>=today),...typed.filter(x=>x.checked<=today&&x.valid>=today&&(!x.validFrom||(date(x.validFrom)&&x.validFrom<=today)))];
+
+ // Temporal validity is not proof of territorial applicability.
+ const scopeByOffer=new Map((data.geographicScope?.byOffer||[]).map(x=>[JSON.stringify(x.key),x.scope]));
+ const normalizeScope=v=>String(v||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const territorial={national:0,regionalOrBranch:0,peninsula:0,unknown:0};
+ for(const x of current){
+   const scope=Array.isArray(x)?scopeByOffer.get(JSON.stringify(x)):normalizeScope(x.region);
+   if(['national','nacional','espana'].includes(scope))territorial.national++;
+   else if(scope==='peninsula')territorial.peninsula++;
+   else if(Array.isArray(x)?['regional','store'].includes(scope):/^(galicia|mallorca|menorca|ibiza|eivissa|formentera|illes balears|baleares|islas baleares)$/.test(scope))territorial.regionalOrBranch++;
+   else territorial.unknown++;
+ }
 const total=rows.length,any=rows.filter(r=>r.stores.length).length,active=rows.filter(r=>r.currentStores.length).length;
 const pct=n=>total?Math.round(n/total*10000)/100:0;
 const byStore=Object.fromEntries(Object.keys(stores).sort().map(s=>[s,{any:rows.filter(r=>r.stores.includes(s)).length,current:rows.filter(r=>r.currentStores.includes(s)).length}]));
 const priorities=rows.filter(r=>!r.currentStores.length).sort((a,b)=>b.recipes-a.recipes).slice(0,20).map(r=>({ingredient:r.ingredient,basis:r.basis,recipes:r.recipes}));
 const missing=rows.filter(r=>!r.stores.length).map(r=>({ingredient:r.ingredient,basis:r.basis,recipes:r.recipes}));
-const report={today,stores,records:seen.size,currentRecords:current.length,currentIngredients:active,coverage:{total,any,current:active,anyPercent:pct(any),currentPercent:pct(active),localAvailabilityVerified:false,completeRecipes:result.complete,liveCompleteRecipes:result.liveComplete},byStore,priorities,missing,errors,warnings};
+const report={today,stores,records:seen.size,currentRecords:current.length,currentTerritorialScope:territorial,currentIngredients:active,coverage:{total,any,current:active,anyPercent:pct(any),currentPercent:pct(active),localAvailabilityVerified:false,completeRecipes:result.complete,liveCompleteRecipes:result.liveComplete},byStore,priorities,missing,errors,warnings};
 console.log(JSON.stringify(report,null,2));
 if(process.argv.includes('--refresh-coverage')&&!errors.length){
- const updated={...coverage,date:today,scope:'Built-in recipe catalogue and browser coverage engine; national references only, no local verification',counts:{...coverage.counts,ingredients:total,any,current:active,complete:result.complete,liveComplete:result.liveComplete},rows,marketRecords:seen.size,byStore};
+ const updated={...coverage,date:today,scope:'Built-in recipe catalogue and browser coverage engine; includes references of unknown or regional scope, no local verification',counts:{...coverage.counts,ingredients:total,any,current:active,complete:result.complete,liveComplete:result.liveComplete},rows,marketRecords:seen.size,byStore};
  fs.writeFileSync(new URL('../data/recipe-market-coverage.json',import.meta.url),JSON.stringify(updated,null,2)+'\n');
 }
 if(errors.length)process.exitCode=1;
