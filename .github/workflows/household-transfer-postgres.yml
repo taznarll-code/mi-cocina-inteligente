@@ -30,3 +30,5 @@ jobs:
         run: |
           psql -h localhost -U postgres -d transfer_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/schema.sql
           psql -h localhost -U postgres -d transfer_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/test.sql
+          psql -h localhost -U postgres -d transfer_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/atomic.sql
+          psql -h localhost -U postgres -d transfer_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/test-atomic.sql
