@@ -45,3 +45,5 @@ console.log('PASS: empty POST stream accepted, nonempty or excessive chunks reje
 
 for(const code of ['D06','D07','D08','D09'])await expectCode({...env,GOOGLE_LAB:{fetch:async()=>Response.json({status:'unavailable',code},{status:503})}},code);
 await expectCode({...env,GOOGLE_LAB:{fetch:async()=>Response.json({status:'unavailable',code:'unexpected'},{status:503})}},'D05');
+
+for(const code of ['E01','E02','E03','E04','E05','E06','E07'])await expectCode({...env,GOOGLE_LAB:{fetch:async()=>Response.json({status:'unavailable',code},{status:503})}},code);
