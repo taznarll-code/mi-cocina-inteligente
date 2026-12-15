@@ -848,12 +848,13 @@ async function marketRoadCompare(button,rows){
  if(!places.length){target.textContent='No hay supermercados con coordenadas válidas.';return;}
  if(!confirm('¿Enviar tu posición y la de hasta cinco supermercados a OpenRouteService para calcular trayectos en coche? No se guardarán en esta aplicación.'))return;
  const origin=marketGeoLast,generation=marketGeoGeneration,user=personal.user,cost=marketEconomicKm(marketEconomy),items=db.shopping.filter(x=>!x.done);
+ const basketSnapshot=JSON.stringify(items),stillCurrent=()=>target.isConnected&&generation===marketGeoGeneration&&personal.user===user&&marketGeoLast===origin&&!document.hidden&&marketEconomy.mode==='car'&&marketEconomicKm(marketEconomy)===cost&&JSON.stringify(db.shopping.filter(x=>!x.done))===basketSnapshot;
  button.disabled=true;target.textContent='Consultando rutas…';
  try{
   if(Date.now()+60000>=personal.expires&&personal.refresh)await personalRefresh();
-  if(!target.isConnected||generation!==marketGeoGeneration||personal.user!==user||marketGeoLast!==origin||document.hidden){if(target.isConnected)target.textContent='Ubicación o sesión actualizada. Repite la consulta.';return;}
+  if(!stillCurrent()){if(target.isConnected)target.textContent='Ubicación, sesión, cesta o coste de transporte actualizados. Repite la consulta.';return;}
   const result=await marketRoadLookup([[origin.lon,origin.lat],...places.map(p=>[p.lon,p.lat])],{consent:true,token:personal.token});
-  if(!target.isConnected||generation!==marketGeoGeneration||personal.user!==user||marketGeoLast!==origin||document.hidden){if(target.isConnected)target.textContent='Ubicación o sesión actualizada. Repite la consulta.';return;}
+  if(!stillCurrent()){if(target.isConnected)target.textContent='Ubicación, sesión, cesta o coste de transporte actualizados. Repite la consulta.';return;}
   if(result.status!=='ok'){target.textContent=result.status==='rate_limited'?'Límite de consultas alcanzado. Inténtalo más tarde.':'Rutas reales no disponibles. Se mantienen las estimaciones en línea recta.';return;}
   const ranked=shoppingDestinationRank(items,marketRoadRoundTrips(result.matrix,places,cost));
   target.replaceChildren();
