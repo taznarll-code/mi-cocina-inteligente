@@ -35,3 +35,19 @@ const hintReview=review({declaredValidUntil:null,validityHint:{from:'2026-12-10'
 assert.deepEqual(hintReview.promotionTiming,{status:'current',evidence:'page_hint_only'});
 assert.ok(hintReview.reviewReasons.includes('validity_unconfirmed_or_expired'));
 assert.equal(hintReview.reviewStatus,'needs_review');
+
+const {groupManualObservations}=await import('./market-candidate-review.mjs');
+const freq=new Map([[JSON.stringify(['Ajo','kg']),100]]);
+const duplicate=groupManualObservations([base,{...base}],freq)[0];
+assert.equal(duplicate.observationCount,2);
+assert.equal(duplicate.observationVariants.length,1);
+assert.equal(duplicate.conflict,false);
+assert.equal(duplicate.recipesAffected,100);
+const differing=groupManualObservations([base,{...base,price:3}],freq)[0];
+assert.equal(differing.conflict,true);
+assert.deepEqual(differing.observationVariants.map(x=>x.price),[2,3]);
+assert.ok(differing.reviewReasons.includes('conflicting_observations'));
+const differingHint=groupManualObservations([base,{...base,validityHint:{from:'2026-12-10',until:'2026-12-20',scope:'page_hint_only'}}],freq)[0];
+assert.equal(differingHint.conflict,true);
+assert.equal(differingHint.reviewStatus,'manual_confirmation_required');
+assert.equal(groupManualObservations([base,{...base,source:'https://example.org/other'}],freq).length,2);
