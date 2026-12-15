@@ -25,7 +25,13 @@ export async function authorizeLabUser(token,env,{fetcher=(...args)=>globalThis.
    headers:{apikey:env.ROAD_AUTH_PUBLISHABLE_KEY,Authorization:'Bearer '+token,'Cache-Control':'no-store'},
    redirect:'error',signal:AbortSignal.timeout(5000)
   });
- }catch{return {diagnostic:'transport'};}
+ }catch(error){
+  // Classify locally; never return or log raw exception text or credentials.
+  const name=String(error?.name||'');
+  const message=String(error?.message||'');
+  const category=/illegal invocation|incompatible receiver/i.test(message)?'receiver':/header|invalid character/i.test(message)?'headers':/redirect/i.test(message)?'redirect':/timeout|abort/i.test(name+' '+message)?'timeout':/dns|resolve|connection|network|tls|certificate/i.test(message)?'network':/not a function|not defined|unsupported/i.test(message)?'runtime':'other';
+  return {diagnostic:'transport',category};
+ }
  if(response.status===401||response.status===403)return null;
  // A malformed JWT can be rejected as HTTP 400 before auth service processing.
  if(response.status===400)return {diagnostic:'bad_request'};
@@ -48,6 +54,7 @@ export function createGoogleAuthProbe({authorize=authorizeLabUser}={}){
   if(!/^Bearer [A-Za-z0-9._-]{20,8192}$/.test(token))return reply(401,{status:'unauthorized'});
   try{
    const user=await authorize(token.slice(7),env);
+   if(user?.diagnostic==='transport'&&user.category)return reply(503,{status:'unavailable',code:({receiver:'E01',headers:'E02',redirect:'E03',timeout:'E04',network:'E05',runtime:'E06',other:'E07'})[user.category]||'D06'});
    if(user?.diagnostic)return reply(503,{status:'unavailable',code:({transport:'D06',bad_request:'D07',throttled:'D08',upstream:'D09'})[user.diagnostic]||'D05'});
    if(!user?.id||user.id!==env.GOOGLE_TESTER_ID)return reply(403,{status:'forbidden'});
    return reply(200,{status:'authorized'});
