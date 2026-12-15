@@ -19,15 +19,16 @@ export function matchBranch(branch,items){
 export async function collectBranchCandidates(branches,{fetcher=fetch}={}){
  // One public-area query; no user location or personal information is transmitted.
  const query='[out:json][timeout:25];nwr["shop"="supermarket"](39.45,2.50,39.75,2.90);out center 2000;';
- for(const endpoint of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
+ const diagnostics=[];
+ for(const endpoint of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter']){
   try{
    const response=await fetcher(endpoint,{method:'POST',body:new URLSearchParams({data:query}),signal:AbortSignal.timeout(35000),redirect:'manual'});
-   if(!response.ok)continue;
+   if(!response.ok){diagnostics.push(new URL(endpoint).hostname+': HTTP '+response.status);continue;}
    const data=await response.json();
-   if(!Array.isArray(data.elements)||data.remark||data.elements.length>=2000)continue;
+   if(!Array.isArray(data.elements)||data.remark||data.elements.length>=2000){diagnostics.push(new URL(endpoint).hostname+': incomplete response');continue;}
    const items=data.elements.map(osmCandidate).filter(Boolean);
    return branches.map(b=>matchBranch(b,items));
-  }catch{}
+  }catch(e){diagnostics.push(new URL(endpoint).hostname+': '+(e?.name||'Error'));}
  }
- throw Error('No complete Overpass response');
+ throw Error('No complete Overpass response; '+diagnostics.join('; '));
 }

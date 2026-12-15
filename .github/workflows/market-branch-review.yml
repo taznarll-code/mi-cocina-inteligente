@@ -1,6 +1,13 @@
 name: Market branch review
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/market-branch-review.yml'
+      - 'scripts/market-branch-match.mjs'
+      - 'scripts/check-market-branches.mjs'
+      - 'scripts/market-regional-extract.py'
+      - 'data/market-branches.json'
   schedule:
     - cron: '40 5 * * 2'
 permissions:
@@ -8,14 +15,34 @@ permissions:
 jobs:
   review:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: node scripts/test-market-branches.mjs
-      - run: node scripts/check-market-branches.mjs
+      - name: Download regional OpenStreetMap extract and read supermarket geometry
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-pyosmium || sudo apt-get install -y -qq python3-osmium
+          downloaded=false
+          for url in https://download.geofabrik.de/europe/spain/islas-baleares-latest.osm.pbf https://download.geofabrik.de/europe/spain/islas-baleares-latest.osm.pbf?download=1; do
+            if curl --fail --silent --show-error --location --max-redirs 3 --proto '=https' --proto-redir '=https' --retry 1 --max-time 120 --max-filesize 150000000 -H 'Accept: application/octet-stream' "$url" -o /tmp/balearic.osm.pbf; then
+              if /usr/bin/python3 -c 'import struct,sys; f=open(sys.argv[1],"rb"); n=struct.unpack(">I",f.read(4))[0]; assert 0<n<=65536; assert b"OSMHeader" in f.read(n)' /tmp/balearic.osm.pbf && /usr/bin/python3 scripts/market-regional-extract.py /tmp/balearic.osm.pbf /tmp/market-elements.json; then
+                downloaded=true
+                break
+              fi
+              echo "Invalid PBF download; size=$(wc -c </tmp/balearic.osm.pbf) bytes"
+            fi
+          done
+          if [ "$downloaded" = true ]; then
+            node scripts/check-market-branches.mjs /tmp/market-elements.json
+          else
+            echo "Regional download unavailable; trying existing bounded Overpass review"
+            node scripts/check-market-branches.mjs
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: market-branch-review
