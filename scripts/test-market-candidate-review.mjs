@@ -35,3 +35,14 @@ const hintReview=review({declaredValidUntil:null,validityHint:{from:'2026-12-10'
 assert.deepEqual(hintReview.promotionTiming,{status:'current',evidence:'page_hint_only'});
 assert.ok(hintReview.reviewReasons.includes('validity_unconfirmed_or_expired'));
 assert.equal(hintReview.reviewStatus,'needs_review');
+
+const {commercialEvidence}=await import('./market-candidate-review.mjs');
+const completeEvidence=commercialEvidence(review({}),today);
+assert.equal(completeEvidence.completed,6);
+assert.equal(completeEvidence.publicationAuthorized,false);
+assert.equal(completeEvidence.status,'complete_for_review');
+assert.equal(commercialEvidence(review({region:null,territoryEvidenceConfirmed:false}),today).checks.territory,false);
+assert.equal(commercialEvidence(hintReview,today).checks.validity,false);
+assert.equal(commercialEvidence({...review({}),conflict:true},today).status,'conflicting');
+assert.equal(commercialEvidence(review({name:'Ajo 500 g 3x2'}),today).checks.conditions,false);
+assert.equal(ranked[0].commercialEvidence.publicationAuthorized,false);
