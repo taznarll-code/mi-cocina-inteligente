@@ -15,7 +15,16 @@ assert.equal((await forwardGoogleAuthProbe(req({Authorization:''}),env)).status,
 assert.equal(forwards,0);assert.equal(limits,0);
 assert.equal((await forwardGoogleAuthProbe(req(),{...env,GOOGLE_AUTH_PROBE_LIMIT:{limit:async()=>({success:false})}})).status,429);
 assert.equal(forwards,0);
-assert.equal((await worker.fetch(req(),env)).status,200);
+const realFetch=globalThis.fetch;
+try{
+ globalThis.fetch=async()=>Response.json({id,is_anonymous:false});
+ const directEnv={...env,GOOGLE_LAB:undefined,GOOGLE_TESTER_ID:id,ROAD_AUTH_PUBLISHABLE_KEY:'test-only'};
+ assert.equal((await worker.fetch(req(),directEnv)).status,200);
+ assert.equal((await worker.fetch(req(),{...directEnv,GOOGLE_TESTER_ID:'other'})).status,403);
+ assert.equal((await worker.fetch(req(),{...directEnv,GOOGLE_TESTER_ID:undefined})).status,503);
+ assert.equal((await worker.fetch(req(),{...directEnv,GOOGLE_AUTH_PROBE_LIMIT:{limit:async()=>({success:false})}})).status,429);
+}finally{globalThis.fetch=realFetch;}
+assert.equal((await forwardGoogleAuthProbe(req(),env)).status,200);
 assert.equal((await forwardGoogleAuthProbe(req({Authorization:'Bearer other-token-0123456789012345'}),env)).status,403);
 assert.equal((await forwardGoogleAuthProbe(req(),{...env,GOOGLE_LAB:{fetch:async()=>{throw Error('offline')}}})).status,503);
 assert.equal((await forwardGoogleAuthProbe(req(),{...env,GOOGLE_LAB:{fetch:async()=>Response.json({status:'unexpected'})}})).status,503);
