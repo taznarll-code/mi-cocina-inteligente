@@ -17,3 +17,14 @@ assert.equal((await createGoogleAuthProbe({authorize:async()=>{throw Error('offl
 const r=await probe(req(),env);assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');assert.deepEqual(await r.json(),{status:'authorized'});assert.equal(calls,1);
 assert.equal((await lab.fetch(req({Authorization:''}),env)).status,401);
 console.log('PASS: isolated identity probe, fail-closed authorization, no Google activation (mock)');
+
+ // Reproduce a POST with an actual, zero-byte stream, not a null body.
+const streamReq=(chunks,headers={})=>new Request(url,{method:'POST',headers:{Origin:new URL(url).origin,Authorization:'Bearer '+token,...headers},body:new ReadableStream({start(c){for(const chunk of chunks)c.enqueue(new Uint8Array(chunk));c.close()}}),duplex:'half'});
+assert.equal((await probe(streamReq([]),env)).status,200);
+assert.equal((await probe(streamReq([[]],{'Content-Length':'0'}),env)).status,200);
+assert.equal((await probe(streamReq([[]],{Authorization:''}),env)).status,401);
+assert.equal((await probe(streamReq([[120]]),env)).status,400);
+assert.equal((await probe(streamReq([[120]],{'Content-Length':'0'}),env)).status,400);
+assert.equal((await probe(streamReq([],{ 'Content-Length':'1'}),env)).status,400);
+assert.equal((await probe(streamReq(Array.from({length:8},()=>[])),env)).status,400);
+console.log('PASS: empty POST stream accepted, nonempty or excessive chunks rejected');
