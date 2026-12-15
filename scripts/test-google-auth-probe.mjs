@@ -37,3 +37,9 @@ assert.deepEqual(await runAuth(async()=>new Response(null,{status:500})),{diagno
 assert.equal(await runAuth(async()=>Response.json({id,is_anonymous:true})),null);
 assert.equal((await createGoogleAuthProbe({authorize:async()=>({diagnostic:'transport'})})(req(),env)).status,503);
 console.log('PASS: portable auth fetch and separate transport failures');
+
+for(const [status,diagnostic] of [[400,'bad_request'],[429,'throttled']])assert.deepEqual(await runAuth(async()=>new Response(null,{status})),{diagnostic});
+for(const [diagnostic,code] of [['transport','D06'],['bad_request','D07'],['throttled','D08'],['upstream','D09']]){
+ const r=await createGoogleAuthProbe({authorize:async()=>({diagnostic})})(req(),env);
+ assert.equal(r.status,503);assert.equal((await r.json()).code,code);
+}

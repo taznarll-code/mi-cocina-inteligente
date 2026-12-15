@@ -42,3 +42,6 @@ assert.equal((await forwardGoogleAuthProbe(streamReq([[120]],{'Content-Length':'
 assert.equal((await forwardGoogleAuthProbe(streamReq([],{ 'Content-Length':'1'}),env)).status,400);
 assert.equal((await forwardGoogleAuthProbe(streamReq(Array.from({length:8},()=>[])),env)).status,400);
 console.log('PASS: empty POST stream accepted, nonempty or excessive chunks rejected');
+
+for(const code of ['D06','D07','D08','D09'])await expectCode({...env,GOOGLE_LAB:{fetch:async()=>Response.json({status:'unavailable',code},{status:503})}},code);
+await expectCode({...env,GOOGLE_LAB:{fetch:async()=>Response.json({status:'unavailable',code:'unexpected'},{status:503})}},'D05');

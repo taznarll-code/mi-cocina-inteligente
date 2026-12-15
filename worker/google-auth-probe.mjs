@@ -27,6 +27,9 @@ export async function authorizeLabUser(token,env,{fetcher=fetch}={}){
   });
  }catch{return {diagnostic:'transport'};}
  if(response.status===401||response.status===403)return null;
+ // A malformed JWT can be rejected as HTTP 400 before auth service processing.
+ if(response.status===400)return {diagnostic:'bad_request'};
+ if(response.status===429)return {diagnostic:'throttled'};
  if(!response.ok)return {diagnostic:'upstream'};
  try{
   const user=await response.json();
@@ -45,7 +48,7 @@ export function createGoogleAuthProbe({authorize=authorizeLabUser}={}){
   if(!/^Bearer [A-Za-z0-9._-]{20,8192}$/.test(token))return reply(401,{status:'unauthorized'});
   try{
    const user=await authorize(token.slice(7),env);
-   if(user?.diagnostic)return reply(503,{status:'unavailable'});
+   if(user?.diagnostic)return reply(503,{status:'unavailable',code:({transport:'D06',bad_request:'D07',throttled:'D08',upstream:'D09'})[user.diagnostic]||'D05'});
    if(!user?.id||user.id!==env.GOOGLE_TESTER_ID)return reply(403,{status:'forbidden'});
    return reply(200,{status:'authorized'});
   }catch{return reply(503,{status:'unavailable'});}
