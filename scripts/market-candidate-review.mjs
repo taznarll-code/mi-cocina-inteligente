@@ -36,7 +36,23 @@ export function rankManualCandidates(rows,targets,today){
  const missing=new Set(targets.filter(t=>!t.currentStores?.length).map(t=>JSON.stringify([t.ingredient,t.basis])));
  const key=c=>JSON.stringify([c.ingredient,c.basis]);
  const dated=c=>date(c.declaredValidUntil)&&c.declaredValidUntil>=today&&(!c.declaredValidFrom||(date(c.declaredValidFrom)&&c.declaredValidFrom<=today));
- return rows.map(c=>({...c,coverageGap:missing.has(key(c)),datedCandidate:dated(c)})).sort((a,b)=>Number(a.conflict)-Number(b.conflict)||Number(b.coverageGap)-Number(a.coverageGap)||Number(b.datedCandidate)-Number(a.datedCandidate)||(b.recipesAffected||0)-(a.recipesAffected||0)||a.reviewReasons.length-b.reviewReasons.length);
+ return rows.map(c=>({...c,coverageGap:missing.has(key(c)),datedCandidate:dated(c),commercialEvidence:commercialEvidence(c,today)})).sort((a,b)=>Number(a.conflict)-Number(b.conflict)||Number(b.coverageGap)-Number(a.coverageGap)||Number(b.datedCandidate)-Number(a.datedCandidate)||(b.recipesAffected||0)-(a.recipesAffected||0)||a.reviewReasons.length-b.reviewReasons.length);
+}
+
+// Explain evidence completeness, not a probability of price accuracy.
+export function commercialEvidence(c,today){
+ const reasons=new Set(c.reviewReasons||[]);
+ const timing=promotionTiming(c,today);
+ const checks={
+  source:['official','official_flyer','official_promo_image'].includes(c.sourceType)&&!reasons.has('invalid_source'),
+  format:!!c.ingredient&&['kg','l','unidad'].includes(c.basis)&&Number.isFinite(c.amount)&&c.amount>0&&Number.isFinite(c.price)&&c.price>0&&c.currency==='EUR'&&!reasons.has('invalid_or_unknown_format')&&!reasons.has('ingredient_or_basis_unmatched'),
+  observation:date(today)&&String(c.observedAt||'').slice(0,10)===today&&!reasons.has('observation_not_current'),
+  validity:timing.evidence==='declared'&&['current','end_date_only'].includes(timing.status),
+  territory:c.region==='Mallorca'&&c.territoryEvidenceConfirmed===true,
+  conditions:c.conditionsConfirmed===true&&!reasons.has('conditional_promotion')&&c.conditional!==true
+ };
+ const completed=Object.values(checks).filter(Boolean).length;
+ return {completed,total:6,checks,status:c.conflict?'conflicting':completed===6?'complete_for_review':'incomplete',publicationAuthorized:false};
 }
 
 // Cross-source agreement is a review hint, not proof of price or availability.
