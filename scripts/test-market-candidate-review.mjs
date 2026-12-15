@@ -26,3 +26,12 @@ assert.equal(contrastManualCandidates([base],[{...peer,price:3}],today)[0].confl
 for(const patch of [{amount:1},{region:'Madrid'},{store:'Aldi'},{declaredValidUntil:'2026-12-11'},{observedAt:'2026-12-11T12:00:00Z'},{source:'https://www.compraonline.alcampo.es/other'}])assert.equal(contrastManualCandidates([base],[{...peer,...patch}],today)[0].crossSource.status,'no_comparable_source');
 assert.deepEqual(contrastManualCandidates([base],[peer],today)[0].reviewReasons,base.reviewReasons);
 console.log('PASS: cross-source agreement is not publication approval');
+
+const {promotionTiming}=await import('./market-candidate-review.mjs');
+for(const [from,until,status] of [['2026-12-10','2026-12-12','current'],['2026-12-13','2026-12-20','future'],['2026-12-01','2026-12-11','expired'],['2026-12-20','2026-12-13','invalid'],[null,'2026-12-20','end_date_only']])assert.deepEqual(promotionTiming({declaredValidFrom:from,declaredValidUntil:until},today),{status,evidence:'declared'});
+assert.equal(promotionTiming({},today).status,'unknown');
+assert.equal(promotionTiming({declaredValidUntil:'2026-02-30'},today).status,'invalid');
+const hintReview=review({declaredValidUntil:null,validityHint:{from:'2026-12-10',until:'2026-12-20',scope:'page_hint_only'}});
+assert.deepEqual(hintReview.promotionTiming,{status:'current',evidence:'page_hint_only'});
+assert.ok(hintReview.reviewReasons.includes('validity_unconfirmed_or_expired'));
+assert.equal(hintReview.reviewStatus,'needs_review');
