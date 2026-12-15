@@ -1618,7 +1618,7 @@ async function profileGoogleLabCheck(button){
   const r=await fetch('/api/market/google-auth-probe',{method:'POST',headers:{Authorization:'Bearer '+personal.token},credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
   const d=await r.json();
   if(personal.user!==owner||!out.isConnected)return;
-  out.textContent=r.ok&&d.status==='authorized'?'Identidad autorizada por el laboratorio. Google Places no consultado.':r.status===403||r.status===401?'Sesión no autorizada para el laboratorio.':r.status===429?'Límite de pruebas alcanzado.':'Diagnóstico no disponible.';
+  out.textContent=r.ok&&d.status==='authorized'?'Identidad autorizada por el laboratorio. Google Places no consultado.':r.status===403||r.status===401?'Sesión no autorizada para el laboratorio.':r.status===429?'Límite de pruebas alcanzado.':'Diagnóstico no disponible'+(/^D0[1-5]$/.test(d?.code||'')?' ('+d.code+')':' (HTTP '+r.status+')')+'.';
  }catch{if(personal.user===owner&&out.isConnected)out.textContent='No se pudo verificar la identidad.';}finally{button.disabled=false;}
 }
 function profileGoogleLabPanel(){return location.origin==='https://mi-cocina-inteligente.taznarll.workers.dev'&&personal.user&&personalEmailVerified.toLowerCase()==='taznarll@gmail.com'?card('<h3>Diagnóstico privado del laboratorio</h3><p class="muted">Comprueba tu sesión con el servidor. No envía ubicación ni consulta Google Places.</p><button class="secondary" type="button" onclick="profileGoogleLabCheck(this)">Comprobar acceso privado</button><p id="profileGoogleLabStatus" role="status"></p>'):'';}
