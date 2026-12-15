@@ -17,6 +17,13 @@ CREATE TABLE transfer_parity.kitchen_household_invites (
  can_expenses boolean NOT NULL, can_usage boolean NOT NULL, member_name text NOT NULL,
  PRIMARY KEY(household_id,invitee_id), CHECK(owner_id<>invitee_id)
 );
+-- Activity fixture: synthetic identity generator; production identity metadata still to verify.
+CREATE TABLE transfer_parity.kitchen_family_activity (
+ id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ household_id uuid NOT NULL REFERENCES transfer_parity.kitchen_households(id) ON DELETE CASCADE,
+ actor_label text NOT NULL, action text NOT NULL CHECK(action IN ('pantry','shopping','budget','expenses','usage','invite','accept','remove','permissions','name','transfer')),
+ occurred_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
 CREATE TABLE transfer_parity.requests (
  id uuid PRIMARY KEY, household_id uuid NOT NULL REFERENCES transfer_parity.kitchen_households(id) ON DELETE CASCADE,
  owner_id uuid NOT NULL REFERENCES transfer_lab.users(id) ON DELETE CASCADE,
@@ -57,6 +64,39 @@ END $$;
 CREATE TRIGGER guard_household_permissions BEFORE UPDATE ON transfer_parity.kitchen_households FOR EACH ROW EXECUTE FUNCTION transfer_parity.guard_household_permissions();
 CREATE TRIGGER guard_invite_permissions BEFORE UPDATE ON transfer_parity.kitchen_household_invites FOR EACH ROW EXECUTE FUNCTION transfer_parity.guard_invite_permissions();
 CREATE TRIGGER guard_member_name BEFORE UPDATE ON transfer_parity.kitchen_household_invites FOR EACH ROW EXECUTE FUNCTION transfer_parity.guard_member_name();
+-- Mirror activity semantics, adding a dedicated ownership event. No actor UUID stored.
+CREATE FUNCTION transfer_parity.capture_activity() RETURNS trigger LANGUAGE plpgsql SET search_path='' AS $$
+DECLARE home uuid; actor uuid:=transfer_parity.actor(); label text; actions text[]:=array[]::text[]; a text;
+BEGIN
+ IF actor IS NULL THEN RETURN NULL; END IF;
+ IF tg_table_name='kitchen_households' THEN
+ home:=new.id;
+ IF new.owner_id IS DISTINCT FROM old.owner_id THEN actions:=array_append(actions,'transfer'); END IF;
+ IF new.pantry IS DISTINCT FROM old.pantry THEN actions:=array_append(actions,'pantry'); END IF;
+ IF new.shopping IS DISTINCT FROM old.shopping THEN actions:=array_append(actions,'shopping'); END IF;
+ IF new.budget_cents IS DISTINCT FROM old.budget_cents THEN actions:=array_append(actions,'budget'); END IF;
+ IF new.expenses IS DISTINCT FROM old.expenses THEN actions:=array_append(actions,'expenses'); END IF;
+ IF new.food_usage IS DISTINCT FROM old.food_usage THEN actions:=array_append(actions,'usage'); END IF;
+ ELSE
+ IF tg_op='DELETE' THEN home:=old.household_id; actions:=array_append(actions,'remove');
+ ELSIF tg_op='INSERT' THEN home:=new.household_id; actions:=array_append(actions,'invite');
+ ELSE
+ home:=new.household_id;
+ IF new.accepted IS DISTINCT FROM old.accepted THEN actions:=array_append(actions,'accept'); END IF;
+ IF row(new.can_pantry,new.can_shopping,new.can_budget,new.can_expenses,new.can_usage) IS DISTINCT FROM row(old.can_pantry,old.can_shopping,old.can_budget,old.can_expenses,old.can_usage) THEN actions:=array_append(actions,'permissions'); END IF;
+ IF new.member_name IS DISTINCT FROM old.member_name THEN actions:=array_append(actions,'name'); END IF;
+ END IF;
+ END IF;
+ IF NOT EXISTS(SELECT 1 FROM transfer_parity.kitchen_households WHERE id=home) THEN RETURN NULL; END IF;
+ SELECT CASE WHEN h.owner_id=actor THEN 'Administrador' ELSE coalesce(nullif(btrim(i.member_name),''),'Familiar') END INTO label FROM transfer_parity.kitchen_households h LEFT JOIN transfer_parity.kitchen_household_invites i ON i.household_id=h.id AND i.invitee_id=actor WHERE h.id=home;
+ IF tg_op='DELETE' AND tg_table_name='kitchen_household_invites' AND old.invitee_id=actor THEN label:=coalesce(nullif(btrim(old.member_name),''),'Familiar'); END IF;
+ FOREACH a IN ARRAY actions LOOP
+ INSERT INTO transfer_parity.kitchen_family_activity(household_id,actor_label,action) VALUES(home,left(coalesce(label,'Familiar'),60),a);
+ END LOOP;
+ RETURN NULL;
+END $$;
+CREATE TRIGGER activity_household AFTER UPDATE ON transfer_parity.kitchen_households FOR EACH ROW EXECUTE FUNCTION transfer_parity.capture_activity();
+CREATE TRIGGER activity_invites AFTER INSERT OR UPDATE OR DELETE ON transfer_parity.kitchen_household_invites FOR EACH ROW EXECUTE FUNCTION transfer_parity.capture_activity();
 CREATE FUNCTION transfer_parity.accept_transfer(p_request uuid,p_actor uuid,p_session uuid)
 RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
 DECLARE h transfer_parity.kitchen_households%ROWTYPE; q transfer_parity.requests%ROWTYPE; hid uuid;
@@ -85,6 +125,7 @@ INSERT INTO transfer_parity.kitchen_household_invites VALUES
 ('00000000-0000-0000-0000-000000001410','00000000-0000-0000-0000-000000001420','00000000-0000-0000-0000-000000001430',true,now(),true,true,true,true,true,'Recipient'),
 ('00000000-0000-0000-0000-000000001410','00000000-0000-0000-0000-000000001420','00000000-0000-0000-0000-000000001440',true,now(),true,false,true,false,true,'Member'),
 ('00000000-0000-0000-0000-000000001410','00000000-0000-0000-0000-000000001420','00000000-0000-0000-0000-000000001450',false,now()+interval '1 day',true,true,true,true,true,'Pending');
+INSERT INTO transfer_parity.kitchen_family_activity(household_id,actor_label,action) VALUES ('00000000-0000-0000-0000-000000001410','Familiar','pantry');
 INSERT INTO transfer_parity.requests VALUES ('00000000-0000-0000-0000-000000001401','00000000-0000-0000-0000-000000001410','00000000-0000-0000-0000-000000001420','00000000-0000-0000-0000-000000001430','pending',now()+interval '1 day');
 DO $$
 DECLARE h constant uuid:='00000000-0000-0000-0000-000000001410'; r constant uuid:='00000000-0000-0000-0000-000000001430'; original jsonb; member_original jsonb;
@@ -109,5 +150,9 @@ BEGIN
  DELETE FROM transfer_lab.users WHERE id='00000000-0000-0000-0000-000000001420';
  IF NOT EXISTS(SELECT 1 FROM transfer_parity.kitchen_households x WHERE id=h AND owner_id=r AND version=8 AND to_jsonb(x)-'owner_id'-'version'=original) THEN RAISE EXCEPTION 'household payload changed'; END IF;
  IF (SELECT count(*) FROM transfer_parity.kitchen_household_invites WHERE household_id=h)<>1 OR NOT EXISTS(SELECT 1 FROM transfer_parity.kitchen_household_invites x WHERE household_id=h AND owner_id=r AND to_jsonb(x)-'owner_id'=member_original) THEN RAISE EXCEPTION 'membership payload changed'; END IF;
+ IF (SELECT count(*) FROM transfer_parity.kitchen_family_activity WHERE household_id=h AND action='transfer' AND actor_label='Administrador')<>1 THEN RAISE EXCEPTION 'transfer activity missing or duplicated'; END IF;
+ IF (SELECT count(*) FROM transfer_parity.kitchen_family_activity WHERE household_id=h AND action='pantry')<>1 THEN RAISE EXCEPTION 'existing activity lost'; END IF;
+ IF (SELECT count(*) FROM transfer_parity.kitchen_family_activity WHERE household_id=h AND action='remove')<>2 THEN RAISE EXCEPTION 'invitation removal activity mismatch'; END IF;
+ IF EXISTS(SELECT 1 FROM transfer_parity.kitchen_family_activity WHERE household_id=h AND action IN ('expenses','permissions','name','shopping','budget','usage')) THEN RAISE EXCEPTION 'spurious activity'; END IF;
 END $$;
 ROLLBACK;
