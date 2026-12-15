@@ -1,6 +1,11 @@
 name: Market branch review
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/market-branch-review.yml'
+      - 'scripts/market-branch-match.mjs'
+      - 'data/market-branches.json'
   schedule:
     - cron: '40 5 * * 2'
 permissions:
