@@ -31,3 +31,14 @@ await expectCode({...env,GOOGLE_LAB:{fetch:async()=>new Response('bad response')
 await expectCode({...env,GOOGLE_LAB:{fetch:async()=>Response.json({status:'not_configured'},{status:503})}},'D01');
 await expectCode({...env,GOOGLE_LAB:{fetch:async()=>Response.json({status:'unavailable'},{status:503})}},'D05');
 console.log('PASS: distinct safe diagnostic codes');
+
+ // Reproduce a POST with an actual, zero-byte stream, not a null body.
+const streamReq=(chunks,headers={})=>new Request(url,{method:'POST',headers:{Origin:new URL(url).origin,Authorization:'Bearer '+token,...headers},body:new ReadableStream({start(c){for(const chunk of chunks)c.enqueue(new Uint8Array(chunk));c.close()}}),duplex:'half'});
+assert.equal((await forwardGoogleAuthProbe(streamReq([]),env)).status,200);
+assert.equal((await forwardGoogleAuthProbe(streamReq([[]],{'Content-Length':'0'}),env)).status,200);
+assert.equal((await forwardGoogleAuthProbe(streamReq([[]],{Authorization:''}),env)).status,401);
+assert.equal((await forwardGoogleAuthProbe(streamReq([[120]]),env)).status,400);
+assert.equal((await forwardGoogleAuthProbe(streamReq([[120]],{'Content-Length':'0'}),env)).status,400);
+assert.equal((await forwardGoogleAuthProbe(streamReq([],{ 'Content-Length':'1'}),env)).status,400);
+assert.equal((await forwardGoogleAuthProbe(streamReq(Array.from({length:8},()=>[])),env)).status,400);
+console.log('PASS: empty POST stream accepted, nonempty or excessive chunks rejected');
