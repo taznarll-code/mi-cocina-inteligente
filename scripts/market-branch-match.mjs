@@ -10,19 +10,24 @@ export function osmCandidate(e){
 export function matchBranch(branch,items){
  if(branch.osmId||branch.coordinates)return {status:'preserved',id:branch.id};
  const addr=normalizeAddress(branch.address);
- if(!addr||!branch.postal||!/^\d{5}$/.test(branch.postal)||!/\d/.test(addr))return {status:'missing_address_evidence',id:branch.id};
+ if(!addr||!/\d/.test(addr)|| (branch.postal&&!/^\d{5}$/.test(branch.postal)))return {status:'missing_address_evidence',id:branch.id};
  const brand=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
  const key=brand(branch.store);
- const matches=[...new Map(items.filter(Boolean).filter(x=>brand(x.brand)===key&&x.postal===branch.postal&&normalizeAddress(x.address)===addr).map(x=>[x.osmId,x])).values()];
- return {id:branch.id,status:matches.length===1?'review_candidate':matches.length?'ambiguous':'no_match',candidates:matches};
+ const matches=[...new Map(items.filter(Boolean).filter(x=>brand(x.brand)===key&&(!branch.postal||x.postal===branch.postal)&&normalizeAddress(x.address)===addr).map(x=>[x.osmId,x])).values()];
+ return {id:branch.id,status:matches.length===1?(branch.postal?'review_candidate':'review_missing_postal'):matches.length?'ambiguous':'no_match',candidates:matches};
 }
 export async function collectBranchCandidates(branches,{fetcher=fetch}={}){
  // One public-area query; no user location or personal information is transmitted.
  const query='[out:json][timeout:25];nwr["shop"="supermarket"](39.45,2.50,39.75,2.90);out center 2000;';
- const response=await fetcher('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:query}),signal:AbortSignal.timeout(35000)});
- if(!response.ok)throw Error('Overpass HTTP '+response.status);
- const data=await response.json();
- if(!Array.isArray(data.elements)||data.remark||data.elements.length>=2000)throw Error('Incomplete Overpass response');
- const items=data.elements.map(osmCandidate).filter(Boolean);
- return branches.map(b=>matchBranch(b,items));
+ for(const endpoint of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
+  try{
+   const response=await fetcher(endpoint,{method:'POST',body:new URLSearchParams({data:query}),signal:AbortSignal.timeout(35000),redirect:'manual'});
+   if(!response.ok)continue;
+   const data=await response.json();
+   if(!Array.isArray(data.elements)||data.remark||data.elements.length>=2000)continue;
+   const items=data.elements.map(osmCandidate).filter(Boolean);
+   return branches.map(b=>matchBranch(b,items));
+  }catch{}
+ }
+ throw Error('No complete Overpass response');
 }
