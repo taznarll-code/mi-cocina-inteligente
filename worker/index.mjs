@@ -19,6 +19,11 @@ const road=createRoadHandler({authorize:authorizeRoadUser,limit:limitRoadUser});
 export default {
  async fetch(request,env){
   const path=new URL(request.url).pathname;
+  if(path==='/api/advertising/status'){
+   const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
+   if(request.method!=='GET')return Response.json({status:'method_not_allowed'},{status:405,headers:{...headers,Allow:'GET'}});
+   return Response.json({enabled:false,requested:env.ADVERTISING_ENABLED==='true',status:'disabled_pending_approval'},{headers});
+  }
   if(path==='/api/market/google-auth-probe')return directPrivateProbe(request,env);
   if(path==='/api/market/google-prototype')return googlePrototype(request,env);
   if(path==='/api/market/discovery')return marketDiscovery(request,env);

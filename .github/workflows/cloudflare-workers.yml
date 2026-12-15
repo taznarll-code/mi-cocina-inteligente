@@ -51,6 +51,7 @@ jobs:
         run: sha256sum --check asset-checksums.txt
       - name: Validate Worker runtime
         run: |
+          node scripts/test-advertising-status.mjs
           node scripts/test-road-handler.mjs
           node scripts/test-road-access.mjs
           node scripts/test-road-runtime.mjs
