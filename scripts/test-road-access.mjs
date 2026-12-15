@@ -10,11 +10,11 @@ assert.equal(await authorizeRoadUser('test-token',env,{fetcher:async()=>Response
 assert.equal(await authorizeRoadUser('test-token',env,{fetcher:async()=>new Response('',{status:401})}),null);
 assert.equal(await authorizeRoadUser('test-token',env,{fetcher:async()=>Response.json({id:'invalid'})}),null);
 assert.equal(await authorizeRoadUser('test-token',env,{fetcher:async()=>{throw Error('offline')}}),null);
-let sharedCalls=0;
-const limits={ROAD_USER_LIMIT:{limit:async({key})=>({success:key===id})},ROAD_SHARED_LIMIT:{limit:async({key})=>{sharedCalls++;return {success:key==='road-matrix'}}}};
+let callsQuota=0;
+const binding={idFromName:name=>{assert.equal(name,'global-road-quota-v1');return 'global-id'},get:key=>{assert.equal(key,'global-id');return {fetch:async(url,init)=>{callsQuota++;assert.equal(url,'https://quota.internal/');assert.equal(init.method,'POST');assert.equal(JSON.parse(init.body).user,id);return new Response(null,{status:204})}}}};
 assert.equal(await limitRoadUser(id,{}),false);
-assert.equal(await limitRoadUser('other',limits),false);assert.equal(sharedCalls,0);
-assert.equal(await limitRoadUser(id,limits),true);assert.equal(sharedCalls,1);
-assert.equal(await limitRoadUser(id,{...limits,ROAD_SHARED_LIMIT:{limit:async()=>({success:false})}}),false);
-assert.equal(await limitRoadUser(id,{...limits,ROAD_USER_LIMIT:{limit:async()=>{throw Error('failure')}}}),false);
-console.log('PASS: fixed-origin authentication and fail-closed rate-limit adapters');
+assert.equal(await limitRoadUser(id,{ROAD_QUOTA:binding}),true);
+assert.equal(callsQuota,1);
+for(const status of [429,500,200])assert.equal(await limitRoadUser(id,{ROAD_QUOTA:{...binding,get:()=>({fetch:async()=>new Response(null,{status})})}}),false);
+assert.equal(await limitRoadUser(id,{ROAD_QUOTA:{...binding,get:()=>{throw Error('offline')}}}),false);
+console.log('PASS: authentication and fail-closed global quota binding');
