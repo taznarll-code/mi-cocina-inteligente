@@ -24,13 +24,21 @@ BEGIN
  UPDATE transfer_lab.households SET expenses='[99]' WHERE id=h;
  RAISE EXCEPTION 'ordinary member bypassed expenses guard';
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
- -- Existing mutation order removes recipient membership before household guard runs.
- BEGIN
+ -- Transfer must succeed with recipient membership present during the guard.
  PERFORM transfer_lab.accept_authenticated(q,r,rs);
- RAISE EXCEPTION 'expected guard conflict not observed';
- EXCEPTION WHEN insufficient_privilege THEN
- IF SQLERRM <> 'Membership required' THEN RAISE; END IF;
- END;
- IF NOT EXISTS(SELECT 1 FROM transfer_lab.households WHERE id=h AND owner_id=o AND version=7 AND expenses='[12]'::jsonb) OR (SELECT count(*) FROM transfer_lab.members WHERE household_id=h)<>2 OR NOT EXISTS(SELECT 1 FROM transfer_lab.requests WHERE id=q AND status='pending') THEN RAISE EXCEPTION 'guard failure did not roll back'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM transfer_lab.households WHERE id=h AND owner_id=r AND version=8 AND expenses='[12]'::jsonb) OR NOT EXISTS(SELECT 1 FROM transfer_lab.requests WHERE id=q AND status='accepted') THEN RAISE EXCEPTION 'guard-compatible transfer failed'; END IF;
+ IF (SELECT count(*) FROM transfer_lab.members WHERE household_id=h)<>1 OR NOT EXISTS(SELECT 1 FROM transfer_lab.members WHERE household_id=h AND member_id='00000000-0000-0000-0000-000000000940' AND owner_id=r AND permissions='{"expenses":false}'::jsonb) THEN RAISE EXCEPTION 'membership preservation failed'; END IF;
+ -- The old owner must no longer pass the ordinary household guard.
+ PERFORM set_config('transfer_lab.actor',o::text,true);
+ BEGIN
+ UPDATE transfer_lab.households SET expenses='[99]' WHERE id=h;
+ RAISE EXCEPTION 'former owner retained access';
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ -- Other members retain their original spending restrictions.
+ PERFORM set_config('transfer_lab.actor','00000000-0000-0000-0000-000000000940',true);
+ BEGIN
+ UPDATE transfer_lab.households SET expenses='[99]' WHERE id=h;
+ RAISE EXCEPTION 'member permission changed';
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END $$;
 ROLLBACK;

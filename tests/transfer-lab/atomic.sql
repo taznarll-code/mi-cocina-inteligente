@@ -29,9 +29,10 @@ BEGIN
  IF NOT EXISTS (SELECT 1 FROM transfer_lab.members WHERE household_id=h.id AND member_id=p_actor AND owner_id=h.owner_id AND accepted) THEN
   RAISE EXCEPTION 'membership required' USING ERRCODE='42501';
  END IF;
+ -- Preserve recipient membership until the household BEFORE UPDATE guard has run.
+ UPDATE transfer_lab.households SET owner_id=p_actor,version=version+1 WHERE id=h.id;
  DELETE FROM transfer_lab.members WHERE household_id=h.id AND (NOT accepted OR member_id IN (p_actor,h.owner_id));
  UPDATE transfer_lab.members SET owner_id=p_actor WHERE household_id=h.id;
- UPDATE transfer_lab.households SET owner_id=p_actor,version=version+1 WHERE id=h.id;
  UPDATE transfer_lab.requests SET status='accepted' WHERE id=q.id;
 END $$;
 REVOKE ALL ON FUNCTION transfer_lab.accept_request(uuid,uuid) FROM PUBLIC;
