@@ -51,3 +51,14 @@ const differingHint=groupManualObservations([base,{...base,validityHint:{from:'2
 assert.equal(differingHint.conflict,true);
 assert.equal(differingHint.reviewStatus,'manual_confirmation_required');
 assert.equal(groupManualObservations([base,{...base,source:'https://example.org/other'}],freq).length,2);
+
+const {commercialEvidence}=await import('./market-candidate-review.mjs');
+const completeEvidence=commercialEvidence(review({}),today);
+assert.equal(completeEvidence.completed,6);
+assert.equal(completeEvidence.publicationAuthorized,false);
+assert.equal(completeEvidence.status,'complete_for_review');
+assert.equal(commercialEvidence(review({region:null,territoryEvidenceConfirmed:false}),today).checks.territory,false);
+assert.equal(commercialEvidence(hintReview,today).checks.validity,false);
+assert.equal(commercialEvidence({...review({}),conflict:true},today).status,'conflicting');
+assert.equal(commercialEvidence(review({name:'Ajo 500 g 3x2'}),today).checks.conditions,false);
+assert.equal(ranked[0].commercialEvidence.publicationAuthorized,false);
