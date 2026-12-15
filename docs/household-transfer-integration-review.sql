@@ -22,9 +22,9 @@ BEGIN
  OR nullif(auth.jwt()->>'session_id','') IS DISTINCT FROM p_session::text
  OR auth.jwt()->>'role' IS DISTINCT FROM 'authenticated' THEN
  RAISE EXCEPTION 'authentication required' USING ERRCODE='42501'; END IF;
- SELECT * INTO u FROM auth.users WHERE id=p_actor FOR SHARE;
+ SELECT id,is_anonymous,deleted_at,banned_until INTO u.id,u.is_anonymous,u.deleted_at,u.banned_until FROM auth.users WHERE id=p_actor FOR SHARE;
  IF NOT FOUND THEN RAISE EXCEPTION 'authentication required' USING ERRCODE='42501'; END IF;
- SELECT * INTO s FROM auth.sessions WHERE id=p_session AND user_id=p_actor FOR SHARE;
+ SELECT id,user_id,created_at,not_after INTO s.id,s.user_id,s.created_at,s.not_after FROM auth.sessions WHERE id=p_session AND user_id=p_actor FOR SHARE;
  IF NOT FOUND THEN RAISE EXCEPTION 'authentication required' USING ERRCODE='42501'; END IF;
  t:=clock_timestamp();
  IF u.is_anonymous IS DISTINCT FROM false OR u.deleted_at IS NOT NULL OR u.banned_until>t
@@ -98,10 +98,17 @@ REVOKE ALL ON FUNCTION kitchen_household_private.accept_transfer(uuid,uuid,uuid)
 CREATE ROLE kitchen_transfer_executor NOLOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS;
 GRANT USAGE ON SCHEMA public,auth,kitchen_household_private TO kitchen_transfer_executor;
 GRANT EXECUTE ON FUNCTION auth.uid(),auth.jwt() TO kitchen_transfer_executor;
-GRANT SELECT ON auth.users,auth.sessions TO kitchen_transfer_executor;
--- Needed by FOR SHARE. Existing auth schema protections must be audited separately;
--- do not grant any role membership in this executor to a browser or API role.
+GRANT SELECT(id,is_anonymous,deleted_at,banned_until) ON auth.users TO kitchen_transfer_executor;
+GRANT SELECT(id,user_id,created_at,not_after) ON auth.sessions TO kitchen_transfer_executor;
+-- Needed by FOR SHARE; deny actual writes using restrictive policies.
+-- Auth schema policy installation requires managed-schema permission verification.
 GRANT UPDATE(id) ON auth.users,auth.sessions TO kitchen_transfer_executor;
+CREATE POLICY transfer_executor_auth_users ON auth.users FOR SELECT TO kitchen_transfer_executor USING(true);
+CREATE POLICY transfer_executor_auth_sessions ON auth.sessions FOR SELECT TO kitchen_transfer_executor USING(user_id=auth.uid());
+CREATE POLICY transfer_executor_users_lock ON auth.users FOR UPDATE TO kitchen_transfer_executor USING(id=auth.uid()) WITH CHECK(false);
+CREATE POLICY transfer_executor_sessions_lock ON auth.sessions FOR UPDATE TO kitchen_transfer_executor USING(user_id=auth.uid()) WITH CHECK(false);
+CREATE POLICY transfer_executor_users_no_write ON auth.users AS RESTRICTIVE FOR UPDATE TO kitchen_transfer_executor USING(true) WITH CHECK(false);
+CREATE POLICY transfer_executor_sessions_no_write ON auth.sessions AS RESTRICTIVE FOR UPDATE TO kitchen_transfer_executor USING(true) WITH CHECK(false);
 GRANT SELECT ON public.kitchen_households,public.kitchen_household_invites,kitchen_household_private.transfer_requests TO kitchen_transfer_executor;
 GRANT UPDATE(owner_id,version) ON public.kitchen_households TO kitchen_transfer_executor;
 GRANT UPDATE(owner_id),DELETE ON public.kitchen_household_invites TO kitchen_transfer_executor;
