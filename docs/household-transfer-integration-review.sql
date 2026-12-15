@@ -125,5 +125,38 @@ BEGIN
  IF has_column_privilege('kitchen_transfer_executor','public.kitchen_households','expenses','UPDATE') THEN RAISE EXCEPTION 'unsafe expense privilege'; END IF;
 END $$;
 
+-- Private definer owned by the restricted executor. Public RPC is invoker only.
+-- Identity originates exclusively from PostgREST verified JWT claims.
+CREATE FUNCTION kitchen_household_private.transfer_dispatch(p_action text,p_target uuid,p_recipient uuid DEFAULT NULL)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE actor uuid:=auth.uid(); sid uuid;
+BEGIN
+ sid:=nullif(auth.jwt()->>'session_id','')::uuid;
+ PERFORM kitchen_household_private.require_transfer_session(actor,sid);
+ IF p_target IS NULL OR p_action IS NULL THEN RAISE EXCEPTION 'invalid input' USING ERRCODE='22023'; END IF;
+ CASE p_action
+ WHEN 'propose' THEN
+  IF p_recipient IS NULL THEN RAISE EXCEPTION 'invalid input' USING ERRCODE='22023'; END IF;
+  RETURN kitchen_household_private.propose_transfer(p_target,p_recipient,actor,sid);
+ WHEN 'accept' THEN
+  IF p_recipient IS NOT NULL THEN RAISE EXCEPTION 'invalid input' USING ERRCODE='22023'; END IF;
+  PERFORM kitchen_household_private.accept_transfer(p_target,actor,sid); RETURN p_target;
+ WHEN 'cancel' THEN
+  IF p_recipient IS NOT NULL THEN RAISE EXCEPTION 'invalid input' USING ERRCODE='22023'; END IF;
+  PERFORM kitchen_household_private.cancel_transfer(p_target,actor,sid); RETURN p_target;
+ ELSE RAISE EXCEPTION 'invalid action' USING ERRCODE='22023';
+ END CASE;
+END $$;
+ALTER FUNCTION kitchen_household_private.transfer_dispatch(text,uuid,uuid) OWNER TO kitchen_transfer_executor;
+REVOKE ALL ON FUNCTION kitchen_household_private.transfer_dispatch(text,uuid,uuid) FROM PUBLIC,anon,authenticated;
+GRANT USAGE ON SCHEMA kitchen_household_private TO authenticated;
+GRANT EXECUTE ON FUNCTION kitchen_household_private.transfer_dispatch(text,uuid,uuid) TO authenticated;
+CREATE FUNCTION public.kitchen_transfer(p_action text,p_target uuid,p_recipient uuid DEFAULT NULL)
+RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$
+ SELECT kitchen_household_private.transfer_dispatch(p_action,p_target,p_recipient)
+$$;
+REVOKE ALL ON FUNCTION public.kitchen_transfer(text,uuid,uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.kitchen_transfer(text,uuid,uuid) TO authenticated;
+
 -- Intentional rollback: no changes persist if this draft is executed for syntax review.
 ROLLBACK;
