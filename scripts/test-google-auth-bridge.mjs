@@ -21,3 +21,13 @@ assert.equal((await forwardGoogleAuthProbe(req(),{...env,GOOGLE_LAB:{fetch:async
 assert.equal((await forwardGoogleAuthProbe(req(),{...env,GOOGLE_LAB:{fetch:async()=>Response.json({status:'unexpected'})}})).status,503);
 assert.equal(forwards,2);
 console.log('PASS: internal identity bridge, disabled by default, rate limit, strict forwarding and failure handling (mock)');
+
+const expectCode=async(e,code)=>{const response=await forwardGoogleAuthProbe(req(),e);assert.equal(response.status,503);assert.equal((await response.json()).code,code)};
+await expectCode({},'D01');
+await expectCode({...env,GOOGLE_AUTH_PROBE_LIMIT:{limit:async()=>{throw Error('private')}}},'D02');
+await expectCode({...env,GOOGLE_AUTH_PROBE_LIMIT:{limit:async()=>({})}},'D02');
+await expectCode({...env,GOOGLE_LAB:{fetch:async()=>{throw Error('private')}}},'D03');
+await expectCode({...env,GOOGLE_LAB:{fetch:async()=>new Response('bad response')}},'D04');
+await expectCode({...env,GOOGLE_LAB:{fetch:async()=>Response.json({status:'not_configured'},{status:503})}},'D01');
+await expectCode({...env,GOOGLE_LAB:{fetch:async()=>Response.json({status:'unavailable'},{status:503})}},'D05');
+console.log('PASS: distinct safe diagnostic codes');
