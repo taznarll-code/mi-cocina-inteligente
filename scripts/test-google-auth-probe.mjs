@@ -58,3 +58,10 @@ for(const [message,category,code] of [['Illegal invocation','receiver','E01'],['
  const r=await createGoogleAuthProbe({authorize:async()=>result})(req(),env);
  assert.equal(r.status,503);assert.equal((await r.json()).code,code);
 }
+
+for(const status of [301,302,303,307,308]){
+ let requests=0;
+ const result=await runAuth(async(url,opts)=>{requests++;assert.equal(opts.redirect,'manual');return new Response(null,{status,headers:{Location:'https://other.example/auth'}})});
+ assert.deepEqual(result,{diagnostic:'transport',category:'redirect'});assert.equal(requests,1);
+}
+console.log('PASS: redirect responses rejected without forwarding credentials');
