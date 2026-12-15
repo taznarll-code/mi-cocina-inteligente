@@ -100,10 +100,48 @@ BEGIN
 END $$;
 CREATE TRIGGER activity_household AFTER UPDATE ON transfer_parity.kitchen_households FOR EACH ROW EXECUTE FUNCTION transfer_parity.capture_activity();
 CREATE TRIGGER activity_invites AFTER INSERT OR UPDATE OR DELETE ON transfer_parity.kitchen_household_invites FOR EACH ROW EXECUTE FUNCTION transfer_parity.capture_activity();
+CREATE FUNCTION transfer_parity.propose_transfer(p_household uuid,p_recipient uuid,p_actor uuid,p_session uuid)
+RETURNS uuid LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+DECLARE h transfer_parity.kitchen_households%ROWTYPE; t timestamptz; q uuid;
+BEGIN
+ IF transfer_parity.actor() IS DISTINCT FROM p_actor THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ PERFORM transfer_lab.require_session(p_actor,p_session);
+ SELECT * INTO h FROM transfer_parity.kitchen_households WHERE id=p_household FOR UPDATE;
+ IF NOT FOUND OR h.owner_id IS DISTINCT FROM p_actor OR p_recipient IS NULL OR p_recipient=p_actor THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ PERFORM 1 FROM transfer_parity.kitchen_household_invites WHERE household_id=h.id ORDER BY invitee_id FOR UPDATE;
+ IF NOT EXISTS(SELECT 1 FROM transfer_parity.kitchen_household_invites WHERE household_id=h.id AND invitee_id=p_recipient AND owner_id=p_actor AND accepted) THEN RAISE EXCEPTION 'membership required' USING ERRCODE='42501'; END IF;
+ PERFORM transfer_lab.require_session(p_actor,p_session);
+ t:=clock_timestamp();
+ IF NOT EXISTS(SELECT 1 FROM transfer_lab.users WHERE id=p_recipient AND NOT is_anonymous AND deleted_at IS NULL AND (banned_until IS NULL OR banned_until<=t)) THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ UPDATE transfer_parity.requests SET status='expired' WHERE household_id=h.id AND status='pending' AND expires_at<=t;
+ IF EXISTS(SELECT 1 FROM transfer_parity.requests WHERE household_id=h.id AND status='pending') THEN RAISE EXCEPTION 'pending request exists' USING ERRCODE='23505'; END IF;
+ q:=gen_random_uuid();
+ INSERT INTO transfer_parity.requests(id,household_id,owner_id,recipient_id,status,expires_at) VALUES(q,h.id,p_actor,p_recipient,'pending',t+interval '24 hours');
+ PERFORM transfer_lab.require_session(p_actor,p_session);
+ RETURN q;
+END $$;
+CREATE FUNCTION transfer_parity.cancel_transfer(p_request uuid,p_actor uuid,p_session uuid)
+RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+DECLARE h transfer_parity.kitchen_households%ROWTYPE; q transfer_parity.requests%ROWTYPE; hid uuid;
+BEGIN
+ IF transfer_parity.actor() IS DISTINCT FROM p_actor THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ PERFORM transfer_lab.require_session(p_actor,p_session);
+ SELECT household_id INTO hid FROM transfer_parity.requests WHERE id=p_request;
+ IF NOT FOUND THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ SELECT * INTO h FROM transfer_parity.kitchen_households WHERE id=hid FOR UPDATE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ SELECT * INTO q FROM transfer_parity.requests WHERE id=p_request FOR UPDATE;
+ IF NOT FOUND OR q.household_id<>h.id OR q.owner_id<>h.owner_id OR q.status<>'pending' OR q.expires_at<=clock_timestamp() OR p_actor IS NULL OR p_actor NOT IN(q.owner_id,q.recipient_id) THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ PERFORM transfer_lab.require_session(p_actor,p_session);
+ UPDATE transfer_parity.requests SET status='cancelled' WHERE id=q.id;
+ PERFORM transfer_lab.require_session(p_actor,p_session);
+END $$;
+REVOKE ALL ON FUNCTION transfer_parity.propose_transfer(uuid,uuid,uuid,uuid),transfer_parity.cancel_transfer(uuid,uuid,uuid) FROM PUBLIC;
 CREATE FUNCTION transfer_parity.accept_transfer(p_request uuid,p_actor uuid,p_session uuid)
 RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
 DECLARE h transfer_parity.kitchen_households%ROWTYPE; q transfer_parity.requests%ROWTYPE; hid uuid;
 BEGIN
+ IF transfer_parity.actor() IS DISTINCT FROM p_actor THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
  PERFORM transfer_lab.require_session(p_actor,p_session);
  SELECT household_id INTO hid FROM transfer_parity.requests WHERE id=p_request;
  IF NOT FOUND THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
@@ -129,9 +167,9 @@ INSERT INTO transfer_parity.kitchen_household_invites VALUES
 ('00000000-0000-0000-0000-000000001410','00000000-0000-0000-0000-000000001420','00000000-0000-0000-0000-000000001440',true,now(),true,false,true,false,true,'Member'),
 ('00000000-0000-0000-0000-000000001410','00000000-0000-0000-0000-000000001420','00000000-0000-0000-0000-000000001450',false,now()+interval '1 day',true,true,true,true,true,'Pending');
 INSERT INTO transfer_parity.kitchen_family_activity(household_id,actor_label,action) VALUES ('00000000-0000-0000-0000-000000001410','Familiar','pantry');
-INSERT INTO transfer_parity.requests VALUES ('00000000-0000-0000-0000-000000001401','00000000-0000-0000-0000-000000001410','00000000-0000-0000-0000-000000001420','00000000-0000-0000-0000-000000001430','pending',now()+interval '1 day');
+INSERT INTO transfer_lab.sessions VALUES ('00000000-0000-0000-0000-000000001421','00000000-0000-0000-0000-000000001420',now(),NULL),('00000000-0000-0000-0000-000000001441','00000000-0000-0000-0000-000000001440',now(),NULL);
 DO $$
-DECLARE h constant uuid:='00000000-0000-0000-0000-000000001410'; r constant uuid:='00000000-0000-0000-0000-000000001430'; original jsonb; member_original jsonb;
+DECLARE h constant uuid:='00000000-0000-0000-0000-000000001410'; r constant uuid:='00000000-0000-0000-0000-000000001430'; original jsonb; member_original jsonb; q uuid; expired_q uuid; o constant uuid:='00000000-0000-0000-0000-000000001420'; os constant uuid:='00000000-0000-0000-0000-000000001421'; rs constant uuid:='00000000-0000-0000-0000-000000001431';
 BEGIN
  SELECT to_jsonb(x)-'owner_id'-'version' INTO original FROM transfer_parity.kitchen_households x WHERE id=h;
  SELECT to_jsonb(x)-'owner_id' INTO member_original FROM transfer_parity.kitchen_household_invites x WHERE household_id=h AND invitee_id='00000000-0000-0000-0000-000000001440';
@@ -148,8 +186,27 @@ BEGIN
  UPDATE transfer_parity.kitchen_household_invites SET member_name='Changed' WHERE household_id=h AND invitee_id=transfer_parity.actor();
  RAISE EXCEPTION 'member changed name';
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ PERFORM set_config('transfer_parity.actor',o::text,true);
+ q:=transfer_parity.propose_transfer(h,r,o,os);
+ BEGIN
+ PERFORM transfer_parity.propose_transfer(h,r,o,os);
+ RAISE EXCEPTION 'duplicate accepted';
+ EXCEPTION WHEN unique_violation THEN NULL; END;
+ PERFORM set_config('transfer_parity.actor','00000000-0000-0000-0000-000000001440',true);
+ BEGIN
+ PERFORM transfer_parity.cancel_transfer(q,'00000000-0000-0000-0000-000000001440','00000000-0000-0000-0000-000000001441');
+ RAISE EXCEPTION 'third-party cancellation accepted';
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
  PERFORM set_config('transfer_parity.actor',r::text,true);
- PERFORM transfer_parity.accept_transfer('00000000-0000-0000-0000-000000001401',r,'00000000-0000-0000-0000-000000001431');
+ PERFORM transfer_parity.cancel_transfer(q,r,rs);
+ IF NOT EXISTS(SELECT 1 FROM transfer_parity.requests WHERE id=q AND status='cancelled') THEN RAISE EXCEPTION 'cancellation failed'; END IF;
+ PERFORM set_config('transfer_parity.actor',o::text,true);
+ expired_q:=transfer_parity.propose_transfer(h,r,o,os);
+ UPDATE transfer_parity.requests SET expires_at=clock_timestamp()-interval '1 second' WHERE id=expired_q;
+ q:=transfer_parity.propose_transfer(h,r,o,os);
+ IF NOT EXISTS(SELECT 1 FROM transfer_parity.requests WHERE id=expired_q AND status='expired') THEN RAISE EXCEPTION 'expired request replacement failed'; END IF;
+ PERFORM set_config('transfer_parity.actor',r::text,true);
+ PERFORM transfer_parity.accept_transfer(q,r,rs);
  DELETE FROM transfer_lab.users WHERE id='00000000-0000-0000-0000-000000001420';
  IF NOT EXISTS(SELECT 1 FROM transfer_parity.kitchen_households x WHERE id=h AND owner_id=r AND version=8 AND to_jsonb(x)-'owner_id'-'version'=original) THEN RAISE EXCEPTION 'household payload changed'; END IF;
  IF (SELECT count(*) FROM transfer_parity.kitchen_household_invites WHERE household_id=h)<>1 OR NOT EXISTS(SELECT 1 FROM transfer_parity.kitchen_household_invites x WHERE household_id=h AND owner_id=r AND to_jsonb(x)-'owner_id'=member_original) THEN RAISE EXCEPTION 'membership payload changed'; END IF;
