@@ -400,11 +400,17 @@
       "municipality": "Palma",
       "island": "Mallorca",
       "country": "ES",
-      "osmId": null,
-      "coordinates": null,
+      "osmId": "osm:node:13587949495",
+      "coordinates": {
+        "lat": 39.5114597,
+        "lon": 2.7572813
+      },
       "priceConfirmed": false,
       "sourceStatus": "official_store_page",
-      "officialStoreId": "5865811"
+      "officialStoreId": "5865811",
+      "geoSource": "https://www.openstreetmap.org/node/13587949495",
+      "geoChecked": "2026-12-15",
+      "geoStatus": "osm_derived_exact_address_match"
     },
     {
       "id": "carrefour-coll",
