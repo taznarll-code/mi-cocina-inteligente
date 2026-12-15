@@ -74,4 +74,8 @@ jobs:
         env:
           PGPASSWORD: lab-only-password
         run: psql -h localhost -U postgres -d transfer_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/test-cascade.sql
+      - name: Reproduce household permission trigger conflict
+        env:
+          PGPASSWORD: lab-only-password
+        run: psql -h localhost -U postgres -d transfer_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/test-guard.sql
 
