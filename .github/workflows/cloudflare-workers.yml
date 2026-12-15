@@ -65,6 +65,23 @@ jobs:
           path: |
             dist/
             asset-checksums.txt
+      - name: Inspect live endpoint responses (no real credentials)
+        run: |
+          set -euo pipefail
+          base=https://mi-cocina-inteligente.taznarll.workers.dev
+          probe() {
+            local label="$1" endpoint="$2"
+            shift 2
+            local file http
+            file=$(mktemp)
+            http=$(curl --silent --show-error --max-time 20 -o "$file" -w '%{http_code}' -X POST "$@" "$base/$endpoint")
+            node -e 'const fs=require("fs");let d={};try{d=JSON.parse(fs.readFileSync(process.argv[1],"utf8"))}catch{};console.log(JSON.stringify({check:process.argv[2],http:process.argv[3],status:typeof d.status==="string"&&/^[a-z_]{1,40}$/.test(d.status)?d.status:"unexpected_response",code:/^D0[1-5]$/.test(d.code||"")?d.code:undefined}))' "$file" "$label" "$http"
+            rm -f "$file"
+          }
+          probe road api/market/road-matrix
+          probe identity-no-token api/market/google-auth-probe -H "Origin: $base"
+          probe identity-synthetic-token api/market/google-auth-probe -H "Origin: $base" -H "Authorization: Bearer synthetic-diagnostic-not-a-real-session"
+          probe places-disabled api/market/google-prototype
       - name: Publish Workers assets
         if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
         env:
@@ -98,7 +115,7 @@ jobs:
           test "$verified" = true || { echo "::error::Public files do not match deployment after retries"; exit 1; }
           status=$(curl --silent --show-error --max-time 20 -o /tmp/road-response.json -w '%{http_code}' -X POST https://mi-cocina-inteligente.taznarll.workers.dev/api/market/road-matrix)
           if [ "$ROAD_PILOT" = true ]; then
-            test "$status" = 403
+            test "$status" = 403 || { echo "::error::Road endpoint expected HTTP 403, received $status"; exit 1; }
             node -e "if(JSON.parse(require('fs').readFileSync('/tmp/road-response.json','utf8')).status!=='forbidden')process.exit(1)"
           else
             test "$status" = 503
@@ -106,12 +123,12 @@ jobs:
           fi
           probe_status=$(curl --silent --show-error --max-time 20 -o /tmp/probe-response.json -w '%{http_code}' -X POST -H 'Origin: https://mi-cocina-inteligente.taznarll.workers.dev' https://mi-cocina-inteligente.taznarll.workers.dev/api/market/google-auth-probe)
           if [ "$AUTH_PROBE" = true ]; then
-            test "$probe_status" = 401
+            test "$probe_status" = 401 || { echo "::error::Private probe expected HTTP 401, received $probe_status"; exit 1; }
             node -e "if(JSON.parse(require('fs').readFileSync('/tmp/probe-response.json','utf8')).status!=='unauthorized')process.exit(1)"
           else
             test "$probe_status" = 503
             node -e "if(JSON.parse(require('fs').readFileSync('/tmp/probe-response.json','utf8')).status!=='not_configured')process.exit(1)"
           fi
           places_status=$(curl --silent --show-error --max-time 20 -o /tmp/places-response.json -w '%{http_code}' -X POST https://mi-cocina-inteligente.taznarll.workers.dev/api/market/google-prototype)
-          test "$places_status" = 503
+          test "$places_status" = 503 || { echo "::error::Google Places expected HTTP 503, received $places_status"; exit 1; }
           node -e "if(JSON.parse(require('fs').readFileSync('/tmp/places-response.json','utf8')).status!=='not_configured')process.exit(1)"
