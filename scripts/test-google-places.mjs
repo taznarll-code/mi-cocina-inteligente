@@ -8,3 +8,6 @@ const r=await googleNearby(39.57123,2.65123,5,options);assert.equal(r.status,'ok
 for(const [code,status] of [[429,'rate_limited'],[403,'not_authorized'],[500,'provider_error']])assert.equal((await googleNearby(39,2,5,{apiKey:'test',fetcher:async()=>new Response(null,{status:code})})).status,status);
 assert.equal((await googleNearby(39,2,5,{apiKey:'test',fetcher:async()=>Response.json({})})).places.length,0);
 console.log('PASS: isolated Google Places adapter, bounds, field mask and error states (mock)');
+
+let redirects=0;
+assert.equal((await googleNearby(39,2,5,{apiKey:'test',fetcher:async(url,opts)=>{redirects++;assert.equal(opts.redirect,'manual');return new Response(null,{status:302,headers:{Location:'https://other.example'}})}})).status,'provider_error');assert.equal(redirects,1);
