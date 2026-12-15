@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - '.github/workflows/cloudflare-workers.yml'
+      - 'worker/**'
+      - 'scripts/market-road-routing.mjs'
+      - 'scripts/market-routing-provider.mjs'
   workflow_dispatch:
     inputs:
       publish:
@@ -34,6 +37,13 @@ jobs:
           find dist -type f -print0 | sort -z | xargs -0 sha256sum > asset-checksums.txt
       - name: Verify static deployment package
         run: sha256sum --check asset-checksums.txt
+      - name: Validate Worker runtime
+        run: |
+          node scripts/test-road-handler.mjs
+          node scripts/test-road-access.mjs
+          node scripts/test-road-runtime.mjs
+          printf '%s\n' '{"name":"mi-cocina-inteligente","main":"worker/index.mjs","compatibility_date":"2026-12-08","assets":{"directory":"./dist","binding":"ASSETS"},"vars":{"ROAD_ROUTING_ENABLED":"false"}}' > wrangler.deploy.json
+          npx --yes wrangler@4.173.1 deploy --dry-run --outdir /tmp/worker-build --config wrangler.deploy.json
       - name: Preserve deployment manifest
         uses: actions/upload-artifact@v4
         with:
@@ -49,9 +59,11 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_WORKERS_API_TOKEN"; exit 1; }
-          printf '%s\n' '{"name":"mi-cocina-inteligente","compatibility_date":"2026-12-08","assets":{"directory":"./dist"}}' > wrangler.deploy.json
           npx --yes wrangler@4.173.1 deploy --config wrangler.deploy.json
           curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 https://mi-cocina-inteligente.taznarll.workers.dev/ -o /tmp/published-index.html
           cmp dist/index.html /tmp/published-index.html
           curl --fail --silent --show-error https://mi-cocina-inteligente.taznarll.workers.dev/version.json -o /tmp/published-version.json
           cmp dist/version.json /tmp/published-version.json
+          status=$(curl --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 -o /tmp/road-response.json -w '%{http_code}' -X POST https://mi-cocina-inteligente.taznarll.workers.dev/api/market/road-matrix)
+          test "$status" = 503
+          node -e "if(JSON.parse(require('fs').readFileSync('/tmp/road-response.json','utf8')).status!=='not_configured')process.exit(1)"

@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import worker from '../worker/index.mjs';
+let calls=0;
+const env={ASSETS:{fetch:async r=>{calls++;return new Response(new URL(r.url).pathname);}}};
+const base='https://kitchen.example';
+assert.equal(await (await worker.fetch(new Request(base+'/'),env)).text(),'/');
+assert.equal(await (await worker.fetch(new Request(base+'/version.json'),env)).text(),'/version.json');
+assert.equal((await worker.fetch(new Request(base+'/api/unknown'),env)).status,404);
+const response=await worker.fetch(new Request(base+'/api/market/road-matrix',{method:'POST'}),env);
+assert.equal(response.status,503);assert.equal((await response.json()).status,'not_configured');
+assert.equal(calls,2);
+console.log('PASS: runtime dispatch, static fallback and disabled endpoint');

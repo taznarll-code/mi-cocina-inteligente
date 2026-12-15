@@ -1,0 +1,11 @@
+import {createRoadHandler} from './road-handler.mjs';
+import {authorizeRoadUser,limitRoadUser} from './road-access.mjs';
+const road=createRoadHandler({authorize:authorizeRoadUser,limit:limitRoadUser});
+export default {
+ async fetch(request,env){
+  const path=new URL(request.url).pathname;
+  if(path==='/api/market/road-matrix')return road(request,env);
+  if(path.startsWith('/api/'))return Response.json({status:'not_found'},{status:404,headers:{'Cache-Control':'no-store'}});
+  return env.ASSETS.fetch(request);
+ }
+};
