@@ -43,8 +43,17 @@ jobs:
             echo "Regional download unavailable; trying existing bounded Overpass review"
             node scripts/check-market-branches.mjs
           fi
+      - name: Preserve regional inventory for independent review
+        if: success()
+        run: |
+          if [ -s /tmp/market-elements.json ]; then
+            node -e 'const d=require("/tmp/market-elements.json"); const rows=d.elements.map(e=>({id:e.type+":"+e.id,brand:e.tags.brand||e.tags.name||"",address:[e.tags["addr:street"],e.tags["addr:housenumber"]].filter(Boolean).join(" "),postal:e.tags["addr:postcode"]||"",lat:e.lat,lon:e.lon})); const counts={};for(const r of rows)counts[r.brand]=(counts[r.brand]||0)+1;console.log(JSON.stringify({total:rows.length,counts})); for(const r of rows)console.log("OSM_REVIEW "+JSON.stringify(r));'
+            cp /tmp/market-elements.json data/market-regional-inventory.json
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: market-branch-review
-          path: data/market-branch-review.json
+          path: |
+            data/market-branch-review.json
+            data/market-regional-inventory.json
           retention-days: 30
