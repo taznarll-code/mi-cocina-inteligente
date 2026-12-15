@@ -1,3 +1,4 @@
+import {forwardGoogleAuthProbe} from './google-auth-bridge.mjs';
 import {createGoogleHandler} from './google-handler.mjs';
 const googlePrototype=createGoogleHandler();
 export {GoogleQuota} from './google-quota.mjs';
@@ -9,6 +10,7 @@ const road=createRoadHandler({authorize:authorizeRoadUser,limit:limitRoadUser});
 export default {
  async fetch(request,env){
   const path=new URL(request.url).pathname;
+  if(path==='/api/market/google-auth-probe')return forwardGoogleAuthProbe(request,env);
   if(path==='/api/market/google-prototype')return googlePrototype(request,env);
   if(path==='/api/market/discovery')return marketDiscovery(request,env);
   if(path==='/api/market/road-matrix')return road(request,env);
