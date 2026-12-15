@@ -86,4 +86,8 @@ jobs:
         env:
           PGPASSWORD: lab-only-password
         run: psql -h localhost -U postgres -d transfer_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/test-member-policy.sql
+      - name: Validate trusted gateway boundary
+        env:
+          PGPASSWORD: lab-only-password
+        run: psql -h localhost -U postgres -d transfer_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/test-gateway.sql
 
