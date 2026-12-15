@@ -47,3 +47,22 @@ BEGIN
  IF has_function_privilege(current_user,'public.kitchen_transfer(text,uuid,uuid)','EXECUTE') THEN RAISE EXCEPTION 'anonymous RPC exposed'; END IF;
 END $$;
 RESET ROLE;
+-- Read API: valid owner and recipient see a pending request, unrelated actor cannot.
+INSERT INTO auth.users(id) VALUES ('00000000-0000-0000-0000-000000000003');
+INSERT INTO auth.sessions VALUES ('00000000-0000-0000-0000-000000000044','00000000-0000-0000-0000-000000000003',now(),NULL);
+INSERT INTO public.kitchen_household_invites VALUES ('00000000-0000-0000-0000-000000000033','00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001',true);
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims',jsonb_build_object('sub','00000000-0000-0000-0000-000000000002','session_id','00000000-0000-0000-0000-000000000022','role','authenticated','exp',extract(epoch from now())+3600)::text,true);
+DO $$
+DECLARE q uuid; h constant uuid:='00000000-0000-0000-0000-000000000033';
+BEGIN
+ q:=public.kitchen_transfer('propose',h,'00000000-0000-0000-0000-000000000001');
+ IF (SELECT count(*) FROM public.kitchen_transfer_pending(h) WHERE id=q)<>1 THEN RAISE EXCEPTION 'owner cannot read pending'; END IF;
+ PERFORM set_config('request.jwt.claims',jsonb_build_object('sub','00000000-0000-0000-0000-000000000003','session_id','00000000-0000-0000-0000-000000000044','role','authenticated','exp',extract(epoch from now())+3600)::text,true);
+ IF EXISTS(SELECT 1 FROM public.kitchen_transfer_pending(h)) THEN RAISE EXCEPTION 'third party can read pending'; END IF;
+ PERFORM set_config('request.jwt.claims',jsonb_build_object('sub','00000000-0000-0000-0000-000000000001','session_id','00000000-0000-0000-0000-000000000011','role','authenticated','exp',extract(epoch from now())+3600)::text,true);
+ IF (SELECT count(*) FROM public.kitchen_transfer_pending(h) WHERE id=q)<>1 THEN RAISE EXCEPTION 'recipient cannot read pending'; END IF;
+ PERFORM public.kitchen_transfer('cancel',q);
+ IF EXISTS(SELECT 1 FROM public.kitchen_transfer_pending(h)) THEN RAISE EXCEPTION 'cancelled request remains visible'; END IF;
+END $$;
+RESET ROLE;

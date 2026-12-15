@@ -158,5 +158,30 @@ $$;
 REVOKE ALL ON FUNCTION public.kitchen_transfer(text,uuid,uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.kitchen_transfer(text,uuid,uuid) TO authenticated;
 
+-- Return only pending requests involving the current verified account.
+CREATE FUNCTION kitchen_household_private.transfer_pending(p_household uuid)
+RETURNS TABLE(id uuid,household_id uuid,owner_id uuid,recipient_id uuid,expires_at timestamptz)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE actor uuid:=auth.uid(); sid uuid;
+BEGIN
+ sid:=nullif(auth.jwt()->>'session_id','')::uuid;
+ PERFORM kitchen_household_private.require_transfer_session(actor,sid);
+ RETURN QUERY SELECT q.id,q.household_id,q.owner_id,q.recipient_id,q.expires_at
+ FROM kitchen_household_private.transfer_requests q
+ JOIN public.kitchen_households h ON h.id=q.household_id AND h.owner_id=q.owner_id
+ JOIN public.kitchen_household_invites i ON i.household_id=h.id AND i.invitee_id=q.recipient_id AND i.owner_id=q.owner_id AND i.accepted
+ WHERE q.household_id=p_household AND q.status='pending' AND q.expires_at>clock_timestamp() AND actor IN(q.owner_id,q.recipient_id);
+END $$;
+ALTER FUNCTION kitchen_household_private.transfer_pending(uuid) OWNER TO kitchen_transfer_executor;
+REVOKE ALL ON FUNCTION kitchen_household_private.transfer_pending(uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION kitchen_household_private.transfer_pending(uuid) TO authenticated;
+CREATE FUNCTION public.kitchen_transfer_pending(p_household uuid)
+RETURNS TABLE(id uuid,household_id uuid,owner_id uuid,recipient_id uuid,expires_at timestamptz)
+LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$
+ SELECT * FROM kitchen_household_private.transfer_pending(p_household)
+$$;
+REVOKE ALL ON FUNCTION public.kitchen_transfer_pending(uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.kitchen_transfer_pending(uuid) TO authenticated;
+
 -- Intentional rollback: no changes persist if this draft is executed for syntax review.
 ROLLBACK;
