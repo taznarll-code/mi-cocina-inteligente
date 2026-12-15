@@ -1,0 +1,1339 @@
+{
+  "schema": 1,
+  "source": "https://download.geofabrik.de/europe/spain/islas-baleares.html",
+  "license": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "licenseUrl": "https://www.openstreetmap.org/copyright",
+  "checked": "2026-12-15",
+  "scope": "Palma and surroundings; OSM geometry only, not verified official stores or prices",
+  "records": [
+    {
+      "id": "node:301890134",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5286115,
+      "lon": 2.7330663
+    },
+    {
+      "id": "node:461811069",
+      "brand": "Carrefour",
+      "address": "Carrer del Cardenal Rossell 168",
+      "postal": "07007",
+      "lat": 39.552517,
+      "lon": 2.7063162
+    },
+    {
+      "id": "node:566104608",
+      "brand": "Spar",
+      "address": "",
+      "postal": "",
+      "lat": 39.5223882,
+      "lon": 2.5378514
+    },
+    {
+      "id": "node:567513946",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5356325,
+      "lon": 2.7180143
+    },
+    {
+      "id": "node:567806925",
+      "brand": "Spar",
+      "address": "Avinguda de Bartomeu Riutort",
+      "postal": "07610",
+      "lat": 39.5365744,
+      "lon": 2.7170167
+    },
+    {
+      "id": "node:631791762",
+      "brand": "Aprop",
+      "address": "Cab Blanc",
+      "postal": "",
+      "lat": 39.45606,
+      "lon": 2.7524157
+    },
+    {
+      "id": "node:728722100",
+      "brand": "Alcampo",
+      "address": "",
+      "postal": "07141",
+      "lat": 39.6164164,
+      "lon": 2.7056132
+    },
+    {
+      "id": "node:781356986",
+      "brand": "Spar",
+      "address": "",
+      "postal": "",
+      "lat": 39.6661094,
+      "lon": 2.5781652
+    },
+    {
+      "id": "node:965281052",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.6030277,
+      "lon": 2.6873901
+    },
+    {
+      "id": "node:965313684",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5885593,
+      "lon": 2.6798884
+    },
+    {
+      "id": "node:965316346",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5943369,
+      "lon": 2.6850224
+    },
+    {
+      "id": "node:978034731",
+      "brand": "Coaliment",
+      "address": "",
+      "postal": "",
+      "lat": 39.7488762,
+      "lon": 2.872682
+    },
+    {
+      "id": "node:986004850",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5924724,
+      "lon": 2.6339824
+    },
+    {
+      "id": "node:986680190",
+      "brand": "Mercadona",
+      "address": "",
+      "postal": "",
+      "lat": 39.5712845,
+      "lon": 2.661128
+    },
+    {
+      "id": "node:1075471259",
+      "brand": "Carrefour",
+      "address": "",
+      "postal": "",
+      "lat": 39.5512826,
+      "lon": 2.6215169
+    },
+    {
+      "id": "node:1233671935",
+      "brand": "Coaliment",
+      "address": "Carrer del Marquès de Vivot 8",
+      "postal": "07170",
+      "lat": 39.7104386,
+      "lon": 2.6216019
+    },
+    {
+      "id": "node:1497155350",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5748236,
+      "lon": 2.6408974
+    },
+    {
+      "id": "node:1499045224",
+      "brand": "Mercadona",
+      "address": "",
+      "postal": "",
+      "lat": 39.5759006,
+      "lon": 2.6406973
+    },
+    {
+      "id": "node:1708484867",
+      "brand": "Eroski",
+      "address": "general ricardo ortega",
+      "postal": "07006",
+      "lat": 39.5701078,
+      "lon": 2.6583037
+    },
+    {
+      "id": "node:1907352260",
+      "brand": "Spar Supermercado",
+      "address": "",
+      "postal": "",
+      "lat": 39.5116247,
+      "lon": 2.5379905
+    },
+    {
+      "id": "node:2116750181",
+      "brand": "Eroski",
+      "address": "Plaça dels Hostals 25b",
+      "postal": "07320",
+      "lat": 39.6508984,
+      "lon": 2.7731265
+    },
+    {
+      "id": "node:2288313245",
+      "brand": "Bip Bip",
+      "address": "",
+      "postal": "",
+      "lat": 39.6956999,
+      "lon": 2.6999352
+    },
+    {
+      "id": "node:2303923550",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5715899,
+      "lon": 2.6512506
+    },
+    {
+      "id": "node:2316931016",
+      "brand": "Mercadona",
+      "address": "Carrer d'Aragó 26",
+      "postal": "07006",
+      "lat": 39.5751082,
+      "lon": 2.6593014
+    },
+    {
+      "id": "node:2383145022",
+      "brand": "Spar",
+      "address": "",
+      "postal": "",
+      "lat": 39.5194546,
+      "lon": 2.5355285
+    },
+    {
+      "id": "node:2627302162",
+      "brand": "Eroski",
+      "address": "Plaça Nova 5a",
+      "postal": "07320",
+      "lat": 39.6490089,
+      "lon": 2.7783722
+    },
+    {
+      "id": "node:3069829540",
+      "brand": "Eroski",
+      "address": "Avinguda de Joan Miró 36",
+      "postal": "07014",
+      "lat": 39.5640459,
+      "lon": 2.6258965
+    },
+    {
+      "id": "node:3118040930",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.7058003,
+      "lon": 2.7920663
+    },
+    {
+      "id": "node:3214175544",
+      "brand": "Spar",
+      "address": "",
+      "postal": "",
+      "lat": 39.5079767,
+      "lon": 2.5313724
+    },
+    {
+      "id": "node:3254917966",
+      "brand": "Spar",
+      "address": "Carrer de Santa Catalina Tomàs 25",
+      "postal": "07320",
+      "lat": 39.6520806,
+      "lon": 2.7713971
+    },
+    {
+      "id": "node:3730148449",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5252945,
+      "lon": 2.5396168
+    },
+    {
+      "id": "node:3773761961",
+      "brand": "Spar",
+      "address": "",
+      "postal": "",
+      "lat": 39.4903288,
+      "lon": 2.8912736
+    },
+    {
+      "id": "node:3901315131",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5811509,
+      "lon": 2.6560678
+    },
+    {
+      "id": "node:3917621543",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.6079364,
+      "lon": 2.636971
+    },
+    {
+      "id": "node:4301645189",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5694008,
+      "lon": 2.6456169
+    },
+    {
+      "id": "node:4303782789",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5727361,
+      "lon": 2.6451253
+    },
+    {
+      "id": "node:4355192973",
+      "brand": "Spar",
+      "address": "",
+      "postal": "",
+      "lat": 39.5005787,
+      "lon": 2.7522081
+    },
+    {
+      "id": "node:4504243806",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.571051,
+      "lon": 2.6378041
+    },
+    {
+      "id": "node:4571092908",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.572895,
+      "lon": 2.6366884
+    },
+    {
+      "id": "node:4636854559",
+      "brand": "Spar",
+      "address": "",
+      "postal": "",
+      "lat": 39.4969545,
+      "lon": 2.7560721
+    },
+    {
+      "id": "node:4782705677",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5794949,
+      "lon": 2.6513441
+    },
+    {
+      "id": "node:4893426321",
+      "brand": "BIP",
+      "address": "",
+      "postal": "",
+      "lat": 39.5688795,
+      "lon": 2.660603
+    },
+    {
+      "id": "node:4924697189",
+      "brand": "Bip Bip",
+      "address": "",
+      "postal": "",
+      "lat": 39.5809831,
+      "lon": 2.6702055
+    },
+    {
+      "id": "node:4956728787",
+      "brand": "Suma",
+      "address": "",
+      "postal": "",
+      "lat": 39.6014577,
+      "lon": 2.6167209
+    },
+    {
+      "id": "node:5056968925",
+      "brand": "Spar",
+      "address": "",
+      "postal": "",
+      "lat": 39.5125607,
+      "lon": 2.5368463
+    },
+    {
+      "id": "node:5077594624",
+      "brand": "Eroski",
+      "address": "Carrer del General Ricardo Ortega 41",
+      "postal": "",
+      "lat": 39.5695096,
+      "lon": 2.662868
+    },
+    {
+      "id": "node:5456485021",
+      "brand": "Mercadona",
+      "address": "",
+      "postal": "",
+      "lat": 39.5735896,
+      "lon": 2.6532325
+    },
+    {
+      "id": "node:5772483935",
+      "brand": "Spar",
+      "address": "",
+      "postal": "",
+      "lat": 39.5103612,
+      "lon": 2.5314831
+    },
+    {
+      "id": "node:5813529860",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5775926,
+      "lon": 2.6669227
+    },
+    {
+      "id": "node:5877922229",
+      "brand": "Spar",
+      "address": "",
+      "postal": "",
+      "lat": 39.4988812,
+      "lon": 2.7542389
+    },
+    {
+      "id": "node:6380333619",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5671019,
+      "lon": 2.6587007
+    },
+    {
+      "id": "node:6533846412",
+      "brand": "Suma",
+      "address": "",
+      "postal": "",
+      "lat": 39.53804,
+      "lon": 2.7148382
+    },
+    {
+      "id": "node:6838609856",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5535162,
+      "lon": 2.6948511
+    },
+    {
+      "id": "node:6994612687",
+      "brand": "Suma",
+      "address": "",
+      "postal": "",
+      "lat": 39.5714786,
+      "lon": 2.6525392
+    },
+    {
+      "id": "node:7383365401",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5861509,
+      "lon": 2.6584935
+    },
+    {
+      "id": "node:7383452775",
+      "brand": "Dia",
+      "address": "",
+      "postal": "",
+      "lat": 39.5823768,
+      "lon": 2.66017
+    },
+    {
+      "id": "node:7470222944",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.6059136,
+      "lon": 2.676023
+    },
+    {
+      "id": "node:7471855348",
+      "brand": "Veritas",
+      "address": "Carrer de l'Emperadriu Eugènia 9",
+      "postal": "",
+      "lat": 39.5843582,
+      "lon": 2.6498505
+    },
+    {
+      "id": "node:7510137972",
+      "brand": "Aprop",
+      "address": "",
+      "postal": "",
+      "lat": 39.6604913,
+      "lon": 2.6672711
+    },
+    {
+      "id": "node:7570206777",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.583006,
+      "lon": 2.6732365
+    },
+    {
+      "id": "node:7631944684",
+      "brand": "Aprop",
+      "address": "",
+      "postal": "",
+      "lat": 39.5784529,
+      "lon": 2.7155816
+    },
+    {
+      "id": "node:8168594875",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5514152,
+      "lon": 2.6000418
+    },
+    {
+      "id": "node:8268641607",
+      "brand": "Supermarket Coaliment",
+      "address": "",
+      "postal": "",
+      "lat": 39.5142704,
+      "lon": 2.5370729
+    },
+    {
+      "id": "node:8639699439",
+      "brand": "Spar",
+      "address": "",
+      "postal": "",
+      "lat": 39.5780942,
+      "lon": 2.6721916
+    },
+    {
+      "id": "node:8640028511",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5759611,
+      "lon": 2.6365123
+    },
+    {
+      "id": "node:9041699019",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5783642,
+      "lon": 2.6401471
+    },
+    {
+      "id": "node:9107008517",
+      "brand": "Eroski",
+      "address": "Carrer dels Reis Catòlics 51",
+      "postal": "07007",
+      "lat": 39.5739405,
+      "lon": 2.6697654
+    },
+    {
+      "id": "node:9177706550",
+      "brand": "Bip Bip",
+      "address": "",
+      "postal": "",
+      "lat": 39.6215142,
+      "lon": 2.5268147
+    },
+    {
+      "id": "node:9257759617",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5703568,
+      "lon": 2.6323626
+    },
+    {
+      "id": "node:9295298100",
+      "brand": "Bip Bip",
+      "address": "Carrer de Costa i Llobera 1",
+      "postal": "07320",
+      "lat": 39.6502294,
+      "lon": 2.7706833
+    },
+    {
+      "id": "node:9395882693",
+      "brand": "Spar",
+      "address": "",
+      "postal": "",
+      "lat": 39.5354941,
+      "lon": 2.7193771
+    },
+    {
+      "id": "node:9446602612",
+      "brand": "Mercadona",
+      "address": "",
+      "postal": "",
+      "lat": 39.5801583,
+      "lon": 2.6544734
+    },
+    {
+      "id": "node:9554003688",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5708709,
+      "lon": 2.6733016
+    },
+    {
+      "id": "node:10080777816",
+      "brand": "Mercadona",
+      "address": "Carrer de Francesc Salvà i Pizà, escultor",
+      "postal": "07141",
+      "lat": 39.5950635,
+      "lon": 2.6908021
+    },
+    {
+      "id": "node:10300590533",
+      "brand": "Agromart",
+      "address": "",
+      "postal": "",
+      "lat": 39.5809386,
+      "lon": 2.6239652
+    },
+    {
+      "id": "node:10726870705",
+      "brand": "Mercadona",
+      "address": "",
+      "postal": "",
+      "lat": 39.5904853,
+      "lon": 2.6466863
+    },
+    {
+      "id": "node:10748625005",
+      "brand": "Supermercado Bip",
+      "address": "carrer del Banc de l'Oli 3",
+      "postal": "",
+      "lat": 39.5716998,
+      "lon": 2.6524448
+    },
+    {
+      "id": "node:11138578254",
+      "brand": "Lidl",
+      "address": "Carrer d'Aragó 42",
+      "postal": "07005",
+      "lat": 39.576948,
+      "lon": 2.6605124
+    },
+    {
+      "id": "node:11138582020",
+      "brand": "Lidl",
+      "address": "Avinguda de Mèxic 5a",
+      "postal": "07007",
+      "lat": 39.5662018,
+      "lon": 2.6681
+    },
+    {
+      "id": "node:11140423043",
+      "brand": "Veritas",
+      "address": "Carrer de Dameto 6",
+      "postal": "",
+      "lat": 39.5712613,
+      "lon": 2.6373893
+    },
+    {
+      "id": "node:11332519534",
+      "brand": "Spar",
+      "address": "",
+      "postal": "",
+      "lat": 39.519006,
+      "lon": 2.7420408
+    },
+    {
+      "id": "node:11359951180",
+      "brand": "Veritas",
+      "address": "6",
+      "postal": "",
+      "lat": 39.5737439,
+      "lon": 2.6545497
+    },
+    {
+      "id": "node:11367207030",
+      "brand": "Spar",
+      "address": "mila 30",
+      "postal": "07600",
+      "lat": 39.5042407,
+      "lon": 2.7535402
+    },
+    {
+      "id": "node:11523846514",
+      "brand": "Coaliment",
+      "address": "",
+      "postal": "",
+      "lat": 39.5353405,
+      "lon": 2.5711176
+    },
+    {
+      "id": "node:12248625209",
+      "brand": "Eroski",
+      "address": "Carrer de Nuredduna 16",
+      "postal": "07006",
+      "lat": 39.5728958,
+      "lon": 2.6594049
+    },
+    {
+      "id": "node:12362295643",
+      "brand": "Spar",
+      "address": "carrer de la Caravel·la 14",
+      "postal": "07610",
+      "lat": 39.533165,
+      "lon": 2.7250751
+    },
+    {
+      "id": "node:12739040752",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5870805,
+      "lon": 2.6840988
+    },
+    {
+      "id": "node:12919170600",
+      "brand": "Lidl",
+      "address": "",
+      "postal": "",
+      "lat": 39.5111025,
+      "lon": 2.5205742
+    },
+    {
+      "id": "node:12919923221",
+      "brand": "Aldi",
+      "address": "Carrer de l'Arxiduc Lluís Salvador 137",
+      "postal": "07004",
+      "lat": 39.588132,
+      "lon": 2.6593662
+    },
+    {
+      "id": "node:12994497724",
+      "brand": "Primaprix",
+      "address": "",
+      "postal": "",
+      "lat": 39.5720463,
+      "lon": 2.6550569
+    },
+    {
+      "id": "node:13012067402",
+      "brand": "BIP",
+      "address": "",
+      "postal": "",
+      "lat": 39.5029856,
+      "lon": 2.751741
+    },
+    {
+      "id": "node:13115908978",
+      "brand": "HiperDino",
+      "address": "",
+      "postal": "",
+      "lat": 39.5106101,
+      "lon": 2.540054
+    },
+    {
+      "id": "node:13270233961",
+      "brand": "Suma",
+      "address": "",
+      "postal": "",
+      "lat": 39.5997015,
+      "lon": 2.6909345
+    },
+    {
+      "id": "node:13507111001",
+      "brand": "Carrefour Express",
+      "address": "carrer de Francesc Martí i Móra",
+      "postal": "07011",
+      "lat": 39.5845897,
+      "lon": 2.6352486
+    },
+    {
+      "id": "node:13587949495",
+      "brand": "Aldi",
+      "address": "Carretera Militar 199",
+      "postal": "07600",
+      "lat": 39.5114597,
+      "lon": 2.7572813
+    },
+    {
+      "id": "node:13648369699",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5840865,
+      "lon": 2.66209
+    },
+    {
+      "id": "node:13648369700",
+      "brand": "Mercadona",
+      "address": "",
+      "postal": "",
+      "lat": 39.5841963,
+      "lon": 2.6625556
+    },
+    {
+      "id": "node:13828837902",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.578179,
+      "lon": 2.6397402
+    },
+    {
+      "id": "node:13828848376",
+      "brand": "Mercadona",
+      "address": "",
+      "postal": "",
+      "lat": 39.5760631,
+      "lon": 2.6407328
+    },
+    {
+      "id": "node:14275138201",
+      "brand": "Eroski",
+      "address": "Carrer de Maria Antonia Salvà",
+      "postal": "",
+      "lat": 39.5978813,
+      "lon": 2.6168354
+    },
+    {
+      "id": "node:14361423110",
+      "brand": "Suma",
+      "address": "",
+      "postal": "",
+      "lat": 39.6880843,
+      "lon": 2.8432776
+    },
+    {
+      "id": "node:14423926401",
+      "brand": "Suma",
+      "address": "",
+      "postal": "",
+      "lat": 39.5781068,
+      "lon": 2.643069
+    },
+    {
+      "id": "way:44830347",
+      "brand": "Mercadona",
+      "address": "",
+      "postal": "",
+      "lat": 39.52881695000001,
+      "lon": 2.5451465
+    },
+    {
+      "id": "way:44830350",
+      "brand": "Lidl",
+      "address": "carrer de Còrdova 6",
+      "postal": "07181",
+      "lat": 39.530434299999996,
+      "lon": 2.5408068000000004
+    },
+    {
+      "id": "way:49864873",
+      "brand": "Carrefour",
+      "address": "",
+      "postal": "",
+      "lat": 39.58247905,
+      "lon": 2.6326156000000003
+    },
+    {
+      "id": "way:51829843",
+      "brand": "Agromart",
+      "address": "",
+      "postal": "",
+      "lat": 39.5806461,
+      "lon": 2.62445745
+    },
+    {
+      "id": "way:53610133",
+      "brand": "Mercadona",
+      "address": "avinguda d'Amèrica",
+      "postal": "07600",
+      "lat": 39.512068,
+      "lon": 2.7538359999999997
+    },
+    {
+      "id": "way:54518213",
+      "brand": "Carrefour",
+      "address": "Carrer del General Riera 152",
+      "postal": "07010",
+      "lat": 39.5942024,
+      "lon": 2.6446861000000004
+    },
+    {
+      "id": "way:72848111",
+      "brand": "Mercadona",
+      "address": "Carrer de Bartomeu Sureda Miserol",
+      "postal": "",
+      "lat": 39.589115050000004,
+      "lon": 2.6223932
+    },
+    {
+      "id": "way:84949527",
+      "brand": "Mercadona",
+      "address": "carrer de la Maquinària 11",
+      "postal": "",
+      "lat": 39.59295305,
+      "lon": 2.6345690499999996
+    },
+    {
+      "id": "way:88364213",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.58527895,
+      "lon": 2.64967065
+    },
+    {
+      "id": "way:102323799",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.540969000000004,
+      "lon": 2.5823953
+    },
+    {
+      "id": "way:115984116",
+      "brand": "Lidl",
+      "address": "",
+      "postal": "",
+      "lat": 39.5957837,
+      "lon": 2.6516354
+    },
+    {
+      "id": "way:118796692",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.586998449999996,
+      "lon": 2.6751436
+    },
+    {
+      "id": "way:121702294",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.6221964,
+      "lon": 2.7419184000000003
+    },
+    {
+      "id": "way:121814617",
+      "brand": "Mercadona",
+      "address": "",
+      "postal": "",
+      "lat": 39.57259555,
+      "lon": 2.62001565
+    },
+    {
+      "id": "way:164862151",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.591466,
+      "lon": 2.6539012
+    },
+    {
+      "id": "way:164862156",
+      "brand": "Mercadona",
+      "address": "",
+      "postal": "",
+      "lat": 39.591357200000004,
+      "lon": 2.6547173500000003
+    },
+    {
+      "id": "way:185520902",
+      "brand": "Lidl",
+      "address": "",
+      "postal": "",
+      "lat": 39.566457299999996,
+      "lon": 2.6807679
+    },
+    {
+      "id": "way:201811628",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.56189595,
+      "lon": 2.6722951999999998
+    },
+    {
+      "id": "way:229763944",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.51991735,
+      "lon": 2.53136525
+    },
+    {
+      "id": "way:259932703",
+      "brand": "Mercadona",
+      "address": "",
+      "postal": "07141",
+      "lat": 39.6129212,
+      "lon": 2.6893794
+    },
+    {
+      "id": "way:302629194",
+      "brand": "Mercadona",
+      "address": "Avinguda de Joan Miró",
+      "postal": "07014",
+      "lat": 39.5679918,
+      "lon": 2.62773185
+    },
+    {
+      "id": "way:308258168",
+      "brand": "Mercadona",
+      "address": "",
+      "postal": "",
+      "lat": 39.487576649999994,
+      "lon": 2.88638065
+    },
+    {
+      "id": "way:308258188",
+      "brand": "Bip bip",
+      "address": "",
+      "postal": "",
+      "lat": 39.48950825,
+      "lon": 2.89903845
+    },
+    {
+      "id": "way:316250644",
+      "brand": "Hiper Centro",
+      "address": "",
+      "postal": "",
+      "lat": 39.486694299999996,
+      "lon": 2.8834359000000003
+    },
+    {
+      "id": "way:333966700",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.4925355,
+      "lon": 2.74297215
+    },
+    {
+      "id": "way:347094073",
+      "brand": "Aldi",
+      "address": "",
+      "postal": "",
+      "lat": 39.6287409,
+      "lon": 2.7338494
+    },
+    {
+      "id": "way:347094491",
+      "brand": "Aldi",
+      "address": "",
+      "postal": "",
+      "lat": 39.528780049999995,
+      "lon": 2.53826005
+    },
+    {
+      "id": "way:347094949",
+      "brand": "Aldi",
+      "address": "",
+      "postal": "",
+      "lat": 39.5121053,
+      "lon": 2.5331764999999997
+    },
+    {
+      "id": "way:355366264",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.494484,
+      "lon": 2.5022176
+    },
+    {
+      "id": "way:355399820",
+      "brand": "Lidl",
+      "address": "",
+      "postal": "",
+      "lat": 39.5868788,
+      "lon": 2.67311635
+    },
+    {
+      "id": "way:355399878",
+      "brand": "Aldi",
+      "address": "Carrer d'Aragó 203",
+      "postal": "",
+      "lat": 39.58726005,
+      "lon": 2.67354445
+    },
+    {
+      "id": "way:359440728",
+      "brand": "Mercadona",
+      "address": "",
+      "postal": "",
+      "lat": 39.53007995,
+      "lon": 2.7372949
+    },
+    {
+      "id": "way:363957840",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.55450065,
+      "lon": 2.8944699
+    },
+    {
+      "id": "way:364388144",
+      "brand": "Mercadona",
+      "address": "Avinguda Prínceps d'Espanya 5",
+      "postal": "07141",
+      "lat": 39.6213696,
+      "lon": 2.7246193
+    },
+    {
+      "id": "way:366730051",
+      "brand": "Lidl",
+      "address": "",
+      "postal": "",
+      "lat": 39.55611705,
+      "lon": 2.6924726000000003
+    },
+    {
+      "id": "way:366730054",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5563887,
+      "lon": 2.69162625
+    },
+    {
+      "id": "way:378948203",
+      "brand": "Supermercat BIP",
+      "address": "Carrer Ramon Llull 29",
+      "postal": "07330",
+      "lat": 39.6687142,
+      "lon": 2.8098571999999997
+    },
+    {
+      "id": "way:382898800",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5979872,
+      "lon": 2.6767697000000004
+    },
+    {
+      "id": "way:405394681",
+      "brand": "Aprop",
+      "address": "",
+      "postal": "",
+      "lat": 39.64590015,
+      "lon": 2.89803165
+    },
+    {
+      "id": "way:416321525",
+      "brand": "A Prop",
+      "address": "",
+      "postal": "",
+      "lat": 39.55408985,
+      "lon": 2.77737675
+    },
+    {
+      "id": "way:429377343",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.500968549999996,
+      "lon": 2.75491705
+    },
+    {
+      "id": "way:447780677",
+      "brand": "Mercadona",
+      "address": "",
+      "postal": "",
+      "lat": 39.5810068,
+      "lon": 2.6333484
+    },
+    {
+      "id": "way:460074757",
+      "brand": "Spar",
+      "address": "",
+      "postal": "",
+      "lat": 39.50753065,
+      "lon": 2.53126945
+    },
+    {
+      "id": "way:460105665",
+      "brand": "Spar",
+      "address": "",
+      "postal": "",
+      "lat": 39.49588675,
+      "lon": 2.53248445
+    },
+    {
+      "id": "way:463862734",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.6873621,
+      "lon": 2.8519646
+    },
+    {
+      "id": "way:465278569",
+      "brand": "Mercadona",
+      "address": "Camí de Can Pastilla 33",
+      "postal": "07007",
+      "lat": 39.5491416,
+      "lon": 2.70127215
+    },
+    {
+      "id": "way:473062735",
+      "brand": "Spar",
+      "address": "",
+      "postal": "",
+      "lat": 39.6909855,
+      "lon": 2.84633495
+    },
+    {
+      "id": "way:475009270",
+      "brand": "Mercadona",
+      "address": "",
+      "postal": "",
+      "lat": 39.5750226,
+      "lon": 2.6790607
+    },
+    {
+      "id": "way:478909105",
+      "brand": "Lidl",
+      "address": "",
+      "postal": "",
+      "lat": 39.58599135,
+      "lon": 2.62724195
+    },
+    {
+      "id": "way:478913134",
+      "brand": "Aldi",
+      "address": "",
+      "postal": "",
+      "lat": 39.5672309,
+      "lon": 2.6852161
+    },
+    {
+      "id": "way:479471966",
+      "brand": "Lidl",
+      "address": "",
+      "postal": "",
+      "lat": 39.60775495,
+      "lon": 2.7077861
+    },
+    {
+      "id": "way:601133776",
+      "brand": "Coaliment",
+      "address": "",
+      "postal": "",
+      "lat": 39.6680286,
+      "lon": 2.5788564999999997
+    },
+    {
+      "id": "way:617366442",
+      "brand": "Lidl",
+      "address": "",
+      "postal": "",
+      "lat": 39.58581575,
+      "lon": 2.6415669499999996
+    },
+    {
+      "id": "way:746313492",
+      "brand": "HiperCentro",
+      "address": "",
+      "postal": "",
+      "lat": 39.569218000000006,
+      "lon": 2.6851591
+    },
+    {
+      "id": "way:785697060",
+      "brand": "Eroski",
+      "address": "Carrer de Palma 35",
+      "postal": "",
+      "lat": 39.66774855,
+      "lon": 2.8111368
+    },
+    {
+      "id": "way:787667555",
+      "brand": "Coaliment",
+      "address": "",
+      "postal": "",
+      "lat": 39.565401699999995,
+      "lon": 2.5043412
+    },
+    {
+      "id": "way:815857931",
+      "brand": "Coaliment",
+      "address": "",
+      "postal": "",
+      "lat": 39.5974901,
+      "lon": 2.70751195
+    },
+    {
+      "id": "way:855922874",
+      "brand": "Lidl",
+      "address": "",
+      "postal": "",
+      "lat": 39.585489100000004,
+      "lon": 2.6415911
+    },
+    {
+      "id": "way:888509339",
+      "brand": "Bip Bip",
+      "address": "Carrer Pla",
+      "postal": "",
+      "lat": 39.55878705,
+      "lon": 2.7809914
+    },
+    {
+      "id": "way:1086973583",
+      "brand": "Lidl",
+      "address": "",
+      "postal": "",
+      "lat": 39.51007275,
+      "lon": 2.756711
+    },
+    {
+      "id": "way:1189162405",
+      "brand": "Aldi",
+      "address": "",
+      "postal": "",
+      "lat": 39.58590345,
+      "lon": 2.6421242
+    },
+    {
+      "id": "way:1317814261",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "",
+      "lat": 39.5035158,
+      "lon": 2.75308795
+    },
+    {
+      "id": "way:1415889399",
+      "brand": "Mercadona",
+      "address": "",
+      "postal": "",
+      "lat": 39.588134350000004,
+      "lon": 2.6726426500000002
+    },
+    {
+      "id": "way:1546240785",
+      "brand": "Eroski",
+      "address": "",
+      "postal": "07620",
+      "lat": 39.4865051,
+      "lon": 2.89508545
+    }
+  ]
+}
