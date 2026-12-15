@@ -1,0 +1,98 @@
+-- REVIEW CANDIDATE ONLY. Not an installable migration. Do not execute on production.
+-- Requires restricted executor role, grants/RLS, verified PostgREST JWT context,
+-- activity trigger fix, concurrency review and isolated integration tests.
+BEGIN;
+CREATE TABLE kitchen_household_private.transfer_requests (
+ id uuid PRIMARY KEY,
+ household_id uuid NOT NULL REFERENCES public.kitchen_households(id) ON DELETE CASCADE,
+ owner_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+ recipient_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+ status text NOT NULL CHECK(status IN ('pending','accepted','cancelled','expired')),
+ expires_at timestamptz NOT NULL,
+ CHECK(owner_id<>recipient_id)
+);
+ALTER TABLE kitchen_household_private.transfer_requests ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON kitchen_household_private.transfer_requests FROM PUBLIC,anon,authenticated;
+CREATE UNIQUE INDEX kitchen_transfer_one_pending ON kitchen_household_private.transfer_requests(household_id) WHERE status='pending';
+CREATE FUNCTION kitchen_household_private.require_transfer_session(p_actor uuid,p_session uuid)
+RETURNS uuid LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+DECLARE u auth.users%ROWTYPE; s auth.sessions%ROWTYPE; t timestamptz;
+BEGIN
+ IF p_actor IS NULL OR p_session IS NULL OR auth.uid() IS DISTINCT FROM p_actor
+ OR nullif(auth.jwt()->>'session_id','') IS DISTINCT FROM p_session::text
+ OR auth.jwt()->>'role' IS DISTINCT FROM 'authenticated' THEN
+ RAISE EXCEPTION 'authentication required' USING ERRCODE='42501'; END IF;
+ SELECT * INTO u FROM auth.users WHERE id=p_actor FOR SHARE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'authentication required' USING ERRCODE='42501'; END IF;
+ SELECT * INTO s FROM auth.sessions WHERE id=p_session AND user_id=p_actor FOR SHARE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'authentication required' USING ERRCODE='42501'; END IF;
+ t:=clock_timestamp();
+ IF u.is_anonymous IS DISTINCT FROM false OR u.deleted_at IS NOT NULL OR u.banned_until>t
+ OR s.not_after<=t OR s.created_at IS NULL OR s.created_at>t OR s.created_at<t-interval '10 minutes'
+ OR coalesce((auth.jwt()->>'exp')::numeric,0)<=extract(epoch FROM t) THEN
+ RAISE EXCEPTION 'authentication required' USING ERRCODE='42501'; END IF;
+ RETURN p_actor;
+END $$;
+REVOKE ALL ON FUNCTION kitchen_household_private.require_transfer_session(uuid,uuid) FROM PUBLIC,anon,authenticated;
+CREATE FUNCTION kitchen_household_private.propose_transfer(p_household uuid,p_recipient uuid,p_actor uuid,p_session uuid)
+RETURNS uuid LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+DECLARE h public.kitchen_households%ROWTYPE; t timestamptz; q uuid;
+BEGIN
+ IF auth.uid() IS DISTINCT FROM p_actor THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ PERFORM kitchen_household_private.require_transfer_session(p_actor,p_session);
+ SELECT * INTO h FROM public.kitchen_households WHERE id=p_household FOR UPDATE;
+ IF NOT FOUND OR h.owner_id IS DISTINCT FROM p_actor OR p_recipient IS NULL OR p_recipient=p_actor THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ PERFORM 1 FROM public.kitchen_household_invites WHERE household_id=h.id ORDER BY invitee_id FOR UPDATE;
+ IF NOT EXISTS(SELECT 1 FROM public.kitchen_household_invites WHERE household_id=h.id AND invitee_id=p_recipient AND owner_id=p_actor AND accepted) THEN RAISE EXCEPTION 'membership required' USING ERRCODE='42501'; END IF;
+ PERFORM kitchen_household_private.require_transfer_session(p_actor,p_session);
+ t:=clock_timestamp();
+ IF NOT EXISTS(SELECT 1 FROM auth.users WHERE id=p_recipient AND NOT is_anonymous AND deleted_at IS NULL AND (banned_until IS NULL OR banned_until<=t)) THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ UPDATE kitchen_household_private.transfer_requests SET status='expired' WHERE household_id=h.id AND status='pending' AND expires_at<=t;
+ IF EXISTS(SELECT 1 FROM kitchen_household_private.transfer_requests WHERE household_id=h.id AND status='pending') THEN RAISE EXCEPTION 'pending request exists' USING ERRCODE='23505'; END IF;
+ q:=gen_random_uuid();
+ INSERT INTO kitchen_household_private.transfer_requests(id,household_id,owner_id,recipient_id,status,expires_at) VALUES(q,h.id,p_actor,p_recipient,'pending',t+interval '24 hours');
+ PERFORM kitchen_household_private.require_transfer_session(p_actor,p_session);
+ RETURN q;
+END $$;
+CREATE FUNCTION kitchen_household_private.cancel_transfer(p_request uuid,p_actor uuid,p_session uuid)
+RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+DECLARE h public.kitchen_households%ROWTYPE; q kitchen_household_private.transfer_requests%ROWTYPE; hid uuid;
+BEGIN
+ IF auth.uid() IS DISTINCT FROM p_actor THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ PERFORM kitchen_household_private.require_transfer_session(p_actor,p_session);
+ SELECT household_id INTO hid FROM kitchen_household_private.transfer_requests WHERE id=p_request;
+ IF NOT FOUND THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ SELECT * INTO h FROM public.kitchen_households WHERE id=hid FOR UPDATE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ SELECT * INTO q FROM kitchen_household_private.transfer_requests WHERE id=p_request FOR UPDATE;
+ IF NOT FOUND OR q.household_id<>h.id OR q.owner_id<>h.owner_id OR q.status<>'pending' OR q.expires_at<=clock_timestamp() OR p_actor IS NULL OR p_actor NOT IN(q.owner_id,q.recipient_id) THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ PERFORM kitchen_household_private.require_transfer_session(p_actor,p_session);
+ UPDATE kitchen_household_private.transfer_requests SET status='cancelled' WHERE id=q.id;
+ PERFORM kitchen_household_private.require_transfer_session(p_actor,p_session);
+END $$;
+REVOKE ALL ON FUNCTION kitchen_household_private.propose_transfer(uuid,uuid,uuid,uuid),kitchen_household_private.cancel_transfer(uuid,uuid,uuid) FROM PUBLIC,anon,authenticated;
+CREATE FUNCTION kitchen_household_private.accept_transfer(p_request uuid,p_actor uuid,p_session uuid)
+RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+DECLARE h public.kitchen_households%ROWTYPE; q kitchen_household_private.transfer_requests%ROWTYPE; hid uuid;
+BEGIN
+ IF auth.uid() IS DISTINCT FROM p_actor THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ PERFORM kitchen_household_private.require_transfer_session(p_actor,p_session);
+ SELECT household_id INTO hid FROM kitchen_household_private.transfer_requests WHERE id=p_request;
+ IF NOT FOUND THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ SELECT * INTO h FROM public.kitchen_households WHERE id=hid FOR UPDATE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ SELECT * INTO q FROM kitchen_household_private.transfer_requests WHERE id=p_request FOR UPDATE;
+ IF NOT FOUND OR q.household_id<>h.id OR q.owner_id<>h.owner_id OR q.recipient_id IS DISTINCT FROM p_actor OR q.status<>'pending' OR q.expires_at<=clock_timestamp() THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ PERFORM 1 FROM public.kitchen_household_invites WHERE household_id=h.id ORDER BY invitee_id FOR UPDATE;
+ IF NOT EXISTS(SELECT 1 FROM public.kitchen_household_invites WHERE household_id=h.id AND invitee_id=p_actor AND owner_id=h.owner_id AND accepted) THEN RAISE EXCEPTION 'membership required' USING ERRCODE='42501'; END IF;
+ PERFORM kitchen_household_private.require_transfer_session(p_actor,p_session);
+ UPDATE public.kitchen_households SET owner_id=p_actor,version=version+1 WHERE id=h.id;
+ DELETE FROM public.kitchen_household_invites WHERE household_id=h.id AND (NOT accepted OR invitee_id IN (p_actor,h.owner_id));
+ UPDATE public.kitchen_household_invites SET owner_id=p_actor WHERE household_id=h.id;
+ UPDATE kitchen_household_private.transfer_requests SET status='accepted' WHERE id=q.id;
+ PERFORM kitchen_household_private.require_transfer_session(p_actor,p_session);
+END $$;
+REVOKE ALL ON FUNCTION kitchen_household_private.accept_transfer(uuid,uuid,uuid) FROM PUBLIC,anon,authenticated;
+
+-- Intentional rollback: no changes persist if this draft is executed for syntax review.
+ROLLBACK;
