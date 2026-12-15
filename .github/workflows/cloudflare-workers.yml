@@ -108,15 +108,20 @@ jobs:
           # A successful upload can precede propagation to the public edge.
           verified=false
           for attempt in 1 2 3 4 5 6; do
-            if curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://mi-cocina-inteligente.taznarll.workers.dev/?deploy=${GITHUB_SHA}&attempt=$attempt" -o /tmp/published-index.html &&
-               cmp -s dist/index.html /tmp/published-index.html &&
-               curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://mi-cocina-inteligente.taznarll.workers.dev/version.json?deploy=${GITHUB_SHA}&attempt=$attempt" -o /tmp/published-version.json &&
-               cmp -s dist/version.json /tmp/published-version.json &&
-               curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://mi-cocina-inteligente.taznarll.workers.dev/data/market-regional-inventory.json?deploy=${GITHUB_SHA}&attempt=$attempt" -o /tmp/published-inventory.json &&
-               cmp -s dist/data/market-regional-inventory.json /tmp/published-inventory.json; then
-              verified=true
-              break
-            fi
+            matched=0
+            for file in index.html version.json data/market-regional-inventory.json; do
+              temp=$(mktemp)
+              http=$(curl --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://mi-cocina-inteligente.taznarll.workers.dev/$file" -o "$temp" -w '%{http_code}') || http=000
+              if [ "$http" = 200 ] && cmp -s "dist/$file" "$temp"; then
+                matched=$((matched+1))
+                echo "$file HTTP $http exact match"
+              else
+                echo "$file HTTP $http mismatch"
+                sha256sum "dist/$file" "$temp"
+              fi
+              rm -f "$temp"
+            done
+            if [ "$matched" = 3 ]; then verified=true; break; fi
             sleep 5
           done
           test "$verified" = true || { echo "::error::Public files do not match deployment after retries"; exit 1; }
