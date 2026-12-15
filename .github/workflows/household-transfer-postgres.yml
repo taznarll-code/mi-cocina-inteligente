@@ -96,3 +96,7 @@ jobs:
         env:
           PGPASSWORD: lab-only-password
         run: psql -h localhost -U postgres -d transfer_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/test-expiry-during-mutation.sql
+      - name: Validate production column parity and payload preservation
+        env:
+          PGPASSWORD: lab-only-password
+        run: psql -h localhost -U postgres -d transfer_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/test-schema-parity.sql
