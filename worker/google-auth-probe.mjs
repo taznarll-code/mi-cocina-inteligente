@@ -16,9 +16,26 @@ async function emptyBody(request){
  }catch{return false;}
  finally{if(reader){void reader.cancel().catch(()=>{});reader.releaseLock();}}
 }
-import {authorizeRoadUser} from './road-access.mjs';
+// Separate diagnostic authorization from the road routing implementation.
+// Cloudflare fetch does not support every browser cache mode.
+export async function authorizeLabUser(token,env,{fetcher=fetch}={}){
+ let response;
+ try{
+  response=await fetcher('https://evxuploifsajbobvqfry.supabase.co/auth/v1/user',{
+   headers:{apikey:env.ROAD_AUTH_PUBLISHABLE_KEY,Authorization:'Bearer '+token,'Cache-Control':'no-store'},
+   redirect:'error',signal:AbortSignal.timeout(5000)
+  });
+ }catch{return {diagnostic:'transport'};}
+ if(response.status===401||response.status===403)return null;
+ if(!response.ok)return {diagnostic:'upstream'};
+ try{
+  const user=await response.json();
+  if(typeof user.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user.id)||user.is_anonymous===true)return null;
+  return {id:user.id};
+ }catch{return {diagnostic:'upstream'};}
+}
 const reply=(status,data)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
-export function createGoogleAuthProbe({authorize=authorizeRoadUser}={}){
+export function createGoogleAuthProbe({authorize=authorizeLabUser}={}){
  return async(request,env)=>{
   if(request.method!=='POST')return reply(405,{status:'method_not_allowed'});
   if(!env.GOOGLE_TESTER_ID||!env.ROAD_AUTH_PUBLISHABLE_KEY)return reply(503,{status:'not_configured'});
@@ -28,6 +45,7 @@ export function createGoogleAuthProbe({authorize=authorizeRoadUser}={}){
   if(!/^Bearer [A-Za-z0-9._-]{20,8192}$/.test(token))return reply(401,{status:'unauthorized'});
   try{
    const user=await authorize(token.slice(7),env);
+   if(user?.diagnostic)return reply(503,{status:'unavailable'});
    if(!user?.id||user.id!==env.GOOGLE_TESTER_ID)return reply(403,{status:'forbidden'});
    return reply(200,{status:'authorized'});
   }catch{return reply(503,{status:'unavailable'});}

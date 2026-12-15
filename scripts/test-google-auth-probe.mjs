@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createGoogleAuthProbe} from '../worker/google-auth-probe.mjs';
+import {createGoogleAuthProbe,authorizeLabUser} from '../worker/google-auth-probe.mjs';
 import lab from '../worker/google-lab.mjs';
 const url='https://kitchen.example/api/market/google-auth-probe',id='00000000-0000-4000-8000-000000000001',token='test-token-01234567890123456789';
 const env={GOOGLE_TESTER_ID:id,ROAD_AUTH_PUBLISHABLE_KEY:'test-only',GOOGLE_PLACES_ENABLED:'false'};
@@ -28,3 +28,12 @@ assert.equal((await probe(streamReq([[120]],{'Content-Length':'0'}),env)).status
 assert.equal((await probe(streamReq([],{ 'Content-Length':'1'}),env)).status,400);
 assert.equal((await probe(streamReq(Array.from({length:8},()=>[])),env)).status,400);
 console.log('PASS: empty POST stream accepted, nonempty or excessive chunks rejected');
+
+const runAuth=fetcher=>authorizeLabUser(token,env,{fetcher});
+assert.deepEqual(await runAuth(async(url,opts)=>{assert.equal(url,'https://evxuploifsajbobvqfry.supabase.co/auth/v1/user');assert.equal(opts.cache,undefined);assert.equal(opts.headers['Cache-Control'],'no-store');return Response.json({id,is_anonymous:false})}),{id});
+assert.equal(await runAuth(async()=>new Response(null,{status:401})),null);
+assert.deepEqual(await runAuth(async()=>{throw Error('offline')}),{diagnostic:'transport'});
+assert.deepEqual(await runAuth(async()=>new Response(null,{status:500})),{diagnostic:'upstream'});
+assert.equal(await runAuth(async()=>Response.json({id,is_anonymous:true})),null);
+assert.equal((await createGoogleAuthProbe({authorize:async()=>({diagnostic:'transport'})})(req(),env)).status,503);
+console.log('PASS: portable auth fetch and separate transport failures');
