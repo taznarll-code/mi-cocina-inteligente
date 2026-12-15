@@ -42,7 +42,7 @@ export async function forwardGoogleAuthProbe(request,env){
   const data=await r.json();
   if(r.status===200&&data.status==='authorized')return reply(200,{status:'authorized'});
   if(r.status===503&&data.status==='not_configured')return fail('D01');
-  if(r.status===503&&data.status==='unavailable')return fail(/^D0[5-9]$/.test(data.code||'')?data.code:'D05');
+  if(r.status===503&&data.status==='unavailable')return fail(/^(?:D0[5-9]|E0[1-7])$/.test(data.code||'')?data.code:'D05');
  }catch{}
  return fail('D04');
 }
