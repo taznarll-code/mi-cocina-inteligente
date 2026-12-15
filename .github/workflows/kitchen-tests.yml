@@ -32,6 +32,7 @@ jobs:
       - run: node scripts/test-market-local-fallback.mjs
       - run: node scripts/test-google-places.mjs
       - run: node scripts/test-google-quota.mjs
+      - run: node scripts/test-google-handler.mjs
       - run: node scripts/test-road-quota.mjs
       - run: node scripts/market-refresh-priority.mjs --write
       - run: node scripts/test-market-candidate-review.mjs
