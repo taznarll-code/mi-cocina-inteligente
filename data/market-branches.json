@@ -735,6 +735,36 @@
       "geoSource": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/avda-america-s-n/",
       "geoChecked": "2026-12-15",
       "geoStatus": "official_store_directions"
+    },
+    {
+      "id": "aldi-aragon",
+      "name": "Aragó",
+      "address": "Carrer d'Aragó 203",
+      "postal": "07008",
+      "source": "https://www.aldi.es/encuentra-tu-supermercado/palma/carrer-d%27arago-203/3570884.html",
+      "officialStoreId": "3570884",
+      "store": "Aldi",
+      "municipality": "Palma",
+      "island": "Mallorca",
+      "country": "ES",
+      "osmId": null,
+      "coordinates": null,
+      "priceConfirmed": false
+    },
+    {
+      "id": "aldi-hort-animes",
+      "name": "Hort de les Ànimes",
+      "address": "Carrer l'Hort de les Ànimes 21",
+      "postal": "07008",
+      "source": "https://www.aldi.es/encuentra-tu-supermercado/palma/carrer-l%27hort-de-les-animes-21/3570892.html",
+      "officialStoreId": "3570892",
+      "store": "Aldi",
+      "municipality": "Palma",
+      "island": "Mallorca",
+      "country": "ES",
+      "osmId": null,
+      "coordinates": null,
+      "priceConfirmed": false
     }
   ]
 }
