@@ -1,4 +1,4 @@
-import {reviewCandidate,candidateForManualQueue,rankManualCandidates,contrastManualCandidates} from './market-candidate-review.mjs';
+import {reviewCandidate,candidateForManualQueue,rankManualCandidates,contrastManualCandidates,groupManualObservations} from './market-candidate-review.mjs';
 import {collectOpenPrices} from './market-open-prices.mjs';
 import {searchMarketLinks} from './market-search.mjs';
 import {extractFlyerCandidates} from './market-flyer.mjs';
@@ -143,16 +143,7 @@ const reviewed=candidates.map(c=>reviewCandidate(c,today,targetKeys));
 // Prioritize review without promoting unverified prices to the public catalog.
 const frequency=new Map(targets.map(t=>[JSON.stringify([t.ingredient,t.basis]),t.recipes]));
 const pendingReview=reviewed.filter(c=>candidateForManualQueue(c,targetKeys));
-const grouped=new Map();
-for(const c of pendingReview){
- const id=JSON.stringify([c.store,c.source,c.name,c.amount,c.basis]);
- if(!grouped.has(id))grouped.set(id,[]);
- grouped.get(id).push(c);
-}
-const reviewQueue=rankManualCandidates(contrastManualCandidates([...grouped.values()].map(group=>{
- const c=group[0],conflict=new Set(group.map(x=>JSON.stringify([x.price,x.declaredValidUntil,x.declaredValidFrom??null,x.region??null]))).size>1;
- return {...c,recipesAffected:frequency.get(JSON.stringify([c.ingredient,c.basis]))||0,conflict,reviewReasons:[...new Set([...group.flatMap(x=>x.reviewReasons),...(conflict?['conflicting_observations']:[])])],reviewStatus:'manual_confirmation_required'};
-}),reviewed,today),coverage.rows,today);
+const reviewQueue=rankManualCandidates(contrastManualCandidates(groupManualObservations(pendingReview,frequency),reviewed,today),coverage.rows,today);
 const reviewCounts=Object.fromEntries([...new Set(reviewed.flatMap(c=>c.reviewReasons))].map(k=>[k,reviewed.filter(c=>c.reviewReasons.includes(k)).length]));
 const unresolved=targets.map(t=>({...t,candidateCount:candidates.filter(c=>c.ingredient===t.ingredient&&c.basis===t.basis).length})).filter(t=>t.candidateCount===0).sort((a,b)=>b.recipes-a.recipes);
 const perStore=buildMarketBacklog(targets,['Mercadona','Aldi','Lidl','Carrefour','Eroski','Alcampo',...regionalSources.map(x=>x[0])],candidates);

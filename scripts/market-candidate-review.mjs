@@ -48,3 +48,21 @@ export function contrastManualCandidates(rows,observations,today){
  for(const c of observations){if(!host(c.source)||!c.store||!c.name||!c.ingredient||!Number.isFinite(c.amount)||c.amount<=0||!Number.isFinite(c.price)||c.price<=0||c.currency!=='EUR'||String(c.observedAt||'').slice(0,10)!==today||!date(c.declaredValidUntil)||c.declaredValidUntil<today||(c.declaredValidFrom&&(!date(c.declaredValidFrom)||c.declaredValidFrom>today)))continue;const k=key(c);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(c)}
  return rows.map(c=>{const peers=(groups.get(key(c))||[]).filter(p=>host(p.source)!==host(c.source));const matches=peers.filter(p=>Math.round(p.price*100)===Math.round(c.price*100)),differences=peers.filter(p=>Math.round(p.price*100)!==Math.round(c.price*100));return {...c,crossSource:{matchingHosts:[...new Set(matches.map(p=>host(p.source)))],differentPriceHosts:[...new Set(differences.map(p=>host(p.source)))],status:differences.length?'price_difference_review':matches.length?'agreement_review':'no_comparable_source'},conflict:!!c.conflict||differences.length>0,reviewReasons:[...new Set([...c.reviewReasons,...(differences.length?['cross_source_price_difference']:[])])]}});
 }
+
+ // Consolidate identical observations without hiding conflicting price or date evidence.
+ export function groupManualObservations(rows,frequency){
+  const groups=new Map();
+  for(const c of rows){
+   const id=JSON.stringify([c.store,c.source,c.name,c.amount,c.basis,c.ingredient]);
+   if(!groups.has(id))groups.set(id,[]);
+   groups.get(id).push(c);
+  }
+  return [...groups.values()].map(group=>{
+   const c=group[0];
+   const signature=x=>JSON.stringify([x.price,x.declaredValidUntil??null,x.declaredValidFrom??null,x.region??null,x.validityHint?.from??null,x.validityHint?.until??null,x.validityHint?.scope??null]);
+   const variants=new Map();
+   for(const x of group){const key=signature(x);if(!variants.has(key))variants.set(key,{price:x.price,declaredValidFrom:x.declaredValidFrom??null,declaredValidUntil:x.declaredValidUntil??null,region:x.region??null,validityHint:x.validityHint??null,count:0});variants.get(key).count++;}
+   const conflict=variants.size>1||group.some(x=>x.conflict===true);
+   return {...c,observationCount:group.length,observationVariants:[...variants.values()],recipesAffected:frequency.get(JSON.stringify([c.ingredient,c.basis]))||0,conflict,reviewReasons:[...new Set([...group.flatMap(x=>x.reviewReasons||[]),...(conflict?['conflicting_observations']:[])])],reviewStatus:'manual_confirmation_required'};
+  });
+ }
