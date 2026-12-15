@@ -252,14 +252,20 @@
       "store": "Lidl",
       "name": "Vileta",
       "address": "Camí de la Vileta 21",
-      "postal": null,
+      "postal": "07011",
       "source": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/cami-de-la-vileta-21/",
       "municipality": "Palma",
       "island": "Mallorca",
       "country": "ES",
-      "osmId": null,
-      "coordinates": null,
-      "priceConfirmed": false
+      "osmId": "osm:way:478909105",
+      "coordinates": {
+        "lat": 39.58599,
+        "lon": 2.62724
+      },
+      "priceConfirmed": false,
+      "geoSource": "https://mapcarta.com/es/W478909105",
+      "geoChecked": "2026-12-15",
+      "geoStatus": "osm_derived_official_location_match"
     },
     {
       "id": "lidl-togores",
@@ -659,6 +665,26 @@
       "geoSecondarySource": "https://www.mallorcameet.com/es/venues/supermarkets/alcampo-marratxi/",
       "geoChecked": "2026-12-12",
       "geoStatus": "cross_reference_osm_derived"
+    },
+    {
+      "id": "lidl-uruguai",
+      "store": "Lidl",
+      "name": "Uruguai",
+      "address": "Carrer de l'Uruguai 4",
+      "postal": "07010",
+      "source": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/carrer-de-l-uruguai-4/",
+      "municipality": "Palma",
+      "island": "Mallorca",
+      "country": "ES",
+      "osmId": null,
+      "coordinates": {
+        "lat": 39.5865,
+        "lon": 2.64165
+      },
+      "priceConfirmed": false,
+      "geoSource": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/carrer-de-l-uruguai-4/",
+      "geoChecked": "2026-12-15",
+      "geoStatus": "official_store_directions"
     }
   ]
 }
