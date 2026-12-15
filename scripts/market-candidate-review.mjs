@@ -1,5 +1,12 @@
 // Conservative review gate; never authorizes publication.
 const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+export function promotionTiming(c,today){
+ if(!date(today))return {status:'unknown',evidence:'none'};
+ const classify=(from,until)=>{if(!date(until)||(from!=null&&(!date(from)||from>until)))return 'invalid';if(until<today)return 'expired';if(from&&from>today)return 'future';return from?'current':'end_date_only';};
+ if(c.declaredValidUntil!=null||c.declaredValidFrom!=null)return {status:classify(c.declaredValidFrom,c.declaredValidUntil),evidence:'declared'};
+ if(c.validityHint?.scope==='page_hint_only')return {status:classify(c.validityHint.from,c.validityHint.until),evidence:'page_hint_only'};
+ return {status:'unknown',evidence:'none'};
+}
 export function reviewCandidate(c,today,targetKeys){
  const reasons=[];
  if(!targetKeys.has(JSON.stringify([c.ingredient,c.basis])))reasons.push('ingredient_or_basis_unmatched');
@@ -16,7 +23,7 @@ export function reviewCandidate(c,today,targetKeys){
  if(/\b(?:2\s*x\s*1|3\s*x\s*2|segunda\s+unidad|2[ªa]\s+unidad|tarjeta|club|cupon|fidelizacion|socio|compra\s+minima|a\s+partir\s+de|llevando|solo\s+online|descuento\s+en\s+cheque)\b/i.test(text)||c.conditional===true)reasons.push('conditional_promotion');
  if(c.conditionsConfirmed!==true)reasons.push('conditions_unconfirmed');
  if(c.territoryEvidenceConfirmed!==true)reasons.push('territory_evidence_unconfirmed');
- return {...c,reviewReasons:reasons,reviewStatus:reasons.length?'needs_review':'eligible_for_manual_confirmation'};
+ return {...c,promotionTiming:promotionTiming(c,today),reviewReasons:reasons,reviewStatus:reasons.length?'needs_review':'eligible_for_manual_confirmation'};
 }
 
 // Official flyer/OCR observations enter the manual queue, never automatic publication.
