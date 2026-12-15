@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const start=html.indexOf('async function marketGoogleLookup'),end=html.indexOf('async function marketGoogleSearch',start);
+assert.ok(start>=0&&end>start);
+const lookup=vm.runInNewContext(html.slice(start,end)+';marketGoogleLookup',{AbortSignal,Number,Array,JSON});
+let calls=0;
+const fake=async(url,init)=>{calls++;assert.equal(url,'/api/market/google-prototype');assert.equal(init.headers.Authorization,'Bearer mock');assert.equal(init.cache,'no-store');assert.deepEqual(JSON.parse(init.body),{lat:39.571,lon:2.651,radius:5,consent:true});return Response.json({status:'ok',places:[null,{id:'test',name:'Test',lat:39.57,lon:2.65},{id:'invalid',name:'Invalid',lat:91,lon:0}]});};
+assert.equal((await lookup({lat:39.57123,lon:2.65123},5,'',{fetcher:fake})).status,'invalid_request');
+assert.equal((await lookup({lat:39.57123,lon:2.65123},50,'mock',{fetcher:fake})).status,'invalid_request');
+assert.equal(calls,0);
+const r=await lookup({lat:39.57123,lon:2.65123},5,'mock',{fetcher:fake});assert.equal(r.status,'ok');assert.equal(r.places.length,1);assert.equal(calls,1);
+assert.equal((await lookup({lat:39,lon:2},5,'mock',{fetcher:async()=>Response.json({status:'rate_limited'},{status:429})})).status,'rate_limited');
+assert.equal((await lookup({lat:39,lon:2},5,'mock',{fetcher:async()=>{throw Error('offline')}})).status,'unavailable');
+console.log('PASS Google client transport, response filtering and error handling (mock)');

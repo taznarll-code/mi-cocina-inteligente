@@ -47,7 +47,10 @@ jobs:
           node scripts/test-road-access.mjs
           node scripts/test-road-runtime.mjs
           node scripts/test-road-quota.mjs
-          printf '%s\n' '{"name":"mi-cocina-inteligente","main":"worker/index.mjs","compatibility_date":"2026-12-08","assets":{"directory":"./dist","binding":"ASSETS"},"ratelimits":[{"name":"MARKET_GEO_LIMIT","namespace_id":"1001","simple":{"limit":10,"period":60}}],"keep_vars":true,"vars":{"ROAD_ROUTING_ENABLED":"false"},"durable_objects":{"bindings":[{"name":"ROAD_QUOTA","class_name":"RoadQuota"}]},"migrations":[{"tag":"road-quota-v1","new_sqlite_classes":["RoadQuota"]}]}' > wrangler.deploy.json
+          node scripts/test-google-quota.mjs
+          node scripts/test-google-handler.mjs
+          node scripts/test-google-places.mjs
+          printf '%s\n' '{"name":"mi-cocina-inteligente","main":"worker/index.mjs","compatibility_date":"2026-12-08","assets":{"directory":"./dist","binding":"ASSETS"},"ratelimits":[{"name":"MARKET_GEO_LIMIT","namespace_id":"1001","simple":{"limit":10,"period":60}}],"keep_vars":true,"vars":{"ROAD_ROUTING_ENABLED":"false","GOOGLE_PLACES_ENABLED":"false"},"durable_objects":{"bindings":[{"name":"ROAD_QUOTA","class_name":"RoadQuota"},{"name":"GOOGLE_QUOTA","class_name":"GoogleQuota"}]},"migrations":[{"tag":"road-quota-v1","new_sqlite_classes":["RoadQuota"]},{"tag":"google-quota-v1","new_sqlite_classes":["GoogleQuota"]}]}' > wrangler.deploy.json
           npx --yes wrangler@4.173.1 deploy --dry-run --outdir /tmp/worker-build --config wrangler.deploy.json
       - name: Preserve deployment manifest
         uses: actions/upload-artifact@v4

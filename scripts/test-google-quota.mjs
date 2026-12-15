@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {reserveGoogle,reserveGoogleCall,GoogleQuota} from '../worker/google-quota.mjs';
+const now=Date.now();
+assert.equal(reserveGoogle([],now).allowed,true);
+assert.equal(reserveGoogle([now-1,now-2],now).allowed,false);
+assert.equal(reserveGoogle(Array.from({length:20},(_,i)=>now-120000-i),now).allowed,false);
+assert.equal(reserveGoogle(Array(20).fill(now-86400000),now).allowed,true);
+assert.equal(await reserveGoogleCall({}),false);
+const ns=status=>({idFromName:n=>{assert.equal(n,'global-google-prototype-v1');return n},get:()=>({fetch:async()=>new Response(null,{status})})});
+assert.equal(await reserveGoogleCall({GOOGLE_QUOTA:ns(204)}),true);
+assert.equal(await reserveGoogleCall({GOOGLE_QUOTA:ns(429)}),false);
+assert.equal(await reserveGoogleCall({GOOGLE_QUOTA:ns(200)}),false);
+let entries=[];const q=new GoogleQuota({storage:{transaction:async fn=>fn({get:async()=>entries,put:async(k,v)=>{entries=v}})}});
+for(const status of [204,204,429])assert.equal((await q.fetch(new Request('https://quota.internal/',{method:'POST'}))).status,status);
+assert.equal(entries.length,2);
+console.log('PASS: independent global Google prototype quota and fail-closed reservation (mock storage)');
