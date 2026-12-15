@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "note": "Link changes are candidates only; prices and local availability require verification.",
+  "sources": [
+    {
+      "store": "Aldi",
+      "url": "https://www.aldi.es/ofertas.html",
+      "checked_at": "2026-12-15T02:21:50.509508+00:00",
+      "fingerprint": "2e6084f5954f1a69b52a9e43cc1db9dd6c35ca53f98a5d097113ddafefca6a8d",
+      "links": [
+        "https://www.aldi.es/folleto.html",
+        "https://www.aldi.es/ofertas.html",
+        "https://www.aldi.es/ofertas.html#Desde-el-14-12-Ofertas-en-carne-y-pescado",
+        "https://www.aldi.es/ofertas.html#Desde-el-14-12-Ofertas-en-despensa-y-refrigerados",
+        "https://www.aldi.es/ofertas.html#Desde-el-14-12-Ofertas-en-fruta-y-verdura",
+        "https://www.aldi.es/ofertas.html#Desde-el-18-12-Ofertas-extra-de-fin-de-semana"
+      ],
+      "status": "baseline",
+      "last_success": "2026-12-15T02:21:50.509508+00:00"
+    },
+    {
+      "store": "Lidl",
+      "url": "https://www.lidl.es/c/store/ofertas-semanales/a10089449",
+      "checked_at": "2026-12-15T02:21:50.509508+00:00",
+      "fingerprint": "73962934121d048c18a753d05d2a6403f58447f0e17e776bacac1ec2b1a116f6",
+      "links": [
+        "https://mindshiftcms-prod.odj.cloud/static/assets/LegalguaranteenoticeESN-2480490.pdf",
+        "https://www.lidl.es/c/descubre-nuevas-ofertas-cada-semana-folletos-lidl/s10087402",
+        "https://www.lidl.es/c/ofertas-en-regalos-de-navidad/s10104169",
+        "https://www.lidl.es/c/store/ofertas-semanales/a10089449"
+      ],
+      "status": "baseline",
+      "last_success": "2026-12-15T02:21:50.509508+00:00"
+    },
+    {
+      "store": "Carrefour",
+      "url": "https://www.carrefour.es/",
+      "checked_at": "2026-12-15T02:21:50.509508+00:00",
+      "status": "unavailable",
+      "error": "HTTPError"
+    },
+    {
+      "store": "Eroski",
+      "url": "https://supermercado.eroski.es/",
+      "checked_at": "2026-12-15T02:21:50.509508+00:00",
+      "status": "unavailable",
+      "error": "HTTPError"
+    },
+    {
+      "store": "Alcampo",
+      "url": "https://www.compraonline.alcampo.es/",
+      "checked_at": "2026-12-15T02:21:50.509508+00:00",
+      "fingerprint": "a77b9343a57de066c4eb3ffdf858ff5c3762ecaa40910249b55c18bb799a80d3",
+      "links": [
+        "https://www.aepd.es/sites/default/files/2019-09/guia-compra-segura-digital-web.pdf",
+        "https://www.compraonline.alcampo.es/categories/folletos-y-promociones/OCEspMarNavidad",
+        "https://www.compraonline.alcampo.es/categories/folletos-y-promociones/OCFYP",
+        "https://www.compraonline.alcampo.es/categories/folletos-y-promociones/cestas-y-lotes-de-navidad/cestas-y-lotes-navidad/OCCestasnavidad",
+        "https://www.compraonline.alcampo.es/categories/folletos-y-promociones/folleto-alimentaci%2525C3%2525B3n-excepto-canarias/OC3009192",
+        "https://www.compraonline.alcampo.es/categories/folletos-y-promociones/folleto-hogar-y-tecnolog%25C3%25ADa/OC3009191",
+        "https://www.compraonline.alcampo.es/categories/folletos-y-promociones/regalos-navidad-2026/OCRN",
+        "https://www.compraonline.alcampo.es/categories/folletos-y-promociones/turrones-y-dulces-navide%25C3%25B1os/OCTurron",
+        "https://www.compraonline.alcampo.es/content/folletos-alcampo",
+        "https://www.compraonline.alcampo.es/shop-in-shop/ofertas-exclusivas-online-bebidas?type=componentized&source=CAROUSEL_IMAGE",
+        "https://www.compraonline.alcampo.es/shop-in-shop/ofertas-exclusivas-online-congelados?type=componentized&source=CAROUSEL_IMAGE",
+        "https://www.compraonline.alcampo.es/shop-in-shop/ofertas-exclusivas-online-desayuno-merienda?type=componentized&source=CAROUSEL_IMAGE",
+        "https://www.compraonline.alcampo.es/shop-in-shop/ofertas-exclusivas-online-ecologicos?type=componentized&source=CAROUSEL_IMAGE",
+        "https://www.compraonline.alcampo.es/shop-in-shop/ofertas-exclusivas-online-frescos?type=componentized&source=CAROUSEL_IMAGE",
+        "https://www.compraonline.alcampo.es/shop-in-shop/ofertas-exclusivas-online-lacteos?type=componentized&source=CAROUSEL_IMAGE"
+      ],
+      "status": "baseline",
+      "last_success": "2026-12-15T02:21:50.509508+00:00"
+    },
+    {
+      "store": "Mercadona",
+      "url": "https://www.mercadona.es/",
+      "checked_at": "2026-12-15T02:21:50.509508+00:00",
+      "status": "unavailable",
+      "error": "ValueError"
+    }
+  ]
+}

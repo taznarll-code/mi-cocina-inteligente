@@ -1,0 +1,703 @@
+{
+  "schema": 1,
+  "note": "Historical comparison is not proof of a promotion or local availability.",
+  "products": [
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Alubias",
+      "store": "Eroski",
+      "description": "EROSKI pintas cocidas",
+      "quantity": 0.4,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.25
+        }
+      ],
+      "latest": 1.25,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Arroz",
+      "store": "Eroski",
+      "description": "EROSKI BASIC largo",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.2
+        }
+      ],
+      "latest": 1.2,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Arroz",
+      "store": "Eroski",
+      "description": "EROSKI basic extra",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.15
+        }
+      ],
+      "latest": 1.15,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Arroz",
+      "store": "Eroski",
+      "description": "EROSKI basmati",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 2.1
+        }
+      ],
+      "latest": 2.1,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Arroz",
+      "store": "Eroski",
+      "description": "LA FALLERA bomba",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 4.5
+        }
+      ],
+      "latest": 4.5,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Arroz",
+      "store": "Eroski",
+      "description": "SOS redondo",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.88
+        }
+      ],
+      "latest": 1.88,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Arroz",
+      "store": "Eroski",
+      "description": "TILDA basmati",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 3.79
+        }
+      ],
+      "latest": 3.79,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Brócoli",
+      "store": "Lidl",
+      "description": "Brócoli",
+      "quantity": 0.5,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.09
+        }
+      ],
+      "latest": 1.09,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Cebolla",
+      "store": "Eroski",
+      "description": "Cebolla dulce, bandeja",
+      "quantity": 0.5,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 2.49
+        }
+      ],
+      "latest": 2.49,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Cebolla",
+      "store": "Lidl",
+      "description": "Cebolla malla",
+      "quantity": 2,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 2.59
+        }
+      ],
+      "latest": 2.59,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Champiñones",
+      "store": "Lidl",
+      "description": "Champiñón laminado",
+      "quantity": 0.25,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.55
+        }
+      ],
+      "latest": 1.55,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Coliflor",
+      "store": "Aldi",
+      "description": "Coliflor",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.69
+        }
+      ],
+      "latest": 1.69,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Espaguetis",
+      "store": "Eroski",
+      "description": "GALLO nº 3",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.99
+        }
+      ],
+      "latest": 1.99,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Fideos",
+      "store": "Eroski",
+      "description": "EROSKI fideua",
+      "quantity": 0.5,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 0.85
+        }
+      ],
+      "latest": 0.85,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Fideos",
+      "store": "Eroski",
+      "description": "EROSKI gruesos",
+      "quantity": 0.5,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 0.85
+        }
+      ],
+      "latest": 0.85,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Garbanzos",
+      "store": "Eroski",
+      "description": "EROSKI cocidos",
+      "quantity": 0.4,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 0.8
+        }
+      ],
+      "latest": 0.8,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Garbanzos",
+      "store": "Eroski",
+      "description": "EROSKI lechosos secos",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 2.5
+        }
+      ],
+      "latest": 2.5,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Garbanzos",
+      "store": "Eroski",
+      "description": "LUENGO cocidos",
+      "quantity": 0.4,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.3
+        }
+      ],
+      "latest": 1.3,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Garbanzos",
+      "store": "Eroski",
+      "description": "LUENGO selectos secos",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 4.05
+        }
+      ],
+      "latest": 4.05,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Judías verdes",
+      "store": "Aldi",
+      "description": "Judía verde plana",
+      "quantity": 0.5,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.95
+        }
+      ],
+      "latest": 1.95,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Lentejas",
+      "store": "Eroski",
+      "description": "EROSKI pardina",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.75
+        }
+      ],
+      "latest": 1.75,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Lentejas",
+      "store": "Eroski",
+      "description": "EROSKI secas",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.85
+        }
+      ],
+      "latest": 1.85,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Macarrones",
+      "store": "Eroski",
+      "description": "EROSKI basic",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.2
+        }
+      ],
+      "latest": 1.2,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Manzana",
+      "store": "Aldi",
+      "description": "Manzana",
+      "quantity": 1.5,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.99
+        }
+      ],
+      "latest": 1.99,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Pasta",
+      "store": "Eroski",
+      "description": "EROSKI espirales",
+      "quantity": 0.5,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 0.83
+        }
+      ],
+      "latest": 0.83,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Pasta",
+      "store": "Eroski",
+      "description": "EROSKI pluma integral",
+      "quantity": 0.5,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.2
+        }
+      ],
+      "latest": 1.2,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Pasta",
+      "store": "Eroski",
+      "description": "EROSKI tortellini queso",
+      "quantity": 0.25,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.4
+        }
+      ],
+      "latest": 1.4,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Patata",
+      "store": "Eroski",
+      "description": "Patata buti, malla",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 2.99
+        }
+      ],
+      "latest": 2.99,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Patata",
+      "store": "Lidl",
+      "description": "Patata para freír",
+      "quantity": 2.5,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 3.47
+        }
+      ],
+      "latest": 3.47,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Pechuga de pollo",
+      "store": "Eroski",
+      "description": "Pechuga fileteada campera, peso aproximado",
+      "quantity": 0.55,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 7.1
+        }
+      ],
+      "latest": 7.1,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Pepino",
+      "store": "Alcampo",
+      "description": "Pepino malla",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.79
+        }
+      ],
+      "latest": 1.79,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Pimiento",
+      "store": "Alcampo",
+      "description": "Pimientos tricolor",
+      "quantity": 0.5,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.77
+        }
+      ],
+      "latest": 1.77,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Pimiento",
+      "store": "Eroski",
+      "description": "Pimiento amarillo, compra mínima",
+      "quantity": 0.5,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.5
+        }
+      ],
+      "latest": 1.5,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Tomate",
+      "store": "Alcampo",
+      "description": "Tomate pera al peso",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 2.08
+        }
+      ],
+      "latest": 2.08,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Tomate",
+      "store": "Aldi",
+      "description": "Tomate en rama",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.85
+        }
+      ],
+      "latest": 1.85,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Tomate",
+      "store": "Carrefour",
+      "description": "Tomate rama Carrefour",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.99
+        }
+      ],
+      "latest": 1.99,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Tomate",
+      "store": "Eroski",
+      "description": "Tomate de pera, bandeja",
+      "quantity": 0.5,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 2.15
+        }
+      ],
+      "latest": 2.15,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Tomate",
+      "store": "Lidl",
+      "description": "Tomate pera granel",
+      "quantity": 1,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1.39
+        }
+      ],
+      "latest": 1.39,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Tomate",
+      "store": "Mercadona",
+      "description": "Tomate pera pieza aprox. (referencia península)",
+      "quantity": 0.14,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 0.28
+        }
+      ],
+      "latest": 0.28,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Tomate triturado",
+      "store": "Eroski",
+      "description": "Eroski basic, lata",
+      "quantity": 0.4,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 0.55
+        }
+      ],
+      "latest": 0.55,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    },
+    {
+      "region": "Mallorca (sin confirmar)",
+      "product": "Tomate triturado",
+      "store": "Eroski",
+      "description": "Eroski basic, lata",
+      "quantity": 0.8,
+      "observations": [
+        {
+          "date": "2026-12-09",
+          "price": 1
+        }
+      ],
+      "latest": 1,
+      "historical_median": null,
+      "change_percent": null,
+      "status": "insufficient_history"
+    }
+  ]
+}
