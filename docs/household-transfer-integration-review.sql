@@ -15,7 +15,7 @@ ALTER TABLE kitchen_household_private.transfer_requests ENABLE ROW LEVEL SECURIT
 REVOKE ALL ON kitchen_household_private.transfer_requests FROM PUBLIC,anon,authenticated;
 CREATE UNIQUE INDEX kitchen_transfer_one_pending ON kitchen_household_private.transfer_requests(household_id) WHERE status='pending';
 CREATE FUNCTION kitchen_household_private.require_transfer_session(p_actor uuid,p_session uuid)
-RETURNS uuid LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE u auth.users%ROWTYPE; s auth.sessions%ROWTYPE; t timestamptz;
 BEGIN
  IF p_actor IS NULL OR p_session IS NULL OR auth.uid() IS DISTINCT FROM p_actor
@@ -34,6 +34,17 @@ BEGIN
  RETURN p_actor;
 END $$;
 REVOKE ALL ON FUNCTION kitchen_household_private.require_transfer_session(uuid,uuid) FROM PUBLIC,anon,authenticated;
+-- Restricted helper returns only eligibility, never account data.
+CREATE FUNCTION kitchen_household_private.transfer_recipient_eligible(p_household uuid,p_recipient uuid)
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE actor uuid:=auth.uid(); sid uuid;
+BEGIN
+ sid:=nullif(auth.jwt()->>'session_id','')::uuid;
+ PERFORM kitchen_household_private.require_transfer_session(actor,sid);
+ IF NOT EXISTS(SELECT 1 FROM public.kitchen_households h JOIN public.kitchen_household_invites i ON i.household_id=h.id WHERE h.id=p_household AND h.owner_id=actor AND i.owner_id=actor AND i.invitee_id=p_recipient AND i.accepted) THEN RETURN false; END IF;
+ RETURN EXISTS(SELECT 1 FROM auth.users WHERE id=p_recipient AND NOT is_anonymous AND deleted_at IS NULL AND (banned_until IS NULL OR banned_until<=clock_timestamp()));
+END $$;
+REVOKE ALL ON FUNCTION kitchen_household_private.transfer_recipient_eligible(uuid,uuid) FROM PUBLIC,anon,authenticated;
 CREATE FUNCTION kitchen_household_private.propose_transfer(p_household uuid,p_recipient uuid,p_actor uuid,p_session uuid)
 RETURNS uuid LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
 DECLARE h public.kitchen_households%ROWTYPE; t timestamptz; q uuid;
@@ -46,7 +57,7 @@ BEGIN
  IF NOT EXISTS(SELECT 1 FROM public.kitchen_household_invites WHERE household_id=h.id AND invitee_id=p_recipient AND owner_id=p_actor AND accepted) THEN RAISE EXCEPTION 'membership required' USING ERRCODE='42501'; END IF;
  PERFORM kitchen_household_private.require_transfer_session(p_actor,p_session);
  t:=clock_timestamp();
- IF NOT EXISTS(SELECT 1 FROM auth.users WHERE id=p_recipient AND NOT is_anonymous AND deleted_at IS NULL AND (banned_until IS NULL OR banned_until<=t)) THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ IF NOT kitchen_household_private.transfer_recipient_eligible(h.id,p_recipient) THEN RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
  UPDATE kitchen_household_private.transfer_requests SET status='expired' WHERE household_id=h.id AND status='pending' AND expires_at<=t;
  IF EXISTS(SELECT 1 FROM kitchen_household_private.transfer_requests WHERE household_id=h.id AND status='pending') THEN RAISE EXCEPTION 'pending request exists' USING ERRCODE='23505'; END IF;
  q:=gen_random_uuid();
@@ -98,17 +109,9 @@ REVOKE ALL ON FUNCTION kitchen_household_private.accept_transfer(uuid,uuid,uuid)
 CREATE ROLE kitchen_transfer_executor NOLOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS;
 GRANT USAGE ON SCHEMA public,auth,kitchen_household_private TO kitchen_transfer_executor;
 GRANT EXECUTE ON FUNCTION auth.uid(),auth.jwt() TO kitchen_transfer_executor;
-GRANT SELECT(id,is_anonymous,deleted_at,banned_until) ON auth.users TO kitchen_transfer_executor;
-GRANT SELECT(id,user_id,created_at,not_after) ON auth.sessions TO kitchen_transfer_executor;
--- Needed by FOR SHARE; deny actual writes using restrictive policies.
--- Auth schema policy installation requires managed-schema permission verification.
-GRANT UPDATE(id) ON auth.users,auth.sessions TO kitchen_transfer_executor;
-CREATE POLICY transfer_executor_auth_users ON auth.users FOR SELECT TO kitchen_transfer_executor USING(true);
-CREATE POLICY transfer_executor_auth_sessions ON auth.sessions FOR SELECT TO kitchen_transfer_executor USING(user_id=auth.uid());
-CREATE POLICY transfer_executor_users_lock ON auth.users FOR UPDATE TO kitchen_transfer_executor USING(id=auth.uid()) WITH CHECK(false);
-CREATE POLICY transfer_executor_sessions_lock ON auth.sessions FOR UPDATE TO kitchen_transfer_executor USING(user_id=auth.uid()) WITH CHECK(false);
-CREATE POLICY transfer_executor_users_no_write ON auth.users AS RESTRICTIVE FOR UPDATE TO kitchen_transfer_executor USING(true) WITH CHECK(false);
-CREATE POLICY transfer_executor_sessions_no_write ON auth.sessions AS RESTRICTIVE FOR UPDATE TO kitchen_transfer_executor USING(true) WITH CHECK(false);
+-- Auth is managed by Supabase. No auth schema grants or policies are changed.
+-- Only the narrow session verifier and eligibility helper run as the migration owner.
+-- The transfer executor receives no direct access to auth tables.
 GRANT SELECT ON public.kitchen_households,public.kitchen_household_invites,kitchen_household_private.transfer_requests TO kitchen_transfer_executor;
 GRANT UPDATE(owner_id,version) ON public.kitchen_households TO kitchen_transfer_executor;
 GRANT UPDATE(owner_id),DELETE ON public.kitchen_household_invites TO kitchen_transfer_executor;
@@ -116,7 +119,7 @@ GRANT INSERT,UPDATE(status) ON kitchen_household_private.transfer_requests TO ki
 CREATE POLICY transfer_executor_households ON public.kitchen_households TO kitchen_transfer_executor USING(true) WITH CHECK(true);
 CREATE POLICY transfer_executor_invites ON public.kitchen_household_invites TO kitchen_transfer_executor USING(true) WITH CHECK(true);
 CREATE POLICY transfer_executor_requests ON kitchen_household_private.transfer_requests TO kitchen_transfer_executor USING(true) WITH CHECK(true);
-GRANT EXECUTE ON FUNCTION kitchen_household_private.require_transfer_session(uuid,uuid),kitchen_household_private.propose_transfer(uuid,uuid,uuid,uuid),kitchen_household_private.cancel_transfer(uuid,uuid,uuid),kitchen_household_private.accept_transfer(uuid,uuid,uuid) TO kitchen_transfer_executor;
+GRANT EXECUTE ON FUNCTION kitchen_household_private.require_transfer_session(uuid,uuid),kitchen_household_private.transfer_recipient_eligible(uuid,uuid),kitchen_household_private.propose_transfer(uuid,uuid,uuid,uuid),kitchen_household_private.cancel_transfer(uuid,uuid,uuid),kitchen_household_private.accept_transfer(uuid,uuid,uuid) TO kitchen_transfer_executor;
 -- No exposed RPC yet. Explicitly refuse browser role membership and direct invocation.
 DO $$
 BEGIN

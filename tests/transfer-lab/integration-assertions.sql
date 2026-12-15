@@ -9,10 +9,18 @@ DO $$
 DECLARE q uuid;
 BEGIN
  IF has_column_privilege(current_user,'auth.users','email','SELECT') OR has_column_privilege(current_user,'auth.users','encrypted_password','SELECT') THEN RAISE EXCEPTION 'sensitive auth fields exposed'; END IF;
- IF (SELECT count(id) FROM auth.sessions)<>1 THEN RAISE EXCEPTION 'other session visible'; END IF;
+ IF has_any_column_privilege(current_user,'auth.users','SELECT') OR has_any_column_privilege(current_user,'auth.sessions','SELECT') OR has_any_column_privilege(current_user,'auth.users','UPDATE') OR has_any_column_privilege(current_user,'auth.sessions','UPDATE') THEN RAISE EXCEPTION 'executor has direct auth access'; END IF;
+ BEGIN
+ PERFORM id FROM auth.sessions;
+ RAISE EXCEPTION 'direct session read allowed';
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
  BEGIN
  UPDATE auth.users SET id=id WHERE id=auth.uid();
  RAISE EXCEPTION 'auth update allowed';
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN
+ PERFORM kitchen_household_private.require_transfer_session(auth.uid(),'00000000-0000-0000-0000-000000000022');
+ RAISE EXCEPTION 'foreign session accepted';
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
  q:=kitchen_household_private.propose_transfer('00000000-0000-0000-0000-000000000033','00000000-0000-0000-0000-000000000002',auth.uid(),'00000000-0000-0000-0000-000000000011');
  PERFORM set_config('request.jwt.claims',jsonb_build_object('sub','00000000-0000-0000-0000-000000000002','session_id','00000000-0000-0000-0000-000000000022','role','authenticated','exp',extract(epoch from now())+3600)::text,true);
