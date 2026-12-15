@@ -169,3 +169,15 @@ console.log('PASS: regional simple ingredient labels without prepared food subst
 
 const prefixFlyer=extractFlyerCandidates('Patatas 2 kg € 3,00\nPatatas 2 kg desde € 1,00\nPatatas 2 kg € 3,00 / kg','https://example.test/folleto.pdf','2026-12-15');
 assert.equal(prefixFlyer.length,1);assert.equal(prefixFlyer[0].price,3);assert.equal(prefixFlyer[0].unitPrice,1.5);assert.equal(prefixFlyer[0].status,'review_required');
+
+const {flyerValidityHint}=await import('./market-flyer.mjs');
+assert.deepEqual(flyerValidityHint('Del 14/12/2026 al 20/12/2026'),{from:'2026-12-14',until:'2026-12-20',scope:'page_hint_only'});
+assert.equal(flyerValidityHint('Del 14/12 al 20/12'),null);
+assert.equal(flyerValidityHint('Del 31/02/2026 al 20/12/2026'),null);
+assert.equal(flyerValidityHint('Del 20/12/2026 al 14/12/2026'),null);
+assert.equal(flyerValidityHint('Del 14/12/2026 al 20/12/2026\nDel 15/12/2026 al 17/12/2026'),null);
+const datedFlyer=extractFlyerCandidates('Del 14/12/2026 al 20/12/2026\nPatatas 2 kg 3,00 €\fPatatas 2 kg 3,00 €','https://example.test/folleto.pdf','2026-12-15');
+assert.equal(datedFlyer[0].validityHint.until,'2026-12-20');
+assert.equal(datedFlyer[0].declaredValidUntil,null);
+assert.equal(datedFlyer[1].validityHint,null);
+assert.equal(datedFlyer[0].status,'review_required');
