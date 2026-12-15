@@ -1,19 +1,30 @@
 const reply=(status,data)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+// Diagnostic codes contain no tokens, personal data or raw exception messages.
+const fail=(code,status='unavailable')=>reply(503,{status,code});
 // Only the identity probe is forwarded; no coordinates, cookies or arbitrary paths.
 export async function forwardGoogleAuthProbe(request,env){
  if(request.method!=='POST')return reply(405,{status:'method_not_allowed'});
- if(env.GOOGLE_AUTH_PROBE_ENABLED!=='true'||!env.GOOGLE_LAB?.fetch||!env.GOOGLE_AUTH_PROBE_LIMIT?.limit)return reply(503,{status:'not_configured'});
+ if(env.GOOGLE_AUTH_PROBE_ENABLED!=='true'||!env.GOOGLE_LAB?.fetch||!env.GOOGLE_AUTH_PROBE_LIMIT?.limit)return fail('D01','not_configured');
  if(request.headers.get('Origin')!==new URL(request.url).origin)return reply(403,{status:'forbidden'});
  if(request.body!==null)return reply(400,{status:'invalid_request'});
  const token=request.headers.get('Authorization')||'';
  if(!/^Bearer [A-Za-z0-9._-]{20,8192}$/.test(token))return reply(401,{status:'unauthorized'});
  try{
-  const {success}=await env.GOOGLE_AUTH_PROBE_LIMIT.limit({key:'google-auth-probe'});
-  if(!success)return reply(429,{status:'rate_limited'});
+  const result=await env.GOOGLE_AUTH_PROBE_LIMIT.limit({key:'google-auth-probe'});
+  if(typeof result?.success!=='boolean')return fail('D02');
+  if(!result.success)return reply(429,{status:'rate_limited'});
+ }catch{return fail('D02');}
+ let r;
+ try{
   const target='https://google-lab.internal/api/market/google-auth-probe';
-  const r=await env.GOOGLE_LAB.fetch(new Request(target,{method:'POST',headers:{Origin:new URL(target).origin,Authorization:token}}));
-  if(r.status===200&&(await r.json()).status==='authorized')return reply(200,{status:'authorized'});
-  if(r.status===401||r.status===403)return reply(403,{status:'forbidden'});
-  return reply(503,{status:'unavailable'});
- }catch{return reply(503,{status:'unavailable'});}
+  r=await env.GOOGLE_LAB.fetch(new Request(target,{method:'POST',headers:{Origin:new URL(target).origin,Authorization:token}}));
+ }catch{return fail('D03');}
+ if(r.status===401||r.status===403)return reply(403,{status:'forbidden'});
+ try{
+  const data=await r.json();
+  if(r.status===200&&data.status==='authorized')return reply(200,{status:'authorized'});
+  if(r.status===503&&data.status==='not_configured')return fail('D01');
+  if(r.status===503&&data.status==='unavailable')return fail('D05');
+ }catch{}
+ return fail('D04');
 }
