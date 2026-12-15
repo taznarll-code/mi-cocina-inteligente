@@ -747,9 +747,15 @@
       "municipality": "Palma",
       "island": "Mallorca",
       "country": "ES",
-      "osmId": null,
-      "coordinates": null,
-      "priceConfirmed": false
+      "osmId": "osm:way:355399878",
+      "coordinates": {
+        "lat": 39.58726,
+        "lon": 2.67355
+      },
+      "priceConfirmed": false,
+      "geoSource": "https://mapcarta.com/es/W355399878",
+      "geoChecked": "2026-12-15",
+      "geoStatus": "osm_derived_exact_address_match"
     },
     {
       "id": "aldi-hort-animes",
@@ -760,6 +766,21 @@
       "officialStoreId": "3570892",
       "store": "Aldi",
       "municipality": "Palma",
+      "island": "Mallorca",
+      "country": "ES",
+      "osmId": null,
+      "coordinates": null,
+      "priceConfirmed": false
+    },
+    {
+      "id": "aldi-marratxi",
+      "store": "Aldi",
+      "name": "Marratxí",
+      "address": "Carrer d'Antoni Planas Juan s/n",
+      "postal": "07141",
+      "source": "https://www.aldi.es/encuentra-tu-supermercado/marratxi/carrer-d%27antoni-planas-juan-s/n/3604750.html",
+      "officialStoreId": "3604750",
+      "municipality": "Marratxí",
       "island": "Mallorca",
       "country": "ES",
       "osmId": null,
