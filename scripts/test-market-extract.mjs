@@ -166,3 +166,6 @@ for(const [name,basis,ingredient] of [['Cebes 1 kg','kg','Cebolla'],['Pastanague
 assert.equal(regionalMatch('Patates fregides 500 g','kg').ingredient,null);
 assert.equal(regionalMatch('Cebes amb salsa 500 g','kg').ingredient,null);
 console.log('PASS: regional simple ingredient labels without prepared food substitution');
+
+const prefixFlyer=extractFlyerCandidates('Patatas 2 kg € 3,00\nPatatas 2 kg desde € 1,00\nPatatas 2 kg € 3,00 / kg','https://example.test/folleto.pdf','2026-12-15');
+assert.equal(prefixFlyer.length,1);assert.equal(prefixFlyer[0].price,3);assert.equal(prefixFlyer[0].unitPrice,1.5);assert.equal(prefixFlyer[0].status,'review_required');
