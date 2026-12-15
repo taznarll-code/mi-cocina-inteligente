@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {executeTransfer,verifyTransferIdentity} from './server-auth.mjs';
+const userId='00000000-0000-0000-0000-000000000001',sessionId='00000000-0000-0000-0000-000000000002',target='00000000-0000-0000-0000-000000000003',other='00000000-0000-0000-0000-000000000004';
+const projectUrl='https://example.supabase.co', now=()=>1700000000000;
+const token=(overrides={})=>'Bearer e30.'+Buffer.from(JSON.stringify({sub:userId,session_id:sessionId,iss:projectUrl+'/auth/v1',role:'authenticated',aud:'authenticated',is_anonymous:false,exp:1700000060,...overrides})).toString('base64url')+'.fake';
+const body={action:'accept',target};
+const deps={projectUrl,publishableKey:'test-only-key',now,fetcher:async(url,opts)=>{assert.equal(String(url),projectUrl+'/auth/v1/user');assert.equal(opts.redirect,'error');assert.equal(opts.cache,'no-store');return new Response(JSON.stringify({id:userId,is_anonymous:false}));},executeAtomic:async input=>input};
+test('verified identity is passed only from authenticated token',async()=>assert.deepEqual(await executeTransfer(token(),body,deps),{action:'accept',target,recipient:null,userId,sessionId}));
+test('rejects spoofed body identity',async()=>assert.rejects(executeTransfer(token(),{...body,userId:other},deps),/invalid input/));
+test('rejects invalid and expired claims',async()=>{for(const t of ['bad',token({sub:other}),token({session_id:null}),token({iss:'https://other.supabase.co/auth/v1'}),token({exp:1700000000}),token({is_anonymous:true}),token({role:'service_role'}),token({aud:'other'})]) await assert.rejects(verifyTransferIdentity(t,deps),/authentication required/);});
+test('Auth server refusal or outage fails closed',async()=>{for(const fetcher of [async()=>new Response('',{status:401}),async()=>{throw Error('offline')},async()=>new Response(JSON.stringify({id:other,is_anonymous:false}))]) await assert.rejects(executeTransfer(token(),body,{...deps,fetcher}),/authentication required/);});
+test('missing or rejecting atomic session check cannot complete transfer',async()=>{await assert.rejects(executeTransfer(token(),body,{...deps,executeAtomic:undefined}),/transfer unavailable/);await assert.rejects(executeTransfer(token(),body,{...deps,executeAtomic:async()=>{throw Error('session revoked')}}),/session revoked/);});
+test('server endpoint must be pinned to HTTPS Supabase origin',async()=>assert.rejects(verifyTransferIdentity(token(),{...deps,projectUrl:'https://example.supabase.co.evil.test'}),/invalid server configuration/));

@@ -90,4 +90,5 @@ jobs:
         env:
           PGPASSWORD: lab-only-password
         run: psql -h localhost -U postgres -d transfer_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/test-gateway.sql
-
+      - name: Validate server authentication adapter
+        run: node --test tests/transfer-lab/test-server-auth.mjs
