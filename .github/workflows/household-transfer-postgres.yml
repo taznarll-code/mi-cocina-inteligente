@@ -78,4 +78,8 @@ jobs:
         env:
           PGPASSWORD: lab-only-password
         run: psql -h localhost -U postgres -d transfer_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/test-guard.sql
+      - name: Validate nonprivileged client role isolation
+        env:
+          PGPASSWORD: lab-only-password
+        run: psql -h localhost -U postgres -d transfer_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/test-client-role.sql
 
