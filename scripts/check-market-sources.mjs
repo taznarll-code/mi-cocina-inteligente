@@ -58,6 +58,8 @@ for(const entry of configured.sources||[]){
 }
 const coverage=JSON.parse(fs.readFileSync(new URL('../data/recipe-market-coverage.json',import.meta.url),'utf8'));
 const targets=coverage.rows.map(r=>({ingredient:r.ingredient,basis:r.basis,recipes:r.recipes}));
+const priorityByIngredient=new Map(targets.map(t=>[String(t.ingredient).trim().toLocaleLowerCase('es'),t.recipes]));
+const seedPriority=new Map((configured.sources||[]).filter(s=>configuredSeeds.includes(s.url)).map(s=>[s.url,Math.max(0,...(Array.isArray(s.targets)?s.targets:[]).map(t=>priorityByIngredient.get(String(t).trim().toLocaleLowerCase('es'))||0))]));
 const search=await searchMarketLinks(targets,{enabled:process.env.MARKET_SEARCH_ENABLED==='true',key:process.env.BRAVE_SEARCH_API_KEY||''});
 for(const link of search.links)if(!urls.includes(link))urls.push(link);
 const results=[],candidates=[];
@@ -80,7 +82,7 @@ const referenceStore=u=>chainByHost[u.hostname]||(u.hostname==='radarsuper.com'&
 let ocrPagesRemaining=12;
 let imageOcrRemaining=8;
 const hostOf=s=>{try{return new URL(s).hostname}catch{return ''}};
-urls.sort((a,b)=>Number(mallorcaSeeds.includes(b))-Number(mallorcaSeeds.includes(a))||Number(configuredSeeds.includes(b))-Number(configuredSeeds.includes(a))||Number(diaCategorySeeds.includes(b))-Number(diaCategorySeeds.includes(a))||Number(official.has(hostOf(b)))-Number(official.has(hostOf(a))));
+urls.sort((a,b)=>Number(mallorcaSeeds.includes(b))-Number(mallorcaSeeds.includes(a))||Number(configuredSeeds.includes(b))-Number(configuredSeeds.includes(a))||(seedPriority.get(b)||0)-(seedPriority.get(a)||0)||Number(diaCategorySeeds.includes(b))-Number(diaCategorySeeds.includes(a))||Number(official.has(hostOf(b)))-Number(official.has(hostOf(a))));
 
 async function boundedText(response){const reader=response.body?.getReader();if(!reader)return '';const decoder=new TextDecoder();let size=0,text='';try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>2_000_000){await reader.cancel();return null}text+=decoder.decode(value,{stream:true})}return text+decoder.decode()}finally{reader.releaseLock()}}
 async function readFlyer(response,source){
