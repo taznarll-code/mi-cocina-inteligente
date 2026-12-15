@@ -35,3 +35,20 @@ BEGIN
  UPDATE transfer_lab.requests SET status='accepted' WHERE id=q.id;
 END $$;
 REVOKE ALL ON FUNCTION transfer_lab.accept_request(uuid,uuid) FROM PUBLIC;
+
+-- Laboratory cancellation uses the same lock order as acceptance.
+CREATE FUNCTION transfer_lab.cancel_request(p_request uuid,p_actor uuid)
+RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+DECLARE h transfer_lab.households%ROWTYPE; q transfer_lab.requests%ROWTYPE; hid uuid;
+BEGIN
+ SELECT household_id INTO hid FROM transfer_lab.requests WHERE id=p_request;
+ IF NOT FOUND THEN RAISE EXCEPTION 'invalid request' USING ERRCODE='22023'; END IF;
+ SELECT * INTO h FROM transfer_lab.households WHERE id=hid FOR UPDATE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'invalid household' USING ERRCODE='22023'; END IF;
+ SELECT * INTO q FROM transfer_lab.requests WHERE id=p_request FOR UPDATE;
+ IF NOT FOUND OR q.household_id<>h.id OR q.owner_id<>h.owner_id OR q.status<>'pending'
+ OR q.expires_at<=clock_timestamp() OR p_actor IS NULL OR p_actor NOT IN(q.owner_id,q.recipient_id) THEN
+ RAISE EXCEPTION 'transfer denied' USING ERRCODE='42501'; END IF;
+ UPDATE transfer_lab.requests SET status='cancelled' WHERE id=q.id;
+END $$;
+REVOKE ALL ON FUNCTION transfer_lab.cancel_request(uuid,uuid) FROM PUBLIC;
