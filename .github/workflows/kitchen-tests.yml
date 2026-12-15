@@ -29,6 +29,7 @@ jobs:
       - run: node scripts/test-road-comparator.mjs
       - run: node scripts/test-market-geo-lookup.mjs
       - run: node scripts/test-market-discovery.mjs
+      - run: node scripts/test-market-local-fallback.mjs
       - run: node scripts/test-road-quota.mjs
       - run: node scripts/market-refresh-priority.mjs --write
       - run: node scripts/test-market-candidate-review.mjs

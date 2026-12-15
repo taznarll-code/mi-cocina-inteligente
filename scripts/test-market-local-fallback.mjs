@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const branches=JSON.parse(readFileSync(new URL('../data/market-branches.json',import.meta.url),'utf8')).branches;
+const extract=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert.ok(i>=0&&j>i);return html.slice(i,j)};
+const ctx=vm.createContext({});
+vm.runInContext(extract('function marketGeoDistance(','function marketGeoRows(')+extract('function marketLocalPlaces(','async function marketGeoRefresh('),ctx);
+const rows=ctx.marketLocalPlaces(branches,39.57,2.65,20);
+assert.ok(rows.length>=3);
+assert.ok(rows.every(x=>x.localDirectory&&Number.isFinite(x.distance)&&x.distance<=20));
+assert.ok(rows.every((x,i)=>i===0||rows[i-1].distance<=x.distance));
+assert.equal(ctx.marketLocalPlaces(branches,0,0,5).length,0);
+assert.equal(ctx.marketLocalPlaces([{country:'ES',coordinates:{lat:39.57,lon:2.65}}],39.57,2.65,5).length,0);
+assert.ok(html.includes('Supermercados conocidos · cobertura parcial'));
+assert.ok(html.includes('https://www.google.com/maps/search/?api=1&amp;query=supermercados'));
+console.log('PASS: documented local stores, radius, sorting, missing evidence, partial coverage and free Maps link');
