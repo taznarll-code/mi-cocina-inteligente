@@ -89,7 +89,10 @@ BEGIN
  END IF;
  IF NOT EXISTS(SELECT 1 FROM transfer_parity.kitchen_households WHERE id=home) THEN RETURN NULL; END IF;
  SELECT CASE WHEN h.owner_id=actor THEN 'Administrador' ELSE coalesce(nullif(btrim(i.member_name),''),'Familiar') END INTO label FROM transfer_parity.kitchen_households h LEFT JOIN transfer_parity.kitchen_household_invites i ON i.household_id=h.id AND i.invitee_id=actor WHERE h.id=home;
- IF tg_op='DELETE' AND tg_table_name='kitchen_household_invites' AND old.invitee_id=actor THEN label:=coalesce(nullif(btrim(old.member_name),''),'Familiar'); END IF;
+ -- Separate table/operation checks before dereferencing table-specific OLD fields.
+ IF tg_table_name='kitchen_household_invites' AND tg_op='DELETE' THEN
+  IF old.invitee_id=actor THEN label:=coalesce(nullif(btrim(old.member_name),''),'Familiar'); END IF;
+ END IF;
  FOREACH a IN ARRAY actions LOOP
  INSERT INTO transfer_parity.kitchen_family_activity(household_id,actor_label,action) VALUES(home,left(coalesce(label,'Familiar'),60),a);
  END LOOP;
