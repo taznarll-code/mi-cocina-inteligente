@@ -2288,11 +2288,12 @@ async function familyTransferCall(action,target,recipient=null){
 let familyTransferBusy=false;
 let familyTransferState={key:'',rows:[],message:''};
 function familyTransferKey(h){return personal.user+':'+h.id}
+function familyTransferError(e,fallback){if(e?.httpStatus===401||e?.message==='authentication required')return 'Por seguridad, esta operación requiere una sesión iniciada hace menos de 10 minutos. Guarda tus cambios, cierra sesión y vuelve a entrar. Después consulta las solicitudes antes de repetir.';if(e?.httpStatus===403)return 'Operación no autorizada. Comprueba tu pertenencia y permisos en el hogar y actualiza las solicitudes.';return fallback; }
 function familyTransferMarkup(h){
  if(!FAMILY_TRANSFER_ENABLED)return '';
  const current=familyTransferState.key===familyTransferKey(h),rows=current?familyTransferState.rows:[];
  const members=family.invites.filter(i=>i.household_id===h.id&&i.accepted&&i.owner_id===personal.user&&i.invitee_id!==personal.user&&familyUuid(i.invitee_id));
- let html='<h3>Transferir administración</h3><button type="button" onclick="familyTransferRefresh()">Consultar solicitudes</button><p role="status" aria-live="polite">'+esc(current?familyTransferState.message:'Consulta las solicitudes del hogar.')+'</p>';
+ let html='<h3>Transferir administración</h3><p class="muted">Por seguridad, necesitas haber iniciado sesión en los últimos 10 minutos. Renovar el token no equivale a iniciar sesión nuevamente.</p><button type="button" onclick="familyTransferRefresh()">Consultar solicitudes</button><p role="status" aria-live="polite">'+esc(current?familyTransferState.message:'Consulta las solicitudes del hogar.')+'</p>';
  for(const q of rows){const incoming=q.recipient_id===personal.user;html+='<p>'+esc(incoming?'Solicitud para convertirte en administrador':'Solicitud enviada')+' · Caduca '+esc(new Date(q.expires_at).toLocaleString('es-ES'))+'</p>'+(incoming?'<button onclick="familyTransferRespond('+safeInlineId(q.id)+',true)">Aceptar titularidad</button>':'')+'<button onclick="familyTransferRespond('+safeInlineId(q.id)+',false)">'+(incoming?'Rechazar':'Cancelar')+'</button>';}
  if(h.owner_id===personal.user&&!rows.length&&current&&familyTransferState.message==='Sin solicitudes pendientes.'){html+=members.length?'<p>El destinatario deberá aceptar. Perderás tu acceso al hogar cuando finalice la transferencia.</p><form onsubmit="familyTransferPropose(event)"><label>Nuevo administrador<select name="recipient" required><option value="">Selecciona un familiar</option>'+members.map(i=>'<option value="'+esc(i.invitee_id)+'">'+esc(familyMemberName(i))+'</option>').join('')+'</select></label><button>Solicitar transferencia</button></form>':'<p class="muted">Necesitas un familiar que haya aceptado su invitación.</p>';}
  return card(html);
@@ -2304,7 +2305,7 @@ async function familyTransferRefresh(){
  try{const rows=await personalRequest('/rest/v1/rpc/kitchen_transfer_pending',{method:'POST',body:JSON.stringify({p_household:h.id})});
  if(!Array.isArray(rows)||rows.some(q=>!q||!familyUuid(q.id)||q.household_id!==h.id||!familyUuid(q.owner_id)||!familyUuid(q.recipient_id)||(q.owner_id!==user&&q.recipient_id!==user)||!Number.isFinite(Date.parse(q.expires_at))))throw Error('Respuesta inválida');
  if(personal.user===user&&family.selected===h.id)familyTransferState={key,rows,message:rows.length?'Solicitudes pendientes.':'Sin solicitudes pendientes.'};
- }catch{if(personal.user===user&&family.selected===h.id)familyTransferState={key,rows:[],message:'No se pudieron consultar las solicitudes.'};}
+ }catch(e){if(personal.user===user&&family.selected===h.id)familyTransferState={key,rows:[],message:familyTransferError(e,'No se pudieron consultar las solicitudes.')};}
  finally{familyTransferBusy=false;if(personal.user===user&&family.selected===h.id)render();}
 }
 async function familyTransferMutation(action,target,recipient=null){
@@ -2312,7 +2313,7 @@ async function familyTransferMutation(action,target,recipient=null){
  if(!FAMILY_TRANSFER_ENABLED||!h||!user||familyTransferBusy)return;
  familyTransferBusy=true;const key=familyTransferKey(h);let ok=false;
  try{await familyTransferCall(action,target,recipient);ok=true;}
- catch{if(personal.user===user&&family.selected===h.id)familyTransferState={key,rows:[],message:'No se ha podido confirmar la operación. Consulta antes de repetir.'};}
+ catch(e){if(personal.user===user&&family.selected===h.id)familyTransferState={key,rows:[],message:familyTransferError(e,'No se ha podido confirmar la operación. Consulta antes de repetir.')};}
  finally{familyTransferBusy=false;}
  if(personal.user!==user||family.selected!==h.id)return;
  if(ok){familyTransferState={key:'',rows:[],message:''};await familyRefresh();await familyTransferRefresh();}else render();
