@@ -1,0 +1,76 @@
+name: Foreign key index isolated laboratory
+on:
+  push:
+    branches: [foreign-key-index-review]
+  pull_request:
+    paths: ['docs/foreign-key-index-review.sql','.github/workflows/foreign-key-index-lab.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate reviewed indexes using synthetic schemas
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'docker rm -f kitchen-index-lab >/dev/null 2>&1 || true' EXIT
+          docker run -d --name kitchen-index-lab --network none -e POSTGRES_PASSWORD=fixture-only postgres:17
+          for i in $(seq 1 60); do
+            if docker exec kitchen-index-lab pg_isready -U postgres >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          docker exec -i kitchen-index-lab psql -U postgres -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE SCHEMA auth;
+          CREATE SCHEMA kitchen_admin_private;
+          CREATE SCHEMA kitchen_household_private;
+          CREATE SCHEMA kitchen_premium_private;
+          CREATE TABLE auth.users(id uuid PRIMARY KEY);
+          CREATE TABLE public.kitchen_households(id uuid PRIMARY KEY);
+          CREATE TABLE public.kitchen_mission_catalog(recipe text PRIMARY KEY);
+          CREATE TABLE kitchen_admin_private.commercial_plans(id uuid PRIMARY KEY);
+          CREATE TABLE kitchen_admin_private.commercial_promotions(plan_id uuid REFERENCES kitchen_admin_private.commercial_plans(id));
+          CREATE TABLE kitchen_household_private.transfer_requests(household_id uuid REFERENCES public.kitchen_households(id) ON DELETE CASCADE,owner_id uuid REFERENCES auth.users(id) ON DELETE CASCADE,recipient_id uuid REFERENCES auth.users(id) ON DELETE CASCADE);
+          CREATE TABLE kitchen_premium_private.orders(id uuid PRIMARY KEY);
+          CREATE TABLE kitchen_premium_private.purchases(id uuid PRIMARY KEY,order_id uuid REFERENCES kitchen_premium_private.orders(id));
+          CREATE TABLE kitchen_premium_private.test_disputes(purchase_id uuid REFERENCES kitchen_premium_private.purchases(id));
+          CREATE TABLE kitchen_premium_private.test_payment_events(order_id uuid REFERENCES kitchen_premium_private.orders(id));
+          CREATE TABLE public.kitchen_market_feedback(user_id uuid REFERENCES auth.users(id) ON DELETE CASCADE);
+          CREATE TABLE public.kitchen_photo_contributions(recipe text REFERENCES public.kitchen_mission_catalog(recipe));
+          ALTER TABLE public.kitchen_market_feedback ENABLE ROW LEVEL SECURITY;
+          CREATE ROLE fixture_reader NOLOGIN NOBYPASSRLS;
+          GRANT SELECT ON public.kitchen_market_feedback TO fixture_reader;
+          CREATE TABLE public.fixture_baseline AS SELECT oid,pg_get_constraintdef(oid) AS definition FROM pg_constraint WHERE contype='f';
+          INSERT INTO auth.users VALUES ('00000000-0000-0000-0000-000000000001');
+          INSERT INTO public.kitchen_market_feedback VALUES ('00000000-0000-0000-0000-000000000001');
+          SQL
+          for attempt in 1 2; do
+            docker exec -i kitchen-index-lab psql -U postgres -v ON_ERROR_STOP=1 < docs/foreign-key-index-review.sql
+          done
+          docker exec -i kitchen-index-lab psql -U postgres -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          DECLARE missing integer;
+          BEGIN
+            SELECT count(*) INTO missing FROM pg_constraint k WHERE k.contype='f' AND NOT EXISTS (
+              SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid JOIN pg_am a ON a.oid=c.relam
+              WHERE i.indrelid=k.conrelid AND i.indisvalid AND i.indisready AND i.indpred IS NULL AND a.amname='btree' AND i.indnkeyatts>=cardinality(k.conkey)
+                AND (SELECT array_agg(v ORDER BY v) FROM unnest(i.indkey::smallint[]) WITH ORDINALITY AS z(v,o) WHERE o<=cardinality(k.conkey))=(SELECT array_agg(v ORDER BY v) FROM unnest(k.conkey) v)
+            );
+            IF missing<>0 THEN RAISE EXCEPTION 'Missing FK coverage: %',missing; END IF;
+            IF (SELECT count(*) FROM fixture_baseline)<>9 THEN RAISE EXCEPTION 'Unexpected fixture count'; END IF;
+            IF EXISTS (SELECT 1 FROM fixture_baseline b LEFT JOIN pg_constraint c ON c.oid=b.oid WHERE c.oid IS NULL OR pg_get_constraintdef(c.oid)<>b.definition) THEN RAISE EXCEPTION 'Constraint changed'; END IF;
+            IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid='public.kitchen_market_feedback'::regclass) THEN RAISE EXCEPTION 'RLS changed'; END IF;
+            IF has_table_privilege('fixture_reader','public.kitchen_market_feedback','INSERT') THEN RAISE EXCEPTION 'Privilege changed'; END IF;
+            IF (SELECT count(*) FROM public.kitchen_market_feedback)<>1 THEN RAISE EXCEPTION 'Data changed'; END IF;
+          END $$;
+          SET ROLE fixture_reader;
+          DO $$ BEGIN IF (SELECT count(*) FROM public.kitchen_market_feedback)<>0 THEN RAISE EXCEPTION 'RLS bypass'; END IF; END $$;
+          RESET ROLE;
+          BEGIN;
+          DELETE FROM auth.users WHERE id='00000000-0000-0000-0000-000000000001';
+          DO $$ BEGIN IF (SELECT count(*) FROM public.kitchen_market_feedback)<>0 THEN RAISE EXCEPTION 'Cascade changed'; END IF; END $$;
+          ROLLBACK;
+          SQL
+          echo 'PASS: nine FK indexes, repeatability, unchanged constraints, grants, RLS, data and cascade behavior'
