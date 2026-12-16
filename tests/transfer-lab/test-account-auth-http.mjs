@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+const base=process.env.API_URL,key=process.env.ANON_KEY;
+assert.match(base,/^http:\/\/(127\.0\.0\.1|localhost):54321$/);
+assert.ok(key);
+async function call(path,body,token){
+ const r=await fetch(base+path,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+(token||key),'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const text=await r.text();let data;try{data=JSON.parse(text)}catch{data=text}
+ return {status:r.status,data};
+}
+async function signup(email){
+ const password='Local-Test-Only!42';
+ const signup=await call('/auth/v1/signup',{email,password});
+ assert.equal(signup.status,200,'signup failed');
+ const login=await call('/auth/v1/token?grant_type=password',{email,password});
+ assert.equal(login.status,200,'login failed');
+ assert.ok(login.data.access_token);
+ return login.data.access_token;
+}
+const a=await signup('account-lab-a@example.com'),b=await signup('account-lab-b@example.com');
+const rpc=(action,token)=>call('/rest/v1/rpc/lab_account_request',{action},token);
+for(const token of [undefined,'invalid.token.value']) assert.ok([401,403].includes((await rpc('request',token)).status),'anonymous or invalid token accepted');
+async function expect(action,token,value){const r=await rpc(action,token);assert.equal(r.status,200,'RPC failed: '+JSON.stringify(r.data));assert.equal(r.data,value)}
+await expect('request',a,'pending');
+await expect('confirm',b,'not_pending');
+await expect('cancel',a,'cancelled');
+await expect('confirm',a,'not_pending');
+await expect('request',a,'pending');
+await expect('confirm',a,'confirmed');
+await expect('confirm',a,'not_pending');
+const logout=await call('/auth/v1/logout?scope=global',{},a);
+assert.ok([200,204].includes(logout.status),'logout failed');
+assert.ok([401,403].includes((await rpc('request',a)).status),'revoked token accepted');
+await expect('request',b,'pending');
+console.log('Real local Auth: login, ownership isolation, confirmation, cancellation, global logout and revoked JWT rejection passed');
