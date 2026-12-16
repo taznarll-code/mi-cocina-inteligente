@@ -2040,13 +2040,15 @@ function familyExpiryAllocation(d,pantry,date){
  }
  return [...lots.values()].sort((a,b)=>a.expiry.localeCompare(b.expiry));
 }
-function expiryDocumentedValue(lots,offers,scopes,today){
+function expiryDocumentedValue(lots,offers,scopes,today,typed=[]){
  const key=n=>String(n||'').trim().normalize('NFC').toLocaleLowerCase('es-ES').replace(/\s+/g,' ');
  const lines=lots.map(p=>{
   const basis=['g','kg'].includes(p.unit)?'kg':['ml','l'].includes(p.unit)?'l':p.unit==='ud'?'unidad':null;
   const qty=Number(p.qty)*(['g','ml'].includes(p.unit)?0.001:1);
-  if(basis!=='kg'||!Number.isFinite(qty)||qty<=0)return null;
-  const candidates=offers.filter(o=>validMarketOffer(o)&&scopes.get(JSON.stringify(o))==='national'&&o[7]<=today&&o[5]>=today&&key(o[0])===key(p.name)&&key(o[2])===key(p.name)).map(o=>({rate:o[3]/o[4],store:o[1],source:o[6],checked:o[7],valid:o[5]})).filter(o=>Number.isFinite(o.rate)&&o.rate>0).sort((a,b)=>a.rate-b.rate);
+  if(!basis||!Number.isFinite(qty)||qty<=0)return null;
+  const legacy=basis==='kg'?offers.filter(o=>validMarketOffer(o)&&scopes.get(JSON.stringify(o))==='national'&&o[7]<=today&&o[5]>=today&&key(o[0])===key(p.name)&&key(o[2])===key(p.name)).map(o=>({rate:o[3]/o[4],store:o[1],source:o[6],checked:o[7],valid:o[5]})):[];
+  const modern=typed.filter(o=>o&&o.basis===basis&&['national','nacional','españa','espana'].includes(key(o.region))&&!o.branchId&&key(o.name)===key(p.name)&&key(o.description)===key(p.name)&&supermarketStores.some(x=>x[0]===o.store)&&Number.isFinite(o.price)&&o.price>0&&Number.isFinite(o.amount)&&o.amount>0&&marketValidDate(o.checked)&&marketValidDate(o.valid)&&o.checked<=today&&o.valid>=today&&o.checked<=o.valid&&(!o.validFrom||(marketValidDate(o.validFrom)&&o.validFrom<=today))&&typeof o.source==='string'&&/^https:\/\/[a-z0-9.-]+\//i.test(o.source)).map(o=>({rate:o.price/o.amount,store:o.store,source:o.source,checked:o.checked,valid:o.valid}));
+  const candidates=[...legacy,...modern].filter(o=>Number.isFinite(o.rate)&&o.rate>0).sort((a,b)=>a.rate-b.rate);
   const ref=candidates[0];if(!ref)return null;
   const cents=Math.round(qty*ref.rate*100);return Number.isSafeInteger(cents)&&cents>=0?{...ref,name:p.name,cents}:null;
  }).filter(Boolean);
@@ -2054,7 +2056,7 @@ function expiryDocumentedValue(lots,offers,scopes,today){
  return {lines,covered:lines.length,count:lots.length,total:Number.isSafeInteger(total)?total:null};
 }
 function expiryDocumentedValueMarkup(lots,today){
- const v=expiryDocumentedValue(lots,publishedMarketPrices,marketGeoOfferScopes,today);
+ const v=expiryDocumentedValue(lots,publishedMarketPrices,marketGeoOfferScopes,today,marketProductOffers);
  if(!v.covered||v.total===null)return '<p class="muted">Sin referencias nacionales vigentes y de producto exacto para valorar estas cantidades.</p>';
  return '<p>Valor orientativo de cantidades aprovechadas: '+familyMoney(v.total)+' · '+v.covered+'/'+v.count+' lotes valorados'+(v.covered<v.count?' (valor parcial)':'')+'. No es ahorro conseguido ni coste histórico de compra.</p>'+v.lines.map(x=>'<p class="muted">'+esc(x.name)+' · '+familyMoney(x.cents)+' · '+esc(x.store)+' · consultado '+esc(x.checked)+' · válido hasta '+esc(x.valid)+' · <a target="_blank" rel="noopener noreferrer" href="'+esc(x.source)+'">Fuente</a></p>').join('');
 }
