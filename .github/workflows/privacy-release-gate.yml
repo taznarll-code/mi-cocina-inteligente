@@ -1,0 +1,14 @@
+name: Privacy release gate
+on:
+  push:
+    branches: [privacy-release-gate, main]
+  pull_request:
+    paths: ['docs/privacy-processing-register.json','scripts/test-privacy-release-gate.mjs','worker/**','index.html','.github/workflows/privacy-release-gate.yml']
+permissions:
+  contents: read
+jobs:
+  privacy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/test-privacy-release-gate.mjs

@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "reviewed": "2026-12-16",
+  "status": "draft_internal",
+  "advertising": {
+    "approved": false,
+    "requirements": {
+      "controller_identity": false,
+      "controller_contact": false,
+      "lawful_bases": false,
+      "retention": false,
+      "processors_transfers": false,
+      "rights_workflow": false,
+      "consent_and_withdrawal": false,
+      "legal_review": false
+    }
+  },
+  "processing": [
+    {
+      "area": "Account and household",
+      "provider": "Supabase",
+      "data": "Account identifier, profile, personal and household state",
+      "status": "code_observed",
+      "retention": "unverified"
+    },
+    {
+      "area": "Hosting",
+      "provider": "Cloudflare / GitHub Pages",
+      "data": "Connection metadata and static requests",
+      "status": "code_observed",
+      "retention": "unverified"
+    },
+    {
+      "area": "Store discovery and routing",
+      "provider": "OpenStreetMap / Overpass / OpenRouteService",
+      "data": "Location or routing coordinates, subject to feature permissions",
+      "status": "requires_dataflow_review",
+      "retention": "unverified"
+    },
+    {
+      "area": "Product lookup",
+      "provider": "Open Food Facts / Open Prices",
+      "data": "Product query or barcode",
+      "status": "requires_dataflow_review",
+      "retention": "unverified"
+    },
+    {
+      "area": "Recipes and media",
+      "provider": "TheMealDB / Wikimedia / jsDelivr",
+      "data": "Requests depend on feature",
+      "status": "requires_dataflow_review",
+      "retention": "unverified"
+    },
+    {
+      "area": "Premium",
+      "provider": "Stripe",
+      "data": "Sandbox payment interactions",
+      "status": "sandbox_only",
+      "retention": "unverified"
+    },
+    {
+      "area": "Advertising",
+      "provider": "Google AdSense",
+      "data": "Not enabled; prospective treatment not approved",
+      "status": "disabled",
+      "retention": "not_applicable_until_review"
+    }
+  ],
+  "rights": {
+    "local_export": "implemented",
+    "encrypted_backup": "implemented",
+    "account_deletion": "pending",
+    "server_data_export": "scope_unverified",
+    "withdraw_ad_consent": "pending_before_activation"
+  },
+  "note": "Internal engineering inventory, not a legal policy. No lawful basis, retention or transfer safeguards inferred."
+}
