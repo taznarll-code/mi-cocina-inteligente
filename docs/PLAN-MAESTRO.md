@@ -72,3 +72,5 @@ Consolidar inventario de cambios pendientes empezando por extractor de publicaci
 - Sin commits exclusivos (18): #96, #95, #94, #92, #91, #90, #89, #88, #87, #86, #85, #84, #83, #82, #81, #80, #79, #78. No requieren nueva fusión; conservar trazabilidad.
 - Con commits exclusivos (5): #93 (laboratorio gateway), #76 (privacidad/despliegue), #67 (revisión comercial), #41 (tickets Baleares), #35 (diagnóstico despliegue/auth). Revisar cambios concretos antes de fusionar o cerrar.
 - No se han cerrado PR ni alterado producción en esta revisión. Paso 1 sigue abierto: resolver cinco propuestas y verificar alojamientos.
+
+- PR #93 resuelta y cerrada sin fusionar: laboratorio anterior sustituido por test-gateway.sql, test-client-role.sql y prueba de integración restringida en main. No borrar rama ni activar transferencias. Pendientes exclusivas: #76, #67, #41, #35.
