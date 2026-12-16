@@ -9,12 +9,15 @@ CREATE TABLE deletion_request_lab.requests(user_id uuid PRIMARY KEY REFERENCES d
 CREATE FUNCTION deletion_request_lab.request_delete(actor uuid,sid uuid,action text,clock_at timestamptz) RETURNS text LANGUAGE plpgsql SET search_path='' AS $$
 DECLARE r deletion_request_lab.requests%ROWTYPE;
 BEGIN
+ IF action IS NULL OR action NOT IN ('request','cancel','confirm') OR clock_at IS NULL THEN RAISE EXCEPTION 'invalid input' USING ERRCODE='22023'; END IF;
  IF NOT EXISTS(SELECT 1 FROM deletion_request_lab.sessions s WHERE s.id=sid AND s.user_id=actor AND NOT s.revoked AND s.authenticated_at BETWEEN clock_at-interval '10 minutes' AND clock_at) THEN RAISE EXCEPTION 'fresh session required' USING ERRCODE='42501'; END IF;
  PERFORM 1 FROM deletion_request_lab.users WHERE id=actor FOR UPDATE;
  IF action='request' THEN
   IF EXISTS(SELECT 1 FROM deletion_request_lab.households WHERE owner_id=actor) THEN RETURN 'household_blocked'; END IF;
   INSERT INTO deletion_request_lab.requests VALUES(actor,sid,clock_at,clock_at+interval '15 minutes','pending')
   ON CONFLICT(user_id) DO UPDATE SET session_id=EXCLUDED.session_id,requested_at=EXCLUDED.requested_at,expires_at=EXCLUDED.expires_at,state='pending' WHERE deletion_request_lab.requests.state<>'pending' OR deletion_request_lab.requests.expires_at<=clock_at;
+  SELECT * INTO r FROM deletion_request_lab.requests WHERE user_id=actor;
+  IF r.session_id<>sid THEN RETURN 'different_session_pending'; END IF;
   RETURN 'pending';
  END IF;
  SELECT * INTO r FROM deletion_request_lab.requests WHERE user_id=actor FOR UPDATE;
