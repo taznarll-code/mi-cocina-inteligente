@@ -1,0 +1,39 @@
+name: Public deployment integrity audit
+on:
+  push:
+    branches: [verify-public-deployment-integrity]
+  pull_request:
+    paths: ['.github/workflows/public-deployment-integrity.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare public files with checked-out commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          mismatches=0
+          for host in https://mi-cocina-inteligente.taznarll.workers.dev https://taznarll-code.github.io/mi-cocina-inteligente; do
+            for file in index.html version.json sw.js manifest.webmanifest data/market-regional-inventory.json; do
+              route="$file"
+              if [ "$file" = index.html ]; then route=""; fi
+              if curl --fail --silent --show-error --max-time 20 --retry 1 -H 'Cache-Control: no-cache' "$host/$route" -o "$tmp/remote"; then
+                local_hash=$(sha256sum "$file" | cut -d' ' -f1)
+                remote_hash=$(sha256sum "$tmp/remote" | cut -d' ' -f1)
+                if [ "$local_hash" = "$remote_hash" ]; then state=match; else state=mismatch; mismatches=$((mismatches+1)); fi
+                printf '%s %s %s local=%s remote=%s\n' "$host" "$file" "$state" "$local_hash" "$remote_hash"
+              else
+                echo "$host $file fetch_failed"
+                mismatches=$((mismatches+1))
+              fi
+            done
+          done
+          echo "Total mismatches or failed downloads: $mismatches"
+          test "$mismatches" = 0
