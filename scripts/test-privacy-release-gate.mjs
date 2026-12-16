@@ -14,5 +14,5 @@ for(const flag of [undefined,'false','true','invalid']){
  assert.equal((await res.json()).enabled,false);
 }
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(!/https?:\\/\\/pagead2\\.googlesyndication\\.com\\/pagead\\/js\\/adsbygoogle\\.js/i.test(html),'Unexpected advertising script');
+assert.ok(!html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'),'Unexpected advertising script');
 console.log('PASS: internal privacy register and disabled advertising invariant');
