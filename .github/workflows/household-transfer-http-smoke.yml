@@ -1,0 +1,15 @@
+name: Household transfer HTTP denial smoke
+on:
+  push:
+    branches: [household-transfer-http-smoke]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  denial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --version
+      - run: node tests/transfer-lab/http-production-denial.mjs
