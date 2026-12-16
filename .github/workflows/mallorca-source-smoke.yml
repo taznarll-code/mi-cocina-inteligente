@@ -1,0 +1,14 @@
+name: Mallorca publication source smoke
+on:
+  push:
+    branches: [mallorca-source-coverage]
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/watch-market-sources.py
+      - run: python3 -c "import json; d=json.load(open('data/market-source-status.json')); assert len(d['sources'])==11; print([(x['store'],x['status'],len(x.get('links',[]))) for x in d['sources']])"
