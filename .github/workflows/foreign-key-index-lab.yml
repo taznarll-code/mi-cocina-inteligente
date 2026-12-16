@@ -16,13 +16,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          trap 'docker rm -f kitchen-index-lab >/dev/null 2>&1 || true' EXIT
-          docker run -d --name kitchen-index-lab --network none -e POSTGRES_PASSWORD=fixture-only postgres:17
-          for i in $(seq 1 60); do
-            if docker exec kitchen-index-lab pg_isready -U postgres >/dev/null 2>&1; then break; fi
-            sleep 1
-          done
-          docker exec -i kitchen-index-lab psql -U postgres -v ON_ERROR_STOP=1 <<'SQL'
+          # Dedicated local cluster on the disposable hosted runner; no Docker registry.
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql
+          pg_bin=$(find /usr/lib/postgresql -name initdb -type f | sort -V | tail -1 | xargs dirname)
+          test -x "$pg_bin/initdb"
+          tmp=$(mktemp -d)
+          trap '"$pg_bin/pg_ctl" -D "$tmp/db" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
+          "$pg_bin/initdb" -D "$tmp/db" -A trust --no-locale >/dev/null
+          "$pg_bin/pg_ctl" -D "$tmp/db" -l "$tmp/server.log" -o "-h '' -k $tmp -p 55439" -w start
+          export PGHOST="$tmp" PGPORT=55439 PGDATABASE=postgres
+          "$pg_bin/psql" --version
+          "${pg_bin}/psql" -v ON_ERROR_STOP=1 <<'SQL'
           CREATE SCHEMA auth;
           CREATE SCHEMA kitchen_admin_private;
           CREATE SCHEMA kitchen_household_private;
@@ -47,9 +52,9 @@ jobs:
           INSERT INTO public.kitchen_market_feedback VALUES ('00000000-0000-0000-0000-000000000001');
           SQL
           for attempt in 1 2; do
-            docker exec -i kitchen-index-lab psql -U postgres -v ON_ERROR_STOP=1 < docs/foreign-key-index-review.sql
+            "${pg_bin}/psql" -v ON_ERROR_STOP=1 < docs/foreign-key-index-review.sql
           done
-          docker exec -i kitchen-index-lab psql -U postgres -v ON_ERROR_STOP=1 <<'SQL'
+          "${pg_bin}/psql" -v ON_ERROR_STOP=1 <<'SQL'
           DO $$
           DECLARE missing integer;
           BEGIN
