@@ -41,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp index.html manifest.webmanifest sw.js version.json market-history.html diagnostico.html ads.txt dist/
+          cp index.html manifest.webmanifest sw.js version.json market-history.html diagnostico.html privacidad.html ads.txt dist/
           cp -R assets data dist/
           node -e "JSON.parse(require('fs').readFileSync('dist/version.json','utf8'))"
           grep -Fq 'p.costs.length===count' dist/index.html
@@ -110,7 +110,7 @@ jobs:
           verified=false
           for attempt in 1 2 3 4 5 6; do
             matched=0
-            for file in index.html version.json data/market-regional-inventory.json; do
+            for file in index.html version.json privacidad.html data/market-regional-inventory.json; do
               temp=$(mktemp)
               route="$file"
               if [ "$file" = index.html ]; then route=""; fi
@@ -124,7 +124,7 @@ jobs:
               fi
               rm -f "$temp"
             done
-            if [ "$matched" = 3 ]; then verified=true; break; fi
+            if [ "$matched" = 4 ]; then verified=true; break; fi
             sleep 5
           done
           test "$verified" = true || { echo "::error::Public files do not match deployment after retries"; exit 1; }
