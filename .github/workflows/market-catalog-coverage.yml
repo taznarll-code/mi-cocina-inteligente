@@ -1,0 +1,17 @@
+name: Market catalog freshness and coverage
+on:
+  push:
+    branches: [market-catalog-audit, main]
+    paths: ['data/supermarket-prices.json', 'data/market-branch-prices.json', 'tests/market-catalog-audit.mjs', '.github/workflows/market-catalog-coverage.yml']
+  pull_request:
+    paths: ['data/supermarket-prices.json', 'data/market-branch-prices.json', 'tests/market-catalog-audit.mjs', '.github/workflows/market-catalog-coverage.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/market-catalog-audit.mjs
