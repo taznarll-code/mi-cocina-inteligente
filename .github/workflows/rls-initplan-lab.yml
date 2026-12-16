@@ -16,13 +16,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          trap 'docker rm -f kitchen-rls-lab >/dev/null 2>&1 || true' EXIT
-          docker run -d --name kitchen-rls-lab --network none -e POSTGRES_PASSWORD=fixture-only postgres:17
-          for i in $(seq 1 60); do
-            if docker exec kitchen-rls-lab pg_isready -U postgres >/dev/null 2>&1; then break; fi
-            sleep 1
-          done
-          docker exec -i kitchen-rls-lab psql -U postgres -v ON_ERROR_STOP=1 <<'SQL'
+          # Dedicated local cluster on the disposable hosted runner; no Docker registry.
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql
+          pg_bin=$(find /usr/lib/postgresql -name initdb -type f | sort -V | tail -1 | xargs dirname)
+          test -x "$pg_bin/initdb"
+          tmp=$(mktemp -d)
+          trap '"$pg_bin/pg_ctl" -D "$tmp/db" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
+          "$pg_bin/initdb" -D "$tmp/db" -A trust --no-locale >/dev/null
+          "$pg_bin/pg_ctl" -D "$tmp/db" -l "$tmp/server.log" -o "-h '' -k $tmp -p 55439" -w start
+          export PGHOST="$tmp" PGPORT=55439 PGDATABASE=postgres
+          "$pg_bin/psql" --version
+          "${pg_bin}/psql" -v ON_ERROR_STOP=1 <<'SQL'
           CREATE ROLE authenticated NOLOGIN NOBYPASSRLS;
           CREATE SCHEMA auth;
           CREATE SCHEMA kitchen_household_private;
@@ -70,10 +75,10 @@ jobs:
           END $$;
           ROLLBACK;
           SQL
-          docker exec -i kitchen-rls-lab psql -U postgres -v ON_ERROR_STOP=1 < /tmp/rls-check.sql
-          docker exec -i kitchen-rls-lab psql -U postgres -v ON_ERROR_STOP=1 < docs/rls-initplan-review.sql
-          docker exec -i kitchen-rls-lab psql -U postgres -v ON_ERROR_STOP=1 < /tmp/rls-check.sql
-          docker exec -i kitchen-rls-lab psql -U postgres -v ON_ERROR_STOP=1 <<'SQL'
+          "${pg_bin}/psql" -v ON_ERROR_STOP=1 < /tmp/rls-check.sql
+          "${pg_bin}/psql" -v ON_ERROR_STOP=1 < docs/rls-initplan-review.sql
+          "${pg_bin}/psql" -v ON_ERROR_STOP=1 < /tmp/rls-check.sql
+          "${pg_bin}/psql" -v ON_ERROR_STOP=1 <<'SQL'
           DO $$ BEGIN IF EXISTS(SELECT * FROM fixture_policy_metadata EXCEPT SELECT polname,polrelid,polcmd,polroles,polpermissive FROM pg_policy) THEN RAISE EXCEPTION 'Policy metadata changed'; END IF; END $$;
           SQL
           echo 'PASS: original and optimized policy allow/deny cases, unchanged policy metadata'
