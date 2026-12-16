@@ -74,3 +74,5 @@ Consolidar inventario de cambios pendientes empezando por extractor de publicaci
 - No se han cerrado PR ni alterado producción en esta revisión. Paso 1 sigue abierto: resolver cinco propuestas y verificar alojamientos.
 
 - PR #93 resuelta y cerrada sin fusionar: laboratorio anterior sustituido por test-gateway.sql, test-client-role.sql y prueba de integración restringida en main. No borrar rama ni activar transferencias. Pendientes exclusivas: #76, #67, #41, #35.
+
+- PR #76 revisada: contiene privacidad.html (borrador no definitivo) y cambios de empaquetado/publicación. main no contiene página independiente; test-advertising-status.mjs verifica estado desactivado incluso con flag true. Mantener PR abierta y bloquear fusión/publicidad hasta verificar responsable/contacto, bases jurídicas, proveedores y transferencias, conservación, derechos/supresión y consentimiento cuando corresponda. Trasladar aceptación legal a fase 5; no sustituir la revisión legal por un borrador. Siguiente revisión técnica: #67. PR #41 y #35 pendientes.
