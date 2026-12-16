@@ -1,0 +1,62 @@
+BEGIN;
+SET LOCAL lock_timeout='3s';
+SET LOCAL statement_timeout='15s';
+CREATE ROLE kitchen_account_deletion_executor NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOREPLICATION;
+GRANT USAGE ON SCHEMA kitchen_household_private TO kitchen_account_deletion_executor;
+GRANT EXECUTE ON FUNCTION kitchen_household_private.require_transfer_session(uuid,uuid) TO kitchen_account_deletion_executor;
+GRANT EXECUTE ON FUNCTION kitchen_household_private.transfer_auth_uid() TO kitchen_account_deletion_executor;
+GRANT EXECUTE ON FUNCTION kitchen_household_private.transfer_auth_jwt() TO kitchen_account_deletion_executor;
+GRANT USAGE ON SCHEMA public TO kitchen_account_deletion_executor;
+GRANT SELECT(owner_id) ON public.kitchen_households TO kitchen_account_deletion_executor;
+CREATE POLICY kitchen_account_deletion_owner_preflight ON public.kitchen_households FOR SELECT TO kitchen_account_deletion_executor USING (owner_id=(SELECT kitchen_household_private.transfer_auth_uid()));
+CREATE SCHEMA kitchen_account_deletion_private;
+REVOKE ALL ON SCHEMA kitchen_account_deletion_private FROM PUBLIC,anon,authenticated,service_role;
+GRANT USAGE ON SCHEMA kitchen_account_deletion_private TO kitchen_account_deletion_executor;
+CREATE TABLE kitchen_account_deletion_private.requests(user_id uuid PRIMARY KEY,session_id uuid NOT NULL,expires_at timestamptz NOT NULL,state text NOT NULL CHECK(state IN ('pending','cancelled','confirmed')));
+ALTER TABLE kitchen_account_deletion_private.requests ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON kitchen_account_deletion_private.requests FROM PUBLIC,anon,authenticated,service_role;
+GRANT SELECT,INSERT,UPDATE ON kitchen_account_deletion_private.requests TO kitchen_account_deletion_executor;
+CREATE POLICY own_request ON kitchen_account_deletion_private.requests FOR ALL TO kitchen_account_deletion_executor USING(user_id=(SELECT kitchen_household_private.transfer_auth_uid())) WITH CHECK(user_id=(SELECT kitchen_household_private.transfer_auth_uid()));
+CREATE FUNCTION kitchen_account_deletion_private.request_action(action text) RETURNS text LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+DECLARE actor uuid; sid uuid; r kitchen_account_deletion_private.requests%ROWTYPE; t timestamptz;
+BEGIN
+ IF action IS NULL OR action NOT IN ('request','cancel','confirm') THEN RAISE EXCEPTION 'invalid action' USING ERRCODE='22023'; END IF;
+ actor:=kitchen_household_private.transfer_auth_uid();
+ IF actor IS NULL OR coalesce(kitchen_household_private.transfer_auth_jwt()->>'session_id','') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN RAISE EXCEPTION 'authentication required' USING ERRCODE='42501'; END IF;
+ sid:=(kitchen_household_private.transfer_auth_jwt()->>'session_id')::uuid;
+ PERFORM kitchen_household_private.require_transfer_session(actor,sid);
+ t:=clock_timestamp();
+ IF action IN ('request','confirm') AND EXISTS(SELECT 1 FROM public.kitchen_households WHERE owner_id=actor) THEN RETURN 'household_blocked'; END IF;
+ IF action='request' THEN
+ INSERT INTO kitchen_account_deletion_private.requests VALUES(actor,sid,t+interval '15 minutes','pending') ON CONFLICT(user_id) DO UPDATE SET session_id=EXCLUDED.session_id,expires_at=EXCLUDED.expires_at,state='pending' WHERE kitchen_account_deletion_private.requests.state<>'pending' OR kitchen_account_deletion_private.requests.expires_at<=t;
+ SELECT * INTO r FROM kitchen_account_deletion_private.requests WHERE user_id=actor;
+ IF r.session_id<>sid THEN RETURN 'different_session_pending'; END IF;
+ RETURN 'pending';
+ END IF;
+ SELECT * INTO r FROM kitchen_account_deletion_private.requests WHERE user_id=actor FOR UPDATE;
+ IF NOT FOUND OR r.state<>'pending' OR r.expires_at<=t OR r.session_id<>sid THEN RETURN 'not_pending'; END IF;
+ UPDATE kitchen_account_deletion_private.requests SET state=CASE WHEN action='cancel' THEN 'cancelled' ELSE 'confirmed' END WHERE user_id=actor;
+ RETURN CASE WHEN action='cancel' THEN 'cancelled' ELSE 'confirmed' END;
+END $$;
+REVOKE ALL ON FUNCTION kitchen_account_deletion_private.request_action(text) FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION kitchen_account_deletion_private.request_action(text) TO kitchen_account_deletion_executor;
+INSERT INTO auth.users(id,created_at) VALUES ('fdec0000-0000-4000-8000-000000000001',now()),('fdec0000-0000-4000-8000-000000000002',now());
+INSERT INTO auth.sessions(id,user_id,created_at) VALUES ('fdec0000-0000-4000-8000-000000000011','fdec0000-0000-4000-8000-000000000001',now()),('fdec0000-0000-4000-8000-000000000012','fdec0000-0000-4000-8000-000000000002',now());
+INSERT INTO public.kitchen_households(id,owner_id,name) VALUES ('fdec0000-0000-4000-8000-000000000021','fdec0000-0000-4000-8000-000000000002','Synthetic deletion test');
+GRANT kitchen_account_deletion_executor TO postgres;
+SET LOCAL ROLE kitchen_account_deletion_executor;
+DO $$
+BEGIN
+ PERFORM set_config('request.jwt.claims',jsonb_build_object('sub','fdec0000-0000-4000-8000-000000000001','session_id','fdec0000-0000-4000-8000-000000000011','role','authenticated','exp',extract(epoch from now()+interval '1 hour'))::text,true);
+ IF kitchen_account_deletion_private.request_action('request')<>'pending' THEN RAISE EXCEPTION 'request failed'; END IF;
+ IF kitchen_account_deletion_private.request_action('cancel')<>'cancelled' THEN RAISE EXCEPTION 'cancel failed'; END IF;
+ IF kitchen_account_deletion_private.request_action('confirm')<>'not_pending' THEN RAISE EXCEPTION 'cancel replay'; END IF;
+ IF kitchen_account_deletion_private.request_action('request')<>'pending' THEN RAISE EXCEPTION 'second request failed'; END IF;
+ IF kitchen_account_deletion_private.request_action('confirm')<>'confirmed' THEN RAISE EXCEPTION 'confirm failed'; END IF;
+ IF kitchen_account_deletion_private.request_action('confirm')<>'not_pending' THEN RAISE EXCEPTION 'replay accepted'; END IF;
+ PERFORM set_config('request.jwt.claims',jsonb_build_object('sub','fdec0000-0000-4000-8000-000000000002','session_id','fdec0000-0000-4000-8000-000000000012','role','authenticated','exp',extract(epoch from now()+interval '1 hour'))::text,true);
+ IF kitchen_account_deletion_private.request_action('request')<>'household_blocked' THEN RAISE EXCEPTION 'owner not blocked'; END IF;
+ IF EXISTS(SELECT 1 FROM kitchen_account_deletion_private.requests) THEN RAISE EXCEPTION 'cross-account visibility'; END IF;
+END $$;
+RESET ROLE;
+ROLLBACK;
