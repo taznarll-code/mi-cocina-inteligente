@@ -1,0 +1,30 @@
+name: Account deletion household protection
+on:
+  push:
+    branches: [account-deletion-household-guard]
+  pull_request:
+    paths: ['tests/transfer-lab/test-account-deletion-restrict.sql','.github/workflows/account-deletion-household-guard.yml']
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: lab-only-password
+          POSTGRES_DB: deletion_lab
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate owner deletion restrictions using synthetic data
+        env:
+          PGPASSWORD: lab-only-password
+        run: psql -h localhost -U postgres -d deletion_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/test-account-deletion-restrict.sql
