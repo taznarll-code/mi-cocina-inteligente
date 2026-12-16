@@ -1,3 +1,4 @@
+# Consolidated 14.36.0 republish: validated main 8aa4e5e; public integrity audit identified stale index.html.
 name: Cloudflare Workers - manual deployment
 on:
   push:
