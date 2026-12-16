@@ -1,0 +1,24 @@
+name: Household transfer simulation tests
+on:
+  pull_request:
+    paths:
+      - 'scripts/household-transfer-model.mjs'
+      - 'scripts/test-household-transfer-model.mjs'
+      - '.github/workflows/household-transfer-model.yml'
+  push:
+    branches: [main, household-transfer-model]
+    paths:
+      - 'scripts/household-transfer-model.mjs'
+      - 'scripts/test-household-transfer-model.mjs'
+      - '.github/workflows/household-transfer-model.yml'
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/test-household-transfer-model.mjs
