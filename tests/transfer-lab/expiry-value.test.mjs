@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const html=readFileSync('index.html','utf8');
 const start=html.indexOf('function expiryDocumentedValue('),end=html.indexOf('function expiryDocumentedValueMarkup(',start);
 assert.ok(start>=0&&end>start);
-const ctx=vm.createContext({supermarketStores:[['Test']],marketValidDate:x=>typeof x==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x)&&Number.isFinite(Date.parse(x)),validMarketOffer:o=>Array.isArray(o)&&o.length===8});
+const ctx=vm.createContext({supermarketStores:[['Test']],marketValidDate:x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x)),validMarketOffer:o=>Array.isArray(o)&&o.length===8});
 vm.runInContext(html.slice(start,end),ctx);
 const base={name:'Leche',description:'Leche',store:'Test',basis:'l',price:2,amount:1,checked:'2026-12-15',valid:'2026-12-20',region:'national',source:'https://example.com/price'};
 const date='2026-12-16',lot={name:'Leche',qty:500,unit:'ml'};
