@@ -1,0 +1,33 @@
+name: Account deletion concurrency laboratory
+on:
+  push:
+    branches: [account-deletion-concurrency-lab]
+  pull_request:
+    paths: ['tests/transfer-lab/*account-deletion-concurrency*','.github/workflows/account-deletion-concurrency-lab.yml']
+permissions:
+  contents: read
+jobs:
+  concurrency:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: lab-only-password
+          POSTGRES_DB: concurrency_lab
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: lab-only-password
+      PGDATABASE: concurrency_lab
+    steps:
+      - uses: actions/checkout@v4
+      - run: psql -v ON_ERROR_STOP=1 -f tests/transfer-lab/account-deletion-concurrency-setup.sql
+      - run: bash tests/transfer-lab/test-account-deletion-concurrency.sh
