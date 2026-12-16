@@ -1,0 +1,67 @@
+name: Isolated PostgreSQL backup restore laboratory
+on:
+  push:
+    branches: [backup-restore-isolated]
+  pull_request:
+    paths: ['.github/workflows/backup-restore-isolated.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Restore synthetic database into independent PostgreSQL instance
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp=$(mktemp -d)
+          trap 'docker rm -f kitchen-backup-src kitchen-backup-dst >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
+          for instance in kitchen-backup-src kitchen-backup-dst; do
+            docker run -d --name "$instance" --network none -e POSTGRES_PASSWORD=local-fixture-only postgres:17
+            for attempt in $(seq 1 60); do
+              if docker exec "$instance" pg_isready -U postgres >/dev/null 2>&1; then break; fi
+              sleep 1
+            done
+            docker exec "$instance" pg_isready -U postgres
+            docker exec "$instance" psql -U postgres -v ON_ERROR_STOP=1 -c 'CREATE ROLE kitchen_fixture_client NOLOGIN NOBYPASSRLS;'
+            docker exec "$instance" createdb -U postgres kitchen_fixture
+          done
+          docker exec -i kitchen-backup-src psql -U postgres -d kitchen_fixture -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE TABLE accounts(id integer PRIMARY KEY);
+          CREATE TABLE households(id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, owner_id integer NOT NULL REFERENCES accounts(id) ON DELETE RESTRICT);
+          CREATE TABLE inventory(id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, household_id integer NOT NULL REFERENCES households(id), item text NOT NULL);
+          INSERT INTO accounts VALUES (1),(2);
+          INSERT INTO households(owner_id) VALUES (1),(2);
+          INSERT INTO inventory(household_id,item) VALUES (1,'fixture-rice'),(2,'fixture-pasta');
+          ALTER TABLE households ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE inventory ENABLE ROW LEVEL SECURITY;
+          CREATE POLICY own_household ON households FOR SELECT TO kitchen_fixture_client USING(owner_id=current_setting('kitchen.fixture_actor',true)::integer);
+          CREATE POLICY own_inventory ON inventory FOR SELECT TO kitchen_fixture_client USING(EXISTS(SELECT 1 FROM households h WHERE h.id=household_id));
+          GRANT SELECT ON households,inventory TO kitchen_fixture_client;
+          SQL
+          docker exec kitchen-backup-src pg_dump -U postgres -Fc kitchen_fixture > "$tmp/backup.dump"
+          test -s "$tmp/backup.dump"
+          sha256sum "$tmp/backup.dump" > "$tmp/backup.sha256"
+          sha256sum -c "$tmp/backup.sha256"
+          docker exec -i kitchen-backup-dst pg_restore -U postgres -d kitchen_fixture --exit-on-error --single-transaction < "$tmp/backup.dump"
+          docker exec -i kitchen-backup-dst psql -U postgres -d kitchen_fixture -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$ BEGIN
+            IF (SELECT count(*) FROM accounts)<>2 OR (SELECT count(*) FROM households)<>2 OR (SELECT count(*) FROM inventory)<>2 THEN RAISE EXCEPTION 'Lost fixture rows'; END IF;
+            IF NOT EXISTS(SELECT 1 FROM inventory WHERE household_id=1 AND item='fixture-rice') OR NOT EXISTS(SELECT 1 FROM inventory WHERE household_id=2 AND item='fixture-pasta') THEN RAISE EXCEPTION 'Changed fixture data'; END IF;
+            IF (SELECT count(*) FROM pg_class WHERE oid IN ('households'::regclass,'inventory'::regclass) AND relrowsecurity)<>2 THEN RAISE EXCEPTION 'RLS missing'; END IF;
+            IF has_table_privilege('kitchen_fixture_client','inventory','INSERT') THEN RAISE EXCEPTION 'Excess privilege'; END IF;
+            BEGIN DELETE FROM accounts WHERE id=1; RAISE EXCEPTION 'Unsafe owner deletion'; EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+          END $$;
+          BEGIN;
+          SET LOCAL ROLE kitchen_fixture_client;
+          SELECT set_config('kitchen.fixture_actor','1',true);
+          DO $$ BEGIN IF (SELECT count(*) FROM households)<>1 OR (SELECT count(*) FROM inventory)<>1 OR NOT EXISTS(SELECT 1 FROM inventory WHERE item='fixture-rice') THEN RAISE EXCEPTION 'Actor 1 isolation failed'; END IF; END $$;
+          SELECT set_config('kitchen.fixture_actor','2',true);
+          DO $$ BEGIN IF (SELECT count(*) FROM households)<>1 OR (SELECT count(*) FROM inventory)<>1 OR NOT EXISTS(SELECT 1 FROM inventory WHERE item='fixture-pasta') THEN RAISE EXCEPTION 'Actor 2 isolation failed'; END IF; END $$;
+          ROLLBACK;
+          DO $$ DECLARE new_id integer; BEGIN INSERT INTO households(owner_id) VALUES(1) RETURNING id INTO new_id; IF new_id<>3 THEN RAISE EXCEPTION 'Sequence not restored'; END IF; END $$;
+          SQL
+          echo 'PASS: independent restore, fixture data, RLS isolation, grants, foreign keys and identity sequence'
