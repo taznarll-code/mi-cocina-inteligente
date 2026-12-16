@@ -1,0 +1,32 @@
+name: Market publication extraction smoke
+on:
+  push:
+    branches: [market-publication-candidates]
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test extraction and domain boundaries
+        run: |
+          python3 - <<'PY'
+          import importlib.util
+          s=importlib.util.spec_from_file_location('extractor','scripts/extract-market-publication-candidates.py')
+          m=importlib.util.module_from_spec(s)
+          s.loader.exec_module(m)
+          rows=m.extract('<div>Arroz 1 kg <strong>1,99 €</strong></div><script>99,99 €</script><div>Sin precio</div>')
+          assert len(rows)==1 and rows[0]['price_tokens']==['1,99 €'] and rows[0]['amount_tokens']==['1 kg']
+          assert rows[0]['scope']=='unknown' and rows[0]['status']=='needs_review'
+          assert m.allowed('https://www.aldi.es/ofertas.html')
+          assert not m.allowed('https://aldi.es.example.org/')
+          assert not m.allowed('https://aldi.es@other.org/')
+          assert not m.allowed('http://www.aldi.es/')
+          print('Extraction and host checks passed')
+          PY
+      - run: python3 scripts/watch-market-sources.py
+      - run: python3 scripts/extract-market-publication-candidates.py
+      - name: Verify published catalog unchanged
+        run: git diff --exit-code -- data/supermarket-prices.json data/market-branch-prices.json
