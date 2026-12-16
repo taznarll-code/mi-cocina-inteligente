@@ -19,6 +19,11 @@ sources = {
     "Eroski": "https://supermercado.eroski.es/",
     "Alcampo": "https://www.compraonline.alcampo.es/",
     "Mercadona": "https://www.mercadona.es/",
+    "Eroski Palma Indioteria": "https://www.eroski.es/localizador-de-tiendas/supermercado/baleares/palma/eroskicity-indioteria/",
+    "Eroski Palma Son Moix": "https://www.eroski.es/localizador-de-tiendas/supermercado/baleares/palma/eroskicenter-son-moix/",
+    "Lidl Palma Aragón": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/c-aragon-201/",
+    "Lidl Palma México": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/avda-de-mexico-5/",
+    "Carrefour Palma": "https://www.carrefour.es/tiendas-carrefour/hipermercados/carrefour/palma.aspx",
 }
 class Links(HTMLParser):
     def __init__(self):
