@@ -1,0 +1,18 @@
+name: Household transfer authenticated HTTP smoke
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  authenticated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: household-transfer-test
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/transfer-lab/http-authenticated-smoke.mjs
+        env:
+          KITCHEN_TEST_EMAIL: ${{ secrets.KITCHEN_TEST_EMAIL }}
+          KITCHEN_TEST_PASSWORD: ${{ secrets.KITCHEN_TEST_PASSWORD }}
+          KITCHEN_PUBLIC_KEY: ${{ secrets.KITCHEN_PUBLIC_KEY }}
+          KITCHEN_EXPECT_ENABLED: 'false'
