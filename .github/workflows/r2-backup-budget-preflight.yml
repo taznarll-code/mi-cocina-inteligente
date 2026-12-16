@@ -1,0 +1,43 @@
+name: R2 backup capacity preflight
+on:
+  push:
+    branches: [r2-backup-budget-preflight]
+    paths: ['.github/workflows/r2-backup-budget-preflight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capacity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check backup bucket logical occupancy without reading objects
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_EC2_METADATA_DISABLED: 'true'
+          AWS_PAGER: ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$AWS_ACCESS_KEY_ID" && test -n "$AWS_SECRET_ACCESS_KEY"
+          umask 077
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          aws --endpoint-url https://bba1159d631c927f77931bc202a3dc04.eu.r2.cloudflarestorage.com s3api list-objects-v2 --bucket mi-cocina-backups --output json > "$tmp/objects.json"
+          python3 - "$tmp/objects.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1]) as f:
+              result = json.load(f)
+          objects = result.get("Contents", [])
+          if result.get("IsTruncated") or result.get("NextToken"):
+              raise SystemExit("Incomplete object inventory")
+          total = sum(o["Size"] for o in objects)
+          cap = 1_000_000_000
+          max_backup = 100_000_000
+          print(json.dumps({"object_count": len(objects), "logical_bytes": total, "internal_cap_bytes": cap, "reserved_next_backup_bytes": max_backup}))
+          if total + max_backup > cap:
+              raise SystemExit("Internal backup storage threshold exceeded")
+          print("PASS: internal bucket capacity threshold; not an account billing cap")
+          PY
