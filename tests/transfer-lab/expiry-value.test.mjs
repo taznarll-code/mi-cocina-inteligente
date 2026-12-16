@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const html=readFileSync('index.html','utf8');
+const start=html.indexOf('function expiryDocumentedValue('),end=html.indexOf('function expiryDocumentedValueMarkup(',start);
+assert.ok(start>=0&&end>start);
+const ctx=vm.createContext({supermarketStores:[['Test']],marketValidDate:x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x)),validMarketOffer:o=>Array.isArray(o)&&o.length===8});
+vm.runInContext(html.slice(start,end),ctx);
+const base={name:'Leche',description:'Leche',store:'Test',basis:'l',price:2,amount:1,checked:'2026-12-15',valid:'2026-12-20',region:'national',source:'https://example.com/price'};
+const date='2026-12-16',lot={name:'Leche',qty:500,unit:'ml'};
+const run=(lots,typed)=>ctx.expiryDocumentedValue(lots,[],new Map(),date,typed);
+assert.equal(run([lot],[base]).total,100);
+assert.equal(run([{name:'Leche',qty:2,unit:'ud'}],[{...base,basis:'unidad'}]).total,400);
+assert.equal(run([{name:'Leche',qty:250,unit:'g'}],[{...base,basis:'kg'}]).total,50);
+for(const patch of [{region:'peninsula'},{region:''},{valid:'2026-12-15'},{checked:'2026-12-17'},{validFrom:'2026-12-17'},{branchId:'test'},{description:'Otra leche'},{price:-1},{amount:0},{source:'http://example.com/price'}])assert.equal(run([lot],[{...base,...patch}]).covered,0,JSON.stringify(patch));
+const partial=run([lot,{name:'Huevos',qty:2,unit:'ud'}],[base]);assert.equal(partial.covered,1);assert.equal(partial.count,2);assert.equal(partial.total,100);
+console.log('Expiry valuation: unit conversion, coverage and rejection checks passed');
