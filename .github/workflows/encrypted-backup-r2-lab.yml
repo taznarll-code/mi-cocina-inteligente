@@ -1,0 +1,57 @@
+name: Encrypted R2 backup laboratory
+on:
+  push:
+    branches: [encrypted-backup-r2-lab]
+    paths: ['.github/workflows/encrypted-backup-r2-lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install age encryption
+        run: sudo apt-get update -qq && sudo apt-get install -y age
+      - name: Encrypt synthetic backup, verify R2 round trip and recover
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_EC2_METADATA_DISABLED: 'true'
+          AWS_PAGER: ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$AWS_ACCESS_KEY_ID" && test -n "$AWS_SECRET_ACCESS_KEY"
+          tmp=$(mktemp -d)
+          endpoint=https://bba1159d631c927f77931bc202a3dc04.eu.r2.cloudflarestorage.com
+          bucket=mi-cocina-backups
+          key="connectivity-tests/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.age"
+          uploaded=false
+          cleanup() {
+            if [ "$uploaded" = true ]; then
+              aws --endpoint-url "$endpoint" s3api delete-object --bucket "$bucket" --key "$key" >/dev/null || echo '::warning::Synthetic test object cleanup failed'
+            fi
+            rm -rf "$tmp"
+          }
+          trap cleanup EXIT
+          age-keygen -o "$tmp/recovery.key" 2>"$tmp/keygen.log"
+          age-keygen -o "$tmp/wrong.key" 2>"$tmp/wrong.log"
+          age-keygen -y "$tmp/recovery.key" > "$tmp/recipient.txt"
+          printf '{"fixture":true,"households":[{"id":1,"item":"synthetic rice"},{"id":2,"item":"synthetic pasta"}]}\n' > "$tmp/source.json"
+          age -R "$tmp/recipient.txt" -o "$tmp/source.age" "$tmp/source.json"
+          if grep -aFq 'synthetic rice' "$tmp/source.age"; then exit 1; fi
+          aws --endpoint-url "$endpoint" s3api put-object --bucket "$bucket" --key "$key" --body "$tmp/source.age" >/dev/null
+          uploaded=true
+          aws --endpoint-url "$endpoint" s3api get-object --bucket "$bucket" --key "$key" "$tmp/received.age" >/dev/null
+          cmp "$tmp/source.age" "$tmp/received.age"
+          age -d -i "$tmp/recovery.key" -o "$tmp/recovered.json" "$tmp/received.age"
+          cmp "$tmp/source.json" "$tmp/recovered.json"
+          if age -d -i "$tmp/wrong.key" -o "$tmp/rejected" "$tmp/received.age" 2>/dev/null; then echo 'Wrong key accepted'; exit 1; fi
+          head -c -1 "$tmp/received.age" > "$tmp/truncated.age"
+          if age -d -i "$tmp/recovery.key" -o "$tmp/rejected2" "$tmp/truncated.age" 2>/dev/null; then echo 'Truncated ciphertext accepted'; exit 1; fi
+          aws --endpoint-url "$endpoint" s3api delete-object --bucket "$bucket" --key "$key" >/dev/null
+          uploaded=false
+          echo 'PASS: age encryption, R2 ciphertext round trip, exact recovery, wrong-key rejection, truncation rejection and cleanup'
