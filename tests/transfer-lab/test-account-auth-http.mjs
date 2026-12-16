@@ -32,3 +32,18 @@ assert.ok([200,204].includes(logout.status),'logout failed');
 assert.ok([401,403].includes((await rpc('request',a)).status),'revoked token accepted');
 await expect('request',b,'pending');
 console.log('Real local Auth: login, ownership isolation, confirmation, cancellation, global logout and revoked JWT rejection passed');
+
+ // Local fixture exercises the exact production owner guard, not actual admin data.
+ const admin=await signup('admin-lab-owner@example.com');
+ const adminGuard=token=>call('/rest/v1/rpc/lab_admin_guard',{},token);
+ const allowed=await adminGuard(admin);
+ assert.equal(allowed.status,200,'synthetic administrator denied');
+ assert.equal(allowed.data,true);
+ for(const token of [b,a,undefined,'invalid.token.value']){
+  const denied=await adminGuard(token);
+  assert.ok([401,403].includes(denied.status),'unauthorized administrator access');
+ }
+ const adminLogout=await call('/auth/v1/logout?scope=global',{},admin);
+ assert.ok([200,204].includes(adminLogout.status));
+ assert.ok([401,403].includes((await adminGuard(admin)).status),'revoked administrator accepted');
+ console.log('PASS: administrator guard accepts owner and rejects ordinary, invalid and revoked sessions');

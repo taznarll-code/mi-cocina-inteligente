@@ -41,3 +41,31 @@ CREATE OR REPLACE FUNCTION kitchen_household_private.transfer_auth_uid()
 AS $function$ SELECT auth.uid() $function$
 ;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA kitchen_household_private FROM PUBLIC,anon,authenticated,service_role;
+
+-- LOCAL ONLY: owner fixture and exact audited administrator guard.
+CREATE SCHEMA kitchen_admin_private;
+REVOKE ALL ON SCHEMA kitchen_admin_private FROM PUBLIC,anon,authenticated,service_role;
+CREATE TABLE kitchen_admin_private.owner(user_id uuid PRIMARY KEY REFERENCES auth.users(id));
+CREATE OR REPLACE FUNCTION kitchen_admin_private.assert_owner()
+ RETURNS uuid
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare u uuid:=auth.uid(); sid text:=auth.jwt()->>'session_id';
+begin
+ if u is null or coalesce(auth.jwt()->>'aal','') not in ('aal1','aal2') or sid is null
+ or not exists(select 1 from kitchen_admin_private.owner o join auth.users a on a.id=o.user_id join auth.sessions s on s.user_id=a.id and s.id::text=sid
+ where o.user_id=u and a.deleted_at is null and a.is_anonymous is not true and a.email_confirmed_at is not null and (a.banned_until is null or a.banned_until<=now()) and (s.not_after is null or s.not_after>now()))
+ then raise exception 'Administrator authorization required' using errcode='42501';end if;
+ return u;
+end $function$
+;
+REVOKE ALL ON FUNCTION kitchen_admin_private.assert_owner() FROM PUBLIC,anon,authenticated,service_role;
+-- Test-only trigger registers a designated synthetic account in the private owner fixture.
+CREATE FUNCTION kitchen_admin_private.lab_seed_owner() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ BEGIN IF NEW.email='admin-lab-owner@example.com' THEN INSERT INTO kitchen_admin_private.owner(user_id) VALUES(NEW.id); END IF; RETURN NEW; END $$;
+REVOKE ALL ON FUNCTION kitchen_admin_private.lab_seed_owner() FROM PUBLIC,anon,authenticated,service_role;
+CREATE TRIGGER lab_seed_admin_owner AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION kitchen_admin_private.lab_seed_owner();
+CREATE FUNCTION public.lab_admin_guard() RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ BEGIN PERFORM kitchen_admin_private.assert_owner(); RETURN true; END $$;
+REVOKE ALL ON FUNCTION public.lab_admin_guard() FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION public.lab_admin_guard() TO authenticated;
