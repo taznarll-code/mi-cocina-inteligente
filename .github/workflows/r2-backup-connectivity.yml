@@ -1,0 +1,37 @@
+name: Private R2 backup connectivity
+on:
+  push:
+    branches: [r2-backup-connectivity]
+    paths: ['.github/workflows/r2-backup-connectivity.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  connectivity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify private EU bucket using synthetic payload
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_EC2_METADATA_DISABLED: 'true'
+          AWS_PAGER: ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$AWS_ACCESS_KEY_ID" && test -n "$AWS_SECRET_ACCESS_KEY" || { echo 'Missing R2 secrets'; exit 1; }
+          endpoint=https://bba1159d631c927f77931bc202a3dc04.eu.r2.cloudflarestorage.com
+          bucket=mi-cocina-backups
+          key="connectivity-tests/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.txt"
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          aws --version
+          printf 'Mi Cocina synthetic connectivity fixture %s\n' "$GITHUB_RUN_ID" > "$tmp/source"
+          aws --endpoint-url "$endpoint" s3api put-object --bucket "$bucket" --key "$key" --body "$tmp/source" >/dev/null
+          aws --endpoint-url "$endpoint" s3api get-object --bucket "$bucket" --key "$key" "$tmp/received" >/dev/null
+          cmp "$tmp/source" "$tmp/received"
+          aws --endpoint-url "$endpoint" s3api delete-object --bucket "$bucket" --key "$key" >/dev/null
+          echo 'PASS: EU R2 synthetic object write/read integrity and test object cleanup'
