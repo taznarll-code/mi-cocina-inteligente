@@ -1,0 +1,30 @@
+name: Account deletion request laboratory
+on:
+  push:
+    branches: [account-deletion-request-lab]
+  pull_request:
+    paths: ['tests/transfer-lab/test-account-deletion-request.sql','.github/workflows/account-deletion-request-lab.yml']
+permissions:
+  contents: read
+jobs:
+  lifecycle:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: lab-only-password
+          POSTGRES_DB: deletion_lab
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate isolated request lifecycle
+        env:
+          PGPASSWORD: lab-only-password
+        run: psql -h localhost -U postgres -d deletion_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/test-account-deletion-request.sql
