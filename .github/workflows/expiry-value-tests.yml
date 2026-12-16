@@ -1,0 +1,14 @@
+name: Expiry valuation targeted tests
+on:
+  push:
+    branches: [expiry-documented-value, main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  valuation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/transfer-lab/expiry-value.test.mjs
