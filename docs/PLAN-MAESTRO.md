@@ -1,0 +1,67 @@
+# Plan maestro — Mi Cocina Inteligente
+
+Fecha base: 2026-12-16. Aprobado por Thor como referencia de continuidad del proyecto.
+
+## Misión
+Asistente integral de alimentación y economía doméstica: identificar, organizar, aprender, planificar, comprar, cocinar, aprovechar y ahorrar. Recomendaciones basadas en existencias, necesidades y precios verificables, sin confundir valor estimado con ahorro real.
+
+## Normas de trabajo
+- Revisar lo existente antes de desarrollar; evitar duplicidades.
+- Trabajar por bloques, desarrollar, probar, corregir, integrar, publicar y verificar.
+- No declarar terminado algo solo por estar programado, ni confundir rama principal con producción.
+- Registrar evidencia, bloqueos y decisiones. Priorizar seguridad, privacidad e integridad de datos.
+- No contratar servicios de pago sin autorización explícita.
+- Actualizar este documento al cerrar cada bloque. Si hay un bloqueo externo, registrarlo y continuar únicamente con tareas independientes y seguras.
+
+## Línea base verificada el 16/12/2026
+- Versión identificada en código y caché PWA: 14.36.0; versión efectivamente desplegada aún no verificada.
+- index.html: 1.155.176 caracteres, 823 declaraciones de funciones identificadas; arquitectura monolítica.
+- Cocina, recetas, despensas personal/familiar, lotes, caducidad, planificación, compras, tickets, gastos, ahorro, comunidad, administración: desarrollados con madurez desigual; falta aceptación completa.
+- Supabase: 21 tablas públicas con RLS; 3 Edge Functions Premium sandbox. Avisos: 21 funciones públicas SECURITY DEFINER ejecutables por autenticados, protección contra contraseñas filtradas desactivada, 16 tablas privadas con RLS sin políticas (revisar intención), 6 claves foráneas sin índice de cobertura, 23 avisos de optimización RLS. No equivalen por sí mismos a vulnerabilidades confirmadas.
+- Transferencia de administración familiar: SQL probado en transacciones revertidas; HTTP anónimo denegado; prueba con sesión real pendiente. RPCs sin EXECUTE para anon/authenticated y bandera de interfaz false. No activar hasta superar aceptación.
+- Catálogo: 86 referencias (22 dentro de vigencia, 64 caducadas), 484 históricas; 0 nacionales vigentes confirmadas, 0 observaciones de sucursal. No inferir disponibilidad local.
+- Monitor: 11 fuentes configuradas, 7 devolvieron enlaces en prueba (41 enlaces); estado persistido anterior aún no actualizado.
+- Extractor HTML: rama market-publication-candidates, commit 27d51f1b61c23ca36c3462e4d50916dff7224369, ejecución 49835770983 superada: 24 páginas, 23 candidatos sin verificar, 9 páginas con candidatos, 7 sin precios extraíbles, 8 inaccesibles. No integrado en main en el momento de la auditoría. No publica precios.
+- Mejoras de diagnóstico de cestas, lotes personales/familiares, recetas por caducidad, valoración económica y auditor de catálogo integradas en main (PR 100–106, según alcance); publicación efectiva por comprobar.
+- No se han contratado servicios adicionales durante estos avances; facturación real no auditada.
+
+## Hoja de ruta (orden de trabajo)
+### Fase 1. Consolidación técnica — ACTUAL
+- [ ] Inventariar ramas, pruebas y diferencias main/producción; consolidar cambios pendientes seguros.
+- [ ] Auditar autorización interna de las 21 funciones privilegiadas, pruebas de denegación y aislamiento; revisar avisos restantes.
+- [ ] Probar autenticación, recuperación, cierre de sesión y hogares con cuentas de prueba reales; transferencia queda cerrada hasta validación.
+- [ ] Comprobar copias de seguridad y restauración en entorno seguro; documentar reversión.
+- [ ] Preparar versión consolidada, pruebas de regresión, publicación y verificación de versión efectiva en ambos alojamientos, PWA y móvil.
+
+### Fase 2. Inteligencia comercial
+- [ ] Completar extractor HTML y revisión de candidatos; PDF/imágenes cuando sea necesario.
+- [ ] Validar productos, unidades, fuentes, vigencia y ámbito geográfico.
+- [ ] Mejorar cobertura local (Mallorca primero), precios por sucursal y actualización periódica.
+- [ ] Verificar comparaciones de cestas reales, desplazamientos y ahorro efectivo.
+
+### Fase 3. Inteligencia alimentaria
+- [ ] Validar predicción de consumo, productos abiertos y menús adaptativos.
+- [ ] Mejorar aprovechamiento y nutrición con criterios verificables.
+- [ ] Medir desperdicio y ahorro sin atribuciones falsas.
+
+### Fase 4. Experiencia de usuario
+- [ ] Simplificar navegación y configuración inicial; móvil y accesibilidad.
+- [ ] Medir rendimiento y modularizar progresivamente sin regresiones.
+- [ ] Asistente conversacional y recomendaciones oportunas.
+
+### Fase 5. Preparación comercial
+- [ ] Auditar Premium, pagos/suscripciones en pruebas y condiciones legales/privacidad.
+- [ ] Pruebas con usuarios externos, costes e ingresos reales.
+- [ ] Definir modelo gratuito/Premium y lanzamiento sin comprometer imparcialidad.
+
+## Criterio de cierre
+Cada tarea debe tener evidencia de implementación, pruebas pertinentes, integración, publicación cuando proceda y verificación; si no aplica un paso, documentar por qué. No usar porcentajes arbitrarios de avance. Una tarea bloqueada no se marca como completada.
+
+## Próxima acción
+Consolidar inventario de cambios pendientes empezando por extractor de publicaciones y verificar estado de los alojamientos. Después priorizar auditoría de funciones privilegiadas antes de nuevas prestaciones.
+
+## Referencias
+- Producción: https://mi-cocina-inteligente.taznarll.workers.dev/
+- GitHub Pages: https://taznarll-code.github.io/mi-cocina-inteligente/
+- Repositorio: https://github.com/taznarll-code/mi-cocina-inteligente
+- Pruebas: https://github.com/taznarll-code/mi-cocina-inteligente/actions
