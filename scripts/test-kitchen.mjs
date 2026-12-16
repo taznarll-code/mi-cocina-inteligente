@@ -750,3 +750,29 @@ console.log('PASS: render-scoped memo reuse and isolation');
 await import('./test-security-14.25.mjs');
 
 await import('./test-functional-14.26.mjs');
+
+
+ // Private receipt territory filter: never treat unknown postcodes as Balearic.
+ const receiptTerritoryTest=vm.createContext({});
+ const receiptTerritoryStart=main.indexOf('function receiptHistoricalComparison(');
+ const receiptTerritoryEnd=main.indexOf('function receiptPriceScreen(',receiptTerritoryStart);
+ assert.ok(receiptTerritoryStart>=0&&receiptTerritoryEnd>receiptTerritoryStart);
+ vm.runInContext(main.slice(receiptTerritoryStart,receiptTerritoryEnd),receiptTerritoryTest);
+ const receiptTerritoryFixtures=[
+ {name:'Leche',store:'A',date:'2026-12-15',basis:'l',amount:1,price:1,storePostal:'07001'},
+ {name:'Leche',store:'B',date:'2026-12-15',basis:'l',amount:1,price:1.2,storePostal:'07800'},
+ {name:'Leche',store:'C',date:'2026-12-15',basis:'l',amount:1,price:0.5,storePostal:'28001'},
+ {name:'Leche',store:'D',date:'2026-12-15',basis:'l',amount:1,price:0.4},
+ {name:'Leche',store:'E',date:'2026-12-15',basis:'l',amount:1,price:0.3,storePostal:'0700'}
+ ];
+ const localReceiptRows=receiptTerritoryTest.receiptTerritoryRows(receiptTerritoryFixtures,'balearic');
+ assert.deepEqual(Array.from(localReceiptRows,x=>x.store),['A','B']);
+ assert.equal(receiptTerritoryTest.receiptTerritoryRows(receiptTerritoryFixtures,'all').length,5);
+ assert.equal(receiptTerritoryTest.receiptTerritoryRows([], 'balearic').length,0);
+ const localReceiptComparison=receiptTerritoryTest.receiptHistoricalComparison(localReceiptRows,'2026-12-16');
+ assert.equal(localReceiptComparison.length,1);
+ assert.deepEqual(Array.from(localReceiptComparison[0].stores,x=>x.store),['A','B']);
+ assert.ok(Math.abs(localReceiptComparison[0].spread-0.2)<1e-9);
+ assert.equal(receiptTerritoryTest.receiptHistoricalComparison(localReceiptRows,'2027-02-01').length,0);
+ assert.equal(receiptTerritoryFixtures.length,5);
+ console.log('PASS: Balearic private receipt filter');
