@@ -87,6 +87,23 @@ jobs:
           probe identity-no-token api/market/google-auth-probe -H "Origin: $base"
           probe identity-synthetic-token api/market/google-auth-probe -H "Origin: $base" -H "Authorization: Bearer synthetic-diagnostic-not-a-real-session"
           probe places-disabled api/market/google-prototype
+      - name: Inspect Supabase authentication response without redirect following
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const key=fs.readFileSync('index.html','utf8').match(/const personal=\{url:'[^']+',key:"([^"]+)"/)?.[1];
+          if(!key?.startsWith('sb_publishable_'))throw Error('Public key missing');
+          const origin='https://evxuploifsajbobvqfry.supabase.co';
+          for(const [label,headers] of [['no-token',{apikey:key}],['synthetic-token',{apikey:key,Authorization:'Bearer synthetic-diagnostic-not-a-real-session'}]]){
+            try{
+              const r=await fetch(origin+'/auth/v1/user',{headers,redirect:'manual',signal:AbortSignal.timeout(10000)});
+              const location=r.headers.get('location');
+              const target=location?new URL(location,origin):null;
+              console.log(JSON.stringify({check:'supabase-'+label,http:r.status,redirect:target?{origin:target.origin,sameOrigin:target.origin===origin,path:target.origin===origin?target.pathname:undefined}:null}));
+              await r.body?.cancel();
+            }catch(e){console.log(JSON.stringify({check:'supabase-'+label,error:e?.name||'Error'}));}
+          }
+          JS
       - name: Publish Workers assets
         if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-14.36.0]')))
         env:
