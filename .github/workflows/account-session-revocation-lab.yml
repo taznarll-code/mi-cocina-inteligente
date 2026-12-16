@@ -1,0 +1,30 @@
+name: Account session revocation laboratory
+on:
+  push:
+    branches: [account-session-revocation-lab]
+  pull_request:
+    paths: ['tests/transfer-lab/test-session-revocation.sql','.github/workflows/account-session-revocation-lab.yml']
+permissions:
+  contents: read
+jobs:
+  revocation:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: lab-only-password
+          POSTGRES_DB: revocation_lab
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate isolated revocation model
+        env:
+          PGPASSWORD: lab-only-password
+        run: psql -h localhost -U postgres -d revocation_lab -v ON_ERROR_STOP=1 -f tests/transfer-lab/test-session-revocation.sql
