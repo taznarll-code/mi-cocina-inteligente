@@ -65,3 +65,10 @@ Consolidar inventario de cambios pendientes empezando por extractor de publicaci
 - GitHub Pages: https://taznarll-code.github.io/mi-cocina-inteligente/
 - Repositorio: https://github.com/taznarll-code/mi-cocina-inteligente
 - Pruebas: https://github.com/taznarll-code/mi-cocina-inteligente/actions
+
+## Registro de consolidación — 2026-12-16
+- PR 107 integrada y extractor HTML verificado en main; candidatos no publicados. Ejecución 49835770983 superada.
+- Inventario de 23 PR antiguas abiertas: comparación individual por SHA contra main.
+- Sin commits exclusivos (18): #96, #95, #94, #92, #91, #90, #89, #88, #87, #86, #85, #84, #83, #82, #81, #80, #79, #78. No requieren nueva fusión; conservar trazabilidad.
+- Con commits exclusivos (5): #93 (laboratorio gateway), #76 (privacidad/despliegue), #67 (revisión comercial), #41 (tickets Baleares), #35 (diagnóstico despliegue/auth). Revisar cambios concretos antes de fusionar o cerrar.
+- No se han cerrado PR ni alterado producción en esta revisión. Paso 1 sigue abierto: resolver cinco propuestas y verificar alojamientos.
