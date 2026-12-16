@@ -780,7 +780,16 @@ function renderBranchBasketPanel(root,places,items,today,kmCost){
   results.replaceChildren();
   const result=optimizeBranchBasket(rows,items.length,kmCost,prefs);
   const add=text=>{const p=document.createElement('p');p.textContent=text;results.append(p);};
-  if(!result?.best){add('Sin precios suficientes para recomendar una cesta completa.');return;}
+  if(!result?.best){
+   add('Sin precios suficientes para recomendar una cesta completa.');
+   const missing=items.filter((item,i)=>!rows.some(r=>Number.isSafeInteger(r.lines[i]?.offer?.cents)&&r.lines[i].offer.cents>0));
+   if(missing.length)add('Productos sin precio documentado en las sucursales cercanas: '+missing.map(x=>x.name).join(', ')+'.');
+   else if(rows.length)add('Hay precios para todos los productos por separado, pero no se ha encontrado una combinación completa con el máximo de tiendas seleccionado.');
+   const partial=rows.filter(r=>r.covered>0).sort((a,b)=>b.covered-a.covered||a.distance-b.distance)[0];
+   if(partial){add('Mayor cobertura individual: '+partial.branch.store+' · '+partial.branch.name+' · '+partial.covered+'/'+partial.count+' productos.');add('Subtotal parcial (no comparable con una cesta completa): '+euro(partial.subtotal)+'.');}
+   if(result?.limited)add('Búsqueda combinada limitada a 15 sucursales candidatas; podrían existir otras combinaciones.');
+   return;
+  }
   if(result.limited)add('Búsqueda combinada limitada a 15 sucursales candidatas; no garantiza el óptimo global.');
   const describe=(title,plan)=>{if(!plan)return;const h=document.createElement('h5');h.textContent=title+' · '+plan.stores.length+' tienda(s)';results.append(h);add('Productos: '+euro(plan.subtotal)+' · Desplazamiento estimado: '+euro(plan.travel)+' · Total: '+euro(plan.total)+' · '+plan.distance.toFixed(2)+' km estimados');if(result.single)add('Ahorro frente a una sola tienda: '+euro(result.single.total-plan.total));for(const store of plan.stores)add(store.store+' · '+store.name+': '+plan.lines.filter(x=>x.branch.id===store.id).map(x=>x.name+' ('+x.offer.packs+' env. · '+euro(x.offer.cents)+')').join(', '));};
   describe('Equilibrio inteligente',result.best);
