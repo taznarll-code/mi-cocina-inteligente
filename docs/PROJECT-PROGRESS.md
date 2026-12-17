@@ -8,6 +8,6 @@ F2.1–F2.4 open: extraction/review, commercial evidence, local coverage, real b
 F3.1–F3.3 open: adaptive consumption, nutrition/use, measured waste/savings.
 F4.1–F4.3 open: UX/accessibility, performance/modularity, conversational assistant.
 F5.1–F5.3 open: Premium/legal, external users/cost, launch model.
-Current work: invitation lifecycle, 2/5 operations validated in isolated lab (create and owner permissions), 3 pending (read, accept, remove); full joint HTTP and production acceptance separate gates.
+Current work: invitation lifecycle, 5/5 operations validated in isolated PostgreSQL 17 (create, owner permissions, read, accept, remove). Runs 50118558238 and 50118795396 passed; original permission, name and activity triggers included in second run. Full joint HTTP and hosted production acceptance remain separate gates.
 #132 merged after three successful PR checks. No production SQL deployment.
 Update counts only on documented closure; changes to roadmap denominator must be recorded explicitly.
