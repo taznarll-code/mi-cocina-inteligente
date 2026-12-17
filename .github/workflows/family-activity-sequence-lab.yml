@@ -1,0 +1,48 @@
+name: Family activity sequence laboratory
+on:
+  push:
+    branches: [family-activity-sequence-review]
+  pull_request:
+    paths: ['docs/family-activity-sequence-review.sql','.github/workflows/family-activity-sequence-lab.yml','tests/transfer-lab/family-activity-sequence.sql']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate family activity identity permissions
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -x /usr/lib/postgresql/17/bin/initdb ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ca-certificates curl
+            sudo install -d -m 0755 /usr/share/postgresql-common/pgdg
+            sudo curl --fail --silent --show-error --location https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+            echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/kitchen-pgdg.list >/dev/null
+            sudo apt-get update -qq
+            sudo apt-get install -y postgresql-17
+          fi
+          pg_bin=/usr/lib/postgresql/17/bin
+          tmp=$(mktemp -d)
+          trap '"$pg_bin/pg_ctl" -D "$tmp/db" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
+          "$pg_bin/initdb" -D "$tmp/db" -A trust --no-locale >/dev/null
+          "$pg_bin/pg_ctl" -D "$tmp/db" -l "$tmp/server.log" -o "-h '' -k $tmp -p 55439" -w start
+          export PGHOST="$tmp" PGPORT=55439 PGDATABASE=postgres
+          test "$("$pg_bin/psql" -Atc "SHOW server_version_num")" -ge 170000
+          test "$("$pg_bin/psql" -Atc "SHOW server_version_num")" -lt 180000
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 -f tests/transfer-lab/family-activity-sequence.sql
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 -f docs/family-activity-sequence-review.sql
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$ BEGIN
+          IF has_sequence_privilege('anon','public.kitchen_family_activity_id_seq','USAGE,SELECT,UPDATE') OR has_sequence_privilege('authenticated','public.kitchen_family_activity_id_seq','USAGE,SELECT,UPDATE') OR NOT has_sequence_privilege('service_role','public.kitchen_family_activity_id_seq','USAGE') THEN RAISE EXCEPTION 'Sequence ACL mismatch'; END IF;
+          END $$;
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001"}',false);
+          UPDATE public.kitchen_households SET pantry='["fixture"]'::jsonb WHERE id='00000000-0000-0000-0000-000000000011';
+          RESET ROLE;
+          DO $$ BEGIN IF (SELECT count(*) FROM public.kitchen_family_activity WHERE action='pantry' AND actor_label='Administrador')<>2 OR (SELECT count(DISTINCT id) FROM public.kitchen_family_activity)<>2 THEN RAISE EXCEPTION 'Activity logging failed'; END IF; END $$;
+          SQL
+          echo 'PASS: family activity identity continues through exact trigger after direct sequence access revoked'
