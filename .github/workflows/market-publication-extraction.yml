@@ -1,13 +1,16 @@
 name: Market publication extraction smoke
 on:
   push:
-    branches: [market-publication-candidates]
+    branches: [market-publication-candidates, commercial-evidence-batch]
+  pull_request:
+    paths: ['scripts/extract-market-publication-candidates.py','scripts/watch-market-sources.py','.github/workflows/market-publication-extraction.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   extract:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Test extraction and domain boundaries
@@ -24,9 +27,24 @@ jobs:
           assert not m.allowed('https://aldi.es.example.org/')
           assert not m.allowed('https://aldi.es@other.org/')
           assert not m.allowed('http://www.aldi.es/')
-          print('Extraction and host checks passed')
+          sources=[{'store':str(i),'url':'https://www.aldi.es/'+str(i),'status':'baseline','links':['https://www.aldi.es/'+str(i)+'/'+str(j) for j in range(40)]} for i in range(11)]
+          assert len(m.select_pages(sources))==33
+          assert len({store for store,url in m.select_pages(sources,limit=11)})==11
+          assert not m.allowed('https://www.aldi.es:bad/')
+          stale={'store':'stale','url':'https://www.lidl.es/','status':'unavailable','links':['https://www.lidl.es/old']}
+          assert m.select_pages([stale])==[('stale','https://www.lidl.es/')]
+          print('Extraction, host boundaries and balanced coverage passed')
           PY
       - run: python3 scripts/watch-market-sources.py
       - run: python3 scripts/extract-market-publication-candidates.py
+      - name: Preserve review-only evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: commercial-evidence-review
+          path: |
+            data/market-source-status.json
+            data/market-publication-candidates.json
+          retention-days: 7
+          if-no-files-found: error
       - name: Verify published catalog unchanged
         run: git diff --exit-code -- data/supermarket-prices.json data/market-branch-prices.json
