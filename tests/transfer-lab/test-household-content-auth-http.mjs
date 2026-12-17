@@ -11,15 +11,16 @@ const table='/rest/v1/kitchen_household_invites';
 const rpc=(method,body,user,id)=>request(table+(id?'?id=eq.'+id:''),method,body,user?.token);
 const row=id=>({id,household_id:'00000000-0000-0000-0000-000000000101',owner_id:owner.id,invitee_id:member.id});
 function count(r,n){assert.ok([200,201].includes(r.status),'request status '+r.status);assert.ok(Array.isArray(r.data));assert.equal(r.data.length,n);}
-function denied(r){assert.ok([401,403].includes(r.status)||r.status===200&&Array.isArray(r.data)&&r.data.length===0,'unauthorized operation');}
+function denied(r){assert.ok([401,403].includes(r.status)||r.status===200&&Array.isArray(r.data)&&r.data.length===0,'unauthorized operation: HTTP '+r.status+' code '+(r.data?.code||'none')+' message '+(r.data?.message||'none')+' rows '+(Array.isArray(r.data)?r.data.length:'n/a'));}
 const home='/rest/v1/kitchen_households';
-const house=(method,body,user)=>request(home,method,body,user?.token);
+const house=(method,body,user)=>request(home+(method==='PATCH'?'?id=eq.00000000-0000-0000-0000-000000000101':''),method,body,user?.token);
 count(await rpc('POST',row(1),owner),1);
 denied(await house('GET',undefined,member));
 count(await rpc('PATCH',{accepted:true},member,1),1);
 count(await house('GET',undefined,member),1);
 const fields=[['pantry','can_pantry',[{fixture:1}]],['shopping','can_shopping',[{fixture:2}]],['budget_cents','can_budget',1234],['expenses','can_expenses',[{fixture:3}]],['food_usage','can_usage',[{fixture:4}]]];
 for(const [field,permission,value] of fields){
+ console.log('Checking denied shared field: '+field);
  denied(await house('PATCH',{[field]:value},member));
  count(await rpc('PATCH',{[permission]:true},owner,1),1);
  const result=await house('PATCH',{[field]:value},member);count(result,1);assert.deepEqual(result.data[0][field],value);
