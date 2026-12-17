@@ -1,7 +1,7 @@
 name: Market publication extraction smoke
 on:
   push:
-    branches: [market-publication-candidates, commercial-evidence-batch, commercial-regional-source-review]
+    branches: [market-publication-candidates, commercial-evidence-batch, commercial-regional-source-review, commercial-document-extraction]
   pull_request:
     paths: ['scripts/extract-market-publication-candidates.py','scripts/watch-market-sources.py','.github/workflows/market-publication-extraction.yml']
   workflow_dispatch:
@@ -13,6 +13,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Install PDF text extractor
+        run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils
       - name: Test extraction and domain boundaries
         run: |
           python3 - <<'PY'
@@ -40,7 +42,16 @@ jobs:
               review=m.review_priority(candidate)
               assert review['priority']=='ambiguous', (html,review)
               assert review['publication_authorized'] is False
-          print('Extraction, host boundaries, balanced coverage and conservative review triage passed')
+          pages=[{'store_source':'Aldi','url':'https://aldi.es/a','candidates':rows},{'store_source':'Aldi Palma','url':'https://aldi.es/b','candidates':rows},{'store_source':'Lidl','url':'https://lidl.es/a','candidates':rows}]
+          groups=m.deduplicate(pages)
+          assert len(groups)==2 and len(groups[0]['occurrences'])==2
+          assert all(not g['publication_authorized'] for g in groups)
+          try:
+              m.extract_pdf(b'not a PDF')
+              raise AssertionError('Invalid PDF accepted')
+          except ValueError:
+              pass
+          print('Extraction, host boundaries, balanced coverage, review triage and deduplication passed')
           PY
       - run: python3 scripts/watch-market-sources.py
       - run: python3 scripts/extract-market-publication-candidates.py
