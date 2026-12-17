@@ -1,0 +1,93 @@
+name: RLS initplan equivalence laboratory
+on:
+  push:
+    branches: [rls-initplan-review]
+  pull_request:
+    paths: ['docs/rls-initplan-review.sql','.github/workflows/rls-initplan-lab.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test exact reviewed policy changes with synthetic identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Dedicated local cluster on the disposable hosted runner; no Docker registry.
+          if [ ! -x /usr/lib/postgresql/17/bin/initdb ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ca-certificates curl
+            sudo install -d -m 0755 /usr/share/postgresql-common/pgdg
+            sudo curl --fail --silent --show-error --location https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+            echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/kitchen-pgdg.list >/dev/null
+            sudo apt-get update -qq
+            sudo apt-get install -y postgresql-17
+          fi
+          pg_bin=/usr/lib/postgresql/17/bin
+          test -x "$pg_bin/initdb"
+          tmp=$(mktemp -d)
+          trap '"$pg_bin/pg_ctl" -D "$tmp/db" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
+          "$pg_bin/initdb" -D "$tmp/db" -A trust --no-locale >/dev/null
+          "$pg_bin/pg_ctl" -D "$tmp/db" -l "$tmp/server.log" -o "-h '' -k $tmp -p 55439" -w start
+          export PGHOST="$tmp" PGPORT=55439 PGDATABASE=postgres
+          "$pg_bin/psql" --version
+          test "$("$pg_bin/psql" -Atc "SHOW server_version_num")" -ge 170000
+          test "$("$pg_bin/psql" -Atc "SHOW server_version_num")" -lt 180000
+          "${pg_bin}/psql" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE authenticated NOLOGIN NOBYPASSRLS;
+          CREATE SCHEMA auth;
+          CREATE SCHEMA kitchen_household_private;
+          CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('fixture.uid',true),'')::uuid $$;
+          CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$ SELECT coalesce(nullif(current_setting('fixture.jwt',true),''),'{}')::jsonb $$;
+          CREATE FUNCTION kitchen_household_private.is_household_owner(uuid) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT $1='00000000-0000-0000-0000-000000000011'::uuid AND auth.uid()='00000000-0000-0000-0000-000000000001'::uuid $$;
+          GRANT USAGE ON SCHEMA auth,kitchen_household_private TO authenticated;
+          CREATE TABLE kitchen_household_invites(id integer PRIMARY KEY,owner_id uuid,household_id uuid);
+          CREATE TABLE kitchen_leaderboard_profiles(user_id uuid);
+          CREATE TABLE kitchen_reward_redemptions(user_id uuid);
+          ALTER TABLE kitchen_household_invites ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE kitchen_leaderboard_profiles ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE kitchen_reward_redemptions ENABLE ROW LEVEL SECURITY;
+          CREATE POLICY invite_owner_permissions ON kitchen_household_invites FOR UPDATE TO authenticated USING(owner_id=auth.uid() AND kitchen_household_private.is_household_owner(household_id)) WITH CHECK(owner_id=auth.uid() AND kitchen_household_private.is_household_owner(household_id));
+          CREATE POLICY fixture_read ON kitchen_household_invites FOR SELECT TO authenticated USING(true);
+          CREATE POLICY leaderboard_own_insert ON kitchen_leaderboard_profiles FOR INSERT TO authenticated WITH CHECK(user_id=(SELECT auth.uid()) AND NOT COALESCE((auth.jwt()->>'is_anonymous')::boolean,false));
+          CREATE POLICY reward_own_redeem ON kitchen_reward_redemptions FOR INSERT TO authenticated WITH CHECK(user_id=(SELECT auth.uid()) AND NOT COALESCE((auth.jwt()->>'is_anonymous')::boolean,false));
+          GRANT SELECT,UPDATE ON kitchen_household_invites TO authenticated;
+          GRANT INSERT ON kitchen_leaderboard_profiles,kitchen_reward_redemptions TO authenticated;
+          INSERT INTO kitchen_household_invites VALUES (1,'00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000011'),(2,'00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000022');
+          CREATE TABLE fixture_policy_metadata AS SELECT polname,polrelid,polcmd,polroles,polpermissive FROM pg_policy;
+          SQL
+          cat > /tmp/rls-check.sql <<'SQL'
+          BEGIN;
+          SET LOCAL ROLE authenticated;
+          SELECT set_config('fixture.uid','00000000-0000-0000-0000-000000000001',true);
+          SELECT set_config('fixture.jwt','{"is_anonymous":false}',true);
+          DO $$ DECLARE n integer; BEGIN
+            UPDATE kitchen_household_invites SET owner_id=owner_id WHERE id=1; GET DIAGNOSTICS n=ROW_COUNT; IF n<>1 THEN RAISE EXCEPTION 'Owner denied'; END IF;
+            UPDATE kitchen_household_invites SET owner_id=owner_id WHERE id=2; GET DIAGNOSTICS n=ROW_COUNT; IF n<>0 THEN RAISE EXCEPTION 'Other owner allowed'; END IF;
+            BEGIN UPDATE kitchen_household_invites SET owner_id='00000000-0000-0000-0000-000000000002' WHERE id=1; RAISE EXCEPTION 'Owner change allowed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+            INSERT INTO kitchen_leaderboard_profiles VALUES(auth.uid());
+            INSERT INTO kitchen_reward_redemptions VALUES(auth.uid());
+            BEGIN INSERT INTO kitchen_leaderboard_profiles VALUES('00000000-0000-0000-0000-000000000002'); RAISE EXCEPTION 'Other user allowed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+            BEGIN INSERT INTO kitchen_reward_redemptions VALUES('00000000-0000-0000-0000-000000000002'); RAISE EXCEPTION 'Other user allowed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+          END $$;
+          SELECT set_config('fixture.jwt','{"is_anonymous":true}',true);
+          DO $$ BEGIN
+            BEGIN INSERT INTO kitchen_leaderboard_profiles VALUES(auth.uid()); RAISE EXCEPTION 'Anonymous allowed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+            BEGIN INSERT INTO kitchen_reward_redemptions VALUES(auth.uid()); RAISE EXCEPTION 'Anonymous allowed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+          END $$;
+          SELECT set_config('fixture.uid','',true);
+          DO $$ BEGIN
+            BEGIN INSERT INTO kitchen_reward_redemptions VALUES('00000000-0000-0000-0000-000000000001'); RAISE EXCEPTION 'Missing identity allowed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+          END $$;
+          ROLLBACK;
+          SQL
+          "${pg_bin}/psql" -v ON_ERROR_STOP=1 < /tmp/rls-check.sql
+          "${pg_bin}/psql" -v ON_ERROR_STOP=1 < docs/rls-initplan-review.sql
+          "${pg_bin}/psql" -v ON_ERROR_STOP=1 < /tmp/rls-check.sql
+          "${pg_bin}/psql" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$ BEGIN IF EXISTS(SELECT * FROM fixture_policy_metadata EXCEPT SELECT polname,polrelid,polcmd,polroles,polpermissive FROM pg_policy) THEN RAISE EXCEPTION 'Policy metadata changed'; END IF; END $$;
+          SQL
+          echo 'PASS: original and optimized policy allow/deny cases, unchanged policy metadata'
