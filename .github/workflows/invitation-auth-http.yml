@@ -1,0 +1,39 @@
+name: Invitation lifecycle Auth HTTP laboratory
+on:
+  push:
+    branches: [invitation-session-policy-review]
+  pull_request:
+    paths: ['tests/transfer-lab/*invitation*','.github/workflows/invitation-auth-http.yml','docs/invitation-session-policy-review.sql','docs/household-owner-session-review.sql','docs/privileged-session-guard-review.sql']
+permissions:
+  contents: read
+jobs:
+  auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.81.3
+      - name: Start disposable local Supabase
+        run: |
+          supabase init
+          supabase start
+      - name: Install local-only invitation fixture and reviewed policies
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase status -o env > "$RUNNER_TEMP/local-supabase.env"
+          set -a
+          source "$RUNNER_TEMP/local-supabase.env"
+          set +a
+          case "$DB_URL" in postgresql://postgres:postgres@127.0.0.1:54322/postgres|postgresql://postgres:postgres@localhost:54322/postgres) ;; *) echo "Unexpected DB URL"; exit 1;; esac
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/privileged-session-guard-review.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f tests/transfer-lab/invitation-auth-http-setup.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/household-owner-session-review.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/invitation-session-policy-review.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f tests/transfer-lab/invitation-session-triggers.sql
+          node tests/transfer-lab/test-invitation-auth-http.mjs
+      - name: Stop disposable environment
+        if: always()
+        run: supabase stop --no-backup
