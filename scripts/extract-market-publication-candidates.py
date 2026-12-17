@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse, urldefrag
+from collections import deque, Counter
+import hashlib
 from urllib.request import Request, urlopen, HTTPRedirectHandler, build_opener
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,8 +15,11 @@ PRICE = re.compile(r"(?<![\d.,])(?:\d{1,4}[,.]\d{2})\s*€|€\s*\d{1,4}[,.]\d{2
 AMOUNT = re.compile(r"\b\d+(?:[,.]\d+)?\s*(?:kg|g|ml|cl|l|ud|unidades?)\b", re.I)
 
 def allowed(url):
-    p = urlparse(url)
-    return p.scheme == "https" and not p.username and not p.password and p.port in (None, 443) and any(p.hostname == d or (p.hostname or "").endswith("." + d) for d in DOMAINS)
+    try:
+        p = urlparse(url)
+        return p.scheme == "https" and not p.username and not p.password and p.port in (None, 443) and any(p.hostname == d or (p.hostname or "").endswith("." + d) for d in DOMAINS)
+    except (ValueError, TypeError):
+        return False
 
 class SafeRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -55,37 +60,69 @@ def extract(html):
         result.append({"evidence": line, "price_tokens": prices, "amount_tokens": AMOUNT.findall(line), "status": "needs_review", "scope": "unknown", "valid_from": None, "valid_until": None})
     return list({x["evidence"]: x for x in result}.values())[:100]
 
+def review_priority(candidate):
+    """Triage only, not a price parser or publication decision."""
+    evidence = candidate["evidence"]
+    prices = candidate["price_tokens"]
+    amounts = candidate["amount_tokens"]
+    reasons = []
+    if len(prices) != 1:
+        reasons.append("multiple_prices")
+    if len(amounts) != 1:
+        reasons.append("missing_or_multiple_amounts")
+    if re.search(r"\b(?:desde|hasta|ahorra|descuento|cup[oó]n|club|tarjeta|segunda|gratis|env[ií]o|pedido m[ií]nimo)\b|\d\s*%|\b\d\s*[x×]\s*\d\b", evidence, re.I):
+        reasons.append("conditions_or_promotion")
+    if re.search(r"€\s*/\s*(?:kg|g|l|ml|ud)|(?:kg|g|l|ml|ud)\s*/\s*€", evidence, re.I):
+        reasons.append("unit_price")
+    if not re.search(r"[a-záéíóúñ]{3,}", PRICE.sub("", AMOUNT.sub("", evidence)), re.I):
+        reasons.append("missing_product_text")
+    return {"priority": "manual_first" if not reasons else "ambiguous", "reasons": reasons, "publication_authorized": False}
+
+def select_pages(sources, limit=33, per_source=3):
+    """Round-robin by source; never treat stale links as fresh evidence."""
+    queues = []
+    for source in sources:
+        urls = [source["url"]]
+        if source.get("status") in ("baseline", "unchanged", "possible_change"):
+            urls += source.get("links", [])
+        unique = list(dict.fromkeys(urldefrag(u)[0] for u in urls if allowed(u)))
+        queues.append((source["store"], deque(unique[:per_source])))
+    selected = []
+    while queues and len(selected) < limit:
+        remaining = []
+        for store, q in queues:
+            if q and len(selected) < limit:
+                selected.append((store, q.popleft()))
+            if q:
+                remaining.append((store, q))
+        queues = remaining
+    return selected
+
 def main():
     report = json.loads((ROOT / "data/market-source-status.json").read_text())
     opener = build_opener(SafeRedirect())
     pages = []
-    seen = set()
-    for source in report["sources"]:
-        if source.get("status") not in ("baseline", "unchanged", "possible_change"):
-            continue
-        for raw in [source["url"], *source.get("links", [])]:
-            url = urldefrag(raw)[0]
-            key = (source["store"], url)
-            if key in seen or not allowed(url) or len(pages) >= 24:
-                continue
-            seen.add(key)
-            row = {"store_source": source["store"], "url": url, "candidates": []}
-            try:
-                with opener.open(Request(url, headers={"User-Agent": "MiCocinaCatalogMonitor/1.0"}), timeout=8) as response:
-                    if not allowed(response.geturl()):
-                        raise ValueError("invalid destination")
-                    if "html" not in response.headers.get("Content-Type", "").lower():
-                        row["status"] = "unsupported_content"
-                    else:
-                        raw = response.read(2000001)
-                        if len(raw) > 2000000:
-                            raise ValueError("page too large")
-                        row["candidates"] = extract(raw.decode(response.headers.get_content_charset() or "utf-8", errors="replace"))
-                        row["status"] = "review_candidates" if row["candidates"] else "no_text_prices"
-            except Exception as exc:
-                row.update(status="unavailable", error=type(exc).__name__)
-            pages.append(row)
-    result = {"schema": 1, "checked_at": datetime.now(timezone.utc).isoformat(), "note": "Unverified text evidence only. No prices or geographic claims are published.", "pages": pages}
+    for store, url in select_pages(report["sources"]):
+        row = {"store_source": store, "url": url, "candidates": []}
+        try:
+            with opener.open(Request(url, headers={"User-Agent": "MiCocinaCatalogMonitor/1.0"}), timeout=8) as response:
+                if not allowed(response.geturl()):
+                    raise ValueError("invalid destination")
+                if "html" not in response.headers.get("Content-Type", "").lower():
+                    row["status"] = "unsupported_content"
+                else:
+                    raw = response.read(2000001)
+                    if len(raw) > 2000000:
+                        raise ValueError("page too large")
+                    row["sha256"] = hashlib.sha256(raw).hexdigest()
+                    row["candidates"] = extract(raw.decode(response.headers.get_content_charset() or "utf-8", errors="replace"))
+                    for candidate in row["candidates"]:
+                        candidate["review"] = review_priority(candidate)
+                    row["status"] = "review_candidates" if row["candidates"] else "no_text_prices"
+        except Exception as exc:
+            row.update(status="unavailable", error=type(exc).__name__)
+        pages.append(row)
+    result = {"schema": 2, "coverage": dict(Counter(p["store_source"] for p in pages)), "review_counts": dict(Counter(c["review"]["priority"] for p in pages for c in p["candidates"])), "checked_at": datetime.now(timezone.utc).isoformat(), "note": "Unverified text evidence only. No prices or geographic claims are published.", "pages": pages}
     (ROOT / "data/market-publication-candidates.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({"pages": len(pages), "candidates": sum(len(p["candidates"]) for p in pages), "statuses": {s: sum(p["status"] == s for p in pages) for s in sorted({p["status"] for p in pages})}}))
 
