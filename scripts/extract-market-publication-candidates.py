@@ -48,6 +48,44 @@ class Evidence(HTMLParser):
         if not self.hidden:
             self.chunks.append(data + " ")
 
+class ProductCards(HTMLParser):
+    """Only explicit product containers; never concatenate adjacent cards."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []
+        self.cards = []
+        self.hidden = 0
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag in ("script", "style", "template", "noscript"):
+            self.hidden += 1
+        if tag in ("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"):
+            return
+        classes = set((attrs.get("class") or "").lower().split())
+        explicit = bool(classes & {"product-card", "product-tile", "product-item", "offer-card"}) or (attrs.get("itemtype") or "").rstrip("/").endswith("/Product")
+        self.stack.append((tag, [] if explicit and not self.hidden else None))
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style", "template", "noscript"):
+            self.hidden = max(0, self.hidden - 1)
+        for i in range(len(self.stack)-1, -1, -1):
+            if self.stack[i][0] == tag:
+                closed = self.stack[i:]
+                del self.stack[i:]
+                for _, parts in closed:
+                    if parts is not None:
+                        self.cards.append(" ".join(" ".join(parts).split()))
+                break
+
+    def handle_data(self, data):
+        if not self.hidden:
+            # Innermost explicit product only.
+            for _, parts in reversed(self.stack):
+                if parts is not None:
+                    parts.append(data)
+                    break
+
 def extract(html):
     parser = Evidence()
     parser.feed(html)
@@ -60,6 +98,12 @@ def extract(html):
         if not prices:
             continue
         result.append({"evidence": line, "price_tokens": prices, "amount_tokens": AMOUNT.findall(line), "status": "needs_review", "scope": "unknown", "valid_from": None, "valid_until": None})
+    cards = ProductCards()
+    cards.feed(html)
+    for line in cards.cards:
+        prices = PRICE.findall(line)
+        if prices and 8 <= len(line) <= 500:
+            result.append({"evidence": line, "price_tokens": prices, "amount_tokens": AMOUNT.findall(line), "status": "needs_review", "scope": "unknown", "valid_from": None, "valid_until": None, "kind": "html_product_card"})
     return list({x["evidence"]: x for x in result}.values())[:100]
 
 def review_priority(candidate):
