@@ -6,7 +6,7 @@ Verified 2026-12-16: Supabase Free; database 15,759,027 bytes; 21 public tables;
 - Use a trusted operator-controlled machine, Supabase CLI and TLS database connection. Keep credentials in a local secret manager; never in Git, chat, logs or command-line arguments.
 - Follow current official Supabase backup/restore guide, including custom roles, schema, data and managed-schema limitations: https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore
 - Encrypt each export locally with an independently held age recipient key before transfer. Keep the private recovery key offline with a second secure copy. Do not retain plaintext exports or publish backups as CI artifacts.
-- Choose an independently controlled private backup destination. No public links, repositories, or new paid services without owner approval. Verify access controls and available capacity before activation.
+- Private destination provisioned: Cloudflare R2 bucket mi-cocina-backups, EU jurisdiction. Synthetic upload/download/decryption/deletion and independent PostgreSQL restoration passed (#118, #120). Repository secrets are scoped S3 credentials. Internal capacity preflight (#119) reserves 100 MB under a proposed 1 GB logical occupancy limit; this is not an account billing cap. Recheck occupancy and credential validity before activation.
 - Inventory Auth, private schemas, RLS, functions, grants, extensions, cron, Edge Functions, configuration and secrets separately; database export alone is not a complete service recovery. Recheck Storage usage each run.
 
 ## Acceptance and operation
@@ -16,4 +16,4 @@ Verified 2026-12-16: Supabase Free; database 15,759,027 bytes; 21 public tables;
 4. Recovery: stop writes, obtain explicit approval, preserve current state if possible, select verified backup, restore in isolation first, then plan production cutover and verify. No production restore authorized by this document.
 
 ## Blockers
-Database connection credentials, encrypted destination and offline recovery key have not been provisioned or verified. No production export, scheduled backup or recovery drill has been executed. No cost incurred. Supabase Free does not provide the paid-plan daily backup entitlement.
+Database export credentials and the permanent offline recovery key remain pending. Destination connectivity and synthetic recovery are verified. No production export, scheduled backup or production recovery drill has been executed. Account-level billing has not been independently audited. Supabase Free does not provide the paid-plan daily backup entitlement.
