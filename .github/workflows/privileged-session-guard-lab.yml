@@ -1,0 +1,98 @@
+name: Private session guard laboratory
+on:
+  push:
+    branches: [privileged-session-guard-review]
+  pull_request:
+    paths: ['docs/privileged-session-guard-review.sql','.github/workflows/privileged-session-guard-lab.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate exact private session guard on PostgreSQL 17
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -x /usr/lib/postgresql/17/bin/initdb ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ca-certificates curl
+            sudo install -d -m 0755 /usr/share/postgresql-common/pgdg
+            sudo curl --fail --silent --show-error --location https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+            echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/kitchen-pgdg.list >/dev/null
+            sudo apt-get update -qq
+            sudo apt-get install -y postgresql-17
+          fi
+          pg_bin=/usr/lib/postgresql/17/bin
+          tmp=$(mktemp -d)
+          trap '"$pg_bin/pg_ctl" -D "$tmp/db" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
+          "$pg_bin/initdb" -D "$tmp/db" -A trust --no-locale >/dev/null
+          "$pg_bin/pg_ctl" -D "$tmp/db" -l "$tmp/server.log" -o "-h '' -k $tmp -p 55439" -w start
+          export PGHOST="$tmp" PGPORT=55439 PGDATABASE=postgres
+          test "$("$pg_bin/psql" -Atc "SHOW server_version_num")" -ge 170000
+          test "$("$pg_bin/psql" -Atc "SHOW server_version_num")" -lt 180000
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE authenticated NOLOGIN NOBYPASSRLS;
+          CREATE ROLE anon NOLOGIN NOBYPASSRLS;
+          CREATE SCHEMA auth;
+          CREATE TABLE auth.users(id uuid PRIMARY KEY,email_confirmed_at timestamptz,is_anonymous boolean,deleted_at timestamptz,banned_until timestamptz);
+          CREATE TABLE auth.sessions(id uuid PRIMARY KEY,user_id uuid REFERENCES auth.users(id),not_after timestamptz);
+          CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$ SELECT coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
+          CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT (auth.jwt()->>'sub')::uuid $$;
+          INSERT INTO auth.users VALUES ('00000000-0000-0000-0000-000000000001',now(),false,null,null),('00000000-0000-0000-0000-000000000002',now(),false,null,null);
+          INSERT INTO auth.sessions VALUES ('00000000-0000-0000-0000-000000000011','00000000-0000-0000-0000-000000000001',null),('00000000-0000-0000-0000-000000000022','00000000-0000-0000-0000-000000000002',null);
+          SQL
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 -f docs/privileged-session-guard-review.sql
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE FUNCTION public.lab_session() RETURNS uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $$ SELECT kitchen_session_private.validated_uid() $$;
+          REVOKE ALL ON FUNCTION public.lab_session() FROM PUBLIC,anon;
+          GRANT EXECUTE ON FUNCTION public.lab_session() TO authenticated;
+          DO $$ BEGIN
+            IF has_schema_privilege('authenticated','kitchen_session_private','USAGE') OR has_function_privilege('authenticated','kitchen_session_private.validated_uid()','EXECUTE') OR has_function_privilege('anon','public.lab_session()','EXECUTE') THEN RAISE EXCEPTION 'Unexpected grants'; END IF;
+          END $$;
+          SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000011"}',false);
+          SET ROLE authenticated;
+          DO $$ BEGIN IF public.lab_session() IS DISTINCT FROM '00000000-0000-0000-0000-000000000001'::uuid THEN RAISE EXCEPTION 'Valid session rejected'; END IF; END $$;
+          RESET ROLE;
+          CREATE FUNCTION public.lab_denied() RETURNS void LANGUAGE plpgsql SECURITY INVOKER AS $$ BEGIN
+            PERFORM public.lab_session(); RAISE EXCEPTION 'Unauthorized session accepted';
+          EXCEPTION WHEN insufficient_privilege THEN RETURN; END $$;
+          REVOKE ALL ON FUNCTION public.lab_denied() FROM PUBLIC;
+          GRANT EXECUTE ON FUNCTION public.lab_denied() TO authenticated;
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000022"}',false);
+          SELECT public.lab_denied();
+          SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1"}',false);
+          SELECT public.lab_denied();
+          SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"anon","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000011"}',false);
+          SELECT public.lab_denied();
+          SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1","is_anonymous":true,"session_id":"00000000-0000-0000-0000-000000000011"}',false);
+          SELECT public.lab_denied();
+          SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal2","session_id":"00000000-0000-0000-0000-000000000011"}',false);
+          DO $$ BEGIN IF public.lab_session() IS DISTINCT FROM '00000000-0000-0000-0000-000000000001'::uuid THEN RAISE EXCEPTION 'AAL2 rejected'; END IF; END $$;
+          RESET ROLE;
+          UPDATE auth.users SET banned_until=now()+interval '1 hour' WHERE id='00000000-0000-0000-0000-000000000001';
+          SET ROLE authenticated;
+          SELECT public.lab_denied();
+          RESET ROLE;
+          UPDATE auth.users SET banned_until=null,email_confirmed_at=null WHERE id='00000000-0000-0000-0000-000000000001';
+          SET ROLE authenticated;
+          SELECT public.lab_denied();
+          RESET ROLE;
+          UPDATE auth.users SET email_confirmed_at=now(),deleted_at=now() WHERE id='00000000-0000-0000-0000-000000000001';
+          SET ROLE authenticated;
+          SELECT public.lab_denied();
+          RESET ROLE;
+          UPDATE auth.users SET deleted_at=null WHERE id='00000000-0000-0000-0000-000000000001';
+          UPDATE auth.sessions SET not_after=now()-interval '1 second' WHERE id='00000000-0000-0000-0000-000000000011';
+          SET ROLE authenticated;
+          SELECT public.lab_denied();
+          RESET ROLE;
+          DELETE FROM auth.sessions WHERE id='00000000-0000-0000-0000-000000000011';
+          SET ROLE authenticated;
+          SELECT public.lab_denied();
+          RESET ROLE;
+          SQL
+          echo 'PASS: private guard grants, valid AAL1/AAL2, mismatched and missing session, anonymous, blocked, unverified, deleted, expired and revoked session fixtures'
