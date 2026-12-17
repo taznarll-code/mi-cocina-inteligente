@@ -48,4 +48,5 @@ jobs:
           "$pg_bin/psql" -v ON_ERROR_STOP=1 -f tests/transfer-lab/invitation-session-setup.sql
           "$pg_bin/psql" -v ON_ERROR_STOP=1 -f docs/household-owner-session-review.sql
           "$pg_bin/psql" -v ON_ERROR_STOP=1 -f docs/invitation-session-policy-review.sql
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 -f tests/transfer-lab/invitation-session-triggers.sql
           "$pg_bin/psql" -v ON_ERROR_STOP=1 -f tests/transfer-lab/invitation-session-test.sql
