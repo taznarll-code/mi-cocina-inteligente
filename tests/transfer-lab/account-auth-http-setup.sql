@@ -69,3 +69,8 @@ CREATE TRIGGER lab_seed_admin_owner AFTER INSERT ON auth.users FOR EACH ROW EXEC
 CREATE FUNCTION public.lab_admin_guard() RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ BEGIN PERFORM kitchen_admin_private.assert_owner(); RETURN true; END $$;
 REVOKE ALL ON FUNCTION public.lab_admin_guard() FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.lab_admin_guard() TO authenticated;
+
+-- LOCAL ONLY: exercise the exact review helper, installed separately before this fixture.
+CREATE FUNCTION public.lab_verified_session() RETURNS uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$ SELECT kitchen_session_private.validated_uid() $$;
+REVOKE ALL ON FUNCTION public.lab_verified_session() FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION public.lab_verified_session() TO authenticated;
