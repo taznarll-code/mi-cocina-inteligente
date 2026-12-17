@@ -52,6 +52,26 @@ jobs:
           except ValueError:
               pass
           print('Extraction, host boundaries, balanced coverage, review triage and deduplication passed')
+          # Generate a deterministic two-page PDF with separate product columns.
+          import tempfile, subprocess
+          from pathlib import Path
+          objects=[b'<< /Type /Catalog /Pages 2 0 R >>',b'<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>',b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 6 0 R >>',b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 7 0 R >>',b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>']
+          for stream in [b'BT /F1 12 Tf 40 780 Td (Arroz 1 kg 1,99 \\200) Tj 300 0 Td (Leche 1 l 0,95 \\200) Tj ET',b'BT /F1 12 Tf 40 780 Td (Pasta 500 g 1,25 \\200) Tj ET']:
+              objects.append(b'<< /Length '+str(len(stream)).encode()+b' >>\nstream\n'+stream+b'\nendstream')
+          pdf=b'%PDF-1.4\n'
+          offsets=[0]
+          for i,obj in enumerate(objects,1):
+              offsets.append(len(pdf))
+              pdf+=str(i).encode()+b' 0 obj\n'+obj+b'\nendobj\n'
+          xref=len(pdf)
+          pdf+=b'xref\n0 8\n0000000000 65535 f \n'+b''.join(f'{o:010d} 00000 n \n'.encode() for o in offsets[1:])+b'trailer\n<< /Size 8 /Root 1 0 R >>\nstartxref\n'+str(xref).encode()+b'\n%%EOF\n'
+          candidates=m.extract_pdf(pdf)
+          assert len(candidates)==3, candidates
+          assert [x['page'] for x in candidates]==[1,1,2], candidates
+          assert [x['price_tokens'] for x in candidates]==[['1,99 €'],['0,95 €'],['1,25 €']], candidates
+          assert all(x['scope']=='unknown' and x['status']=='needs_review' for x in candidates)
+          assert all(len(x['amount_tokens'])==1 for x in candidates)
+          print('PASS: actual two-page PDF, separated columns, page-local prices and review-only status')
           PY
       - run: python3 scripts/watch-market-sources.py
       - run: python3 scripts/extract-market-publication-candidates.py
