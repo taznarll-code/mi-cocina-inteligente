@@ -33,7 +33,13 @@ jobs:
           assert not m.allowed('https://www.aldi.es:bad/')
           stale={'store':'stale','url':'https://www.lidl.es/','status':'unavailable','links':['https://www.lidl.es/old']}
           assert m.select_pages([stale])==[('stale','https://www.lidl.es/')]
-          print('Extraction, host boundaries and balanced coverage passed')
+          assert m.review_priority(rows[0])['priority']=='manual_first'
+          for html in ['<p>Arroz 1 kg desde 1,99 €</p>','<p>Arroz 1 kg 1,99 € 2,50 €</p>','<p>Arroz 1,99 €</p>','<p>Arroz 1 kg 1,99 €/kg</p>','<p>1 kg 1,99 €</p>']:
+              candidate=m.extract(html)[0]
+              review=m.review_priority(candidate)
+              assert review['priority']=='ambiguous', (html,review)
+              assert review['publication_authorized'] is False
+          print('Extraction, host boundaries, balanced coverage and conservative review triage passed')
           PY
       - run: python3 scripts/watch-market-sources.py
       - run: python3 scripts/extract-market-publication-candidates.py
