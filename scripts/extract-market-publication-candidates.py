@@ -7,6 +7,8 @@ from pathlib import Path
 from urllib.parse import urlparse, urldefrag
 from collections import deque, Counter
 import hashlib
+import subprocess
+import tempfile
 from urllib.request import Request, urlopen, HTTPRedirectHandler, build_opener
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,6 +82,39 @@ def review_priority(candidate):
         reasons.append("missing_product_text")
     return {"priority": "manual_first" if not reasons else "ambiguous", "reasons": reasons, "publication_authorized": False}
 
+def extract_pdf(raw):
+    """Page-local text only; scanned or ambiguous pages require human review."""
+    if not raw.startswith(b"%PDF-"):
+        raise ValueError("invalid PDF header")
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "leaflet.pdf"
+        path.write_bytes(raw)
+        output = subprocess.run(["pdftotext", "-f", "1", "-l", "30", "-layout", str(path), "-"],
+                                check=True, capture_output=True, timeout=30).stdout
+        if len(output) > 2000000:
+            raise ValueError("PDF text too large")
+    result = []
+    for page, text in enumerate(output.decode("utf-8", errors="replace").split("\f"), 1):
+        for line in text.splitlines():
+            # Never join across columns or pages; preserve raw line as evidence.
+            for fragment in re.split(r"\s{3,}", line.strip()):
+                fragment = " ".join(fragment.split())
+                prices = PRICE.findall(fragment)
+                if prices and 8 <= len(fragment) <= 500:
+                    result.append({"evidence": fragment, "price_tokens": prices, "amount_tokens": AMOUNT.findall(fragment), "status": "needs_review", "scope": "unknown", "valid_from": None, "valid_until": None, "page": page, "kind": "pdf_text"})
+    return result[:300]
+
+def deduplicate(pages):
+    groups = {}
+    for p in pages:
+        brand = p["store_source"].split()[0].casefold()
+        for candidate in p["candidates"]:
+            # Do not collapse different page positions or distinct chains.
+            key = (brand, " ".join(candidate["evidence"].casefold().split()))
+            g = groups.setdefault(key, {"chain": brand, "evidence": candidate["evidence"], "occurrences": [], "publication_authorized": False})
+            g["occurrences"].append({"store_source": p["store_source"], "url": p["url"], "sha256": p.get("sha256"), "page": candidate.get("page")})
+    return list(groups.values())
+
 def select_pages(sources, limit=45, per_source=3):
     """Round-robin by source; never treat stale links as fresh evidence."""
     queues = []
@@ -110,7 +145,17 @@ def main():
             with opener.open(Request(url, headers={"User-Agent": "MiCocinaCatalogMonitor/1.0"}), timeout=8) as response:
                 if not allowed(response.geturl()):
                     raise ValueError("invalid destination")
-                if "html" not in response.headers.get("Content-Type", "").lower():
+                content_type = response.headers.get("Content-Type", "").lower()
+                if "application/pdf" in content_type:
+                    raw = response.read(15000001)
+                    if len(raw) > 15000000:
+                        raise ValueError("PDF too large")
+                    row["sha256"] = hashlib.sha256(raw).hexdigest()
+                    row["candidates"] = extract_pdf(raw)
+                    for candidate in row["candidates"]:
+                        candidate["review"] = {"priority": "ambiguous", "reasons": ["pdf_layout_requires_visual_review"], "publication_authorized": False}
+                    row["status"] = "review_candidates" if row["candidates"] else "pdf_requires_visual_review"
+                elif "html" not in content_type:
                     row["status"] = "unsupported_content"
                 else:
                     raw = response.read(2000001)
@@ -124,9 +169,9 @@ def main():
         except Exception as exc:
             row.update(status="unavailable", error=type(exc).__name__)
         pages.append(row)
-    result = {"schema": 2, "coverage": dict(Counter(p["store_source"] for p in pages)), "review_counts": dict(Counter(c["review"]["priority"] for p in pages for c in p["candidates"])), "checked_at": datetime.now(timezone.utc).isoformat(), "note": "Unverified text evidence only. No prices or geographic claims are published.", "pages": pages}
+    result = {"schema": 2, "coverage": dict(Counter(p["store_source"] for p in pages)), "review_counts": dict(Counter(c["review"]["priority"] for p in pages for c in p["candidates"])), "checked_at": datetime.now(timezone.utc).isoformat(), "note": "Unverified text evidence only. No prices or geographic claims are published.", "pages": pages, "review_groups": deduplicate(pages)}
     (ROOT / "data/market-publication-candidates.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
-    print(json.dumps({"pages": len(pages), "candidates": sum(len(p["candidates"]) for p in pages), "statuses": {s: sum(p["status"] == s for p in pages) for s in sorted({p["status"] for p in pages})}}))
+    print(json.dumps({"pages": len(pages), "unique_review_groups": len(result["review_groups"]), "candidates": sum(len(p["candidates"]) for p in pages), "statuses": {s: sum(p["status"] == s for p in pages) for s in sorted({p["status"] for p in pages})}}))
 
 if __name__ == "__main__":
     main()
