@@ -47,3 +47,20 @@ console.log('Real local Auth: login, ownership isolation, confirmation, cancella
  assert.ok([200,204].includes(adminLogout.status));
  assert.ok([401,403].includes((await adminGuard(admin)).status),'revoked administrator accepted');
  console.log('PASS: administrator guard accepts owner and rejects ordinary, invalid and revoked sessions');
+
+const sessionGuard=token=>call('/rest/v1/rpc/lab_verified_session',{},token);
+const uid=token=>JSON.parse(Buffer.from(token.split('.')[1],'base64url').toString('utf8')).sub;
+const c=await signup('verified-session-lab@example.com');
+for(const token of [b,c]){
+ const allowed=await sessionGuard(token);
+ assert.equal(allowed.status,200,'verified user denied');
+ assert.equal(allowed.data,uid(token),'identity mismatch');
+}
+for(const token of [a,admin,undefined,'invalid.token.value']){
+ assert.ok([401,403].includes((await sessionGuard(token)).status),'invalid or revoked session accepted');
+}
+const cLogout=await call('/auth/v1/logout?scope=global',{},c);
+assert.ok([200,204].includes(cLogout.status));
+assert.ok([401,403].includes((await sessionGuard(c)).status),'revoked verified session accepted');
+assert.equal((await sessionGuard(b)).data,uid(b),'unrelated session affected');
+console.log('PASS: verified session helper over real local Auth HTTP, identity isolation and global logout');

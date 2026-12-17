@@ -1,7 +1,7 @@
 name: Isolated Supabase Auth HTTP laboratory
 on:
   push:
-    branches: [account-auth-isolated-http]
+    branches: [account-auth-isolated-http, session-guard-http-acceptance]
   pull_request:
     paths: ['tests/transfer-lab/*account-auth-http*','.github/workflows/account-auth-isolated-http.yml']
 permissions:
@@ -28,6 +28,7 @@ jobs:
           source "$RUNNER_TEMP/local-supabase.env"
           set +a
           case "$DB_URL" in postgresql://postgres:postgres@127.0.0.1:54322/postgres|postgresql://postgres:postgres@localhost:54322/postgres) ;; *) echo "Unexpected DB URL"; exit 1;; esac
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/privileged-session-guard-review.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f tests/transfer-lab/account-auth-http-setup.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/account-deletion-private-install.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f tests/transfer-lab/account-auth-http-gateway.sql
