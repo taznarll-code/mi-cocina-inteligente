@@ -5,7 +5,7 @@ DO $$ BEGIN BEGIN UPDATE public.kitchen_households SET pantry='[{"fixture":1}]':
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000011"}',false);
 UPDATE public.kitchen_household_invites SET can_pantry=true WHERE id=1;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000022"}',false);
-DO $ BEGIN UPDATE public.kitchen_households SET pantry='[{"fixture":1}]'::jsonb; IF NOT FOUND THEN RAISE EXCEPTION 'Allowed field pantry denied'; END IF; END $$;
+DO $$ BEGIN UPDATE public.kitchen_households SET pantry='[{"fixture":1}]'::jsonb; IF NOT FOUND THEN RAISE EXCEPTION 'Allowed field pantry denied'; END IF; END $$;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000011"}',false);
 UPDATE public.kitchen_household_invites SET can_pantry=false WHERE id=1;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000022"}',false);
@@ -13,7 +13,7 @@ DO $$ BEGIN BEGIN UPDATE public.kitchen_households SET shopping='[{"fixture":2}]
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000011"}',false);
 UPDATE public.kitchen_household_invites SET can_shopping=true WHERE id=1;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000022"}',false);
-DO $ BEGIN UPDATE public.kitchen_households SET shopping='[{"fixture":2}]'::jsonb; IF NOT FOUND THEN RAISE EXCEPTION 'Allowed field shopping denied'; END IF; END $$;
+DO $$ BEGIN UPDATE public.kitchen_households SET shopping='[{"fixture":2}]'::jsonb; IF NOT FOUND THEN RAISE EXCEPTION 'Allowed field shopping denied'; END IF; END $$;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000011"}',false);
 UPDATE public.kitchen_household_invites SET can_shopping=false WHERE id=1;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000022"}',false);
@@ -21,7 +21,7 @@ DO $$ BEGIN BEGIN UPDATE public.kitchen_households SET budget_cents=1234; RAISE 
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000011"}',false);
 UPDATE public.kitchen_household_invites SET can_budget=true WHERE id=1;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000022"}',false);
-DO $ BEGIN UPDATE public.kitchen_households SET budget_cents=1234; IF NOT FOUND THEN RAISE EXCEPTION 'Allowed field budget_cents denied'; END IF; END $$;
+DO $$ BEGIN UPDATE public.kitchen_households SET budget_cents=1234; IF NOT FOUND THEN RAISE EXCEPTION 'Allowed field budget_cents denied'; END IF; END $$;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000011"}',false);
 UPDATE public.kitchen_household_invites SET can_budget=false WHERE id=1;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000022"}',false);
@@ -29,7 +29,7 @@ DO $$ BEGIN BEGIN UPDATE public.kitchen_households SET expenses='[{"fixture":3}]
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000011"}',false);
 UPDATE public.kitchen_household_invites SET can_expenses=true WHERE id=1;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000022"}',false);
-DO $ BEGIN UPDATE public.kitchen_households SET expenses='[{"fixture":3}]'::jsonb; IF NOT FOUND THEN RAISE EXCEPTION 'Allowed field expenses denied'; END IF; END $$;
+DO $$ BEGIN UPDATE public.kitchen_households SET expenses='[{"fixture":3}]'::jsonb; IF NOT FOUND THEN RAISE EXCEPTION 'Allowed field expenses denied'; END IF; END $$;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000011"}',false);
 UPDATE public.kitchen_household_invites SET can_expenses=false WHERE id=1;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000022"}',false);
@@ -37,7 +37,7 @@ DO $$ BEGIN BEGIN UPDATE public.kitchen_households SET food_usage='[{"fixture":4
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000011"}',false);
 UPDATE public.kitchen_household_invites SET can_usage=true WHERE id=1;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000022"}',false);
-DO $ BEGIN UPDATE public.kitchen_households SET food_usage='[{"fixture":4}]'::jsonb; IF NOT FOUND THEN RAISE EXCEPTION 'Allowed field food_usage denied'; END IF; END $$;
+DO $$ BEGIN UPDATE public.kitchen_households SET food_usage='[{"fixture":4}]'::jsonb; IF NOT FOUND THEN RAISE EXCEPTION 'Allowed field food_usage denied'; END IF; END $$;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000011"}',false);
 UPDATE public.kitchen_household_invites SET can_usage=false WHERE id=1;
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000022"}',false);
