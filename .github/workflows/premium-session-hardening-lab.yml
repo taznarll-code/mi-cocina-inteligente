@@ -1,0 +1,84 @@
+name: Premium session hardening laboratory
+on:
+  push:
+    branches: [premium-session-hardening-review]
+  pull_request:
+    paths: ['docs/premium-session-hardening-review.sql','.github/workflows/premium-session-hardening-lab.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Premium entitlement isolation on PostgreSQL 17
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -x /usr/lib/postgresql/17/bin/initdb ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ca-certificates curl
+            sudo install -d -m 0755 /usr/share/postgresql-common/pgdg
+            sudo curl --fail --silent --show-error --location https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+            echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/kitchen-pgdg.list >/dev/null
+            sudo apt-get update -qq
+            sudo apt-get install -y postgresql-17
+          fi
+          pg_bin=/usr/lib/postgresql/17/bin
+          tmp=$(mktemp -d)
+          trap '"$pg_bin/pg_ctl" -D "$tmp/db" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
+          "$pg_bin/initdb" -D "$tmp/db" -A trust --no-locale >/dev/null
+          "$pg_bin/pg_ctl" -D "$tmp/db" -l "$tmp/server.log" -o "-h '' -k $tmp -p 55439" -w start
+          export PGHOST="$tmp" PGPORT=55439 PGDATABASE=postgres
+          test "$("$pg_bin/psql" -Atc "SHOW server_version_num")" -ge 170000
+          test "$("$pg_bin/psql" -Atc "SHOW server_version_num")" -lt 180000
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE authenticated NOLOGIN NOBYPASSRLS;
+          CREATE ROLE anon NOLOGIN NOBYPASSRLS;
+          CREATE SCHEMA auth;
+          CREATE TABLE auth.users(id uuid PRIMARY KEY,email_confirmed_at timestamptz,is_anonymous boolean,deleted_at timestamptz,banned_until timestamptz);
+          CREATE TABLE auth.sessions(id uuid PRIMARY KEY,user_id uuid REFERENCES auth.users(id),not_after timestamptz);
+          CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$ SELECT coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
+          CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT (auth.jwt()->>'sub')::uuid $$;
+          INSERT INTO auth.users VALUES ('00000000-0000-0000-0000-000000000001',now(),false,null,null),('00000000-0000-0000-0000-000000000002',now(),false,null,null);
+          INSERT INTO auth.sessions VALUES ('00000000-0000-0000-0000-000000000011','00000000-0000-0000-0000-000000000001',null),('00000000-0000-0000-0000-000000000022','00000000-0000-0000-0000-000000000002',null);
+          SQL
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 -f docs/privileged-session-guard-review.sql
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE SCHEMA kitchen_premium_private;
+          CREATE TABLE kitchen_premium_private.entitlements(user_id uuid,granted_at timestamptz NOT NULL,revoked_at timestamptz);
+          INSERT INTO kitchen_premium_private.entitlements VALUES ('00000000-0000-0000-0000-000000000001',now()-interval '1 hour',null),('00000000-0000-0000-0000-000000000002',now()-interval '2 hours',now()-interval '1 hour'),('00000000-0000-0000-0000-000000000002',now()+interval '1 day',null);
+          CREATE FUNCTION kitchen_premium_private.my_entitlement() RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO '' AS $$ DECLARE u uuid:=auth.uid(); t timestamptz:=now(); active boolean; BEGIN IF u IS NULL OR NOT EXISTS(SELECT 1 FROM auth.users WHERE id=u AND email_confirmed_at IS NOT NULL AND is_anonymous IS NOT TRUE AND deleted_at IS NULL AND (banned_until IS NULL OR banned_until<=t)) THEN RAISE EXCEPTION 'Verified account required' USING ERRCODE='42501'; END IF; SELECT EXISTS(SELECT 1 FROM kitchen_premium_private.entitlements WHERE user_id=u AND granted_at<=t AND revoked_at IS NULL) INTO active; RETURN jsonb_build_object('premium',active,'server_time',t); END $$;
+          REVOKE ALL ON FUNCTION kitchen_premium_private.my_entitlement() FROM PUBLIC,anon;
+          GRANT USAGE ON SCHEMA kitchen_premium_private TO authenticated;
+          GRANT EXECUTE ON FUNCTION kitchen_premium_private.my_entitlement() TO authenticated;
+          CREATE TABLE public.lab_acl_baseline AS SELECT proowner,proacl FROM pg_proc WHERE oid='kitchen_premium_private.my_entitlement()'::regprocedure;
+          SQL
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 -f docs/premium-session-hardening-review.sql
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$ BEGIN IF EXISTS(SELECT 1 FROM public.lab_acl_baseline b JOIN pg_proc p ON p.oid='kitchen_premium_private.my_entitlement()'::regprocedure WHERE b.proowner IS DISTINCT FROM p.proowner OR b.proacl IS DISTINCT FROM p.proacl) OR has_function_privilege('anon','kitchen_premium_private.my_entitlement()','EXECUTE') OR has_function_privilege('authenticated','kitchen_session_private.validated_uid()','EXECUTE') OR has_table_privilege('authenticated','kitchen_premium_private.entitlements','SELECT') THEN RAISE EXCEPTION 'Unexpected grants'; END IF; END $$;
+          CREATE FUNCTION public.lab_premium_denied() RETURNS void LANGUAGE plpgsql SECURITY INVOKER AS $$ BEGIN PERFORM kitchen_premium_private.my_entitlement(); RAISE EXCEPTION 'Unauthorized entitlement lookup accepted'; EXCEPTION WHEN insufficient_privilege THEN IF SQLERRM <> 'Verified account required' THEN RAISE; END IF; RETURN; END $$;
+          REVOKE ALL ON FUNCTION public.lab_premium_denied() FROM PUBLIC;
+          GRANT EXECUTE ON FUNCTION public.lab_premium_denied() TO authenticated;
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000011"}',false);
+          DO $$ DECLARE r jsonb; BEGIN r:=kitchen_premium_private.my_entitlement(); IF r->'premium' IS DISTINCT FROM 'true'::jsonb OR NOT (r?'server_time') OR (SELECT count(*) FROM jsonb_object_keys(r))<>2 THEN RAISE EXCEPTION 'Entitlement contract changed'; END IF; END $$;
+          SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000022"}',false);
+          DO $$ BEGIN IF kitchen_premium_private.my_entitlement()->'premium' IS DISTINCT FROM 'false'::jsonb THEN RAISE EXCEPTION 'Other, revoked or future entitlement accepted'; END IF; END $$;
+          SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000022"}',false);
+          SELECT public.lab_premium_denied();
+          SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000011"}',false);
+          RESET ROLE;
+          UPDATE auth.users SET banned_until=now()+interval '1 hour' WHERE id='00000000-0000-0000-0000-000000000001';
+          SET ROLE authenticated;
+          SELECT public.lab_premium_denied();
+          RESET ROLE;
+          UPDATE auth.users SET banned_until=null WHERE id='00000000-0000-0000-0000-000000000001';
+          DELETE FROM auth.sessions WHERE id='00000000-0000-0000-0000-000000000011';
+          SET ROLE authenticated;
+          SELECT public.lab_premium_denied();
+          RESET ROLE;
+          DO $$ BEGIN IF (SELECT count(*) FROM kitchen_premium_private.entitlements)<>3 THEN RAISE EXCEPTION 'Entitlements changed'; END IF; END $$;
+          SQL
+          echo 'PASS: own active entitlement, revoked and future rights denied, session isolation, blocked and revoked sessions, unchanged ACL and response'
