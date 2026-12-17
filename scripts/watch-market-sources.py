@@ -24,6 +24,10 @@ sources = {
     "Lidl Palma Aragón": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/c-aragon-201/",
     "Lidl Palma México": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/avda-de-mexico-5/",
     "Carrefour Palma": "https://www.carrefour.es/tiendas-carrefour/hipermercados/carrefour/palma.aspx",
+    "Eroski Palma Coll II": "https://www.eroski.es/localizador-de-tiendas/supermercado/baleares/palma/eroskicenter-coll-ii/",
+    "Eroski Palma Eusebio Estada": "https://www.eroski.es/localizador-de-tiendas/supermercado/baleares/palma/eroskicenter-eusebio-estada/",
+    "Aldi Palma Carretera Militar": "https://www.aldi.es/encuentra-tu-supermercado/palma/carretera-militar-199/5865811.html",
+    "Carrefour Porto Pi": "https://www.carrefour.es/tiendas-carrefour/hipermercados/carrefour/porto_pi.aspx",
 }
 class Links(HTMLParser):
     def __init__(self):
