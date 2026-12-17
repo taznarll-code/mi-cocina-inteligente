@@ -11,3 +11,8 @@ F5.1–F5.3 open: Premium/legal, external users/cost, launch model.
 Current work: invitation lifecycle, 5/5 operations validated in isolated PostgreSQL 17 (create, owner permissions, read, accept, remove). Runs 50118558238 and 50118795396 passed; original permission, name and activity triggers included in second run. Full joint HTTP and hosted production acceptance remain separate gates.
 #132 merged after three successful PR checks. No production SQL deployment.
 Update counts only on documented closure; changes to roadmap denominator must be recorded explicitly.
+
+## Update 2026-12-17 — transition to commercial intelligence
+- #133 integrated (e185bc94), full invitation REST acceptance including expired invites and rejected-write integrity passed.
+- #134 integrated (1d9fc605), five shared content fields over genuine local Auth REST passed (50124667607); all five PR checks successful. Production security installation remains blocked by real encrypted backup and hosted acceptance.
+- Pause further expansion of security laboratories. Work on independent commercial objectives F2.1–F2.4 in larger batches, with no fabricated local prices or activation of paid services. Global closure count remains 1/18.
