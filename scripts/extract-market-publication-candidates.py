@@ -66,6 +66,8 @@ def review_priority(candidate):
     prices = candidate["price_tokens"]
     amounts = candidate["amount_tokens"]
     reasons = []
+    if re.search(r"\b(?:carrito|cesta de la compra|subtotal|total a pagar)\b", evidence, re.I):
+        reasons.append("basket_or_checkout_text")
     if len(prices) != 1:
         reasons.append("multiple_prices")
     if len(amounts) != 1:
@@ -78,7 +80,7 @@ def review_priority(candidate):
         reasons.append("missing_product_text")
     return {"priority": "manual_first" if not reasons else "ambiguous", "reasons": reasons, "publication_authorized": False}
 
-def select_pages(sources, limit=33, per_source=3):
+def select_pages(sources, limit=45, per_source=3):
     """Round-robin by source; never treat stale links as fresh evidence."""
     queues = []
     for source in sources:
