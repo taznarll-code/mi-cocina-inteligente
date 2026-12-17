@@ -1,0 +1,86 @@
+name: Household owner session laboratory
+on:
+  push:
+    branches: [household-owner-session-review]
+  pull_request:
+    paths: ['docs/household-owner-session-review.sql','.github/workflows/household-owner-session-lab.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate household ownership and invitation policy isolation
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -x /usr/lib/postgresql/17/bin/initdb ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ca-certificates curl
+            sudo install -d -m 0755 /usr/share/postgresql-common/pgdg
+            sudo curl --fail --silent --show-error --location https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+            echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/kitchen-pgdg.list >/dev/null
+            sudo apt-get update -qq
+            sudo apt-get install -y postgresql-17
+          fi
+          pg_bin=/usr/lib/postgresql/17/bin
+          tmp=$(mktemp -d)
+          trap '"$pg_bin/pg_ctl" -D "$tmp/db" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
+          "$pg_bin/initdb" -D "$tmp/db" -A trust --no-locale >/dev/null
+          "$pg_bin/pg_ctl" -D "$tmp/db" -l "$tmp/server.log" -o "-h '' -k $tmp -p 55439" -w start
+          export PGHOST="$tmp" PGPORT=55439 PGDATABASE=postgres
+          test "$("$pg_bin/psql" -Atc "SHOW server_version_num")" -ge 170000
+          test "$("$pg_bin/psql" -Atc "SHOW server_version_num")" -lt 180000
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE authenticated NOLOGIN NOBYPASSRLS;
+          CREATE ROLE anon NOLOGIN NOBYPASSRLS;
+          CREATE SCHEMA auth;
+          CREATE TABLE auth.users(id uuid PRIMARY KEY,email_confirmed_at timestamptz,is_anonymous boolean,deleted_at timestamptz,banned_until timestamptz);
+          CREATE TABLE auth.sessions(id uuid PRIMARY KEY,user_id uuid REFERENCES auth.users(id),not_after timestamptz);
+          CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$ SELECT coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
+          CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT (auth.jwt()->>'sub')::uuid $$;
+          INSERT INTO auth.users VALUES ('00000000-0000-0000-0000-000000000001',now(),false,null,null),('00000000-0000-0000-0000-000000000002',now(),false,null,null);
+          INSERT INTO auth.sessions VALUES ('00000000-0000-0000-0000-000000000011','00000000-0000-0000-0000-000000000001',null),('00000000-0000-0000-0000-000000000022','00000000-0000-0000-0000-000000000002',null);
+          SQL
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 -f docs/privileged-session-guard-review.sql
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE SCHEMA kitchen_household_private;
+          CREATE TABLE public.kitchen_households(id uuid PRIMARY KEY,owner_id uuid);
+          CREATE TABLE public.kitchen_household_invites(household_id uuid,owner_id uuid,accepted boolean DEFAULT false,can_pantry boolean DEFAULT false);
+          INSERT INTO public.kitchen_households VALUES ('00000000-0000-0000-0000-000000000101','00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000102','00000000-0000-0000-0000-000000000002');
+          CREATE FUNCTION kitchen_household_private.is_household_owner(target uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $$ SELECT auth.uid() IS NOT NULL AND coalesce(auth.jwt()->>'is_anonymous','false')='false' AND EXISTS(SELECT 1 FROM public.kitchen_households h WHERE h.id=target AND h.owner_id=auth.uid()) $$;
+          REVOKE ALL ON FUNCTION kitchen_household_private.is_household_owner(uuid) FROM PUBLIC,anon;
+          GRANT USAGE ON SCHEMA kitchen_household_private,auth TO authenticated;
+          GRANT EXECUTE ON FUNCTION kitchen_household_private.is_household_owner(uuid) TO authenticated;
+          ALTER TABLE public.kitchen_household_invites ENABLE ROW LEVEL SECURITY;
+          GRANT SELECT,INSERT,UPDATE ON public.kitchen_household_invites TO authenticated;
+          CREATE POLICY own_read ON public.kitchen_household_invites FOR SELECT TO authenticated USING(owner_id=auth.uid());
+          CREATE POLICY invite_create ON public.kitchen_household_invites FOR INSERT TO authenticated WITH CHECK(owner_id=(SELECT auth.uid()) AND NOT accepted AND coalesce((SELECT auth.jwt()->>'is_anonymous'),'false')='false' AND kitchen_household_private.is_household_owner(household_id));
+          CREATE POLICY invite_owner_permissions ON public.kitchen_household_invites FOR UPDATE TO authenticated USING(owner_id=auth.uid() AND kitchen_household_private.is_household_owner(household_id)) WITH CHECK(owner_id=auth.uid() AND kitchen_household_private.is_household_owner(household_id));
+          SQL
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 -f docs/household-owner-session-review.sql
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 <<'SQL'
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1","session_id":"00000000-0000-0000-0000-000000000011"}',false);
+          DO $$ BEGIN
+            IF kitchen_household_private.is_household_owner('00000000-0000-0000-0000-000000000101') IS DISTINCT FROM true OR kitchen_household_private.is_household_owner('00000000-0000-0000-0000-000000000102') IS DISTINCT FROM false THEN RAISE EXCEPTION 'Ownership isolation failed'; END IF;
+            INSERT INTO public.kitchen_household_invites(household_id,owner_id) VALUES('00000000-0000-0000-0000-000000000101',auth.uid());
+            UPDATE public.kitchen_household_invites SET can_pantry=true;
+            IF NOT FOUND THEN RAISE EXCEPTION 'Valid owner update denied'; END IF;
+            BEGIN INSERT INTO public.kitchen_household_invites(household_id,owner_id) VALUES('00000000-0000-0000-0000-000000000102',auth.uid()); RAISE EXCEPTION 'Foreign invitation accepted'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+          END $$;
+          RESET ROLE;
+          DELETE FROM auth.sessions WHERE id='00000000-0000-0000-0000-000000000011';
+          SET ROLE authenticated;
+          DO $$ BEGIN
+            IF kitchen_household_private.is_household_owner('00000000-0000-0000-0000-000000000101') IS DISTINCT FROM false THEN RAISE EXCEPTION 'Revoked owner accepted'; END IF;
+            UPDATE public.kitchen_household_invites SET can_pantry=false;
+            IF FOUND THEN RAISE EXCEPTION 'Revoked owner update accepted'; END IF;
+            BEGIN INSERT INTO public.kitchen_household_invites(household_id,owner_id) VALUES('00000000-0000-0000-0000-000000000101',auth.uid()); RAISE EXCEPTION 'Revoked invitation accepted'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+          END $$;
+          RESET ROLE;
+          DO $$ BEGIN IF (SELECT count(*) FROM public.kitchen_household_invites WHERE can_pantry)<>1 THEN RAISE EXCEPTION 'Invitation integrity failed'; END IF; END $$;
+          SQL
+          echo 'PASS: owner isolation, invitation creation and permissions, revoked session denial and preserved fixture'
