@@ -1,0 +1,76 @@
+name: Default privileges hardening laboratory
+on:
+  push:
+    branches: [default-privileges-hardening-review]
+  pull_request:
+    paths: ['docs/default-privileges-hardening-review.sql','.github/workflows/default-privileges-hardening-lab.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate scoped future defaults on PostgreSQL 17
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -x /usr/lib/postgresql/17/bin/initdb ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ca-certificates curl
+            sudo install -d -m 0755 /usr/share/postgresql-common/pgdg
+            sudo curl --fail --silent --show-error --location https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+            echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/kitchen-pgdg.list >/dev/null
+            sudo apt-get update -qq
+            sudo apt-get install -y postgresql-17
+          fi
+          pg_bin=/usr/lib/postgresql/17/bin
+          tmp=$(mktemp -d)
+          trap '"$pg_bin/pg_ctl" -D "$tmp/db" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
+          "$pg_bin/initdb" -D "$tmp/db" -A trust --no-locale >/dev/null
+          "$pg_bin/pg_ctl" -D "$tmp/db" -l "$tmp/server.log" -o "-h '' -k $tmp -p 55439" -w start
+          export PGHOST="$tmp" PGPORT=55439 PGDATABASE=postgres
+          test "$("$pg_bin/psql" -Atc "SHOW server_version_num")" -ge 170000
+          test "$("$pg_bin/psql" -Atc "SHOW server_version_num")" -lt 180000
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE postgres NOLOGIN;
+          CREATE ROLE anon NOLOGIN;
+          CREATE ROLE authenticated NOLOGIN;
+          CREATE ROLE service_role NOLOGIN;
+          GRANT USAGE,CREATE ON SCHEMA public TO postgres;
+          ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON TABLES TO anon,authenticated,service_role;
+          ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON SEQUENCES TO anon,authenticated,service_role;
+          ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO anon,authenticated,service_role;
+          SET ROLE postgres;
+          CREATE TABLE public.old_fixture(id integer);
+          CREATE SEQUENCE public.old_sequence;
+          CREATE FUNCTION public.old_rpc() RETURNS integer LANGUAGE sql AS $$ SELECT 1 $$;
+          RESET ROLE;
+          SQL
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 -f docs/default-privileges-hardening-review.sql
+          "$pg_bin/psql" -v ON_ERROR_STOP=1 <<'SQL'
+          SET ROLE postgres;
+          CREATE TABLE public.new_fixture(id integer);
+          ALTER TABLE public.new_fixture ENABLE ROW LEVEL SECURITY;
+          CREATE SEQUENCE public.new_sequence;
+          BEGIN;
+          CREATE FUNCTION public.new_rpc() RETURNS integer LANGUAGE sql AS $$ SELECT 1 $$;
+          REVOKE EXECUTE ON FUNCTION public.new_rpc() FROM PUBLIC,anon,authenticated;
+          GRANT EXECUTE ON FUNCTION public.new_rpc() TO authenticated;
+          COMMIT;
+          RESET ROLE;
+          DO $$ DECLARE r text; p text; BEGIN
+            FOREACH r IN ARRAY ARRAY['anon','authenticated'] LOOP
+              FOREACH p IN ARRAY ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER','MAINTAIN'] LOOP
+                IF has_table_privilege(r,'public.new_fixture',p) OR NOT has_table_privilege(r,'public.old_fixture',p) THEN RAISE EXCEPTION 'Table ACL mismatch'; END IF;
+              END LOOP;
+              FOREACH p IN ARRAY ARRAY['SELECT','UPDATE','USAGE'] LOOP
+                IF has_sequence_privilege(r,'public.new_sequence',p) OR NOT has_sequence_privilege(r,'public.old_sequence',p) THEN RAISE EXCEPTION 'Sequence ACL mismatch'; END IF;
+              END LOOP;
+              IF NOT has_function_privilege(r,'public.old_rpc()','EXECUTE') THEN RAISE EXCEPTION 'Existing function changed'; END IF;
+            END LOOP;
+            IF has_function_privilege('anon','public.new_rpc()','EXECUTE') OR NOT has_function_privilege('authenticated','public.new_rpc()','EXECUTE') OR NOT has_function_privilege('service_role','public.new_rpc()','EXECUTE') OR NOT has_table_privilege('service_role','public.new_fixture','SELECT') OR NOT has_sequence_privilege('service_role','public.new_sequence','USAGE') THEN RAISE EXCEPTION 'Explicit grant or service role changed'; END IF;
+          END $$;
+          SQL
+          echo 'PASS: existing ACLs preserved; future table and sequence defaults restricted; explicit function authorization and service role preserved'
