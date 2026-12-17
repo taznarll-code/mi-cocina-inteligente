@@ -3,7 +3,7 @@ on:
   push:
     branches: [privileged-modules-http-acceptance]
   pull_request:
-    paths: ['tests/transfer-lab/*privileged-modules-http*','.github/workflows/privileged-modules-http.yml','docs/*session-hardening-review.sql','docs/privileged-session-guard-review.sql']
+    paths: ['tests/transfer-lab/*privileged-modules-http*','.github/workflows/privileged-modules-http.yml','docs/*session-hardening-review.sql','docs/*session-hardening-rollback.sql','docs/privileged-session-guard-review.sql']
 permissions:
   contents: read
 jobs:
@@ -30,11 +30,19 @@ jobs:
           case "$DB_URL" in postgresql://postgres:postgres@127.0.0.1:54322/postgres|postgresql://postgres:postgres@localhost:54322/postgres) ;; *) echo "Unexpected DB URL"; exit 1;; esac
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/privileged-session-guard-review.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f tests/transfer-lab/privileged-modules-http-setup.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/diagnostics-session-hardening-rollback.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/premium-session-hardening-rollback.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/referrals-session-hardening-rollback.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f tests/transfer-lab/privileged-modules-http-baseline.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/diagnostics-session-hardening-review.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/premium-session-hardening-review.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/referrals-session-hardening-review.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f tests/transfer-lab/privileged-modules-http-gateway.sql
           node tests/transfer-lab/test-privileged-modules-http.mjs
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/diagnostics-session-hardening-rollback.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/premium-session-hardening-rollback.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/referrals-session-hardening-rollback.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f tests/transfer-lab/privileged-modules-http-rollback-check.sql
       - name: Stop disposable environment
         if: always()
         run: supabase stop --no-backup
