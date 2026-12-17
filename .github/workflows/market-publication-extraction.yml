@@ -65,6 +65,12 @@ jobs:
               pdf+=str(i).encode()+b' 0 obj\n'+obj+b'\nendobj\n'
           xref=len(pdf)
           pdf+=b'xref\n0 8\n0000000000 65535 f \n'+b''.join(f'{o:010d} 00000 n \n'.encode() for o in offsets[1:])+b'trailer\n<< /Size 8 /Root 1 0 R >>\nstartxref\n'+str(xref).encode()+b'\n%%EOF\n'
+          cards=m.extract('<article class="product-card"><h2>Arroz</h2><div>1 kg</div><div>1,99 €</div></article><article class="product-card"><h2>Leche</h2><div>1 l</div><div>0,95 €</div></article>')
+          complete=[x for x in cards if x.get('kind')=='html_product_card']
+          assert len(complete)==2, complete
+          assert complete[0]['evidence']=='Arroz 1 kg 1,99 €'
+          assert complete[1]['evidence']=='Leche 1 l 0,95 €'
+          assert all(x['scope']=='unknown' and not m.review_priority(x)['publication_authorized'] for x in complete)
           candidates=m.extract_pdf(pdf)
           assert len(candidates)==3, candidates
           assert [x['page'] for x in candidates]==[1,1,2], candidates
