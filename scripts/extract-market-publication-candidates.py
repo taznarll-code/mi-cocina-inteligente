@@ -60,6 +60,24 @@ def extract(html):
         result.append({"evidence": line, "price_tokens": prices, "amount_tokens": AMOUNT.findall(line), "status": "needs_review", "scope": "unknown", "valid_from": None, "valid_until": None})
     return list({x["evidence"]: x for x in result}.values())[:100]
 
+def review_priority(candidate):
+    """Triage only, not a price parser or publication decision."""
+    evidence = candidate["evidence"]
+    prices = candidate["price_tokens"]
+    amounts = candidate["amount_tokens"]
+    reasons = []
+    if len(prices) != 1:
+        reasons.append("multiple_prices")
+    if len(amounts) != 1:
+        reasons.append("missing_or_multiple_amounts")
+    if re.search(r"\b(?:desde|hasta|ahorra|descuento|cup[oó]n|club|tarjeta|segunda|gratis|env[ií]o|pedido m[ií]nimo)\b|\d\s*%|\b\d\s*[x×]\s*\d\b", evidence, re.I):
+        reasons.append("conditions_or_promotion")
+    if re.search(r"€\s*/\s*(?:kg|g|l|ml|ud)|(?:kg|g|l|ml|ud)\s*/\s*€", evidence, re.I):
+        reasons.append("unit_price")
+    if not re.search(r"[a-záéíóúñ]{3,}", PRICE.sub("", AMOUNT.sub("", evidence)), re.I):
+        reasons.append("missing_product_text")
+    return {"priority": "manual_first" if not reasons else "ambiguous", "reasons": reasons, "publication_authorized": False}
+
 def select_pages(sources, limit=33, per_source=3):
     """Round-robin by source; never treat stale links as fresh evidence."""
     queues = []
@@ -98,11 +116,13 @@ def main():
                         raise ValueError("page too large")
                     row["sha256"] = hashlib.sha256(raw).hexdigest()
                     row["candidates"] = extract(raw.decode(response.headers.get_content_charset() or "utf-8", errors="replace"))
+                    for candidate in row["candidates"]:
+                        candidate["review"] = review_priority(candidate)
                     row["status"] = "review_candidates" if row["candidates"] else "no_text_prices"
         except Exception as exc:
             row.update(status="unavailable", error=type(exc).__name__)
         pages.append(row)
-    result = {"schema": 2, "coverage": dict(Counter(p["store_source"] for p in pages)), "checked_at": datetime.now(timezone.utc).isoformat(), "note": "Unverified text evidence only. No prices or geographic claims are published.", "pages": pages}
+    result = {"schema": 2, "coverage": dict(Counter(p["store_source"] for p in pages)), "review_counts": dict(Counter(c["review"]["priority"] for p in pages for c in p["candidates"])), "checked_at": datetime.now(timezone.utc).isoformat(), "note": "Unverified text evidence only. No prices or geographic claims are published.", "pages": pages}
     (ROOT / "data/market-publication-candidates.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({"pages": len(pages), "candidates": sum(len(p["candidates"]) for p in pages), "statuses": {s: sum(p["status"] == s for p in pages) for s in sorted({p["status"] for p in pages})}}))
 
