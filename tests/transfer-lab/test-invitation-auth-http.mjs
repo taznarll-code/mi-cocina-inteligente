@@ -16,16 +16,24 @@ count(await rpc('POST',[row(1),row(2),row(3)],owner),3);
 count(await rpc('GET',undefined,owner),3);
 count(await rpc('PATCH',{can_pantry:true,member_name:'Fixture member'},owner,1),1);
 count(await rpc('GET',undefined,member),3);
+denied(await rpc('PATCH',{accepted:true},owner,1));
+denied(await rpc('POST',{...row(6),owner_id:member.id},member));
 denied(await rpc('PATCH',{accepted:true,can_budget:true},member,1));
 denied(await rpc('PATCH',{accepted:true,member_name:'Unauthorized'},member,1));
+const unchanged=await rpc('GET',undefined,owner,1);count(unchanged,1);assert.equal(unchanged.data[0].accepted,false);assert.equal(unchanged.data[0].can_budget,false);assert.equal(unchanged.data[0].member_name,'Fixture member');
 count(await rpc('PATCH',{accepted:true},member,1),1);
 count(await rpc('DELETE',undefined,member,2),1);
 for(const method of ['GET','PATCH','DELETE'])denied(await rpc(method,method==='PATCH'?{accepted:true}:undefined,outsider,3));
 denied(await rpc('POST',row(4),outsider));
 denied(await rpc('GET',undefined,undefined));
+count(await rpc('POST',{...row(7),expires_at:new Date(Date.now()-86400000).toISOString()},owner),1);
+denied(await rpc('PATCH',{accepted:true},member,7));
+const expired=await rpc('GET',undefined,owner,7);count(expired,1);assert.equal(expired.data[0].accepted,false);
+count(await rpc('DELETE',undefined,owner,7),1);
+const retained=await rpc('GET',undefined,owner,3);count(retained,1);assert.equal(retained.data[0].accepted,false);
 for(const u of [owner,member]){
  assert.ok([200,204].includes((await request('/auth/v1/logout?scope=global','POST',{},u.token)).status));
  for(const method of ['GET','PATCH','DELETE'])denied(await rpc(method,method==='PATCH'?{accepted:true}:undefined,u,3));
  denied(await rpc('POST',row(5),u));
 }
-console.log('PASS: five invitation operations via genuine local Auth and direct REST RLS, escalation and revoked sessions denied');
+console.log('PASS: five invitation operations via genuine local Auth and direct REST RLS, escalation, expired invitations and revoked sessions denied; rejected writes verified unchanged');
