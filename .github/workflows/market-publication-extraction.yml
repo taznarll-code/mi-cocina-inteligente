@@ -1,7 +1,7 @@
 name: Market publication extraction smoke
 on:
   push:
-    branches: [market-publication-candidates, commercial-evidence-batch]
+    branches: [market-publication-candidates, commercial-evidence-batch, commercial-regional-source-review]
   pull_request:
     paths: ['scripts/extract-market-publication-candidates.py','scripts/watch-market-sources.py','.github/workflows/market-publication-extraction.yml']
   workflow_dispatch:
@@ -29,6 +29,7 @@ jobs:
           assert not m.allowed('http://www.aldi.es/')
           sources=[{'store':str(i),'url':'https://www.aldi.es/'+str(i),'status':'baseline','links':['https://www.aldi.es/'+str(i)+'/'+str(j) for j in range(40)]} for i in range(11)]
           assert len(m.select_pages(sources))==33
+          assert 'basket_or_checkout_text' in m.review_priority(m.extract('<p>Total del carrito 0,00 €</p>')[0])['reasons']
           assert len({store for store,url in m.select_pages(sources,limit=11)})==11
           assert not m.allowed('https://www.aldi.es:bad/')
           stale={'store':'stale','url':'https://www.lidl.es/','status':'unavailable','links':['https://www.lidl.es/old']}
