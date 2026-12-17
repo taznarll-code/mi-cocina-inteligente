@@ -106,6 +106,27 @@ def extract(html):
             result.append({"evidence": line, "price_tokens": prices, "amount_tokens": AMOUNT.findall(line), "status": "needs_review", "scope": "unknown", "valid_from": None, "valid_until": None, "kind": "html_product_card"})
     return list({x["evidence"]: x for x in result}.values())[:100]
 
+def promotion_preview(candidate):
+    """Recognize explicit first/second-unit prices, without inferring validity."""
+    if candidate.get("kind") != "html_product_card":
+        return None
+    text = candidate["evidence"]
+    a = re.findall(r"1ª\s+unidad\s+a\s+(\d{1,4}[,.]\d{2})\s*€", text, re.I)
+    b = re.findall(r"2ª\s+unidad\s+a\s+(\d{1,4}[,.]\d{2})\s*€", text, re.I)
+    if len(a) != 1 or len(b) != 1:
+        return None
+    def cents(v):
+        whole, fraction = v.replace(",", ".").split(".")
+        return int(whole)*100+int(fraction)
+    first, second = cents(a[0]), cents(b[0])
+    if not 0 < second < first:
+        return None
+    return {"kind": "explicit_second_unit", "first_cents": first,
+            "second_cents": second, "pair_total_cents": first+second,
+            "pair_savings_cents": first-second, "required_units": 2,
+            "currency": "EUR", "publication_authorized": False,
+            "scope": "unknown", "valid_from": None, "valid_until": None}
+
 def review_priority(candidate):
     """Triage only, not a price parser or publication decision."""
     evidence = candidate["evidence"]
@@ -209,6 +230,9 @@ def main():
                     row["candidates"] = extract(raw.decode(response.headers.get_content_charset() or "utf-8", errors="replace"))
                     for candidate in row["candidates"]:
                         candidate["review"] = review_priority(candidate)
+                        preview = promotion_preview(candidate)
+                        if preview is not None:
+                            candidate["promotion_preview"] = preview
                     row["status"] = "review_candidates" if row["candidates"] else "no_text_prices"
         except Exception as exc:
             row.update(status="unavailable", error=type(exc).__name__)
