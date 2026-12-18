@@ -1,11 +1,13 @@
 """Extract review-only price evidence from public HTML; never update the price catalogue."""
 import json
+import unicodedata
+from decimal import Decimal
 import re
 from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlparse, urldefrag
+from urllib.parse import urlparse, urldefrag, urljoin
 from collections import deque, Counter
 import hashlib
 import subprocess
@@ -154,6 +156,120 @@ def structured_price(fields):
             "conditional_or_footnoted": conditional, "raw_fields": f,
             "publication_authorized": False}
 
+
+IDENTITY_FIELDS = {
+    "product-tile__content__upper__product-name": "name",
+    "product-tile__content__upper__brand-name": "brand",
+}
+MEASURE = r"(\d{1,5}(?:[.,]\d{1,3})?)\s*(kg|g|ml|cl|l)"
+UNIT_SCALE = {"kg": ("g", 1000), "g": ("g", 1), "l": ("ml", 1000),
+              "cl": ("ml", 10), "ml": ("ml", 1)}
+
+def normalized_text(value):
+    return " ".join(unicodedata.normalize("NFC", value).casefold().split())
+
+def package_preview(raw):
+    """Parse explicit sales-unit text only. Never infer pack size from a promotion."""
+    text = normalized_text(raw or "")
+    out = {"raw": raw, "kind": "unknown", "dimension": None, "total": None,
+           "count": None, "each": None, "quantity_basis": None}
+    if text == "precio kg (a granel)":
+        out.update(kind="bulk", dimension="g", quantity_basis="per_kg")
+        return out
+    def measure(number, unit):
+        # A three-digit separator in grams/ml may be a thousands separator or decimal.
+        if unit in ("g", "ml") and re.search(r"[.,]\d{3}$", number):
+            return None
+        dimension, factor = UNIT_SCALE[unit]
+        value = Decimal(number.replace(",", ".")) * factor
+        if not 0 < value <= 10000000 or value != value.to_integral_value():
+            return None
+        return dimension, int(value)
+    pack = re.fullmatch(r"pack de (\d{1,4})\s*[x×]\s*" + MEASURE, text)
+    if pack:
+        count = int(pack[1])
+        size = measure(pack[2], pack[3])
+        if size and count > 0 and count * size[1] <= 10000000:
+            out.update(kind="multipack", dimension=size[0], total=count * size[1],
+                       count=count, each=size[1], quantity_basis="exact")
+        return out
+    single = re.fullmatch(MEASURE + r"\s*(?:(aprox\.|peso esc\.)\s*(?:/\s*)?)?unidad", text)
+    if single:
+        size = measure(single[1], single[2])
+        if size:
+            basis = {"aprox.": "approximate", "peso esc.": "drained"}.get(single[3], "exact")
+            out.update(kind="single", dimension=size[0], total=size[1], count=1,
+                       each=size[1], quantity_basis=basis)
+        return out
+    counted = re.fullmatch(r"pack de (\d{1,4}) (unidades?|cápsulas?|pares?)", text)
+    if counted and int(counted[1]) > 0:
+        dimension = {"unidad": "item", "unidades": "item", "cápsula": "capsule",
+                     "cápsulas": "capsule", "par": "pair", "pares": "pair"}[counted[2]]
+        out.update(kind="count_pack", dimension=dimension, count=int(counted[1]),
+                   total=int(counted[1]), each=1, quantity_basis="exact")
+        return out
+    if re.fullmatch(r"(?:1\s+)?unidad(?:es)?|par", text):
+        out.update(kind="unit_only", dimension="pair" if text == "par" else "item", count=1)
+    return out
+
+def identity_preview(fields, price, resolved_url):
+    """Source identity and comparison hint, never a verified GTIN or product match."""
+    if len(fields.get("name", [])) != 1 or any(len(v) != 1 for v in fields.values()):
+        return None
+    f = {k: v[0] for k, v in fields.items()}
+    name = f["name"]
+    if not name or len(name) > 250:
+        return None
+    brand = f.get("brand", "").strip()
+    brand_key = normalized_text(re.sub(r"[®™]", "", brand))
+    name_key = normalized_text(name)
+    try:
+        link = urljoin(resolved_url, f.get("url", "")) if f.get("url") else None
+    except ValueError:
+        link = None
+    code = None
+    if link and allowed(link):
+        p = urlparse(link)
+        if p.hostname in ("aldi.es", "www.aldi.es") and not p.query and not p.fragment:
+            match = re.fullmatch(r"/(?:bal/)?producto/[^/]+-(\d{4,15})\.html", p.path)
+            if match:
+                code = match[1]
+    if not code:
+        link = None
+    package = package_preview(price.get("sales_unit"))
+    # A key only for exact measured or counted branded formats; variants remain in name.
+    signature = None
+    if brand_key and package["quantity_basis"] in ("exact", "drained"):
+        signature = [brand_key, name_key, package["kind"], package["dimension"],
+                     package["total"], package["count"], package["each"], package["quantity_basis"]]
+    return {"name": name, "brand": brand or None, "name_key": name_key,
+            "brand_key": brand_key or None, "retailer": "aldi",
+            "retailer_product_id": code, "product_url": link, "gtin": None,
+            "package": package, "comparison_hint": signature, "equivalence_verified": False,
+            "publication_authorized": False}
+
+def product_identity_index(pages):
+    """Index retailer references separately from cross-retailer comparison hints."""
+    index = {}
+    for page in pages:
+        for c in page["candidates"]:
+            identity = c.get("identity_preview")
+            if not identity or not identity["retailer_product_id"]:
+                continue
+            key = identity["retailer"] + ":" + identity["retailer_product_id"]
+            entry = index.setdefault(key, {"retailer": identity["retailer"],
+                "retailer_product_id": identity["retailer_product_id"], "observations": [],
+                "equivalence_verified": False, "publication_authorized": False})
+            entry["observations"].append({"identity": identity, "resolved_url": page.get("resolved_url", page["url"]),
+                "sha256": page.get("sha256"), "date_preview": c.get("date_preview")})
+    for entry in index.values():
+        descriptors = {json.dumps([o["identity"]["brand_key"], o["identity"]["name_key"],
+            {k:v for k,v in o["identity"]["package"].items() if k != "raw"},
+            normalized_text(o["identity"]["package"]["raw"] or "") if o["identity"]["package"]["kind"] == "unknown" else None],
+            sort_keys=True) for o in entry["observations"]}
+        entry["descriptor_conflict"] = len(descriptors) > 1
+    return list(index.values())
+
 class ProductCards(HTMLParser):
     """Explicit product cards and Aldi's observed campaign/section boundary."""
     def __init__(self):
@@ -179,7 +295,7 @@ class ProductCards(HTMLParser):
                 frame["section"] = {"headings": [], "id": attrs.get("id") or ""}
             explicit = bool(classes & {"product-card", "product-tile", "product-item", "offer-card"}) or (attrs.get("itemtype") or "").rstrip("/").endswith("/Product")
             if explicit:
-                frame.update(parts=[], card=True, card_group=group, card_section=section, price_fields={}, aldi_tile="product-tile" in classes)
+                frame.update(parts=[], card=True, card_group=group, card_section=section, price_fields={}, identity_fields={}, aldi_tile="product-tile" in classes)
             elif tag == "h2" and group is not None and section is None and (attrs.get("id") or "").startswith("Desde-el-"):
                 frame.update(parts=[], heading=group, heading_id=attrs["id"])
             elif tag == "h5" and section is not None:
@@ -192,7 +308,12 @@ class ProductCards(HTMLParser):
                     frame["price_section"] = True
                 matches = classes & ALDI_PRICE_FIELDS.keys()
                 if in_price and len(matches) == 1:
-                    frame.update(parts=[], field=ALDI_PRICE_FIELDS[next(iter(matches))], field_card=card)
+                    frame.update(parts=[], field=ALDI_PRICE_FIELDS[next(iter(matches))], field_target=card["price_fields"])
+                identities = classes & IDENTITY_FIELDS.keys()
+                if not in_price and len(identities) == 1:
+                    frame.update(parts=[], field=IDENTITY_FIELDS[next(iter(identities))], field_target=card["identity_fields"])
+                if not in_price and tag == "a" and "product-tile__action" in classes and attrs.get("href"):
+                    card["identity_fields"].setdefault("url", []).append(attrs["href"])
         self.stack.append(frame)
 
     def handle_endtag(self, tag):
@@ -207,9 +328,9 @@ class ProductCards(HTMLParser):
                         continue
                     value = " ".join(" ".join(frame["parts"]).split())
                     if frame.get("card"):
-                        self.cards.append((value, frame.get("card_group"), frame.get("card_section"), frame["price_fields"]))
+                        self.cards.append((value, frame.get("card_group"), frame.get("card_section"), frame["price_fields"], frame["identity_fields"]))
                     elif "field" in frame:
-                        frame["field_card"]["price_fields"].setdefault(frame["field"], []).append(value)
+                        frame["field_target"].setdefault(frame["field"], []).append(value)
                     elif "heading" in frame:
                         frame["heading"]["headings"].append(value)
                         if "heading_id" in frame:
@@ -240,17 +361,20 @@ def extract(html, resolved_url=None):
     cards = ProductCards()
     cards.feed(html)
     card_rows = {}
-    for line, group, section, fields in cards.cards:
+    for line, group, section, fields, identities in cards.cards:
         prices = PRICE.findall(line)
         structured = structured_price(fields) if aldi_offer_url(resolved_url) else None
         if (prices or structured) and 8 <= len(line) <= 500:
             row = {"evidence": line, "price_tokens": prices, "amount_tokens": AMOUNT.findall(line), "status": "needs_review", "scope": "unknown", "valid_from": None, "valid_until": None, "kind": "html_product_card"}
             if structured:
                 row["structured_price_preview"] = structured
+                identity = identity_preview(identities, structured, resolved_url)
+                if identity:
+                    row["identity_preview"] = identity
             preview = dated_section(group, section)
             if preview:
                 row["date_preview"] = preview
-            key = (line, preview["start"] if preview else None, preview["end"] if preview else None, preview["section_id"] if preview else None, json.dumps(structured, sort_keys=True) if structured else None)
+            key = (line, preview["start"] if preview else None, preview["end"] if preview else None, preview["section_id"] if preview else None, json.dumps(structured, sort_keys=True) if structured else None, json.dumps(row.get("identity_preview"), sort_keys=True))
             card_rows[key] = row
     card_texts = {key[0] for key in card_rows}
     plain = {x["evidence"]: x for x in result if x["evidence"] not in card_texts}
@@ -336,9 +460,10 @@ def deduplicate(pages):
     for p in pages:
         brand = p["store_source"].split()[0].casefold()
         for candidate in p["candidates"]:
-            key = (brand, " ".join(candidate["evidence"].casefold().split()))
+            identity = candidate.get("identity_preview") or {}
+            key = (brand, " ".join(candidate["evidence"].casefold().split()), identity.get("retailer_product_id"))
             g = groups.setdefault(key, {"chain": brand, "evidence": candidate["evidence"], "occurrences": [], "publication_authorized": False, "scope": "unknown", "valid_from": None, "valid_until": None})
-            g["occurrences"].append({"store_source": p["store_source"], "url": p["url"], "resolved_url": p.get("resolved_url", p["url"]), "sha256": p.get("sha256"), "page": candidate.get("page"), "date_preview": candidate.get("date_preview"), "structured_price_preview": candidate.get("structured_price_preview"), "temporal_status": candidate.get("temporal_status", "unknown")})
+            g["occurrences"].append({"store_source": p["store_source"], "url": p["url"], "resolved_url": p.get("resolved_url", p["url"]), "sha256": p.get("sha256"), "page": candidate.get("page"), "date_preview": candidate.get("date_preview"), "structured_price_preview": candidate.get("structured_price_preview"), "identity_preview": candidate.get("identity_preview"), "temporal_status": candidate.get("temporal_status", "unknown")})
             if candidate.get("promotion_preview"):
                 g["promotion_preview"] = candidate["promotion_preview"]
     for g in groups.values():
@@ -416,7 +541,7 @@ def main():
         except Exception as exc:
             row.update(status="unavailable", error=type(exc).__name__)
         pages.append(row)
-    result = {"schema": 2, "coverage": dict(Counter(p["store_source"] for p in pages)), "review_counts": dict(Counter(c["review"]["priority"] for p in pages for c in p["candidates"])), "checked_at": datetime.now(timezone.utc).isoformat(), "note": "Unverified text evidence only. No prices or geographic claims are published.", "pages": pages, "review_groups": deduplicate(pages)}
+    result = {"schema": 2, "coverage": dict(Counter(p["store_source"] for p in pages)), "review_counts": dict(Counter(c["review"]["priority"] for p in pages for c in p["candidates"])), "checked_at": datetime.now(timezone.utc).isoformat(), "note": "Unverified text evidence only. No prices or geographic claims are published.", "pages": pages, "review_groups": deduplicate(pages), "product_identity_index": product_identity_index(pages)}
     (ROOT / "data/market-publication-candidates.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({"pages": len(pages), "unique_review_groups": len(result["review_groups"]), "candidates": sum(len(p["candidates"]) for p in pages), "statuses": {s: sum(p["status"] == s for p in pages) for s in sorted({p["status"] for p in pages})}}))
 
