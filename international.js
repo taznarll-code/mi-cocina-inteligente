@@ -38,6 +38,27 @@ function germanChain(tags){
  }
  return null;
 }
+/* Bonn pilot: discovery only, never creates price evidence. */
+function bonnDiscoveryQuery(lat,lon,radius=3000){
+ if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<50.60||lat>50.82||lon<6.95||lon>7.30)throw new RangeError("Outside Bonn pilot");
+ if(!Number.isFinite(radius)||radius<100||radius>5000)throw new RangeError("Invalid radius");
+ return '[out:json][timeout:25];nwr["shop"="supermarket"](around:'+Math.round(radius)+','+lat.toFixed(5)+','+lon.toFixed(5)+');out center;';
+}
+function bonnDiscoveryResults(payload,lat,lon){
+ bonnDiscoveryQuery(lat,lon);
+ const seen=new Set(),rows=[];
+ for(const item of Array.isArray(payload?.elements)?payload.elements:[]){
+  const chain=germanChain(item.tags),y=item.lat??item.center?.lat,x=item.lon??item.center?.lon;
+  if(!chain||!Number.isFinite(y)||!Number.isFinite(x)||Math.abs(y)>90||Math.abs(x)>180||!["node","way","relation"].includes(item.type)||!Number.isSafeInteger(item.id))continue;
+  const id=item.type+"/"+item.id;if(seen.has(id))continue;seen.add(id);
+  const rad=Math.PI/180,dY=(y-lat)*rad,dX=(x-lon)*rad;
+  const h=Math.sin(dY/2)**2+Math.cos(lat*rad)*Math.cos(y*rad)*Math.sin(dX/2)**2;
+  const distanceKm=6371*2*Math.asin(Math.sqrt(Math.min(1,Math.max(0,h))));
+  if(distanceKm>5)continue;
+  rows.push({id,chain,name:String(item.tags?.name||chain),country:"DE",distanceKm,price:null,localAvailabilityConfirmed:false});
+ }
+ return rows.sort((a,b)=>a.distanceKm-b.distanceKm);
+}
 const preferenceKey="mi-cocina-international-v1";
 function readPreferences(storage,deviceLanguage){
  let raw={};try{raw=JSON.parse(storage.getItem(preferenceKey)||"{}")||{};}catch{}
@@ -47,6 +68,6 @@ function savePreferences(storage,prefs){
  const next={language:language(prefs.language),market:market(prefs.market)};
  try{storage.setItem(preferenceKey,JSON.stringify(next));return true;}catch{return false;}
 }
-const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences,navigationLabel,germanChain});
+const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences,navigationLabel,germanChain,bonnDiscoveryQuery,bonnDiscoveryResults});
 if(typeof module==="object"&&module.exports)module.exports=api;else root.KitchenInternational=api;
 })(globalThis);
