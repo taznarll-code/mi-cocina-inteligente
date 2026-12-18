@@ -27,7 +27,34 @@ function mount(container,api,storage,deviceLanguage){
  }
  langLabel.append(doc.createTextNode(""),lang);marketLabel.append(doc.createTextNode(""),market);
  lang.addEventListener("change",changed);market.addEventListener("change",changed);
- panel.append(heading,langLabel,marketLabel,status);refresh();container.replaceChildren(panel);
+ const discovery=doc.createElement("section"),notice=doc.createElement("p"),button=doc.createElement("button"),results=doc.createElement("div");
+ button.type="button";results.setAttribute("role","status");
+ const copy={
+ es:["Buscar supermercados en Bonn","Al pulsar, autorizas enviar tu ubicación a Overpass (OpenStreetMap). Solo distancias aproximadas; sin precios verificados.","Buscando…","No se encontraron establecimientos.","No se pudo completar la búsqueda."],
+ de:["Supermärkte in Bonn suchen","Beim Antippen wird dein Standort an Overpass (OpenStreetMap) übermittelt. Nur ungefähre Entfernungen; keine bestätigten Preise.","Suche läuft…","Keine Märkte gefunden.","Suche fehlgeschlagen."],
+ en:["Find supermarkets in Bonn","By tapping, you allow your location to be sent to Overpass (OpenStreetMap). Approximate distances only; no verified prices.","Searching…","No stores found.","Search failed."],
+ fr:["Chercher des supermarchés à Bonn","En appuyant, vous autorisez l’envoi de votre position à Overpass (OpenStreetMap). Distances approximatives, sans prix vérifiés.","Recherche…","Aucun magasin trouvé.","Échec de la recherche."]
+ };
+ let request=null;
+ function updateDiscovery(){discovery.hidden=prefs.market!=="DE";notice.textContent=copy[prefs.language][1];button.textContent=copy[prefs.language][0];}
+ function resetDiscovery(){request?.abort();request=null;button.disabled=false;results.replaceChildren();updateDiscovery();}
+ lang.addEventListener("change",resetDiscovery);market.addEventListener("change",resetDiscovery);
+ button.addEventListener("click",async()=>{
+  if(prefs.market!=="DE"||!root.navigator?.geolocation||!api.fetchBonnStores){results.textContent=copy[prefs.language][4];return;}
+  request?.abort();const current=new AbortController();request=current;button.disabled=true;results.textContent=copy[prefs.language][2];
+  try{
+   const position=await new Promise((resolve,reject)=>root.navigator.geolocation.getCurrentPosition(resolve,reject,{timeout:15000,maximumAge:60000}));
+   if(current.signal.aborted||!container.isConnected)return;
+   const rows=await api.fetchBonnStores(position.coords.latitude,position.coords.longitude,3000,{signal:current.signal});
+   if(current.signal.aborted||!container.isConnected)return;
+   results.replaceChildren();
+   if(!rows.length)results.textContent=copy[prefs.language][3];
+   for(const row of rows){const p=doc.createElement("p");p.textContent=row.name+" · "+new Intl.NumberFormat(prefs.language,{maximumFractionDigits:2}).format(row.distanceKm)+" km";results.append(p);}
+  }catch{if(!current.signal.aborted&&container.isConnected)results.textContent=copy[prefs.language][4];}
+  finally{if(request===current){request=null;button.disabled=false;}}
+ });
+ discovery.append(notice,button,results);updateDiscovery();
+ panel.append(heading,langLabel,marketLabel,status,discovery);refresh();container.replaceChildren(panel);
  return panel;
 }
 root.KitchenInternationalSettings=Object.freeze({mount});
