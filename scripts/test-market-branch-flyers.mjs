@@ -21,3 +21,8 @@ assert.equal(currentBranchPrices([p], [b],'2026-12-16').length,0);
 assert.equal(currentBranchPrices([{...p,validFrom:'2026-12-13'}],[b],'2026-12-12').length,0);
 assert.equal(currentBranchPrices([p],[b],'2026-12-12').length,1);
 console.log('PASS: flyer discovery and strict branch price gates');
+
+const fixed={...p,purchaseMode:'fixed_pack',formatGroup:'potatoes-plain',formatEvidence:'Fixture review same product'};
+assert.equal(valid(fixed),true);
+for(const patch of [{purchaseMode:'bulk'},{conditionalPrice:true},{formatEvidence:''},{formatGroup:'invalid group'},{purchaseMode:undefined}])assert.equal(valid({...fixed,...patch}),false,JSON.stringify(patch));
+console.log('PASS: optional reviewed pack-format metadata gates');
