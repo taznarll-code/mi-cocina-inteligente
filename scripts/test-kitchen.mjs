@@ -519,7 +519,7 @@ assert.equal(directoryMatch(placeFixture,[{...branchFixture,osmId:'osm:way:12'}]
 console.log('PASS: official directory exact identity, postal address and ambiguity rejection');
 
 // Branch basket: no substitution across branches, no complete total for partial baskets.
-const branchBasketContext=vm.createContext({marketIngredientMatches:(a,b)=>a===b});
+const branchBasketContext=vm.createContext({URL,marketIngredientKey:x=>String(x).toLowerCase()});
 vm.runInContext(main.slice(main.indexOf('function branchBasketCosts('),main.indexOf('let marketBranchPriceRows=')),branchBasketContext);
 const branchBasketFixture={id:'a',store:'Eroski'};
 const branchPriceFixture={branchId:'a',store:'Eroski',scope:'branch',status:'reviewed',stockConfirmed:false,currency:'EUR',scopeEvidence:'Fixture branch evidence',source:'https://www.eroski.es/folleto.pdf',checked:'2026-12-12',validFrom:'2026-12-10',validUntil:'2026-12-15',basis:'kg',ingredient:'Patata',amount:1,price:1.99,description:'Patatas 1 kg'};
@@ -536,6 +536,34 @@ assert.equal(branchCalc(branchItems,[branchPriceFixture],NaN).total,null);
 assert.equal(branchCalc([]).complete,false);
 assert.equal(branchCalc(branchItems,[branchPriceFixture,{...branchPriceFixture,amount:2,price:3}]).subtotal,300);
 console.log('PASS: branch basket completeness, whole packs, date, exact branch and travel cost');
+const packGroup={purchaseMode:'fixed_pack',formatGroup:'potatoes-plain',formatEvidence:'Fixture review same product in both sizes'};
+const formats=[{...branchPriceFixture,...packGroup,amount:1,price:2,description:'Patatas 1 kg'},{...branchPriceFixture,...packGroup,amount:0.6,price:1.3,description:'Patatas 600 g'}];
+let mix=branchCalc(branchItems,formats);assert.equal(mix.subtotal,330);assert.equal(mix.lines[0].offer.purchased,1600);assert.equal(mix.lines[0].offer.surplus,100);assert.equal(mix.lines[0].offer.components.length,2);
+assert.equal(branchCalc(branchItems,formats.map(x=>({...x,formatEvidence:''}))).subtotal,390);
+assert.equal(branchCalc(branchItems,formats.map((x,i)=>({...x,formatGroup:'different-'+i}))).subtotal,390);
+assert.equal(branchCalc(branchItems,formats.map(x=>({...x,conditionalPrice:true}))).covered,0);
+assert.equal(branchCalc(branchItems,formats.map(x=>({...x,purchaseMode:'bulk'}))).covered,0);
+assert.equal(branchCalc(branchItems,formats.map(x=>({...x,source:'https://www.eroski.es.evil.example/a'}))).covered,0);
+assert.equal(branchCalc([{...branchItems[0],store:'Lidl'}],formats).covered,0);
+assert.equal(branchCalc([{name:'Aceite de oliva virgen extra',qty:1,unit:'l'}],[{...branchPriceFixture,basis:'l',ingredient:'Aceite de oliva suave'}]).covered,0);
+assert.equal(branchCalc([{name:'Patata',qty:1500,unit:'g'}],[{...branchPriceFixture,amount:1,price:0.001}]).covered,0);
+const tiedPack=branchCalc(branchItems,[{...branchPriceFixture,amount:1.6,price:3},{...branchPriceFixture,amount:1.5,price:3}]);assert.equal(tiedPack.lines[0].offer.surplus,0);
+const consolidated=branchBasketContext.marketConsolidateBasketItems([{name:'Patata',qty:1,unit:'kg'},{name:'patata',qty:500,unit:'g'},{name:'Patata',qty:1,unit:'kg',store:'Lidl'},{name:'Patata',qty:2,unit:'ud'}]);assert.equal(consolidated.length,3);assert.equal(consolidated[0].qty,1500);assert.equal(consolidated[0].unit,'g');
+const large=branchCalc([{name:'Patata',qty:50000,unit:'g'}],[{...branchPriceFixture,...packGroup,amount:.997,price:1.99},{...branchPriceFixture,...packGroup,amount:1.001,price:2.1}]);assert.equal(large.lines[0].offer.limited,true);assert.ok(large.lines[0].offer.purchased>=50000);
+assert.equal(branchCalc(branchItems,[branchPriceFixture,{...branchPriceFixture,price:2.99}]).covered,0);
+// Exhaustive reference of small synthetic 3-format combinations.
+for(let seed=1;seed<=65;seed++){
+ const need=1+seed%11,sizes=[1+seed%4,2+seed%5,3+seed%6],prices=[1+seed%7,2+seed%11,3+seed%8];
+ const inputs=sizes.map((size,i)=>({...branchPriceFixture,...packGroup,basis:'unidad',amount:size,price:prices[i]/100,description:'Format '+i}));
+ const got=branchCalc([{name:'Patata',qty:need,unit:'ud'}],inputs).lines[0].offer;
+ let expected=null;
+ for(let a=0;a<=need;a++)for(let b=0;b<=need;b++)for(let c=0;c<=need;c++){
+  const n=a*sizes[0]+b*sizes[1]+c*sizes[2],cost=a*prices[0]+b*prices[1]+c*prices[2],packs=a+b+c;if(n<need)continue;
+  if(!expected||cost<expected[0]||(cost===expected[0]&&(n<expected[1]||(n===expected[1]&&packs<expected[2]))))expected=[cost,n,packs];
+ }
+ assert.deepEqual([got.cents,got.purchased,got.packs],expected,'pack exhaustive seed '+seed);
+}
+console.log('PASS: mixed documented formats, surplus, exact purchase quantities, safe price evidence and store restrictions');
 
  // End-to-end logic fixture: actual shared consumption payload feeds actual replenishment functions.
  const integration=vm.createContext({Date,familyCanEdit:()=>true,ingredientKey:x=>x.toLowerCase()});
