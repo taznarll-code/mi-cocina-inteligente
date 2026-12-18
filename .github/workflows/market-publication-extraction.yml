@@ -1,7 +1,7 @@
 name: Market publication extraction smoke
 on:
   push:
-    branches: [market-publication-candidates, commercial-evidence-batch, commercial-regional-source-review, commercial-document-extraction, commercial-promotion-review, commercial-scope-provenance, commercial-offer-validity, commercial-semantic-prices, commercial-product-identity, commercial-economic-comparison]
+    branches: [market-publication-candidates, commercial-evidence-batch, commercial-regional-source-review, commercial-document-extraction, commercial-promotion-review, commercial-scope-provenance, commercial-offer-validity, commercial-semantic-prices, commercial-product-identity, commercial-economic-comparison, commercial-lidl-eroski-adapters]
   pull_request:
     paths: ['scripts/extract-market-publication-candidates.py','scripts/watch-market-sources.py','.github/workflows/market-publication-extraction.yml']
   workflow_dispatch:
@@ -235,6 +235,43 @@ jobs:
           assert not economic(oil,'future')['rate_comparable_for_review']
           assert not economic(oil)['publication_authorized'] and not economic(oil)['checkout_verified']
           print('PASS: exact rational unit prices, explicit second-unit and pair conditions, advertised-rate discrepancies, approximate quantities and future exclusion')
+          # Observed browser-rendered Lidl and Eroski guest catalog structure, no scope inference.
+          lu='https://www.lidl.es/c/store/ofertas-semanales/a10089449'
+          eu='https://supermercado.eroski.es/en/supermarket/filter/offers/'
+          def lidl_card(name,code,price,size,brand='',promo='',member='',old='',channel='En tienda'):
+              return f'<div class="odsc-tile product-grid-box"><a class="odsc-tile__link" href="/p/item/p{code}"></a><div class="product-grid-box__brand">{brand}</div><div class="product-grid-box__title">{name}</div><div class="ods-price"><div class="ods-price__stroke-price">{old}</div><div class="ods-price__lidl-plus-hint">{member}</div><span class="ods-price__box-content-text-el">{promo}</span><div class="ods-price__value">{price}</div><div class="ods-price__footer">{size}</div></div><span class="ods-badge__label">{channel}</span></div>'
+          mand=lidl_card('Mandarina malla 1 kg','11113446','1.39€','1kg',promo='-20%',member='Con Lidl Plus',old='1.75 €')
+          cherry=lidl_card('Cereza','11029966','2.69€','300 g','DELUXE','-25%',old='3.59 €')
+          caqui=lidl_card('Caqui bandeja','11107675','1.89€','1kg',promo='SUPERPRECIO')
+          rr=m.extract(mand+cherry+caqui,lu)
+          assert len(rr)==3 and rr[0]['structured_price_preview']['offer_price_cents'] is None,rr
+          assert rr[0]['identity_preview']['package']['total']==1000 and rr[0]['source_context_preview']['centre_heading'] is None
+          assert rr[1]['identity_preview']['retailer_product_id']=='11029966' and rr[1]['structured_price_preview']['offer_price_cents']==269
+          assert m.economic_preview(rr[1])['scenarios'][0]['normalized_rate']['rounded_cents']==897
+          assert m.economic_preview(rr[0])['displayed_reference_rate']['rounded_cents']==139 and not m.economic_preview(rr[0])['scenarios']
+          assert rr[2]['structured_price_preview']['offer_price_cents']==189
+          assert not m.extract(cherry.replace('En tienda','Solo online'),lu)
+          assert not m.extract(cherry.replace('/p/item/p11029966','https://other.example/p/item/p11029966'),lu)
+          def er_card(name,code,price,base='',promo='',extra='',combine='',delivery=''):
+              return f'<div class="product-item big-item"><div class="promoOffer">{extra}</div><div class="free-delivery">{delivery}</div><h2><a class="product-title-link" href="/en/productdetail/{code}-item/">{name}</a></h2><p class="quantity-price">{base}</p><div class="combine">{combine}</div><div class="product-offer">{promo}</div><div class="price-offer"><span class="price-offer-now">{price}</span><span class="price-offer-now-euro">€</span></div></div>'
+          header='<h2 class="titleOffer">Offers of <div class="offer-shop-name">SON MOIX</div></h2>'
+          coffee=er_card('Café soluble natural NESCAFÉ, frasco 200 g','350165','7,95','1 KILO A 39,75 €',extra='PROMO 6€ DE DESCUENTO POR 15€ DE COMPRA MÍNIMA',delivery='FREE SHIPPING')
+          water=er_card('Agua mineral natural AQUAREL, botella 1,5 litros','2569879','0,64','1 LITRO A 0,43 €','Buying 6 0,48€/unit')
+          chocolate=er_card('Chocolate NESTLÉ, pack 3x125 g','18012419','4,39','1 KILO A 11,68 €')
+          fish=er_card('Bonito EROSKI, frasco 400 g','1391739','8,45','1 KILO A 21,13 €','2nd unit -50%',combine='Combine with >')
+          rr=m.extract(header+coffee+water+chocolate+fish,eu)
+          assert len(rr)==4,rr
+          assert all(x['source_context_preview']['centre_heading']=='SON MOIX' and not x['source_context_preview']['local_scope_verified'] for x in rr)
+          assert rr[0]['identity_preview']['brand'] is None and rr[0]['identity_preview']['package']['total']==200
+          assert rr[1]['identity_preview']['package']['total']==1500 and not m.economic_preview(rr[1])['scenarios']
+          assert rr[2]['identity_preview']['package']['total']==375 and m.economic_preview(rr[2])['scenarios'][0]['normalized_rate']['rounded_cents']==1171
+          assert rr[3]['structured_price_preview']['offer_price_cents'] is None
+          assert not any(m.economic_preview(x)['rate_comparable_for_review'] for x in rr)
+          assert not m.extract('<div>Login required</div>',eu)
+          assert not m.extract('<div class="product-item big-item">Advertisement 1,99 €</div>',eu)
+          assert not m.extract(coffee.replace('>€</span>','>£</span>'),eu)
+          assert len(m.product_identity_index([{'store_source':'Eroski','url':eu,'candidates':rr}]))==4
+          print('PASS: observed Lidl and Eroski card fields, membership, combined offers, guest centre, unknown validity and source boundaries')
           candidates=m.extract_pdf(pdf)
           assert len(candidates)==3, candidates
           assert [x['page'] for x in candidates]==[1,1,2], candidates
