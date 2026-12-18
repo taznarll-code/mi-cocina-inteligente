@@ -365,7 +365,7 @@ RETAIL_FIELDS={
         "ods-price__lidl-plus-hint":"membership","ods-badge__label":"channel"},
     "eroski":{"product-title-link":"name","price-offer-now":"displayed",
         "price-offer-now-euro":"currency","price-before":"crossed_out",
-        "quantity-price":"base_price","product-offer":"promotion","promooffer":"extra_promo",
+        "quantity-text":"base_price","product-offer":"promotion","promooffer":"extra_promo",
         "free-delivery":"delivery","combine":"combine"}
 }
 
