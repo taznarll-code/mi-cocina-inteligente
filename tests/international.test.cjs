@@ -63,3 +63,20 @@ assert.ok(rows[1].distanceKm>0&&rows[1].distanceKm<1);
 assert.ok(rows.every(x=>x.country==="DE"&&x.price===null&&!i.priceAllowed(x,"DE")));
 assert.deepEqual(i.bonnDiscoveryResults(null,lat,lon),[]);
 console.log("Bonn geographic discovery checks passed");
+
+(async()=>{
+ let calls=0;
+ const rows=await i.fetchBonnStores(lat,lon,3000,{fetcher:async(url,options)=>{
+  calls++;assert.equal(url,"https://overpass-api.de/api/interpreter");
+  assert.equal(options.method,"POST");assert.equal(options.credentials,"omit");
+  assert.equal(options.referrerPolicy,"no-referrer");
+  assert.match(options.body.get("data"),/around:3000/);
+  return {ok:true,json:async()=>fixture};
+ }});
+ assert.equal(calls,1);assert.equal(rows.length,2);
+ await assert.rejects(i.fetchBonnStores(lat,lon,3000,{fetcher:async()=>({ok:false,status:429})}),/429/);
+ await assert.rejects(i.fetchBonnStores(lat,lon,3000,{fetcher:async()=>({ok:true,json:async()=>({elements:[],remark:"timeout"})})}),/Incomplete/);
+ const controller=new AbortController();controller.abort();
+ await assert.rejects(i.fetchBonnStores(lat,lon,3000,{signal:controller.signal,fetcher:async(url,options)=>{assert.equal(options.signal.aborted,true);throw Error("aborted");}}),/aborted/);
+ console.log("Overpass transport checks passed");
+})().catch(error=>{console.error(error);process.exitCode=1;});
