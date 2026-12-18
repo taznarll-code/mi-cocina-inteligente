@@ -59,6 +59,20 @@ function bonnDiscoveryResults(payload,lat,lon){
  }
  return rows.sort((a,b)=>a.distanceKm-b.distanceKm);
 }
+async function fetchBonnStores(lat,lon,radius=3000,{fetcher=globalThis.fetch,signal}={}){
+ const query=bonnDiscoveryQuery(lat,lon,radius);
+ const controller=new AbortController();
+ const cancel=()=>controller.abort();
+ if(signal?.aborted)cancel();else signal?.addEventListener("abort",cancel,{once:true});
+ const timer=setTimeout(cancel,30000);
+ try{
+  const response=await fetcher("https://overpass-api.de/api/interpreter",{method:"POST",body:new URLSearchParams({data:query}),signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer"});
+  if(!response.ok)throw new Error("Overpass HTTP "+response.status);
+  const payload=await response.json();
+  if(!Array.isArray(payload?.elements)||payload.remark)throw new Error("Incomplete Overpass response");
+  return bonnDiscoveryResults(payload,lat,lon).filter(row=>row.distanceKm<=radius/1000);
+ }finally{clearTimeout(timer);signal?.removeEventListener("abort",cancel);}
+}
 const preferenceKey="mi-cocina-international-v1";
 function readPreferences(storage,deviceLanguage){
  let raw={};try{raw=JSON.parse(storage.getItem(preferenceKey)||"{}")||{};}catch{}
@@ -68,6 +82,6 @@ function savePreferences(storage,prefs){
  const next={language:language(prefs.language),market:market(prefs.market)};
  try{storage.setItem(preferenceKey,JSON.stringify(next));return true;}catch{return false;}
 }
-const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences,navigationLabel,germanChain,bonnDiscoveryQuery,bonnDiscoveryResults});
+const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences,navigationLabel,germanChain,bonnDiscoveryQuery,bonnDiscoveryResults,fetchBonnStores});
 if(typeof module==="object"&&module.exports)module.exports=api;else root.KitchenInternational=api;
 })(globalThis);
