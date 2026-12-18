@@ -53,7 +53,7 @@ jobs:
               pass
           print('Extraction, host boundaries, balanced coverage, review triage and deduplication passed')
           # Generate a deterministic two-page PDF with separate product columns.
-          import tempfile, subprocess
+          import tempfile, subprocess, json
           from pathlib import Path
           objects=[b'<< /Type /Catalog /Pages 2 0 R >>',b'<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>',b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 6 0 R >>',b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 7 0 R >>',b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>']
           for stream in [b'BT /F1 12 Tf 40 780 Td (Arroz 1 kg 1,99 \\200) Tj 300 0 Td (Leche 1 l 0,95 \\200) Tj ET',b'BT /F1 12 Tf 40 780 Td (Pasta 500 g 1,25 \\200) Tj ET']:
@@ -253,7 +253,7 @@ jobs:
           assert not m.extract(cherry.replace('En tienda','Solo online'),lu)
           assert not m.extract(cherry.replace('/p/item/p11029966','https://other.example/p/item/p11029966'),lu)
           def er_card(name,code,price,base='',promo='',extra='',combine='',delivery=''):
-              return f'<div class="product-item big-item"><div class="promoOffer">{extra}</div><div class="free-delivery">{delivery}</div><h2><a class="product-title-link" href="/en/productdetail/{code}-item/">{name}</a></h2><p class="quantity-price">{base}</p><div class="combine">{combine}</div><div class="product-offer">{promo}</div><div class="price-offer"><span class="price-offer-now">{price}</span><span class="price-offer-now-euro">€</span></div></div>'
+              return f'<div class="product-item big-item"><div class="promoOffer">{extra}</div><div class="free-delivery">{delivery}</div><h2><a class="product-title-link" href="/en/productdetail/{code}-item/">{name}</a></h2><div class="product-col-50 quantity-price-container"><p class="quantity-text">{base}</p></div><div class="combine">{combine}</div><div class="product-offer">{promo}</div><div class="price-offer"><span class="price-offer-now">{price}</span><span class="price-offer-now-euro">€</span></div></div>'
           header='<h2 class="titleOffer">Offers of <div class="offer-shop-name">SON MOIX</div></h2>'
           coffee=er_card('Café soluble natural NESCAFÉ, frasco 200 g','350165','7,95','1 KILO A 39,75 €',extra='PROMO 6€ DE DESCUENTO POR 15€ DE COMPRA MÍNIMA',delivery='FREE SHIPPING')
           water=er_card('Agua mineral natural AQUAREL, botella 1,5 litros','2569879','0,64','1 LITRO A 0,43 €','Buying 6 0,48€/unit')
@@ -271,6 +271,19 @@ jobs:
           assert not m.extract('<div class="product-item big-item">Advertisement 1,99 €</div>',eu)
           assert not m.extract(coffee.replace('>€</span>','>£</span>'),eu)
           assert len(m.product_identity_index([{'store_source':'Eroski','url':eu,'candidates':rr}]))==4
+          actual_lidl='<div class="odsc-tile odsc-tile--variant-borderless odsc-tile--label- product-grid-box"><a class="odsc-tile__link" href="/p/deluxe-cereza/p11029966">Cereza por 2.69 EUR</a><div class="product-grid-box__brand">DELUXE</div><div class="product-grid-box__title">Cereza <sup></sup></div><div class="ods-price__stroke-price"><s>3.59 €</s></div><span class="ods-price__box-content-text-el">-25%</span><div class="ods-price__value">2.69€</div><div class="ods-price__footer"><div><span>300 g</span></div><span class="ods-footer-item"></span></div><span class="ods-badge__label">En tienda</span></div>'
+          actual_er='<div class="offer-shop-name">SON MOIX</div><div class="col col-xs-12 col-sm-12 col-md-12 col-lg-12 product-item big-item"><div class="tooltip-container container-clicable promoOffer directOffer"><span class="tooltip-icon tooltip-clicable">PROMO</span><div class="tooltip-content"><div class="tooltip-text"><i>6€ DE DESCUENTO POR 15€ DE COMPRA MÍNIMA EN SEÑALIZADOS NESTLÉ</i></div></div></div><a class="product-title-link" href="https://supermercado.eroski.es:443/en/productdetail/18012419-chocolate-nestle-pack-3x125-g/">Chocolate NESTLÉ, pack 3x125 g</a><div class="product-col-50 quantity-price-container"><p class="quantity-text">1 KILO A  11,68&nbsp;€</p></div><div class="product-col-50 combine"></div><div class="product-offer"></div><span class="price-before"></span><span class="price-offer-now"> 4,39</span><span class="price-offer-now-euro">€</span></div>'
+          assert m.extract(actual_lidl,lu)[0]['identity_preview']['package']['total']==300
+          actual=m.extract(actual_er,eu)[0]
+          assert actual['structured_price_preview']['base_price_cents']==1168 and actual['structured_price_preview']['displayed_cents']==439
+          assert m.economic_preview(actual)['advertised_rate_check']['status']=='mismatch'
+          assert actual['source_context_preview']['centre_heading']=='SON MOIX'
+          # Rendered-html CLI must not touch the live catalogue.
+          with tempfile.TemporaryDirectory() as td:
+              file=Path(td)/'sample.html'
+              file.write_text(actual_er,encoding='utf-8')
+              result=json.loads(subprocess.check_output(['python3','scripts/extract-market-publication-candidates.py','--rendered-html',str(file),'--source-url',eu]))
+              assert result['review_only'] and result['candidates'][0]['economic_preview']['displayed_reference_rate']['rounded_cents']==1171
           print('PASS: observed Lidl and Eroski card fields, membership, combined offers, guest centre, unknown validity and source boundaries')
           candidates=m.extract_pdf(pdf)
           assert len(candidates)==3, candidates
