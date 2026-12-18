@@ -1,7 +1,7 @@
 name: Market publication extraction smoke
 on:
   push:
-    branches: [market-publication-candidates, commercial-evidence-batch, commercial-regional-source-review, commercial-document-extraction]
+    branches: [market-publication-candidates, commercial-evidence-batch, commercial-regional-source-review, commercial-document-extraction, commercial-promotion-review]
   pull_request:
     paths: ['scripts/extract-market-publication-candidates.py','scripts/watch-market-sources.py','.github/workflows/market-publication-extraction.yml']
   workflow_dispatch:
@@ -71,6 +71,12 @@ jobs:
           assert complete[0]['evidence']=='Arroz 1 kg 1,99 €'
           assert complete[1]['evidence']=='Leche 1 l 0,95 €'
           assert all(x['scope']=='unknown' and not m.review_priority(x)['publication_authorized'] for x in complete)
+          promo=m.promotion_preview({'kind':'html_product_card','evidence':'Queso 350 g 1ª unidad a 3,59 € 2ª unidad a 1,79 €'})
+          assert promo['pair_total_cents']==538 and promo['pair_savings_cents']==180 and promo['required_units']==2
+          assert promo['publication_authorized'] is False and promo['scope']=='unknown'
+          assert m.promotion_preview({'kind':'html_product_card','evidence':'Queso 1ª unidad a 3,59 €'}) is None
+          assert m.promotion_preview({'kind':'html_product_card','evidence':'Queso 1ª unidad a 3,59 € 2ª unidad a 4,99 €'}) is None
+          assert m.promotion_preview({'evidence':'1ª unidad a 3,59 € 2ª unidad a 1,79 €'}) is None
           candidates=m.extract_pdf(pdf)
           assert len(candidates)==3, candidates
           assert [x['page'] for x in candidates]==[1,1,2], candidates
