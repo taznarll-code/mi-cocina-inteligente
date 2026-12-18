@@ -1,7 +1,7 @@
 name: Market publication extraction smoke
 on:
   push:
-    branches: [market-publication-candidates, commercial-evidence-batch, commercial-regional-source-review, commercial-document-extraction, commercial-promotion-review, commercial-scope-provenance, commercial-offer-validity, commercial-semantic-prices]
+    branches: [market-publication-candidates, commercial-evidence-batch, commercial-regional-source-review, commercial-document-extraction, commercial-promotion-review, commercial-scope-provenance, commercial-offer-validity, commercial-semantic-prices, commercial-product-identity]
   pull_request:
     paths: ['scripts/extract-market-publication-candidates.py','scripts/watch-market-sources.py','.github/workflows/market-publication-extraction.yml']
   workflow_dispatch:
@@ -144,6 +144,50 @@ jobs:
           assert len(m.extract(''.join(aldi_card('Product '+str(i),'1.99') for i in range(150)),url))==150
           assert m.deduplicate([{'store_source':'Aldi','url':url,'candidates':rows}])[0]['occurrences'][0]['structured_price_preview']==a
           print('PASS: semantic sale/base/crossed prices, conditional prices, source boundaries, dates and expanded card cap')
+          # Product identity anchored in explicit Aldi labels and retailer product links.
+          def identified(name, brand, code, sale, **kwargs):
+              card=aldi_card(name,'4.69',sale=sale,**kwargs)
+              return card.replace(f'<h2>{name}</h2>',f'<p class="product-tile__content__upper__brand-name">{brand}</p><h2 class="product-tile__content__upper__product-name">{name}</h2><a class="product-tile__action" href="/bal/producto/item-{code}.html">{name}</a>')
+          items=[identified('Aceite de oliva virgen extra','COOSUR®','602031000','1 l unidad'),
+                 identified('Aceite de oliva virgen extra','coosur','602031001','1000 ml unidad'),
+                 identified('Aceite de oliva suave','COOSUR®','602031002','1 l unidad'),
+                 identified('Aceite de oliva virgen extra','OTRA','602031003','1 l unidad'),
+                 identified('Aceite de oliva virgen extra','COOSUR®','602031004','pack de 2 x 0,5 l'),
+                 identified('Brócoli','','989700','500 g aprox. unidad'),
+                 identified('Banana','','989701','precio kg (a granel)'),
+                 identified('Pastillas de caldo de pollo','AVECREM®','510800','pack de 24 x 10 g'),
+                 identified('Aceitunas','SPECIAL®','510801','250 g peso esc. unidad'),
+                 identified('Cápsulas','L OR®','510802','pack de 20 cápsulas'),
+                 identified('Pavo','SPECIAL®','510803','1,100 g aprox. / unidad'),
+                 identified('Lomo','','510804','1,100 kg aprox. / unidad'),
+                 identified('Velas','HOME CREATION®','510805','pack de 12 / 18 unidades')]
+          ids=[x['identity_preview'] for x in m.extract(''.join(items),url) if x.get('identity_preview')]
+          assert len(ids)==13, ids
+          assert ids[0]['retailer_product_id']=='602031000' and ids[0]['gtin'] is None
+          assert ids[0]['brand_key']=='coosur' and ids[0]['package']['total']==1000 and ids[0]['package']['dimension']=='ml'
+          assert ids[0]['comparison_hint']==ids[1]['comparison_hint']
+          assert all(ids[0]['comparison_hint']!=ids[i]['comparison_hint'] for i in (2,3,4))
+          assert ids[4]['package']['count']==2 and ids[4]['package']['each']==500
+          assert ids[5]['package']['quantity_basis']=='approximate' and ids[5]['comparison_hint'] is None
+          assert ids[6]['package']['kind']=='bulk' and ids[6]['package']['total'] is None
+          assert ids[7]['package']['total']==240 and ids[7]['package']['count']==24
+          assert ids[8]['package']['quantity_basis']=='drained'
+          assert ids[9]['package']['dimension']=='capsule' and ids[9]['package']['count']==20
+          assert ids[10]['package']['kind']=='unknown'
+          assert ids[11]['package']['total']==1100 and ids[11]['package']['quantity_basis']=='approximate'
+          assert ids[12]['package']['kind']=='unknown'
+          assert all(not x['equivalence_verified'] and not x['publication_authorized'] for x in ids)
+          evil=items[0].replace('/bal/producto/item-602031000.html','https://aldi.es.example.org/bal/producto/item-602031000.html')
+          assert m.extract(evil,url)[0]['identity_preview']['retailer_product_id'] is None
+          assert not any(x.get('identity_preview') for x in m.extract(items[0],'https://www.lidl.es/ofertas.html'))
+          conflict=identified('Aceite diferente','COOSUR®','602031000','1 l unidad')
+          rr=m.extract(items[0]+conflict,url)
+          index=m.product_identity_index([{'store_source':'Aldi','url':url,'candidates':rr}])
+          assert len(index)==1 and index[0]['descriptor_conflict'] and len(index[0]['observations'])==2
+          same=m.extract(items[0]+items[0].replace('602031000','602031099'),url)
+          assert len(same)==2 and same[0]['evidence']==same[1]['evidence']
+          assert len(m.deduplicate([{'store_source':'Aldi','url':url,'candidates':same}]))==2
+          print('PASS: retailer identity, exact package conversion, variant distinctions, ambiguous quantities, conflicts and review-only signatures')
           candidates=m.extract_pdf(pdf)
           assert len(candidates)==3, candidates
           assert [x['page'] for x in candidates]==[1,1,2], candidates
