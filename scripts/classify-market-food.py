@@ -96,6 +96,34 @@ RULES=[
  ("fish.hake.fillet","fish","filete de merluza|filetes de merluza"),
  ("fruit.kiwi.green","fruit","kiwi verde|kiwis verdes"),
  ("fruit.kiwi.gold","fruit","kiwi gold|kiwis gold|kiwi amarillo|kiwis amarillos"),
+ ("vegetable.garlic","vegetables","ajo|ajos"),
+ ("vegetable.cauliflower","vegetables","coliflor|coliflores"),
+ ("vegetable.green_bean.flat","vegetables","judia verde plana|judias verdes planas"),
+ ("vegetable.green_bean.round","vegetables","judia verde redonda|judias verdes redondas"),
+ ("vegetable.eggplant","vegetables","berenjena|berenjenas"),
+ ("vegetable.lettuce.iceberg","vegetables","lechuga iceberg|lechugas iceberg"),
+ ("vegetable.lettuce.romaine","vegetables","lechuga romana|lechugas romanas"),
+ ("fruit.melon.piel_de_sapo","fruit","melon piel de sapo|melones piel de sapo"),
+ ("fruit.grape.red","fruit","uva roja|uvas rojas"),
+ ("fruit.grape.white","fruit","uva blanca|uvas blancas"),
+ ("pantry.tomato.crushed","pantry","tomate triturado|tomate natural triturado"),
+ ("pantry.tomato.fried","pantry","tomate frito"),
+ ("pantry.tomato.whole_peeled","pantry","tomate entero pelado|tomates enteros pelados"),
+ ("pantry.flour.wheat","pantry","harina de trigo"),
+ ("pantry.flour.wheat_whole","pantry","harina integral de trigo|harina de trigo integral"),
+ ("pantry.sugar.white","pantry","azucar blanco"),
+ ("pantry.sugar.brown","pantry","azucar moreno"),
+ ("pantry.salt.fine","pantry","sal fina"),
+ ("pantry.salt.coarse","pantry","sal gruesa"),
+ ("pasta.noodles","pantry","fideos"),
+ ("dairy.yogurt.plain","dairy","yogur natural|yogures naturales"),
+ ("dairy.yogurt.plain.unsweetened","dairy","yogur natural sin azucar|yogures naturales sin azucar"),
+ ("drink.water.still","drinks","agua mineral sin gas"),
+ ("drink.water.sparkling","drinks","agua mineral con gas"),
+ ("drink.plant.oat","drinks","bebida de avena"),
+ ("drink.plant.soy","drinks","bebida de soja"),
+ ("egg.m.organic","eggs","huevos ecologicos talla m|huevos ecologicos m"),
+ ("egg.l.organic","eggs","huevos ecologicos talla l|huevos ecologicos l"),
  ("egg.m.free_range","eggs","huevos camperos talla m|huevos camperos m"),
  ("egg.l.free_range","eggs","huevos camperos talla l|huevos camperos l"),
 ]
@@ -255,7 +283,7 @@ def build(report,now=None):
         hints.append({"food_key":key,"references":sorted(r["ref"] for r in rows),"retailers":retailers,
                       "rate_review_sets":comparable,"status":"potential_substitutes_only",
                       "equivalence_verified":False,"publication_authorized":False,"local_scope_verified":False})
-    result={"schema":1,"taxonomy_version":1,"checked_at":now.isoformat(),
+    result={"schema":1,"taxonomy_version":2,"checked_at":now.isoformat(),
             "source_checked_at":report["checked_at"],"publication_authorized":False,
             "note":"Named-type hints only, not verified equivalents, ingredient/allergen claims, current local prices or basket recommendations. Rates require exact quantities and dates; no winner or savings is asserted.",
             "classified_references":classified,"cross_retailer_food_hints":hints,
@@ -283,6 +311,10 @@ def self_test():
     assert classify("Leche entera")["food_key"]!=classify("Leche de vaca entera")["food_key"]
     assert classify("Solomillo de cerdo marinado")["food_key"] is None
     assert classify("Solomillo de cerdo")["food_key"]!=classify("Solomillo de pavo")["food_key"]
+    assert classify("Tomate triturado")["food_key"]!=classify("Tomate frito")["food_key"]
+    assert classify("Tomate triturado")["food_key"]!=classify("Tomate")["food_key"]
+    assert classify("Agua mineral con gas")["food_key"]!=classify("Agua mineral sin gas")["food_key"]
+    assert classify("Huevos ecológicos talla M")["food_key"]!=classify("Huevos camperos talla M")["food_key"]
     assert classify("Cafetera de cápsulas")["family"]=="nonfood"
     assert classify("Patata especial para freír")["food_key"]!=classify("Patatas")["food_key"]
     now=datetime(2026,12,18,12,tzinfo=timezone.utc)
