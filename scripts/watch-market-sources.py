@@ -17,6 +17,8 @@ sources = {
     "Aldi Baleares Ofertas": "https://www.aldi.es/bal/ofertas.html",
     "Aldi Baleares Folletos": "https://www.aldi.es/bal/folleto.html",
     "Lidl": "https://www.lidl.es/c/store/ofertas-semanales/a10089449",
+    "Lidl Súper finde": "https://www.lidl.es/c/store/super-finde/a10089450",
+    "Eroski Ofertas online": "https://supermercado.eroski.es/en/supermarket/filter/offers/",
     "Carrefour": "https://www.carrefour.es/",
     "Eroski": "https://supermercado.eroski.es/",
     "Alcampo": "https://www.compraonline.alcampo.es/",
