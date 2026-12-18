@@ -1,7 +1,7 @@
 name: Market publication extraction smoke
 on:
   push:
-    branches: [market-publication-candidates, commercial-evidence-batch, commercial-regional-source-review, commercial-document-extraction, commercial-promotion-review]
+    branches: [market-publication-candidates, commercial-evidence-batch, commercial-regional-source-review, commercial-document-extraction, commercial-promotion-review, commercial-scope-provenance]
   pull_request:
     paths: ['scripts/extract-market-publication-candidates.py','scripts/watch-market-sources.py','.github/workflows/market-publication-extraction.yml']
   workflow_dispatch:
@@ -77,6 +77,19 @@ jobs:
           assert m.promotion_preview({'kind':'html_product_card','evidence':'Queso 1ª unidad a 3,59 €'}) is None
           assert m.promotion_preview({'kind':'html_product_card','evidence':'Queso 1ª unidad a 3,59 € 2ª unidad a 4,99 €'}) is None
           assert m.promotion_preview({'evidence':'1ª unidad a 3,59 € 2ª unidad a 1,79 €'}) is None
+          promo_row={'kind':'html_product_card','evidence':'Queso 350 g 1ª unidad a 3,59 € 2ª unidad a 1,79 €','promotion_preview':promo}
+          shared=[{'store_source':'Aldi','url':'https://aldi.es/ofertas','sha256':'a'*64,'candidates':[promo_row]},{'store_source':'Aldi Palma','url':'https://aldi.es/palma','resolved_url':'https://aldi.es/ofertas','sha256':'a'*64,'candidates':[promo_row]}]
+          group=m.deduplicate(shared)[0]
+          assert group['provenance']['distinct_resolved_urls']==1
+          assert group['provenance']['distinct_document_hashes']==1
+          assert group['provenance']['shared_document'] is True
+          assert group['scope']=='unknown' and not group['provenance']['local_scope_verified'] and not group['publication_authorized']
+          assert group['promotion_preview']['pair_total_cents']==538
+          shared[1]['resolved_url']='https://aldi.es/other'
+          assert m.deduplicate(shared)[0]['provenance']['shared_document'] is True
+          shared[1]['sha256']='b'*64
+          changed=m.deduplicate(shared)[0]
+          assert changed['provenance']['distinct_document_hashes']==2 and not changed['provenance']['shared_document'] and not changed['provenance']['local_scope_verified']
           candidates=m.extract_pdf(pdf)
           assert len(candidates)==3, candidates
           assert [x['page'] for x in candidates]==[1,1,2], candidates
