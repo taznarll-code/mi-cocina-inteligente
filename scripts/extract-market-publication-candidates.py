@@ -346,7 +346,206 @@ class ProductCards(HTMLParser):
                         break
 
 
+
+def additional_retailer(url):
+    if not url or not allowed(url):
+        return None
+    p=urlparse(url)
+    if p.hostname in ("lidl.es","www.lidl.es") and p.path in (
+        "/c/store/ofertas-semanales/a10089449","/c/store/super-finde/a10089450"):
+        return "lidl"
+    if p.hostname=="supermercado.eroski.es" and p.path.rstrip("/")=="/en/supermarket/filter/offers":
+        return "eroski"
+    return None
+
+RETAIL_FIELDS={
+    "lidl":{"product-grid-box__title":"name","product-grid-box__brand":"brand",
+        "ods-price__value":"displayed","ods-price__stroke-price":"crossed_out",
+        "ods-price__footer":"size","ods-price__box-content-text-el":"promotion",
+        "ods-price__lidl-plus-hint":"membership","ods-badge__label":"channel"},
+    "eroski":{"product-title-link":"name","price-offer-now":"displayed",
+        "price-offer-now-euro":"currency","price-before":"crossed_out",
+        "quantity-text":"base_price","product-offer":"promotion","promooffer":"extra_promo",
+        "free-delivery":"delivery","combine":"combine"}
+}
+
+class RetailCards(HTMLParser):
+    """Bound fields to one observed product tile, not advertisements or scripts."""
+    VOID={"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}
+    HIDDEN={"script","style","template","noscript"}
+    def __init__(self, retailer):
+        super().__init__(convert_charrefs=True)
+        self.retailer=retailer
+        self.stack=[]
+        self.cards=[]
+        self.centres=[]
+    def handle_starttag(self,tag,attrs):
+        if tag in self.VOID:
+            return
+        attrs=dict(attrs)
+        cls=set((attrs.get("class") or "").lower().split())
+        frame={"tag":tag,"hidden":tag in self.HIDDEN,"parts":None}
+        if not frame["hidden"] and not any(f["hidden"] for f in self.stack):
+            root=({"odsc-tile","product-grid-box"} <= cls if self.retailer=="lidl"
+                  else {"product-item","big-item"} <= cls)
+            card=next((f["card"] for f in reversed(self.stack) if "card" in f),None)
+            if root:
+                frame["card"]={}
+            elif card is not None:
+                matches=cls & RETAIL_FIELDS[self.retailer].keys()
+                if len(matches)==1:
+                    frame.update(parts=[],key=RETAIL_FIELDS[self.retailer][next(iter(matches))],target=card)
+                if self.retailer=="lidl" and "ods-price--lidl-plus" in cls:
+                    card.setdefault("membership_marker",[]).append("Lidl Plus")
+                link_class="odsc-tile__link" if self.retailer=="lidl" else "product-title-link"
+                if tag=="a" and link_class in cls and attrs.get("href"):
+                    card.setdefault("url",[]).append(attrs["href"])
+            elif self.retailer=="eroski" and "offer-shop-name" in cls:
+                frame.update(parts=[],key="centre")
+        self.stack.append(frame)
+    def handle_startendtag(self,tag,attrs):
+        if tag not in self.VOID:
+            self.handle_starttag(tag,attrs)
+            self.handle_endtag(tag)
+    def handle_data(self,data):
+        if not any(f["hidden"] for f in self.stack):
+            for f in self.stack:
+                if f["parts"] is not None:
+                    f["parts"].append(data)
+    def handle_endtag(self,tag):
+        for i in range(len(self.stack)-1,-1,-1):
+            if self.stack[i]["tag"]==tag:
+                closed=self.stack[i:]
+                del self.stack[i:]
+                for f in reversed(closed):
+                    if f["parts"] is not None:
+                        value=" ".join(" ".join(f["parts"]).split())
+                        if value:
+                            if f["key"]=="centre":
+                                self.centres.append(value)
+                            else:
+                                f["target"].setdefault(f["key"],[]).append(value)
+                    if "card" in f and f is closed[0]:
+                        self.cards.append(f["card"])
+                break
+
+def foreign_package(retailer, raw):
+    t=normalized_text(raw or "")
+    if retailer=="lidl":
+        if re.fullmatch(MEASURE,t):
+            return package_preview(t+" unidad")
+        units=re.fullmatch(r"(\d{1,4})\s*uds\.?",t)
+        if units:
+            return package_preview("pack de "+units[1]+" unidades")
+    elif retailer=="eroski":
+        t=re.sub(r"\blitros?\b","l",t)
+        single=re.fullmatch(r"(?:frasco|lata|botella|paquete|tableta|caja|bote|bolsa|tarrina)\s+"+MEASURE,t)
+        if single:
+            return package_preview(single[1]+" "+single[2]+" unidad")
+        pack=re.fullmatch(r"pack(?: lata| botellín)?\s+(\d{1,4})\s*[x×]\s*"+MEASURE,t)
+        if pack:
+            return package_preview("pack de "+pack[1]+" x "+pack[2]+" "+pack[3])
+        count=re.fullmatch(r"caja\s+(\d{1,4})\s+cápsulas",t)
+        if count:
+            return package_preview("pack de "+count[1]+" cápsulas")
+    return package_preview(raw)
+
+def retailer_identity(retailer,f,url,package):
+    try:
+        link=urljoin(url,f["url"])
+    except (ValueError, KeyError):
+        return None
+    if not allowed(link):
+        return None
+    p=urlparse(link)
+    if p.query or p.fragment:
+        return None
+    if retailer=="lidl" and p.hostname in ("lidl.es","www.lidl.es"):
+        match=re.fullmatch(r"/p/[^/]+/p(\d{5,15})",p.path)
+    elif retailer=="eroski" and p.hostname=="supermercado.eroski.es":
+        match=re.fullmatch(r"/en/productdetail/(\d{3,15})-[^/]+/",p.path)
+    else:
+        return None
+    if not match:
+        return None
+    name=f["name"]
+    brand=f.get("brand")
+    brand_key=normalized_text(re.sub(r"[®™]","",brand or "")) or None
+    name_key=normalized_text(name)
+    hint=None
+    if brand_key and package["quantity_basis"]=="exact":
+        hint=[brand_key,name_key,package["kind"],package["dimension"],package["total"],
+              package["count"],package["each"],package["quantity_basis"]]
+    return {"name":name,"brand":brand,"name_key":name_key,"brand_key":brand_key,
+            "retailer":retailer,"retailer_product_id":match[1],"product_url":link,"gtin":None,
+            "package":package,"comparison_hint":hint,"equivalence_verified":False,"publication_authorized":False}
+
+def explicit_euro(value):
+    m=re.fullmatch(r"(\d{1,4}[,.]\d{2})\s*€",value)
+    return semantic_cents(m[1]) if m else None
+
+def extract_retail_cards(html,url):
+    retailer=additional_retailer(url)
+    if not retailer:
+        return []
+    parser=RetailCards(retailer)
+    parser.feed(html)
+    rows=[]
+    for fields in parser.cards:
+        if any(len(fields.get(k,[]))!=1 for k in ("name","url","displayed")):
+            continue
+        if any(len(v)!=1 for k,v in fields.items() if k not in ("promotion","extra_promo","delivery","combine","channel","membership_marker")):
+            continue
+        f={k:" | ".join(v) for k,v in fields.items()}
+        if not f["name"] or len(f["name"])>250:
+            continue
+        if retailer=="lidl":
+            displayed=explicit_euro(f["displayed"])
+            crossed=explicit_euro(f.get("crossed_out",""))
+            if "crossed_out" in f and crossed is None:
+                continue
+            if f.get("channel")!="En tienda":
+                continue
+            size=f.get("size","")
+            badge=f.get("promotion","")
+            conditional=bool(f.get("membership") or f.get("membership_marker") or
+                (badge and not (re.fullmatch(r"-\d{1,2}%",badge) or badge=="SUPERPRECIO")))
+        else:
+            displayed=semantic_cents(f["displayed"]) if f.get("currency")=="€" else None
+            crossed=explicit_euro(f.get("crossed_out",""))
+            # Preserve the title; only parse the last comma-delimited format, including decimal commas.
+            size=re.split(r",\s+", f["name"])[-1] if re.search(r",\s+", f["name"]) else ""
+            conditional=any(f.get(k) for k in ("promotion","extra_promo","delivery","combine"))
+        if displayed is None:
+            continue
+        package=foreign_package(retailer,size)
+        identity=retailer_identity(retailer,f,url,package)
+        if not identity:
+            continue
+        base=re.fullmatch(r"1 (KILO|LITRO|UNIDAD) A (\d{1,4}[,.]\d{2})\s*€",f.get("base_price",""),re.I)
+        base_unit={"kilo":"kg","litro":"l","unidad":"unidad"}.get(base[1].lower()) if base else None
+        base_cents=semantic_cents(base[2]) if base else None
+        raw=dict(f)
+        if base:
+            raw["base_price"]=base_unit+" = "+base[2]
+        price={"currency":"EUR","displayed_cents":displayed,"crossed_out_cents":crossed,
+               "offer_price_cents":displayed if not conditional and (crossed is None or crossed>displayed) else None,
+               "price_basis":"selling_unit","sales_unit":size or None,"approximate_quantity":False,
+               "base_price_cents":base_cents,"base_price_unit":base_unit,"conditional_or_footnoted":conditional,
+               "raw_fields":raw,"publication_authorized":False}
+        centre=parser.centres[0] if retailer=="eroski" and len(parser.centres)==1 else None
+        evidence=" | ".join(f[k] for k in ("brand","name","size","displayed","currency","crossed_out","base_price","promotion","membership","extra_promo","delivery","combine","channel") if f.get(k))
+        row={"kind":"html_product_card","status":"needs_review","scope":"unknown","valid_from":None,"valid_until":None,
+             "evidence":evidence,"price_tokens":PRICE.findall(evidence),"amount_tokens":AMOUNT.findall(evidence),
+             "structured_price_preview":price,"identity_preview":identity,
+             "source_context_preview":{"retailer":retailer,"channel":"in_store" if retailer=="lidl" else "online",
+                 "centre_heading":centre,"local_scope_verified":False,"publication_authorized":False}}
+        rows.append(row)
+    return list({(x["identity_preview"]["retailer_product_id"],x["evidence"]):x for x in rows}.values())[:300]
+
 def extract(html, resolved_url=None):
+    if additional_retailer(resolved_url):
+        return extract_retail_cards(html,resolved_url)
     parser = Evidence()
     parser.feed(html)
     lines = [" ".join(x.split()) for x in "".join(parser.chunks).splitlines()]
@@ -498,6 +697,7 @@ def economic_preview(candidate):
                 scenarios.append(purchase_scenario("two_packages", semantic_cents(pair[2]), 2, package))
         if not scenarios:
             reasons.append("conditional_price_not_safely_resolved")
+    displayed_reference_rate = purchase_scenario("displayed_reference_only", price["displayed_cents"], 1, package)["normalized_rate"]
     check = check_advertised_rate(price, package)
     if check["status"] in ("mismatch","incompatible_or_unknown_basis","unparsed_advertised_rate"):
         reasons.append("advertised_rate_requires_review")
@@ -513,6 +713,7 @@ def economic_preview(candidate):
         reasons.append("missing_retailer_reference")
     return {"currency":"EUR", "condition":condition, "scenarios":scenarios,
             "pair_savings_vs_two_single_packages_cents":savings, "advertised_rate_check":check,
+            "displayed_reference_rate":displayed_reference_rate,
             "review_reasons":reasons, "publication_authorized":False, "equivalence_verified":False,
             "checkout_verified":False, "scope":"unknown",
             "rate_comparable_for_review": bool(scenarios and not reasons)}
@@ -578,7 +779,7 @@ def deduplicate(pages):
             identity = candidate.get("identity_preview") or {}
             key = (brand, " ".join(candidate["evidence"].casefold().split()), identity.get("retailer_product_id"))
             g = groups.setdefault(key, {"chain": brand, "evidence": candidate["evidence"], "occurrences": [], "publication_authorized": False, "scope": "unknown", "valid_from": None, "valid_until": None})
-            g["occurrences"].append({"store_source": p["store_source"], "url": p["url"], "resolved_url": p.get("resolved_url", p["url"]), "sha256": p.get("sha256"), "page": candidate.get("page"), "date_preview": candidate.get("date_preview"), "structured_price_preview": candidate.get("structured_price_preview"), "identity_preview": candidate.get("identity_preview"), "economic_preview": candidate.get("economic_preview"), "temporal_status": candidate.get("temporal_status", "unknown")})
+            g["occurrences"].append({"store_source": p["store_source"], "url": p["url"], "resolved_url": p.get("resolved_url", p["url"]), "sha256": p.get("sha256"), "page": candidate.get("page"), "date_preview": candidate.get("date_preview"), "structured_price_preview": candidate.get("structured_price_preview"), "identity_preview": candidate.get("identity_preview"), "economic_preview": candidate.get("economic_preview"), "source_context_preview": candidate.get("source_context_preview"), "temporal_status": candidate.get("temporal_status", "unknown")})
             if candidate.get("promotion_preview"):
                 g["promotion_preview"] = candidate["promotion_preview"]
     for g in groups.values():
@@ -645,7 +846,11 @@ def main():
                     if len(raw) > 2000000:
                         raise ValueError("page too large")
                     row["sha256"] = hashlib.sha256(raw).hexdigest()
-                    row["candidates"] = extract(raw.decode(response.headers.get_content_charset() or "utf-8", errors="replace"), row["resolved_url"])
+                    if additional_retailer(url) and not additional_retailer(row["resolved_url"]):
+                        row["candidates"] = []
+                        row["adapter_status"] = "redirected_outside_supported_catalogue"
+                    else:
+                        row["candidates"] = extract(raw.decode(response.headers.get_content_charset() or "utf-8", errors="replace"), row["resolved_url"])
                     for candidate in row["candidates"]:
                         candidate["review"] = review_priority(candidate)
                         candidate["temporal_status"] = temporal_status(candidate.get("date_preview"), today)
@@ -656,12 +861,40 @@ def main():
                         if economics is not None:
                             candidate["economic_preview"] = economics
                     row["status"] = "review_candidates" if row["candidates"] else "no_text_prices"
+                    if additional_retailer(row["resolved_url"]):
+                        row["adapter_status"] = "cards_extracted" if row["candidates"] else "no_cards_in_http_response"
         except Exception as exc:
             row.update(status="unavailable", error=type(exc).__name__)
+            if additional_retailer(url):
+                row["adapter_status"] = "http_access_unavailable"
         pages.append(row)
     result = {"schema": 2, "coverage": dict(Counter(p["store_source"] for p in pages)), "review_counts": dict(Counter(c["review"]["priority"] for p in pages for c in p["candidates"])), "checked_at": datetime.now(timezone.utc).isoformat(), "note": "Unverified text evidence only. No prices or geographic claims are published.", "pages": pages, "review_groups": deduplicate(pages), "product_identity_index": product_identity_index(pages), "economic_review_counts": dict(Counter(c["economic_preview"]["condition"] for p in pages for c in p["candidates"] if c.get("economic_preview")))}
     (ROOT / "data/market-publication-candidates.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({"pages": len(pages), "unique_review_groups": len(result["review_groups"]), "candidates": sum(len(p["candidates"]) for p in pages), "statuses": {s: sum(p["status"] == s for p in pages) for s in sorted({p["status"] for p in pages})}}))
 
+
 if __name__ == "__main__":
-    main()
+    import argparse
+    cli=argparse.ArgumentParser()
+    cli.add_argument("--rendered-html", type=Path)
+    cli.add_argument("--source-url")
+    args=cli.parse_args()
+    if args.rendered_html:
+        if not (aldi_offer_url(args.source_url) or additional_retailer(args.source_url)):
+            cli.error("A supported official source URL is required")
+        if args.rendered_html.stat().st_size>10000000:
+            cli.error("Rendered HTML input is too large")
+        rows=extract(args.rendered_html.read_text(encoding="utf-8"),args.source_url)
+        for candidate in rows:
+            candidate["temporal_status"]=temporal_status(candidate.get("date_preview"),datetime.now(ZoneInfo("Europe/Madrid")).date())
+            candidate["review"]=review_priority(candidate)
+            promo=promotion_preview(candidate)
+            if promo:
+                candidate["promotion_preview"]=promo
+            economics=economic_preview(candidate)
+            if economics:
+                candidate["economic_preview"]=economics
+        print(json.dumps({"source_url":args.source_url,"review_only":True,"candidates":rows},ensure_ascii=False,indent=2))
+    else:
+        main()
+
