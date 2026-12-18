@@ -1,7 +1,7 @@
 name: Market publication extraction smoke
 on:
   push:
-    branches: [market-publication-candidates, commercial-evidence-batch, commercial-regional-source-review, commercial-document-extraction, commercial-promotion-review, commercial-scope-provenance]
+    branches: [market-publication-candidates, commercial-evidence-batch, commercial-regional-source-review, commercial-document-extraction, commercial-promotion-review, commercial-scope-provenance, commercial-offer-validity]
   pull_request:
     paths: ['scripts/extract-market-publication-candidates.py','scripts/watch-market-sources.py','.github/workflows/market-publication-extraction.yml']
   workflow_dispatch:
@@ -90,6 +90,30 @@ jobs:
           shared[1]['sha256']='b'*64
           changed=m.deduplicate(shared)[0]
           assert changed['provenance']['distinct_document_hashes']==2 and not changed['provenance']['shared_document'] and not changed['provenance']['local_scope_verified']
+          def fixture(start, period, content, key='14-12'):
+              return f'<div class="offers-tabs-filter-grid-heading"><h2 id="Desde-el-{key}">{start}</h2><div class="product-tile-grid section" id="Desde-el-{key}-Alimentos"><h5>{period}</h5>{content}</div></div>'
+          product='<div class="product-tile">Queso 350 g 1ª unidad a 3,59 € 2ª unidad a 1,79 €</div>'
+          html=fixture('Desde el 14 de diciembre de 2026','Del 14 al 20 de diciembre',product)+fixture('Desde el 21 de diciembre de 2026','Del 21 al 27 de diciembre',product,'21-12')+'<div class="product-tile">Pan 250 g 0,99 €</div>'
+          dated=[x for x in m.extract(html) if x.get('date_preview')]
+          assert len(dated)==2, dated
+          from datetime import date
+          assert [x['date_preview']['start'] for x in dated]==['2026-12-14','2026-12-21']
+          assert [m.temporal_status(x['date_preview'],date(2026,12,18)) for x in dated]==['within_advertised_period','future']
+          assert m.temporal_status(dated[0]['date_preview'],date(2026,12,20))=='within_advertised_period'
+          assert m.temporal_status(dated[0]['date_preview'],date(2026,12,21))=='expired'
+          assert all(not x['date_preview']['publication_authorized'] and x['valid_from'] is None for x in dated)
+          assert not any(x.get('date_preview') for x in m.extract(html) if 'Pan' in x['evidence'])
+          assert not any(x.get('date_preview') for x in m.extract(fixture('Desde el 14 de diciembre de 2026','Del 15 al 20 de diciembre',product)))
+          assert not any(x.get('date_preview') for x in m.extract(fixture('Desde el 14 de diciembre de 2026','Del 14 al 32 de diciembre',product)))
+          assert not any(x.get('date_preview') for x in m.extract(fixture('Desde el 14 de diciembre','Del 14 al 20 de diciembre',product)))
+          assert not any(x.get('date_preview') for x in m.extract(fixture('Desde el 14 de diciembre de 2026','Del 14 al 20 de diciembre</h5><h5>Del 14 al 21 de diciembre',product)))
+          rollover=m.extract(fixture('Desde el 28 de diciembre de 2026','Del 28 de diciembre al 3 de enero',product,'28-12'))[0]['date_preview']
+          assert rollover['end']=='2027-01-03'
+          grouped=m.deduplicate([{'store_source':'Aldi','url':'https://aldi.es/ofertas','candidates':dated}])
+          assert len(grouped)==1 and len(grouped[0]['occurrences'])==2
+          assert grouped[0]['valid_from'] is None and not grouped[0]['publication_authorized']
+          assert [x['date_preview']['start'] for x in grouped[0]['occurrences']]==['2026-12-14','2026-12-21']
+          print('PASS: bounded campaign dates, future/expired classification, conflicting headings and year rollover')
           candidates=m.extract_pdf(pdf)
           assert len(candidates)==3, candidates
           assert [x['page'] for x in candidates]==[1,1,2], candidates
