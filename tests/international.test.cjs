@@ -42,3 +42,24 @@ for(const [input,expected] of [
 assert.equal(i.germanChain({brand:"REWE",name:"Local shop"}),"REWE");
 assert.equal(i.germanChain(null),null);
 console.log("German supermarket recognition checks passed");
+
+const lat=50.7374,lon=7.0982;
+assert.match(i.bonnDiscoveryQuery(lat,lon),/around:3000,50.73740,7.09820/);
+assert.throws(()=>i.bonnDiscoveryQuery(39.57,2.65),RangeError);
+assert.throws(()=>i.bonnDiscoveryQuery(lat,lon,5001),RangeError);
+assert.throws(()=>i.bonnDiscoveryQuery(NaN,lon),RangeError);
+const fixture={elements:[
+ {type:"node",id:1,lat:50.74,lon:7.10,tags:{name:"REWE City"}},
+ {type:"way",id:2,center:{lat,lon},tags:{brand:"Lidl"}},
+ {type:"node",id:1,lat:50.74,lon:7.10,tags:{name:"REWE City"}},
+ {type:"node",id:3,lat,lon,tags:{name:"Mercadona"}},
+ {type:"node",id:4,lat:51,lon:7.1,tags:{name:"REWE"}},
+ {type:"node",id:5,lat:NaN,lon,tags:{name:"REWE"}}
+]};
+const rows=i.bonnDiscoveryResults(fixture,lat,lon);
+assert.deepEqual(rows.map(x=>x.chain),["Lidl","REWE"]);
+assert.equal(rows[0].distanceKm,0);
+assert.ok(rows[1].distanceKm>0&&rows[1].distanceKm<1);
+assert.ok(rows.every(x=>x.country==="DE"&&x.price===null&&!i.priceAllowed(x,"DE")));
+assert.deepEqual(i.bonnDiscoveryResults(null,lat,lon),[]);
+console.log("Bonn geographic discovery checks passed");
