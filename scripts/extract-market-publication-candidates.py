@@ -100,6 +100,60 @@ def temporal_status(preview, today):
     return "within_advertised_period"
 
 
+
+ALDI_PRICE_FIELDS = {
+    "tag__label--price": "displayed",
+    "strike-price": "crossed_out",
+    "tag__marker--salesunit": "sales_unit",
+    "tag__marker--base-price": "base_price",
+    "tag__promo": "promotion",
+    "tag__marker--additional-info": "additional_info",
+}
+
+def aldi_offer_url(url):
+    return bool(url and allowed(url) and urlparse(url).hostname in ("aldi.es", "www.aldi.es")
+                and urlparse(url).path in ("/ofertas.html", "/bal/ofertas.html"))
+
+def semantic_cents(raw):
+    match = re.fullmatch(r"(\d{1,4})[.,](\d{2})\s*(\*)?", raw)
+    if not match:
+        return None
+    value = int(match[1]) * 100 + int(match[2])
+    return value if value > 0 else None
+
+def structured_price(fields):
+    """Preserve labelled amounts, not inferred checkout prices."""
+    if len(fields.get("displayed", [])) != 1 or any(len(v) != 1 for v in fields.values()):
+        return None
+    f = {k: v[0] for k, v in fields.items()}
+    displayed = semantic_cents(f["displayed"])
+    if displayed is None:
+        return None
+    crossed = semantic_cents(f.get("crossed_out", ""))
+    if "crossed_out" in f and crossed is None:
+        return None
+    unit_raw = f.get("sales_unit", "")
+    base_raw = f.get("base_price", "")
+    base = re.fullmatch(r"([a-z0-9áéíóúñ-]+)\s*=\s*(\d{1,4}[.,]\d{2})", base_raw, re.I)
+    base_cents = semantic_cents(base[2]) if base else None
+    promo = f.get("promotion", "")
+    conditional = bool(f.get("additional_info") or "*" in f["displayed"] or
+                       ("promotion" in f and not re.fullmatch(r"-\d{1,2}%", promo)))
+    if re.fullmatch(r"precio kg \(a granel\)", unit_raw, re.I):
+        basis = "kg_bulk"
+    elif re.search(r"\b(?:unidad(?:es)?|pack|par(?:es)?|set)\b", unit_raw, re.I):
+        basis = "selling_unit"
+    else:
+        basis = "unknown"
+    ordinary = not conditional and basis != "unknown" and (crossed is None or crossed > displayed)
+    return {"currency": "EUR", "displayed_cents": displayed, "crossed_out_cents": crossed,
+            "offer_price_cents": displayed if ordinary else None,
+            "price_basis": basis, "sales_unit": unit_raw or None,
+            "approximate_quantity": bool(re.search(r"\baprox\b", unit_raw, re.I)),
+            "base_price_cents": base_cents, "base_price_unit": base[1] if base_cents is not None else None,
+            "conditional_or_footnoted": conditional, "raw_fields": f,
+            "publication_authorized": False}
+
 class ProductCards(HTMLParser):
     """Explicit product cards and Aldi's observed campaign/section boundary."""
     def __init__(self):
@@ -125,11 +179,20 @@ class ProductCards(HTMLParser):
                 frame["section"] = {"headings": [], "id": attrs.get("id") or ""}
             explicit = bool(classes & {"product-card", "product-tile", "product-item", "offer-card"}) or (attrs.get("itemtype") or "").rstrip("/").endswith("/Product")
             if explicit:
-                frame.update(parts=[], card=True, card_group=group, card_section=section)
+                frame.update(parts=[], card=True, card_group=group, card_section=section, price_fields={}, aldi_tile="product-tile" in classes)
             elif tag == "h2" and group is not None and section is None and (attrs.get("id") or "").startswith("Desde-el-"):
                 frame.update(parts=[], heading=group, heading_id=attrs["id"])
             elif tag == "h5" and section is not None:
                 frame.update(parts=[], heading=section)
+        if not self.hidden and not explicit:
+            card = next((f for f in reversed(self.stack) if f.get("card")), None)
+            in_price = card is not None and any(f.get("price_section") for f in self.stack[self.stack.index(card)+1:])
+            if card and card.get("aldi_tile"):
+                if "product-tile__content__lower__wrapper__price-section" in classes:
+                    frame["price_section"] = True
+                matches = classes & ALDI_PRICE_FIELDS.keys()
+                if in_price and len(matches) == 1:
+                    frame.update(parts=[], field=ALDI_PRICE_FIELDS[next(iter(matches))], field_card=card)
         self.stack.append(frame)
 
     def handle_endtag(self, tag):
@@ -144,7 +207,9 @@ class ProductCards(HTMLParser):
                         continue
                     value = " ".join(" ".join(frame["parts"]).split())
                     if frame.get("card"):
-                        self.cards.append((value, frame.get("card_group"), frame.get("card_section")))
+                        self.cards.append((value, frame.get("card_group"), frame.get("card_section"), frame["price_fields"]))
+                    elif "field" in frame:
+                        frame["field_card"]["price_fields"].setdefault(frame["field"], []).append(value)
                     elif "heading" in frame:
                         frame["heading"]["headings"].append(value)
                         if "heading_id" in frame:
@@ -156,10 +221,11 @@ class ProductCards(HTMLParser):
             for frame in reversed(self.stack):
                 if frame["parts"] is not None:
                     frame["parts"].append(data)
-                    break
+                    if "field" not in frame:
+                        break
 
 
-def extract(html):
+def extract(html, resolved_url=None):
     parser = Evidence()
     parser.feed(html)
     lines = [" ".join(x.split()) for x in "".join(parser.chunks).splitlines()]
@@ -174,19 +240,22 @@ def extract(html):
     cards = ProductCards()
     cards.feed(html)
     card_rows = {}
-    for line, group, section in cards.cards:
+    for line, group, section, fields in cards.cards:
         prices = PRICE.findall(line)
-        if prices and 8 <= len(line) <= 500:
+        structured = structured_price(fields) if aldi_offer_url(resolved_url) else None
+        if (prices or structured) and 8 <= len(line) <= 500:
             row = {"evidence": line, "price_tokens": prices, "amount_tokens": AMOUNT.findall(line), "status": "needs_review", "scope": "unknown", "valid_from": None, "valid_until": None, "kind": "html_product_card"}
+            if structured:
+                row["structured_price_preview"] = structured
             preview = dated_section(group, section)
             if preview:
                 row["date_preview"] = preview
-            key = (line, preview["start"] if preview else None, preview["end"] if preview else None, preview["section_id"] if preview else None)
+            key = (line, preview["start"] if preview else None, preview["end"] if preview else None, preview["section_id"] if preview else None, json.dumps(structured, sort_keys=True) if structured else None)
             card_rows[key] = row
     card_texts = {key[0] for key in card_rows}
     plain = {x["evidence"]: x for x in result if x["evidence"] not in card_texts}
     # Prioritize complete cards so loose price fragments cannot exhaust the cap.
-    return (list(card_rows.values()) + list(plain.values()))[:100]
+    return (list(card_rows.values()) + list(plain.values()))[:300 if aldi_offer_url(resolved_url) else 100]
 
 def promotion_preview(candidate):
     """Recognize explicit first/second-unit prices, without inferring validity."""
@@ -217,7 +286,17 @@ def review_priority(candidate):
     reasons = []
     if re.search(r"\b(?:carrito|cesta de la compra|subtotal|total a pagar)\b", evidence, re.I):
         reasons.append("basket_or_checkout_text")
-    if len(prices) != 1:
+    structured = candidate.get("structured_price_preview")
+    if structured:
+        if structured["conditional_or_footnoted"]:
+            reasons.append("structured_conditional_price")
+        if structured["offer_price_cents"] is None:
+            reasons.append("structured_price_basis_or_conditions_require_review")
+        if structured["price_basis"] == "kg_bulk":
+            reasons.append("bulk_price_per_kg")
+        if structured["approximate_quantity"]:
+            reasons.append("approximate_quantity")
+    elif len(prices) != 1:
         reasons.append("multiple_prices")
     if len(amounts) != 1:
         reasons.append("missing_or_multiple_amounts")
@@ -259,7 +338,7 @@ def deduplicate(pages):
         for candidate in p["candidates"]:
             key = (brand, " ".join(candidate["evidence"].casefold().split()))
             g = groups.setdefault(key, {"chain": brand, "evidence": candidate["evidence"], "occurrences": [], "publication_authorized": False, "scope": "unknown", "valid_from": None, "valid_until": None})
-            g["occurrences"].append({"store_source": p["store_source"], "url": p["url"], "resolved_url": p.get("resolved_url", p["url"]), "sha256": p.get("sha256"), "page": candidate.get("page"), "date_preview": candidate.get("date_preview"), "temporal_status": candidate.get("temporal_status", "unknown")})
+            g["occurrences"].append({"store_source": p["store_source"], "url": p["url"], "resolved_url": p.get("resolved_url", p["url"]), "sha256": p.get("sha256"), "page": candidate.get("page"), "date_preview": candidate.get("date_preview"), "structured_price_preview": candidate.get("structured_price_preview"), "temporal_status": candidate.get("temporal_status", "unknown")})
             if candidate.get("promotion_preview"):
                 g["promotion_preview"] = candidate["promotion_preview"]
     for g in groups.values():
@@ -326,7 +405,7 @@ def main():
                     if len(raw) > 2000000:
                         raise ValueError("page too large")
                     row["sha256"] = hashlib.sha256(raw).hexdigest()
-                    row["candidates"] = extract(raw.decode(response.headers.get_content_charset() or "utf-8", errors="replace"))
+                    row["candidates"] = extract(raw.decode(response.headers.get_content_charset() or "utf-8", errors="replace"), row["resolved_url"])
                     for candidate in row["candidates"]:
                         candidate["review"] = review_priority(candidate)
                         candidate["temporal_status"] = temporal_status(candidate.get("date_preview"), today)
