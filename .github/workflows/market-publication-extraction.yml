@@ -1,7 +1,7 @@
 name: Market publication extraction smoke
 on:
   push:
-    branches: [market-publication-candidates, commercial-evidence-batch, commercial-regional-source-review, commercial-document-extraction, commercial-promotion-review, commercial-scope-provenance, commercial-offer-validity]
+    branches: [market-publication-candidates, commercial-evidence-batch, commercial-regional-source-review, commercial-document-extraction, commercial-promotion-review, commercial-scope-provenance, commercial-offer-validity, commercial-semantic-prices]
   pull_request:
     paths: ['scripts/extract-market-publication-candidates.py','scripts/watch-market-sources.py','.github/workflows/market-publication-extraction.yml']
   workflow_dispatch:
@@ -114,6 +114,36 @@ jobs:
           assert grouped[0]['valid_from'] is None and not grouped[0]['publication_authorized']
           assert [x['date_preview']['start'] for x in grouped[0]['occurrences']]==['2026-12-14','2026-12-21']
           print('PASS: bounded campaign dates, future/expired classification, conflicting headings and year rollover')
+          # Semantic Aldi labels, currency only on the inspected official offer routes.
+          url='https://www.aldi.es/bal/ofertas.html'
+          def aldi_card(name, current, previous='', sale='500 g aprox. unidad', base='kg = 1.58', promo='', extra=''):
+              def span(cls, value):
+                  return f'<span class="{cls}">{value}</span>' if value else ''
+              return '<div class="product-tile"><h2>'+name+'</h2><div class="product-tile__content__lower__wrapper__price-section">'+span('tag__promo',promo)+span('tag__label--price',current)+span('strike-price',previous)+span('tag__marker--salesunit',sale)+span('tag__marker--base-price',base)+span('tag__marker--additional-info',extra)+'</div></div>'
+          broc=aldi_card('Brócoli','0.79','1.09',promo='-27%')
+          banana=aldi_card('Banana','1.05','1.35','precio kg (a granel)','kg = 1.05','-22%')
+          cheese=aldi_card('Queso','1.79','3.59','350 g unidad','kg = 5.11','2ª ud al -50%','1ª unidad a 3,59 € 2ª unidad a 1,79 €')
+          bread=aldi_card('Barra','0.50','0.62','250 g aprox. unidad','kg = 2.00','2x1 €','Unidad a 0,50 € Comprando 2 sólo a 1,00 €')
+          marked=aldi_card('Bebida','1.30<sup>*</sup>','1.69','250 ml unidad','l = 5.20','-23%')
+          oil=aldi_card('Aceite','4.69','6.29','1 l unidad','','-25%')
+          rows=[x for x in m.extract(fixture('Desde el 14 de diciembre de 2026','Del 14 al 20 de diciembre',broc+banana+cheese+bread+marked+oil),url) if x.get('structured_price_preview')]
+          assert len(rows)==6, rows
+          a,b,c,d,e,f=[x['structured_price_preview'] for x in rows]
+          assert (a['offer_price_cents'],a['crossed_out_cents'],a['base_price_cents'],a['price_basis'],a['approximate_quantity'])==(79,109,158,'selling_unit',True)
+          assert b['price_basis']=='kg_bulk' and b['offer_price_cents']==105
+          assert all(x['offer_price_cents'] is None and x['conditional_or_footnoted'] for x in (c,d,e))
+          assert m.promotion_preview(rows[2])['pair_total_cents']==538
+          assert f['offer_price_cents']==469 and f['base_price_cents'] is None
+          assert all(x['date_preview']['start']=='2026-12-14' and not x['structured_price_preview']['publication_authorized'] for x in rows)
+          assert all(not x.get('structured_price_preview') for x in m.extract(broc,'https://www.lidl.es/ofertas.html'))
+          assert not m.extract('<div>Something 1.99</div>',url)
+          assert not m.extract(aldi_card('Test','0.00'),url)
+          assert not m.extract(aldi_card('Test','1.00 2.00'),url)
+          assert not m.extract(broc.replace('</div></div>','<span class="tag__label--price">1.99</span></div></div>'),url)
+          assert not m.extract('<div class="product-tile"><span class="tag__label--price">0.79</span></div>',url)
+          assert len(m.extract(''.join(aldi_card('Product '+str(i),'1.99') for i in range(150)),url))==150
+          assert m.deduplicate([{'store_source':'Aldi','url':url,'candidates':rows}])[0]['occurrences'][0]['structured_price_preview']==a
+          print('PASS: semantic sale/base/crossed prices, conditional prices, source boundaries, dates and expanded card cap')
           candidates=m.extract_pdf(pdf)
           assert len(candidates)==3, candidates
           assert [x['page'] for x in candidates]==[1,1,2], candidates
