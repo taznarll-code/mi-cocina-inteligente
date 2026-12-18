@@ -16,6 +16,15 @@ function language(value){const code=String(value||"").toLowerCase().split(/[-_]/
 function market(value){const code=String(value||"").toUpperCase();return Object.hasOwn(markets,code)?code:null;}
 function translate(lang,key){return Object.hasOwn(strings[language(lang)],key)?strings[language(lang)][key]:String(key);}
 function priceAllowed(offer,country){const selected=market(country);return !!selected&&offer?.country===selected&&offer?.localAvailabilityConfirmed===true;}
-const api=Object.freeze({languages,markets,language,market,translate,priceAllowed});
+const preferenceKey="mi-cocina-international-v1";
+function readPreferences(storage,deviceLanguage){
+ let raw={};try{raw=JSON.parse(storage.getItem(preferenceKey)||"{}")||{};}catch{}
+ return {language:language(raw.language||deviceLanguage),market:market(raw.market)};
+}
+function savePreferences(storage,prefs){
+ const next={language:language(prefs.language),market:market(prefs.market)};
+ try{storage.setItem(preferenceKey,JSON.stringify(next));return true;}catch{return false;}
+}
+const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences});
 if(typeof module==="object"&&module.exports)module.exports=api;else root.KitchenInternational=api;
 })(globalThis);
