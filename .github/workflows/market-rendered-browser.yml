@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   capture:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +23,7 @@ jobs:
         run: python3 scripts/capture-market-rendered.py --self-test
       - name: Install browser runtime
         run: |
-          python3 -m pip install playwright==1.54.0
+          python3 -m pip install playwright==1.62.0
           python3 -m playwright install --with-deps chromium
       - name: Test real Chromium DOM input locally
         run: python3 scripts/capture-market-rendered.py --browser-self-test
