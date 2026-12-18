@@ -1,7 +1,8 @@
 """Extract review-only price evidence from public HTML; never update the price catalogue."""
 import json
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse, urldefrag
@@ -48,8 +49,59 @@ class Evidence(HTMLParser):
         if not self.hidden:
             self.chunks.append(data + " ")
 
+MONTHS = {name: i for i, name in enumerate(
+    "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(), 1)}
+MONTH_PATTERN = "|".join(MONTHS)
+START_HEADING = re.compile(r"Desde el (\d{1,2}) de (" + MONTH_PATTERN + r") de (\d{4})", re.I)
+RANGE_HEADING = re.compile(r"Del (\d{1,2})(?: de (" + MONTH_PATTERN + r"))? al (\d{1,2}) de (" + MONTH_PATTERN + r")(?: de (\d{4}))?", re.I)
+
+
+def dated_section(group, section):
+    """Review-only dates, anchored to explicit parent campaign and own section headings."""
+    if not group or not section or len(group["headings"]) != 1 or len(section["headings"]) != 1:
+        return None
+    original_start, original_range = group["headings"][0], section["headings"][0]
+    start = START_HEADING.fullmatch(original_start)
+    period = RANGE_HEADING.fullmatch(original_range)
+    if not start or not period:
+        return None
+    try:
+        day, month, year = int(start[1]), MONTHS[start[2].lower()], int(start[3])
+        begin = date(year, month, day)
+        if not re.fullmatch(r"Desde-el-\d{1,2}-\d{1,2}", group["heading_id"]):
+            return None
+        id_day, id_month = map(int, group["heading_id"].split("-")[-2:])
+        if (id_day, id_month) != (day, month) or not section["id"].startswith(group["heading_id"] + "-"):
+            return None
+        end_month = MONTHS[period[4].lower()]
+        begin_month = MONTHS[period[2].lower()] if period[2] else end_month
+        if (int(period[1]), begin_month) != (day, month):
+            return None
+        end_year = year + (1 if month == 12 and end_month == 1 else 0)
+        if period[5] and int(period[5]) != end_year:
+            return None
+        finish = date(end_year, end_month, int(period[3]))
+        if not 0 <= (finish - begin).days <= 31:
+            return None
+    except (ValueError, KeyError):
+        return None
+    return {"start": begin.isoformat(), "end": finish.isoformat(),
+            "start_heading": original_start, "range_heading": original_range,
+            "section_id": section["id"], "publication_authorized": False}
+
+
+def temporal_status(preview, today):
+    if not preview:
+        return "unknown"
+    if today.isoformat() < preview["start"]:
+        return "future"
+    if today.isoformat() > preview["end"]:
+        return "expired"
+    return "within_advertised_period"
+
+
 class ProductCards(HTMLParser):
-    """Only explicit product containers; never concatenate adjacent cards."""
+    """Explicit product cards and Aldi's observed campaign/section boundary."""
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.stack = []
@@ -63,28 +115,49 @@ class ProductCards(HTMLParser):
         if tag in ("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"):
             return
         classes = set((attrs.get("class") or "").lower().split())
-        explicit = bool(classes & {"product-card", "product-tile", "product-item", "offer-card"}) or (attrs.get("itemtype") or "").rstrip("/").endswith("/Product")
-        self.stack.append((tag, [] if explicit and not self.hidden else None))
+        frame = {"tag": tag, "parts": None}
+        group = next((f["group"] for f in reversed(self.stack) if "group" in f), None)
+        section = next((f["section"] for f in reversed(self.stack) if "section" in f), None)
+        if not self.hidden:
+            if "offers-tabs-filter-grid-heading" in classes:
+                frame["group"] = {"headings": [], "heading_id": ""}
+            if {"product-tile-grid", "section"} <= classes:
+                frame["section"] = {"headings": [], "id": attrs.get("id") or ""}
+            explicit = bool(classes & {"product-card", "product-tile", "product-item", "offer-card"}) or (attrs.get("itemtype") or "").rstrip("/").endswith("/Product")
+            if explicit:
+                frame.update(parts=[], card=True, card_group=group, card_section=section)
+            elif tag == "h2" and group is not None and section is None and (attrs.get("id") or "").startswith("Desde-el-"):
+                frame.update(parts=[], heading=group, heading_id=attrs["id"])
+            elif tag == "h5" and section is not None:
+                frame.update(parts=[], heading=section)
+        self.stack.append(frame)
 
     def handle_endtag(self, tag):
         if tag in ("script", "style", "template", "noscript"):
             self.hidden = max(0, self.hidden - 1)
         for i in range(len(self.stack)-1, -1, -1):
-            if self.stack[i][0] == tag:
+            if self.stack[i]["tag"] == tag:
                 closed = self.stack[i:]
                 del self.stack[i:]
-                for _, parts in closed:
-                    if parts is not None:
-                        self.cards.append(" ".join(" ".join(parts).split()))
+                for frame in closed:
+                    if frame["parts"] is None:
+                        continue
+                    value = " ".join(" ".join(frame["parts"]).split())
+                    if frame.get("card"):
+                        self.cards.append((value, frame.get("card_group"), frame.get("card_section")))
+                    elif "heading" in frame:
+                        frame["heading"]["headings"].append(value)
+                        if "heading_id" in frame:
+                            frame["heading"]["heading_id"] = frame["heading_id"]
                 break
 
     def handle_data(self, data):
         if not self.hidden:
-            # Innermost explicit product only.
-            for _, parts in reversed(self.stack):
-                if parts is not None:
-                    parts.append(data)
+            for frame in reversed(self.stack):
+                if frame["parts"] is not None:
+                    frame["parts"].append(data)
                     break
+
 
 def extract(html):
     parser = Evidence()
@@ -100,11 +173,20 @@ def extract(html):
         result.append({"evidence": line, "price_tokens": prices, "amount_tokens": AMOUNT.findall(line), "status": "needs_review", "scope": "unknown", "valid_from": None, "valid_until": None})
     cards = ProductCards()
     cards.feed(html)
-    for line in cards.cards:
+    card_rows = {}
+    for line, group, section in cards.cards:
         prices = PRICE.findall(line)
         if prices and 8 <= len(line) <= 500:
-            result.append({"evidence": line, "price_tokens": prices, "amount_tokens": AMOUNT.findall(line), "status": "needs_review", "scope": "unknown", "valid_from": None, "valid_until": None, "kind": "html_product_card"})
-    return list({x["evidence"]: x for x in result}.values())[:100]
+            row = {"evidence": line, "price_tokens": prices, "amount_tokens": AMOUNT.findall(line), "status": "needs_review", "scope": "unknown", "valid_from": None, "valid_until": None, "kind": "html_product_card"}
+            preview = dated_section(group, section)
+            if preview:
+                row["date_preview"] = preview
+            key = (line, preview["start"] if preview else None, preview["end"] if preview else None, preview["section_id"] if preview else None)
+            card_rows[key] = row
+    card_texts = {key[0] for key in card_rows}
+    plain = {x["evidence"]: x for x in result if x["evidence"] not in card_texts}
+    # Prioritize complete cards so loose price fragments cannot exhaust the cap.
+    return (list(card_rows.values()) + list(plain.values()))[:100]
 
 def promotion_preview(candidate):
     """Recognize explicit first/second-unit prices, without inferring validity."""
@@ -177,7 +259,7 @@ def deduplicate(pages):
         for candidate in p["candidates"]:
             key = (brand, " ".join(candidate["evidence"].casefold().split()))
             g = groups.setdefault(key, {"chain": brand, "evidence": candidate["evidence"], "occurrences": [], "publication_authorized": False, "scope": "unknown", "valid_from": None, "valid_until": None})
-            g["occurrences"].append({"store_source": p["store_source"], "url": p["url"], "resolved_url": p.get("resolved_url", p["url"]), "sha256": p.get("sha256"), "page": candidate.get("page")})
+            g["occurrences"].append({"store_source": p["store_source"], "url": p["url"], "resolved_url": p.get("resolved_url", p["url"]), "sha256": p.get("sha256"), "page": candidate.get("page"), "date_preview": candidate.get("date_preview"), "temporal_status": candidate.get("temporal_status", "unknown")})
             if candidate.get("promotion_preview"):
                 g["promotion_preview"] = candidate["promotion_preview"]
     for g in groups.values():
@@ -219,6 +301,7 @@ def main():
     report = json.loads((ROOT / "data/market-source-status.json").read_text())
     opener = build_opener(SafeRedirect())
     pages = []
+    today = datetime.now(ZoneInfo("Europe/Madrid")).date()
     for store, url in select_pages(report["sources"]):
         row = {"store_source": store, "url": url, "candidates": []}
         try:
@@ -246,6 +329,7 @@ def main():
                     row["candidates"] = extract(raw.decode(response.headers.get_content_charset() or "utf-8", errors="replace"))
                     for candidate in row["candidates"]:
                         candidate["review"] = review_priority(candidate)
+                        candidate["temporal_status"] = temporal_status(candidate.get("date_preview"), today)
                         preview = promotion_preview(candidate)
                         if preview is not None:
                             candidate["promotion_preview"] = preview
