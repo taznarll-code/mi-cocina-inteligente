@@ -10,6 +10,16 @@ on:
       - 'data/open-prices/**'
       - 'scripts/test-open-history-browser.mjs'
       - '.github/workflows/market-browser-tests.yml'
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'scripts/test-market-comparator-browser.mjs'
+      - 'scripts/test-pantry-browser.mjs'
+      - 'market-history.html'
+      - 'assets/open-history.mjs'
+      - 'data/open-prices/**'
+      - 'scripts/test-open-history-browser.mjs'
+      - '.github/workflows/market-browser-tests.yml'
   workflow_dispatch:
 permissions:
   contents: read
