@@ -11,3 +11,14 @@ assert.equal(i.priceAllowed({country:"DE",localAvailabilityConfirmed:false},"DE"
 assert.equal(i.priceAllowed({country:"DE",localAvailabilityConfirmed:true},"DE"),true);
 assert.equal(i.priceAllowed({},null),false);
 console.log("International foundation checks passed");
+
+const memory=new Map();
+const storage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)};
+assert.deepEqual(i.readPreferences(storage,"de-DE"),{language:"de",market:null});
+assert.equal(i.savePreferences(storage,{language:"es",market:"DE"}),true);
+assert.deepEqual(i.readPreferences(storage,"fr-FR"),{language:"es",market:"DE"});
+assert.equal(i.savePreferences(storage,{language:"fr",market:"ES"}),true);
+assert.deepEqual(i.readPreferences(storage,"de-DE"),{language:"fr",market:"ES"});
+assert.deepEqual(i.readPreferences({getItem:()=>"{broken"},"en-GB"),{language:"en",market:null});
+assert.equal(i.savePreferences({setItem(){throw Error("blocked")}},{language:"de",market:"DE"}),false);
+console.log("Preference persistence checks passed");
