@@ -2534,6 +2534,23 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){familyStop
  el.dataset.mounted="true";
  try{window.KitchenInternationalSettings.mount(el,window.KitchenInternational,window.localStorage,navigator.language);}catch{el.textContent="Preferencias internacionales no disponibles";}
  }
+ function translateMainNavigation(){
+ try{
+ const api=window.KitchenInternational;
+ if(!api?.navigationLabel)return;
+ const prefs=api.readPreferences(window.localStorage,navigator.language);
+ for(const button of document.querySelectorAll("#tabs button[data-tab]")){
+ const label=button.querySelector("span");
+ const key=button.dataset.tab==="inventario"?"despensa":button.dataset.tab;
+ const value=api.navigationLabel(prefs.language,key);
+ if(label&&value&&label.textContent!==value)label.textContent=value;
+ }
+ }catch{}
+ }
+ document.addEventListener("change",event=>{
+ if(event.target.closest("#internationalSettingsPreview"))translateMainNavigation();
+ });
+ translateMainNavigation();
  new MutationObserver(mountInternationalPreview).observe(document.body,{childList:true,subtree:true});
  mountInternationalPreview();
 })();
