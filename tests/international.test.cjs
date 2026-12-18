@@ -35,3 +35,10 @@ assert.equal(i.navigationLabel("en","despensa"),"Pantry");
 assert.equal(i.navigationLabel("es","unknown"),null);
 assert.equal(i.navigationLabel("de","constructor"),null);
 console.log("Navigation dictionary checks passed");
+
+for(const [input,expected] of [
+ ["ALDI SÜD","ALDI SÜD"],["Aldi Sued",null],["ALDI Nord",null],["REWE City","REWE"],["EDEKA Center","EDEKA"],["Lidl","Lidl"],["Penny Markt","PENNY"],["Netto Marken-Discount","Netto"],["Kaufland Bonn","Kaufland"],["NORMA","Norma"],["Mercadona",null],["Reweird",null]
+])assert.equal(i.germanChain({name:input}),expected,input);
+assert.equal(i.germanChain({brand:"REWE",name:"Local shop"}),"REWE");
+assert.equal(i.germanChain(null),null);
+console.log("German supermarket recognition checks passed");
