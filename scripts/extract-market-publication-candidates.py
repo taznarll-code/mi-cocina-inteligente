@@ -402,6 +402,121 @@ def promotion_preview(candidate):
             "currency": "EUR", "publication_authorized": False,
             "scope": "unknown", "valid_from": None, "valid_until": None}
 
+
+RATE_UNITS = {"g": ("kg", 1000), "ml": ("l", 1000), "item": ("unit", 1),
+              "capsule": ("capsule", 1), "pair": ("pair", 1)}
+
+def money_ratio(numerator, denominator):
+    """Preserve exact rational cents; round only the display amount, half up."""
+    return {"numerator_cents": numerator, "denominator": denominator,
+            "rounded_cents": (2*numerator + denominator)//(2*denominator)}
+
+def purchase_scenario(kind, cents, packages, package):
+    """A minimum purchase, not a quoted actual checkout or a cross-store match."""
+    bulk = package["kind"] == "bulk"
+    dimension, total = package["dimension"], package["total"]
+    if package["kind"] == "unit_only":
+        total = 1
+    if bulk:
+        total = 1000
+    rate = None
+    if dimension in RATE_UNITS and total and total > 0:
+        unit, factor = RATE_UNITS[dimension]
+        rate = {"unit": unit, **money_ratio(cents*factor, total*packages)}
+    return {"kind": kind, "minimum_packages": None if bulk else packages,
+            "reference_cost_cents": cents, "reference_purchase_grams": 1000 if bulk else None,
+            "average_package_price": None if bulk else money_ratio(cents, packages),
+            "normalized_rate": rate, "quantity_basis": package["quantity_basis"],
+            "estimated_or_variable": package["quantity_basis"] == "approximate"}
+
+def check_advertised_rate(price, package):
+    """Check against the displayed amount, NOT the mean of a two-item offer."""
+    raw = price["raw_fields"].get("base_price")
+    value = price.get("base_price_cents")
+    if not raw:
+        return {"status": "not_advertised"}
+    unit = normalized_text(price.get("base_price_unit") or "")
+    dim, total = package["dimension"], package["total"]
+    if package["kind"] == "bulk":
+        total = 1000
+    elif package["kind"] == "unit_only":
+        total = 1
+    unit_map = {"kg": ("g",1000), "g": ("g",1), "l": ("ml",1000),
+                "ml": ("ml",1), "100-ml": ("ml",100), "100-g": ("g",100),
+                "capsula": ("capsule",1), "cápsula": ("capsule",1), "par": ("pair",1),
+                "unidad": ("item",1)}
+    if not value:
+        return {"status": "unparsed_advertised_rate", "raw": raw}
+    if unit == "unidad" and dim in ("g","ml") and package["kind"] == "single":
+        expected = price["displayed_cents"]
+    elif unit in unit_map and total and unit_map[unit][0] == dim:
+        expected = money_ratio(price["displayed_cents"]*unit_map[unit][1],total)["rounded_cents"]
+    else:
+        return {"status": "incompatible_or_unknown_basis", "raw": raw}
+    status = ("approximate_quantity" if package["quantity_basis"] == "approximate" else
+              "matches" if expected == value else "mismatch")
+    return {"status": status, "raw": raw, "advertised_cents": value,
+            "calculated_cents": expected, "difference_cents": value-expected,
+            "basis": unit, "uses_displayed_price_not_promotion_average": True}
+
+def economic_preview(candidate):
+    """Review-only normalized unit cost and explicit minimum-purchase scenarios."""
+    price = candidate.get("structured_price_preview")
+    identity = candidate.get("identity_preview")
+    if not price or not identity:
+        return None
+    package = identity["package"]
+    raw = price["raw_fields"]
+    scenarios = []
+    reasons = []
+    savings = None
+    condition = "ordinary"
+    if not price["conditional_or_footnoted"] and price["offer_price_cents"] is not None:
+        scenarios.append(purchase_scenario("ordinary", price["offer_price_cents"], 1, package))
+    else:
+        condition = "unsupported_or_footnoted"
+        # Exact explicit terms only; the "2x1 €" badge is not a free-unit claim.
+        extra = normalized_text(raw.get("additional_info",""))
+        promo = normalized_text(raw.get("promotion",""))
+        second = promotion_preview({"kind":"html_product_card","evidence":extra})
+        second_shape = re.fullmatch(r"1ª unidad a \d{1,4}[,.]\d{2}\s*€ 2ª unidad a \d{1,4}[,.]\d{2}\s*€(?: pvp/medio \d{1,4}[,.]\d{2}\s*€)?(?: pvp medio calculado \d{1,4}[,.]\d{2}\s*€\.?)?", extra)
+        percent = re.fullmatch(r"2ª ud al -(\d{1,2})%", promo)
+        footnote = any("*" in str(v) for v in raw.values())
+        if (not footnote and percent and second_shape and second
+            and 0 < int(percent[1]) < 100 and price["price_basis"] == "selling_unit"
+            and second["first_cents"] == price["crossed_out_cents"]
+            and second["second_cents"] == price["displayed_cents"]
+            and abs(second["second_cents"]*100 - second["first_cents"]*(100-int(percent[1]))) <= 100):
+            condition = "explicit_second_unit"
+            scenarios.append(purchase_scenario("one_package", second["first_cents"], 1, package))
+            scenarios.append(purchase_scenario("two_packages", second["pair_total_cents"], 2, package))
+            savings = second["pair_savings_cents"]
+        elif not footnote and re.fullmatch(r"2x1\s*€", promo) and price["price_basis"] == "selling_unit":
+            pair = re.fullmatch(r"unidad a (\d{1,4}[,.]\d{2})\s*€ comprando 2 s[oó]lo a (\d{1,4}[,.]\d{2})\s*€",extra)
+            if pair and semantic_cents(pair[1]) == price["displayed_cents"] and semantic_cents(pair[2]) == 2*price["displayed_cents"]:
+                condition = "explicit_pair_total"
+                scenarios.append(purchase_scenario("two_packages", semantic_cents(pair[2]), 2, package))
+        if not scenarios:
+            reasons.append("conditional_price_not_safely_resolved")
+    check = check_advertised_rate(price, package)
+    if check["status"] in ("mismatch","incompatible_or_unknown_basis","unparsed_advertised_rate"):
+        reasons.append("advertised_rate_requires_review")
+    if not any(s["normalized_rate"] for s in scenarios):
+        reasons.append("no_normalizable_rate")
+    if package["quantity_basis"] == "approximate":
+        reasons.append("approximate_quantity")
+    if package["quantity_basis"] == "drained":
+        reasons.append("drained_weight_not_net_weight")
+    if candidate.get("temporal_status","unknown") != "within_advertised_period":
+        reasons.append("not_current_or_unknown_period")
+    if not identity.get("retailer_product_id"):
+        reasons.append("missing_retailer_reference")
+    return {"currency":"EUR", "condition":condition, "scenarios":scenarios,
+            "pair_savings_vs_two_single_packages_cents":savings, "advertised_rate_check":check,
+            "review_reasons":reasons, "publication_authorized":False, "equivalence_verified":False,
+            "checkout_verified":False, "scope":"unknown",
+            "rate_comparable_for_review": bool(scenarios and not reasons)}
+
 def review_priority(candidate):
     """Triage only, not a price parser or publication decision."""
     evidence = candidate["evidence"]
@@ -463,7 +578,7 @@ def deduplicate(pages):
             identity = candidate.get("identity_preview") or {}
             key = (brand, " ".join(candidate["evidence"].casefold().split()), identity.get("retailer_product_id"))
             g = groups.setdefault(key, {"chain": brand, "evidence": candidate["evidence"], "occurrences": [], "publication_authorized": False, "scope": "unknown", "valid_from": None, "valid_until": None})
-            g["occurrences"].append({"store_source": p["store_source"], "url": p["url"], "resolved_url": p.get("resolved_url", p["url"]), "sha256": p.get("sha256"), "page": candidate.get("page"), "date_preview": candidate.get("date_preview"), "structured_price_preview": candidate.get("structured_price_preview"), "identity_preview": candidate.get("identity_preview"), "temporal_status": candidate.get("temporal_status", "unknown")})
+            g["occurrences"].append({"store_source": p["store_source"], "url": p["url"], "resolved_url": p.get("resolved_url", p["url"]), "sha256": p.get("sha256"), "page": candidate.get("page"), "date_preview": candidate.get("date_preview"), "structured_price_preview": candidate.get("structured_price_preview"), "identity_preview": candidate.get("identity_preview"), "economic_preview": candidate.get("economic_preview"), "temporal_status": candidate.get("temporal_status", "unknown")})
             if candidate.get("promotion_preview"):
                 g["promotion_preview"] = candidate["promotion_preview"]
     for g in groups.values():
@@ -537,11 +652,14 @@ def main():
                         preview = promotion_preview(candidate)
                         if preview is not None:
                             candidate["promotion_preview"] = preview
+                        economics = economic_preview(candidate)
+                        if economics is not None:
+                            candidate["economic_preview"] = economics
                     row["status"] = "review_candidates" if row["candidates"] else "no_text_prices"
         except Exception as exc:
             row.update(status="unavailable", error=type(exc).__name__)
         pages.append(row)
-    result = {"schema": 2, "coverage": dict(Counter(p["store_source"] for p in pages)), "review_counts": dict(Counter(c["review"]["priority"] for p in pages for c in p["candidates"])), "checked_at": datetime.now(timezone.utc).isoformat(), "note": "Unverified text evidence only. No prices or geographic claims are published.", "pages": pages, "review_groups": deduplicate(pages), "product_identity_index": product_identity_index(pages)}
+    result = {"schema": 2, "coverage": dict(Counter(p["store_source"] for p in pages)), "review_counts": dict(Counter(c["review"]["priority"] for p in pages for c in p["candidates"])), "checked_at": datetime.now(timezone.utc).isoformat(), "note": "Unverified text evidence only. No prices or geographic claims are published.", "pages": pages, "review_groups": deduplicate(pages), "product_identity_index": product_identity_index(pages), "economic_review_counts": dict(Counter(c["economic_preview"]["condition"] for p in pages for c in p["candidates"] if c.get("economic_preview")))}
     (ROOT / "data/market-publication-candidates.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({"pages": len(pages), "unique_review_groups": len(result["review_groups"]), "candidates": sum(len(p["candidates"]) for p in pages), "statuses": {s: sum(p["status"] == s for p in pages) for s in sorted({p["status"] for p in pages})}}))
 
