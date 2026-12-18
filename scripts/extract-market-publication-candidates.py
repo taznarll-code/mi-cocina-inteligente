@@ -170,14 +170,29 @@ def extract_pdf(raw):
     return result[:300]
 
 def deduplicate(pages):
+    """Group review evidence; source labels never prove store applicability."""
     groups = {}
     for p in pages:
         brand = p["store_source"].split()[0].casefold()
         for candidate in p["candidates"]:
-            # Do not collapse different page positions or distinct chains.
             key = (brand, " ".join(candidate["evidence"].casefold().split()))
-            g = groups.setdefault(key, {"chain": brand, "evidence": candidate["evidence"], "occurrences": [], "publication_authorized": False})
-            g["occurrences"].append({"store_source": p["store_source"], "url": p["url"], "sha256": p.get("sha256"), "page": candidate.get("page")})
+            g = groups.setdefault(key, {"chain": brand, "evidence": candidate["evidence"], "occurrences": [], "publication_authorized": False, "scope": "unknown", "valid_from": None, "valid_until": None})
+            g["occurrences"].append({"store_source": p["store_source"], "url": p["url"], "resolved_url": p.get("resolved_url", p["url"]), "sha256": p.get("sha256"), "page": candidate.get("page")})
+            if candidate.get("promotion_preview"):
+                g["promotion_preview"] = candidate["promotion_preview"]
+    for g in groups.values():
+        occurrences = g["occurrences"]
+        urls = {x["resolved_url"] for x in occurrences}
+        hashes = {x["sha256"] for x in occurrences if x["sha256"]}
+        labels = {x["store_source"] for x in occurrences}
+        g["provenance"] = {
+            "distinct_resolved_urls": len(urls),
+            "distinct_document_hashes": len(hashes),
+            "source_labels": sorted(labels),
+            "shared_document": len(occurrences) > len(urls) or (all(x["sha256"] for x in occurrences) and len(occurrences) > len(hashes)),
+            "local_scope_verified": False,
+            "note": "Source labels describe discovery, not geographic applicability. Document counts are not independent confirmations."
+        }
     return list(groups.values())
 
 def select_pages(sources, limit=45, per_source=3):
@@ -210,6 +225,7 @@ def main():
             with opener.open(Request(url, headers={"User-Agent": "MiCocinaCatalogMonitor/1.0"}), timeout=8) as response:
                 if not allowed(response.geturl()):
                     raise ValueError("invalid destination")
+                row["resolved_url"] = urldefrag(response.geturl())[0]
                 content_type = response.headers.get("Content-Type", "").lower()
                 if "application/pdf" in content_type:
                     raw = response.read(15000001)
