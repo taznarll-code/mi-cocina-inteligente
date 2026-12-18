@@ -14,6 +14,8 @@ old = json.loads(target.read_text(encoding="utf-8")) if target.exists() else {}
 previous = {x["store"]: x for x in old.get("sources", [])}
 sources = {
     "Aldi": "https://www.aldi.es/ofertas.html",
+    "Aldi Baleares Ofertas": "https://www.aldi.es/bal/ofertas.html",
+    "Aldi Baleares Folletos": "https://www.aldi.es/bal/folleto.html",
     "Lidl": "https://www.lidl.es/c/store/ofertas-semanales/a10089449",
     "Carrefour": "https://www.carrefour.es/",
     "Eroski": "https://supermercado.eroski.es/",
