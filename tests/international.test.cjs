@@ -22,3 +22,16 @@ assert.deepEqual(i.readPreferences(storage,"de-DE"),{language:"fr",market:"ES"})
 assert.deepEqual(i.readPreferences({getItem:()=>"{broken"},"en-GB"),{language:"en",market:null});
 assert.equal(i.savePreferences({setItem(){throw Error("blocked")}},{language:"de",market:"DE"}),false);
 console.log("Preference persistence checks passed");
+
+for(const lang of i.languages){
+ for(const tab of ["inicio","despensa","escaner","recetas","compra","perfil","ajustes"]){
+  assert.equal(typeof i.navigationLabel(lang,tab),"string");
+  assert.ok(i.navigationLabel(lang,tab).length>0);
+ }
+}
+assert.equal(i.navigationLabel("de-DE","compra"),"Einkauf");
+assert.equal(i.navigationLabel("fr","inicio"),"Accueil");
+assert.equal(i.navigationLabel("en","despensa"),"Pantry");
+assert.equal(i.navigationLabel("es","unknown"),null);
+assert.equal(i.navigationLabel("de","constructor"),null);
+console.log("Navigation dictionary checks passed");
