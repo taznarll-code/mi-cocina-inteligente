@@ -1,7 +1,7 @@
 name: Market rendered catalogue capture
 on:
   pull_request:
-    paths: ['scripts/capture-market-rendered.py','scripts/extract-market-publication-candidates.py','.github/workflows/market-rendered-browser.yml']
+    paths: ['scripts/capture-market-rendered.py','scripts/extract-market-publication-candidates.py','.github/workflows/market-rendered-browser.yml','scripts/unify-market-review.py','scripts/watch-market-sources.py']
   workflow_dispatch:
   schedule:
     - cron: '20 5 * * *'
@@ -34,6 +34,51 @@ jobs:
         with:
           name: commercial-rendered-review
           path: data/market-rendered-review.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: Confirm published catalogue unchanged
+        run: git diff --exit-code -- data/supermarket-prices.json data/market-branch-prices.json
+  http:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PDF extractor
+        run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils
+      - run: python3 scripts/watch-market-sources.py
+      - run: python3 scripts/extract-market-publication-candidates.py
+      - name: Preserve HTTP review
+        uses: actions/upload-artifact@v4
+        with:
+          name: commercial-http-review
+          path: data/market-publication-candidates.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: Confirm published catalogue unchanged
+        run: git diff --exit-code -- data/supermarket-prices.json data/market-branch-prices.json
+  unify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: [capture, http]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test unification boundaries
+        run: python3 scripts/unify-market-review.py --self-test
+      - uses: actions/download-artifact@v4
+        with:
+          name: commercial-http-review
+          path: data
+      - uses: actions/download-artifact@v4
+        with:
+          name: commercial-rendered-review
+          path: data
+      - name: Unify same-run reviews
+        run: python3 scripts/unify-market-review.py
+      - name: Preserve unified review
+        uses: actions/upload-artifact@v4
+        with:
+          name: commercial-unified-review
+          path: data/market-unified-review.json
           retention-days: 7
           if-no-files-found: error
       - name: Confirm published catalogue unchanged
