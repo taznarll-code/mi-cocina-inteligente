@@ -12,6 +12,13 @@ const strings={
  en:{language:"Language",market:"Shopping country",pantry:"Pantry",recipes:"Recipes",shopping:"Shopping list",stores:"Supermarkets",settings:"Settings",unverified:"Local price not confirmed"},
  fr:{language:"Langue",market:"Pays d’achat",pantry:"Réserves",recipes:"Recettes",shopping:"Liste de courses",stores:"Supermarchés",settings:"Paramètres",unverified:"Prix local non confirmé"}
 };
+const navigation=Object.freeze({
+ es:Object.freeze({inicio:"Inicio",despensa:"Despensa",escaner:"Escáner",recetas:"Recetas",compra:"Compra",perfil:"Perfil",ajustes:"Ajustes"}),
+ de:Object.freeze({inicio:"Start",despensa:"Vorräte",escaner:"Scanner",recetas:"Rezepte",compra:"Einkauf",perfil:"Profil",ajustes:"Einstellungen"}),
+ en:Object.freeze({inicio:"Home",despensa:"Pantry",escaner:"Scanner",recetas:"Recipes",compra:"Shopping",perfil:"Profile",ajustes:"Settings"}),
+ fr:Object.freeze({inicio:"Accueil",despensa:"Réserves",escaner:"Scanner",recetas:"Recettes",compra:"Courses",perfil:"Profil",ajustes:"Paramètres"})
+});
+function navigationLabel(lang,tab){return Object.hasOwn(navigation[language(lang)],tab)?navigation[language(lang)][tab]:null;}
 function language(value){const code=String(value||"").toLowerCase().split(/[-_]/)[0];return languages.includes(code)?code:"es";}
 function market(value){const code=String(value||"").toUpperCase();return Object.hasOwn(markets,code)?code:null;}
 function translate(lang,key){return Object.hasOwn(strings[language(lang)],key)?strings[language(lang)][key]:String(key);}
@@ -25,6 +32,6 @@ function savePreferences(storage,prefs){
  const next={language:language(prefs.language),market:market(prefs.market)};
  try{storage.setItem(preferenceKey,JSON.stringify(next));return true;}catch{return false;}
 }
-const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences});
+const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences,navigationLabel});
 if(typeof module==="object"&&module.exports)module.exports=api;else root.KitchenInternational=api;
 })(globalThis);
