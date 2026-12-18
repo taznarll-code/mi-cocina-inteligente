@@ -1,7 +1,7 @@
 name: Market publication extraction smoke
 on:
   push:
-    branches: [market-publication-candidates, commercial-evidence-batch, commercial-regional-source-review, commercial-document-extraction, commercial-promotion-review, commercial-scope-provenance, commercial-offer-validity, commercial-semantic-prices, commercial-product-identity]
+    branches: [market-publication-candidates, commercial-evidence-batch, commercial-regional-source-review, commercial-document-extraction, commercial-promotion-review, commercial-scope-provenance, commercial-offer-validity, commercial-semantic-prices, commercial-product-identity, commercial-economic-comparison]
   pull_request:
     paths: ['scripts/extract-market-publication-candidates.py','scripts/watch-market-sources.py','.github/workflows/market-publication-extraction.yml']
   workflow_dispatch:
@@ -188,6 +188,53 @@ jobs:
           assert len(same)==2 and same[0]['evidence']==same[1]['evidence']
           assert len(m.deduplicate([{'store_source':'Aldi','url':url,'candidates':same}]))==2
           print('PASS: retailer identity, exact package conversion, variant distinctions, ambiguous quantities, conflicts and review-only signatures')
+          # Exact unit-rate arithmetic and minimum-purchase scenarios; no cross-chain claim.
+          def economic(card, status='within_advertised_period'):
+              rr=m.extract(card,url)[0]
+              rr['temporal_status']=status
+              return m.economic_preview(rr)
+          oil=identified('Aceite','COOSUR®','602031000','1 l unidad',base='',promo='-25%')
+          e=economic(oil)
+          assert e['scenarios'][0]['normalized_rate']['rounded_cents']==469 and e['rate_comparable_for_review']
+          def actual(name,brand,code,sale,current,previous='',base='',promo='',extra=''):
+              card=aldi_card(name,current,previous,sale,base,promo,extra)
+              return card.replace(f'<h2>{name}</h2>',f'<p class="product-tile__content__upper__brand-name">{brand}</p><h2 class="product-tile__content__upper__product-name">{name}</h2><a class="product-tile__action" href="/bal/producto/item-{code}.html">{name}</a>')
+          cheese=actual('Queso','PHILADELPHIA®','826600','350 g unidad','1.79','3.59','kg = 5.11','2ª ud al -50%','1ª unidad a 3,59 € 2ª unidad a 1,79 € PVP/medio 2,69 € PVP medio calculado 7.69 €.')
+          e=economic(cheese)
+          assert e['condition']=='explicit_second_unit' and e['pair_savings_vs_two_single_packages_cents']==180, e
+          one,two=e['scenarios']
+          assert one['reference_cost_cents']==359 and one['normalized_rate']['rounded_cents']==1026
+          assert two['minimum_packages']==2 and two['reference_cost_cents']==538 and two['normalized_rate']['rounded_cents']==769
+          assert two['average_package_price']['rounded_cents']==269 and e['advertised_rate_check']['status']=='matches'
+          assert economic(cheese.replace('1.79</span>','1.78</span>'))['condition']=='unsupported_or_footnoted'
+          assert not economic(cheese.replace('1.79</span>','1.79*</span>'))['scenarios']
+          assert not economic(cheese.replace('PVP/medio','Sólo socios PVP/medio'))['scenarios']
+          bread=actual('Barra','','12345','250 g aprox. unidad','0.50','0.62','kg = 2.00','2x1 €','Unidad a 0,50 € Comprando 2 sólo a 1,00 €')
+          e=economic(bread)
+          assert e['condition']=='explicit_pair_total' and len(e['scenarios'])==1 and e['scenarios'][0]['reference_cost_cents']==100
+          assert e['pair_savings_vs_two_single_packages_cents'] is None and not e['rate_comparable_for_review']
+          assert not economic(bread.replace('1,00 €','0,99 €'))['scenarios']
+          bulk=actual('Banana','','982900','precio kg (a granel)','1.05','1.35','kg = 1.05','-22%')
+          e=economic(bulk)
+          assert e['scenarios'][0]['minimum_packages'] is None and e['scenarios'][0]['reference_purchase_grams']==1000 and e['scenarios'][0]['normalized_rate']['rounded_cents']==105
+          mismatch=actual('Chocolate','CONGUITOS','23456','110 g unidad','2.09','2.39','kg = 18.17','-12%')
+          e=economic(mismatch)
+          assert e['advertised_rate_check']['status']=='mismatch' and e['advertised_rate_check']['calculated_cents']==1900 and not e['rate_comparable_for_review']
+          shampoo=actual('Champú','TIMOTEI','34567','600 ml unidad','3.99','4.99','100-ml = 0.67','-20%')
+          e=economic(shampoo)
+          assert e['advertised_rate_check']['status']=='matches' and e['scenarios'][0]['normalized_rate']['rounded_cents']==665
+          counted=actual('Cápsulas','L OR','45678','pack de 20 cápsulas','6.89','7.65','capsula = 0.34','-9%')
+          assert economic(counted)['scenarios'][0]['normalized_rate']['unit']=='capsule'
+          assert economic(counted)['scenarios'][0]['normalized_rate']['rounded_cents']==34
+          pack=actual('Bebida','TEST','56789','pack de 4 x 0,33 l','4.99','6.09','l = 3.78','-18%')
+          assert economic(pack)['scenarios'][0]['normalized_rate']['rounded_cents']==378
+          drained=actual('Aceitunas','TEST','67890','250 g peso esc. unidad','1.69','2.19','kg = 6.76','-22%')
+          assert 'drained_weight_not_net_weight' in economic(drained)['review_reasons']
+          unknown=actual('Pavo','TEST','78901','1,100 g aprox. / unidad','5.99','','kg = 5.45')
+          assert economic(unknown)['scenarios'][0]['normalized_rate'] is None
+          assert not economic(oil,'future')['rate_comparable_for_review']
+          assert not economic(oil)['publication_authorized'] and not economic(oil)['checkout_verified']
+          print('PASS: exact rational unit prices, explicit second-unit and pair conditions, advertised-rate discrepancies, approximate quantities and future exclusion')
           candidates=m.extract_pdf(pdf)
           assert len(candidates)==3, candidates
           assert [x['page'] for x in candidates]==[1,1,2], candidates
