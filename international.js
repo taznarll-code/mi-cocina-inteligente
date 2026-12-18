@@ -23,6 +23,21 @@ function language(value){const code=String(value||"").toLowerCase().split(/[-_]/
 function market(value){const code=String(value||"").toUpperCase();return Object.hasOwn(markets,code)?code:null;}
 function translate(lang,key){return Object.hasOwn(strings[language(lang)],key)?strings[language(lang)][key]:String(key);}
 function priceAllowed(offer,country){const selected=market(country);return !!selected&&offer?.country===selected&&offer?.localAvailabilityConfirmed===true;}
+function germanChain(tags){
+ const normalize=value=>String(value||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/ß/g,"ss").replace(/[^a-z0-9]+/g," ").trim();
+ for(const value of [tags?.brand,tags?.name,tags?.operator]){
+  const n=normalize(value);
+  if(/^aldi sud(?: |$)/.test(n))return "ALDI SÜD";
+  if(/^rewe(?: |$)/.test(n))return "REWE";
+  if(/^edeka(?: |$)/.test(n))return "EDEKA";
+  if(/^lidl(?: |$)/.test(n))return "Lidl";
+  if(/^penny(?: |$)/.test(n))return "PENNY";
+  if(/^netto(?: |$)/.test(n))return "Netto";
+  if(/^kaufland(?: |$)/.test(n))return "Kaufland";
+  if(/^norma(?: |$)/.test(n))return "Norma";
+ }
+ return null;
+}
 const preferenceKey="mi-cocina-international-v1";
 function readPreferences(storage,deviceLanguage){
  let raw={};try{raw=JSON.parse(storage.getItem(preferenceKey)||"{}")||{};}catch{}
@@ -32,6 +47,6 @@ function savePreferences(storage,prefs){
  const next={language:language(prefs.language),market:market(prefs.market)};
  try{storage.setItem(preferenceKey,JSON.stringify(next));return true;}catch{return false;}
 }
-const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences,navigationLabel});
+const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences,navigationLabel,germanChain});
 if(typeof module==="object"&&module.exports)module.exports=api;else root.KitchenInternational=api;
 })(globalThis);
