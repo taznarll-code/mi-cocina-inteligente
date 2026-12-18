@@ -1,0 +1,19 @@
+name: International foundation tests
+on:
+  push:
+    branches: [feature/international-bonn]
+  pull_request:
+    paths:
+      - international.js
+      - tests/international.test.cjs
+      - .github/workflows/international-tests.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --version
+      - run: node tests/international.test.cjs
