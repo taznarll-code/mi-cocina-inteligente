@@ -1,7 +1,7 @@
 name: Market rendered catalogue capture
 on:
   pull_request:
-    paths: ['scripts/capture-market-rendered.py','scripts/extract-market-publication-candidates.py','.github/workflows/market-rendered-browser.yml','scripts/unify-market-review.py','scripts/watch-market-sources.py']
+    paths: ['scripts/capture-market-rendered.py','scripts/extract-market-publication-candidates.py','.github/workflows/market-rendered-browser.yml','scripts/unify-market-review.py','scripts/classify-market-food.py','scripts/watch-market-sources.py']
   workflow_dispatch:
   schedule:
     - cron: '20 5 * * *'
@@ -79,6 +79,17 @@ jobs:
         with:
           name: commercial-unified-review
           path: data/market-unified-review.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: Test food classification and comparison boundaries
+        run: python3 scripts/classify-market-food.py --self-test
+      - name: Classify named foods and review comparable rates
+        run: python3 scripts/classify-market-food.py
+      - name: Preserve food classification review
+        uses: actions/upload-artifact@v4
+        with:
+          name: commercial-food-review
+          path: data/market-food-review.json
           retention-days: 7
           if-no-files-found: error
       - name: Confirm published catalogue unchanged
