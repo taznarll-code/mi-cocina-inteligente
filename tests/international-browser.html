@@ -30,6 +30,12 @@
  assert(lang.value==="de"&&market.value==="DE","Preferences persist");
  for(const code of ["fr","en","es"]) {change(lang,code);assert(host.firstElementChild.lang===code,"Language "+code);}
  change(market,"ES");assert(host.querySelector("section section").hidden,"Spain hides German discovery");
+ let marketEvents=0;host.addEventListener("change",e=>{if(e.target===market)marketEvents++;});
+ coords={latitude:50.7374,longitude:7.0982};
+ host.querySelectorAll("button")[2].click();
+ await new Promise(resolve=>setTimeout(resolve,30));
+ assert(market.value==="DE"&&api.readPreferences(storage,"es").market==="DE"&&marketEvents===1,"GPS market selection and notification");
+ assert(calls===2,"Market detection does not contact supermarket provider");
  document.querySelector("#result").textContent="PASS";
 })().catch(e=>{document.querySelector("#result").textContent="FAIL: "+e.message;});
 </script>
