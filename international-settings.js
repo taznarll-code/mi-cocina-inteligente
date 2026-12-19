@@ -32,10 +32,10 @@ function mount(container,api,storage,deviceLanguage){
  const warnings={es:"Beta de Bonn: el comparador principal sigue usando referencias españolas. No utilices sus precios para compras en Alemania.",de:"Bonn-Beta: Der Hauptpreisvergleich verwendet weiterhin spanische Referenzen. Nicht für Einkäufe in Deutschland verwenden.",en:"Bonn beta: the main price comparison still uses Spanish references. Do not use those prices for shopping in Germany.",fr:"Bêta Bonn : le comparateur principal utilise encore des références espagnoles. Ne pas utiliser ces prix pour les achats en Allemagne."};
  button.type="button";results.setAttribute("role","status");
  const copy={
- es:["Buscar supermercados en Bonn","Al pulsar, autorizas enviar tu ubicación a Overpass (OpenStreetMap). Solo distancias aproximadas; sin precios verificados.","Buscando…","No se encontraron establecimientos.","No se pudo completar la búsqueda."],
- de:["Supermärkte in Bonn suchen","Beim Antippen wird dein Standort an Overpass (OpenStreetMap) übermittelt. Nur ungefähre Entfernungen; keine bestätigten Preise.","Suche läuft…","Keine Märkte gefunden.","Suche fehlgeschlagen."],
- en:["Find supermarkets in Bonn","By tapping, you allow your location to be sent to Overpass (OpenStreetMap). Approximate distances only; no verified prices.","Searching…","No stores found.","Search failed."],
- fr:["Chercher des supermarchés à Bonn","En appuyant, vous autorisez l’envoi de votre position à Overpass (OpenStreetMap). Distances approximatives, sans prix vérifiés.","Recherche…","Aucun magasin trouvé.","Échec de la recherche."]
+ es:["Buscar supermercados en Bonn","Al pulsar, autorizas enviar tu ubicación aproximada a Overpass (OpenStreetMap). Solo distancias aproximadas; sin precios verificados.","Buscando…","No se encontraron establecimientos.","No se pudo completar la búsqueda."],
+ de:["Supermärkte in Bonn suchen","Beim Antippen wird dein ungefährer Standort an Overpass (OpenStreetMap) übermittelt. Nur ungefähre Entfernungen; keine bestätigten Preise.","Suche läuft…","Keine Märkte gefunden.","Suche fehlgeschlagen."],
+ en:["Find supermarkets in Bonn","By tapping, you allow your approximate location to be sent to Overpass (OpenStreetMap). Approximate distances only; no verified prices.","Searching…","No stores found.","Search failed."],
+ fr:["Chercher des supermarchés à Bonn","En appuyant, vous autorisez l’envoi de votre position approximative à Overpass (OpenStreetMap). Distances approximatives, sans prix vérifiés.","Recherche…","Aucun magasin trouvé.","Échec de la recherche."]
  };
  let request=null;
  function updateDiscovery(){marketWarning.textContent=warnings[prefs.language];discovery.hidden=prefs.market!=="DE";notice.textContent=copy[prefs.language][1];button.textContent=copy[prefs.language][0];}
@@ -47,7 +47,8 @@ function mount(container,api,storage,deviceLanguage){
   try{
    const position=await new Promise((resolve,reject)=>root.navigator.geolocation.getCurrentPosition(resolve,reject,{timeout:15000,maximumAge:60000}));
    if(current.signal.aborted||!container.isConnected)return;
-   const rows=await api.fetchBonnStores(position.coords.latitude,position.coords.longitude,3000,{signal:current.signal});
+   const latitude=Math.round(position.coords.latitude*1000)/1000,longitude=Math.round(position.coords.longitude*1000)/1000;
+   const rows=await api.fetchBonnStores(latitude,longitude,3000,{signal:current.signal});
    if(current.signal.aborted||!container.isConnected)return;
    results.replaceChildren();
    if(!rows.length)results.textContent=copy[prefs.language][3];
