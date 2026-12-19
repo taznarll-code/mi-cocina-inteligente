@@ -107,3 +107,21 @@ for(const day of ["2026-12-17","2026-12-20"])assert.equal(allowed(germanOffer,"f
 for(const patch of [{country:"ES"},{localAvailabilityConfirmed:false},{chain:"Mercadona"},{branchId:""},{name:""},{currency:"USD"},{unit:"unknown"},{quantity:0},{quantity:Infinity},{priceCents:0},{priceCents:49.5},{depositCents:undefined},{depositCents:-1},{sourceUrl:"https://rewe.de.example.org/"},{sourceUrl:"http://rewe.de/"},{sourceUrl:"https://user@rewe.de/"},{validFrom:"2026-02-30"}])assert.equal(allowed({...germanOffer,...patch}),false,JSON.stringify(patch));
 assert.equal(allowed({...germanOffer,depositCents:0}),true);
 console.log("German branch offer validation checks passed");
+
+(async()=>{
+ const session=i.createMarketSession(),prefs={language:"de",market:null};
+ assert.equal(session.effective(prefs),null);
+ const geo=(latitude,longitude,accuracy=50)=>({getCurrentPosition:ok=>ok({coords:{latitude,longitude,accuracy}})});
+ assert.equal(await session.detect(geo(39.57,2.65)),"ES");
+ assert.equal(session.effective(prefs),"ES");
+ assert.equal(session.effective({...prefs,market:"DE"}),"DE");
+ assert.equal(await session.detect(geo(50.737,7.098)),"DE");
+ assert.equal(await session.detect(geo(48.85,2.35)),null);
+ assert.equal(session.effective(prefs),null);
+ assert.equal(await session.detect(geo(39.57,2.65,20000)),null);
+ assert.equal(await session.detect({getCurrentPosition:(ok,fail)=>fail(Error("denied"))}),null);
+ let late;const pending=session.detect({getCurrentPosition:ok=>late=ok});
+ session.reset();late({coords:{latitude:39.57,longitude:2.65,accuracy:50}});await pending;
+ assert.equal(session.effective(prefs),null);
+ console.log("Automatic market session, unknown, denial, accuracy and race checks passed");
+})().catch(error=>{console.error(error);process.exitCode=1;});

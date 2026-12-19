@@ -43,6 +43,9 @@ jobs:
       - run: node scripts/test-market-source-contrast.mjs
       - run: node scripts/test-market-open-export.mjs
       - run: node scripts/test-open-history.mjs
+      - run: node tests/international.test.cjs
+      - run: node tests/international-cache.test.cjs
+      - run: node scripts/test-functional-14.26.mjs
       - run: node --check sw.js
   package:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

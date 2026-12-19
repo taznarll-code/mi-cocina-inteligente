@@ -7,10 +7,12 @@ const origin='http://127.0.0.1:8765';
 try{
 for(const width of [320,390,1280]){
  const page=await browser.newPage({viewport:{width,height:850},serviceWorkers:'block'});
+ await page.addInitScript(()=>{Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition:(ok,fail)=>fail({code:1})}});localStorage.setItem('mi-cocina-welcome-dismissed-v1','1');});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',async r=>{
  const u=new URL(r.request().url());
  if(u.origin===origin&&u.pathname==='/index.html')return r.fulfill({contentType:'text/html',body:html});
+ if(u.origin===origin&&['/international.js','/international-settings.js'].includes(u.pathname))return r.fulfill({contentType:'application/javascript',body:fs.readFileSync(new URL('..'+u.pathname,import.meta.url))});
  if(u.origin===origin&&u.pathname.startsWith('/data/')){
  const path=u.pathname.slice(1);if(/^data\/[a-zA-Z0-9_.-]+$/.test(path)&&fs.existsSync(new URL('../'+path,import.meta.url)))return r.fulfill({contentType:'application/json',body:fs.readFileSync(new URL('../'+path,import.meta.url))});
  }
@@ -43,6 +45,14 @@ for(const width of [320,390,1280]){
  assert.equal((await state()).pantry.find(x=>x.name==='Tomate de prueba').qty,2);
  await page.locator('#tabs [data-tab="compra"]').click();
  const shop=page.locator('#addShopping');
+ const market=page.locator('#internationalShoppingMarket select').nth(1);
+ assert.equal(await market.inputValue(),'');
+ assert.equal(await page.locator('[data-shopping-destination]').count(),0);
+ await market.selectOption('ES');
+ assert.equal(await page.locator('[data-shopping-destination]').count(),1);
+ await market.selectOption('DE');
+ assert.equal(await page.locator('[data-shopping-destination]').count(),0);
+ assert.ok(await page.locator('#internationalShoppingMarket').innerText());
  const add=async(name,qty)=>{await shop.locator('[name=name]').fill(name);await shop.locator('[name=qty]').fill(qty);await shop.getByRole('button',{name:'Añadir a la lista'}).click()};
  page.on('dialog',d=>d.accept());
  await add('   ','1');

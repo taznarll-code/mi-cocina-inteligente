@@ -1,4 +1,4 @@
-# Consolidated 14.36.0 republish: validated main 8aa4e5e; public integrity audit identified stale index.html.
+# 14.37.1: ensure international assets are packaged and verify the deployed files.
 name: Cloudflare Workers - manual deployment
 on:
   push:
@@ -42,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp index.html manifest.webmanifest sw.js version.json market-history.html diagnostico.html ads.txt dist/
+          cp index.html manifest.webmanifest sw.js version.json market-history.html diagnostico.html ads.txt international.js international-settings.js bonn-beta.html dist/
           cp -R assets data dist/
           node -e "JSON.parse(require('fs').readFileSync('dist/version.json','utf8'))"
           grep -Fq 'p.costs.length===count' dist/index.html
@@ -52,6 +52,9 @@ jobs:
         run: sha256sum --check asset-checksums.txt
       - name: Validate Worker runtime
         run: |
+          node tests/international.test.cjs
+          node tests/international-cache.test.cjs
+          node scripts/test-functional-14.26.mjs
           node scripts/test-advertising-status.mjs
           node scripts/test-road-handler.mjs
           node scripts/test-road-access.mjs
@@ -106,7 +109,7 @@ jobs:
           }
           JS
       - name: Publish Workers assets
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-14.36.0]')))
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-14.37.1]')))
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
           ROAD_PILOT: ${{ github.event_name == 'push' || inputs.enable_road_pilot }}
@@ -114,7 +117,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: bba1159d631c927f77931bc202a3dc04
         run: |
           set -euo pipefail
-          if [ "$GITHUB_EVENT_NAME" = push ]; then node -e "if(require('./version.json').version!=='14.36.0')process.exit(1)"; fi
+          if [ "$GITHUB_EVENT_NAME" = push ]; then node -e "if(require('./version.json').version!=='14.37.1')process.exit(1)"; fi
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_WORKERS_API_TOKEN"; exit 1; }
           if [ "$ROAD_PILOT" = true ]; then
             node -e "const fs=require('fs'),p='wrangler.deploy.json',c=JSON.parse(fs.readFileSync(p));c.vars.ROAD_ROUTING_ENABLED='true';fs.writeFileSync(p,JSON.stringify(c))"
@@ -128,7 +131,7 @@ jobs:
           verified=false
           for attempt in 1 2 3 4 5 6; do
             matched=0
-            for file in index.html version.json data/market-regional-inventory.json; do
+            for file in index.html version.json sw.js international.js international-settings.js bonn-beta.html data/market-regional-inventory.json; do
               temp=$(mktemp)
               route="$file"
               if [ "$file" = index.html ]; then route=""; fi
@@ -142,7 +145,7 @@ jobs:
               fi
               rm -f "$temp"
             done
-            if [ "$matched" = 3 ]; then verified=true; break; fi
+            if [ "$matched" = 7 ]; then verified=true; break; fi
             sleep 5
           done
           test "$verified" = true || { echo "::error::Public files do not match deployment after retries"; exit 1; }

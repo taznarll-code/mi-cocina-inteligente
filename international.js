@@ -99,6 +99,25 @@ function savePreferences(storage,prefs){
  const next={language:language(prefs.language),market:market(prefs.market)};
  try{storage.setItem(preferenceKey,JSON.stringify(next));return true;}catch{return false;}
 }
-const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences,navigationLabel,pilotMarket,germanOfferAllowed,germanChain,bonnDiscoveryQuery,bonnDiscoveryResults,fetchBonnStores});
+/* Automatic market is session-only. Never store coordinates or infer from language. */
+function createMarketSession(){
+ let detected=null, generation=0, state="idle";
+ function effective(prefs){return market(prefs?.market)||detected;}
+ function reset(){generation++;detected=null;state="idle";}
+ async function detect(geo){
+  const current=++generation;detected=null;state="pending";
+  let code=null;
+  try{
+   const pos=await new Promise((ok,fail)=>geo.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:15000,maximumAge:60000}));
+   const c=pos?.coords;
+   if(c&&(!Number.isFinite(c.accuracy)||c.accuracy<=10000))code=pilotMarket(c.latitude,c.longitude);
+  }catch{}
+  if(current!==generation)return null;
+  detected=code;state=code?"detected":"unknown";return code;
+ }
+ return Object.freeze({effective,reset,detect,state:()=>state});
+}
+const marketSession=createMarketSession();
+const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences,navigationLabel,pilotMarket,germanOfferAllowed,germanChain,bonnDiscoveryQuery,bonnDiscoveryResults,fetchBonnStores,createMarketSession,marketSession});
 if(typeof module==="object"&&module.exports)module.exports=api;else root.KitchenInternational=api;
 })(globalThis);

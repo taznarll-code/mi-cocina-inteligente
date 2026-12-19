@@ -1,8 +1,9 @@
-/* Preview settings component. Does not change the live commercial catalogue. */
+/* Language and market controls; automatic detection is session-only. */
 (function(root){
 "use strict";
 function mount(container,api,storage,deviceLanguage){
  const doc=container.ownerDocument;
+ const session=api.marketSession;
  let prefs=api.readPreferences(storage,deviceLanguage);
  const panel=doc.createElement("section");
  const heading=doc.createElement("h3");
@@ -23,7 +24,7 @@ function mount(container,api,storage,deviceLanguage){
  function changed(){
   prefs={language:api.language(lang.value),market:api.market(market.value)};
   const saved=api.savePreferences(storage,prefs);refresh();
-  status.textContent=({es:saved?"Preferencias guardadas. Vista previa; no cambia el catálogo.":"No se pudieron guardar las preferencias.",de:saved?"Gespeichert. Vorschau; Katalog unverändert.":"Speichern fehlgeschlagen.",en:saved?"Saved. Preview; catalogue unchanged.":"Unable to save preferences.",fr:saved?"Enregistré. Aperçu ; catalogue inchangé.":"Impossible d’enregistrer."})[prefs.language];
+  status.textContent=({es:saved?"Preferencias guardadas.":"No se pudieron guardar las preferencias.",de:saved?"Gespeichert.":"Speichern fehlgeschlagen.",en:saved?"Saved.":"Unable to save preferences.",fr:saved?"Enregistré.":"Impossible d’enregistrer."})[prefs.language];
  }
  langLabel.append(doc.createTextNode(""),lang);marketLabel.append(doc.createTextNode(""),market);
  lang.addEventListener("change",changed);market.addEventListener("change",changed);
@@ -41,27 +42,36 @@ function mount(container,api,storage,deviceLanguage){
  const demoCopy={es:["Probar desde el centro de Bonn","Distancias desde el centro de Bonn, no desde tu ubicación.","Estás fuera de la zona piloto de Bonn. Puedes usar la demostración."],de:["Vom Bonner Zentrum testen","Entfernungen ab Bonn-Zentrum, nicht von deinem Standort.","Du bist außerhalb des Bonner Pilotgebiets. Nutze die Demo."],en:["Try from central Bonn","Distances from central Bonn, not your location.","You are outside the Bonn pilot area. Try the demo."],fr:["Tester depuis le centre de Bonn","Distances depuis le centre de Bonn, pas votre position.","Vous êtes hors de la zone pilote. Essayez la démo."]};
  const detect=doc.createElement("button");detect.type="button";
  const geoCopy={es:["Detectar mercado por ubicación","Mercado detectado: ","Ubicación fuera de las zonas piloto o no disponible."],de:["Einkaufsland per Standort erkennen","Erkanntes Land: ","Standort außerhalb der Pilotgebiete oder nicht verfügbar."],en:["Detect market by location","Detected market: ","Location outside pilot areas or unavailable."],fr:["Détecter le marché par localisation","Marché détecté : ","Position hors des zones pilotes ou indisponible."]};
- let detectionGeneration=0;
- detect.addEventListener("click",async()=>{
-  const generation=++detectionGeneration;
-  detect.disabled=true;
-  try{
-   const position=await new Promise((resolve,reject)=>root.navigator.geolocation.getCurrentPosition(resolve,reject,{timeout:15000,maximumAge:60000}));
-   if(generation!==detectionGeneration||!container.isConnected)return;
-   const code=api.pilotMarket(position.coords.latitude,position.coords.longitude);
-   market.value=code||"";changed();resetDiscovery();
-   status.textContent=code?geoCopy[prefs.language][1]+code+" · "+api.markets[code].pilot:geoCopy[prefs.language][2];
-   if(code)market.dispatchEvent(new Event("change",{bubbles:true}));
-  }catch{if(generation===detectionGeneration&&container.isConnected)status.textContent=geoCopy[prefs.language][2];}
-  finally{if(generation===detectionGeneration)detect.disabled=false;}
+ const activeMarket=()=>session.effective(prefs);
+ const unknownCopy={es:"Mercado sin identificar. Selecciona un país o permite la ubicación. No se mostrarán precios españoles por defecto.",de:"Einkaufsland unbekannt. Wähle ein Land oder erlaube den Standort. Keine spanischen Preise als Standard.",en:"Market unknown. Select a country or allow location. Spanish prices are not shown by default.",fr:"Marché inconnu. Choisissez un pays ou autorisez la localisation. Aucun prix espagnol par défaut."};
+ function marketStatus(){
+  const code=activeMarket();
+  if(prefs.market)return;
+  status.textContent=code?geoCopy[prefs.language][1]+code+" · "+api.markets[code].pilot:unknownCopy[prefs.language];
+ }
+ async function automatic(){
+  if(market.disabled)return;
+  market.value="";prefs={language:api.language(lang.value),market:null};
+  api.savePreferences(storage,prefs);
+  detect.disabled=true;resetDiscovery();marketStatus();
+  const pending=session.detect(root.navigator?.geolocation);
+  container.dispatchEvent(new Event("kitchen-market-change",{bubbles:true}));
+  await pending;
+  if(container.isConnected&&!prefs.market){detect.disabled=false;resetDiscovery();marketStatus();}
+  if(!api.readPreferences(storage,deviceLanguage).market)doc.dispatchEvent(new Event("kitchen-market-change"));
+ }
+ detect.addEventListener("click",automatic);
+ market.addEventListener("change",()=>{
+  session.reset();detect.disabled=false;
+  if(!prefs.market)automatic();else marketStatus();
  });
- market.addEventListener("change",()=>{detectionGeneration++;detect.disabled=false;});
+ lang.addEventListener("change",marketStatus);
  let request=null;
- function updateDiscovery(){detect.textContent=geoCopy[prefs.language][0];detect.hidden=market.disabled;marketWarning.textContent=warnings[prefs.language];discovery.hidden=prefs.market!=="DE";notice.textContent=copy[prefs.language][1];button.textContent=copy[prefs.language][0];demo.textContent=demoCopy[prefs.language][0];}
+ function updateDiscovery(){detect.textContent=geoCopy[prefs.language][0];detect.hidden=market.disabled;marketWarning.textContent=warnings[prefs.language];discovery.hidden=activeMarket()!=="DE";notice.textContent=copy[prefs.language][1];button.textContent=copy[prefs.language][0];demo.textContent=demoCopy[prefs.language][0];}
  function resetDiscovery(){request?.abort();request=null;button.disabled=false;demo.disabled=false;results.replaceChildren();updateDiscovery();}
  lang.addEventListener("change",resetDiscovery);market.addEventListener("change",resetDiscovery);
  async function search(isDemo){
-  if(prefs.market!=="DE"||(!isDemo&&!root.navigator?.geolocation)||!api.fetchBonnStores){results.textContent=copy[prefs.language][4];return;}
+  if(activeMarket()!=="DE"||(!isDemo&&!root.navigator?.geolocation)||!api.fetchBonnStores){results.textContent=copy[prefs.language][4];return;}
   request?.abort();const current=new AbortController();request=current;button.disabled=true;demo.disabled=true;results.textContent=copy[prefs.language][2];
   try{
    const position=isDemo?{coords:{latitude:50.737,longitude:7.098}}:await new Promise((resolve,reject)=>root.navigator.geolocation.getCurrentPosition(resolve,reject,{timeout:15000,maximumAge:60000}));
@@ -80,7 +90,7 @@ function mount(container,api,storage,deviceLanguage){
  }
  button.addEventListener("click",()=>search(false));demo.addEventListener("click",()=>search(true));
  discovery.append(marketWarning,notice,button,demo,results);updateDiscovery();
- panel.append(heading,langLabel,marketLabel,status,discovery,detect);refresh();container.replaceChildren(panel);
+ panel.append(heading,langLabel,marketLabel,status,discovery,detect);refresh();container.replaceChildren(panel);marketStatus();
  return panel;
 }
 root.KitchenInternationalSettings=Object.freeze({mount});

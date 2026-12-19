@@ -13,6 +13,7 @@ try{
   await page.route('http://127.0.0.1:8765/__comparator_fixture__',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main id="root"></main>'}));
   await page.goto('http://127.0.0.1:8765/__comparator_fixture__');
   await page.addScriptTag({content:code+`
+  const internationalSpanishCatalogAllowed=()=>true;
   const marketGeoChain=n=>n;
   const marketIngredientKey=n=>String(n).trim().toLowerCase();
   const marketBranchDirectory=[{id:'a',store:'Aldi',name:'Prueba A',country:'ES',osmId:'a'},{id:'b',store:'Lidl',name:'Prueba B',country:'ES',osmId:'b'}];

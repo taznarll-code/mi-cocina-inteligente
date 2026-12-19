@@ -34,8 +34,13 @@
  coords={latitude:50.7374,longitude:7.0982};
  host.querySelectorAll("button")[2].click();
  await new Promise(resolve=>setTimeout(resolve,30));
- assert(market.value==="DE"&&api.readPreferences(storage,"es").market==="DE"&&marketEvents===1,"GPS market selection and notification");
+ assert(market.value===""&&api.readPreferences(storage,"es").market===null&&api.marketSession.effective(api.readPreferences(storage,"es"))==="DE"&&marketEvents===0,"GPS market is session-only and independent of language");
  assert(calls===2,"Market detection does not contact supermarket provider");
+ coords={latitude:48.8566,longitude:2.3522};
+ host.querySelectorAll("button")[2].click();
+ await new Promise(resolve=>setTimeout(resolve,30));
+ assert(api.marketSession.effective(api.readPreferences(storage,"es"))===null&&host.querySelector("section section").hidden,"Unknown location clears market and hides discovery");
+ assert(calls===2,"Unknown detection never contacts provider");
  document.querySelector("#result").textContent="PASS";
 })().catch(e=>{document.querySelector("#result").textContent="FAIL: "+e.message;});
 </script>

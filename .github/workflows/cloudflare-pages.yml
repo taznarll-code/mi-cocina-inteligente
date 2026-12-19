@@ -25,7 +25,7 @@ jobs:
       - name: Prepare public assets
         run: |
           mkdir -p dist
-          cp index.html manifest.webmanifest sw.js version.json market-history.html diagnostico.html ads.txt dist/
+          cp index.html manifest.webmanifest sw.js version.json market-history.html diagnostico.html ads.txt international.js international-settings.js bonn-beta.html dist/
           cp -R assets data dist/
           grep -F 'google.com, pub-5139486911433946, DIRECT, f08c47fec0942fa0' dist/ads.txt
       - name: Ensure Pages project exists
