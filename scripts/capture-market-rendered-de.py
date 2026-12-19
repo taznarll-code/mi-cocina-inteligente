@@ -28,6 +28,16 @@ def main():
                             row["status"]="access_restricted"
                         else:
                             row.update(status="review_required",finalUrl=page.url,reviewCandidates=candidates(body))
+                            row["diagnostics"]=page.evaluate("""() => ({
+                                title: document.title,
+                                bodyLength: document.body.innerText.length,
+                                images: document.images.length,
+                                canvases: document.querySelectorAll('canvas').length,
+                                frames: document.querySelectorAll('iframe').length,
+                                structuredScripts: document.querySelectorAll('script[type="application/ld+json"]').length,
+                                priceElements: document.querySelectorAll('[itemprop="price"], [class*="price"], [class*="preis"]').length
+                            })""")
+                            row["structuredPriceCandidates"]=page.locator('[itemprop="price"]').evaluate_all("""els => els.slice(0,30).map(e => ({rawPrice:e.getAttribute('content') || e.innerText || '',status:'unverified',localAvailabilityConfirmed:false}))""")
                 except Exception as exc:
                     row.update(status="unavailable",error=type(exc).__name__)
                 finally: context.close()
