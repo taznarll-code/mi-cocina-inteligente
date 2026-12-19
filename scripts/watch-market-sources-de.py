@@ -40,11 +40,11 @@ def review_candidates(data):
     parser=VisibleText()
     parser.feed(data.decode('utf-8',errors='replace'))
     text=' '.join(parser.parts)
-    pattern=r'(?<![\d.,])(?:\d{1,4},\d{2})\s*(?:€|EUR)(?!\w)'
+    pattern=r'(?<![\d.,])(?:\d{1,4}[,.]\s*\d{2})\s*(?:€|EUR)(?!\w)'
     rows=[]
     for m in list(re.finditer(pattern,text))[:50]:
         raw=m.group()
-        amount=re.match(r'(\d+),(\d{2})',raw)
+        amount=re.match(r'(\d+)[,.]\s*(\d{2})',raw)
         context=text[max(0,m.start()-90):m.end()+90]
         rows.append({'rawPrice':raw,'amountCents':int(amount[1])*100+int(amount[2]),'context':context,'possibleDeposit':bool(re.search(r'\bpfand\b',context,re.I)),'status':'unverified','localAvailabilityConfirmed':False})
     return rows
@@ -60,6 +60,7 @@ if "--self-test" in sys.argv:
     assert review_candidates(b"<p>Milch 1,29 EUR</p>")[0]["possibleDeposit"] is False
     assert len(review_candidates(("1,99 EUR "*80).encode()))==50
     assert catalogue_links(b'<a href="/angebote/">A</a><a href="https://other.example/prospekt">B</a>',"https://www.penny.de/")==["https://www.penny.de/angebote/"]
+    assert [r["amountCents"] for r in review_candidates(b"<p>7.49 EUR</p><p>5, 79 EUR</p>")]==[749,579]
     print("German extraction self-test passed")
     sys.exit(0)
 
