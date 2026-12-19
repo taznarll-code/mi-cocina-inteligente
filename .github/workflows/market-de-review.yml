@@ -2,7 +2,7 @@ name: German commercial source review
 on:
   workflow_dispatch:
   push:
-    branches: [feature/international-bonn]
+    branches: [main, feature/international-bonn]
     paths:
       - scripts/watch-market-sources-de.py
       - data/market-sources-de.json
