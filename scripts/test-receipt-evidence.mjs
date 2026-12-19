@@ -51,6 +51,21 @@ assert.equal(ctx.receiptRecipePrice(drafted[2],'Mercadona','2026-12-19','07600',
 ctx.db.receiptPrices=recorded;
 assert.equal(ctx.receiptPriceRows(true).length,7);
 assert.ok(!ctx.receiptPriceRows().some(r=>r.name==='Pan'));
+vm.runInContext(extract('function quickReceiptEvidenceRows(','function quickProductPriceMarkup(')+html.match(/function marketValidDate\(value\)\{[^\n]+/)[0],ctx);
+const cooked={name:'Garbanzos cocidos en tarro',qty:570,unit:'g'};
+const rows=ctx.receiptPriceRows(true);
+const observed=ctx.quickReceiptEvidenceRows(cooked,rows,'2026-12-19');
+assert.equal(observed.length,1);assert.equal(observed[0].price,.8);assert.equal(observed[0].postal,'07600');
+assert.equal(observed[0].knownQuantity,false);assert.equal(observed[0].amount,null);
+assert.equal(ctx.quickReceiptEvidenceRows({name:'Garbanzo cocido',qty:100,unit:'g'},rows,'2026-12-19')[0].price,.8);
+assert.equal(ctx.quickReceiptEvidenceRows({name:'Garbanzos secos',qty:500,unit:'g'},rows,'2026-12-19').length,0);
+assert.equal(ctx.quickReceiptEvidenceRows(cooked,rows,'2026-12-18').length,0);
+assert.equal(ctx.quickReceiptEvidenceRows(cooked,rows.map(r=>({...r,evidence:'unreviewed'})),'2026-12-19').length,0);
+assert.match(ctx.quickReceiptEvidenceLabel(observed[0],'2026-12-19'),/pagado hoy/);
+assert.match(ctx.quickReceiptEvidenceLabel(observed[0],'2026-12-20'),/vigencia actual sin confirmar/);
+assert.ok(!ctx.receiptPriceRows().some(r=>r.name==='Garbanzo cocido'));
+console.log('PASS: observed chickpea receipt available in shopping, no inferred pack weight, no dry chickpea match or current offer');
+
 const ids=await ctx.receiptRewardFingerprint(ocr,a,'Mercadona','2026-12-19','07600');
 assert.equal(ids.length,1);
 const keys=recorded.map(r=>ctx.marketIngredientKey(r.name));

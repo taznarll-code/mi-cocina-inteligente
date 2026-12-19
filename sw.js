@@ -1,4 +1,4 @@
-const CACHE='mi-cocina-shell-14.38.2-ios-refresh';
+const CACHE='mi-cocina-shell-14.38.3-ios-refresh';
 const ROOT=new URL('./',self.registration.scope).href;
 const SHELL=new URL('index.html',ROOT).href;
 const BETA=new URL('bonn-beta.html',ROOT).href;

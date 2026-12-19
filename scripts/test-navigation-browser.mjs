@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {chromium} from 'playwright';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const browser=await chromium.launch();
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:process.env.CHROMIUM_PATH?['--no-sandbox','--no-zygote']:[]});
 const origin='http://127.0.0.1:8765';
 try{
 for(const width of [320,390,1280]){
@@ -134,6 +134,27 @@ for(const width of [320,390,1280]){
  assert.ok(receiptState.receiptPrices.every(r=>r.date===today&&r.storePostal==='07600'&&r.evidence==='user_reviewed_ticket'));
  assert.deepEqual(errors,[]);
  console.log('PASS: private reviewed receipt price-only import, actual date and zone, no pantry mutations ('+width+'px)');
+
+ await page.evaluate(()=>go('tickets'));
+ await page.locator('#receiptText').fill('MERCADONA, S.A.\n07600 PALMA\n'+day+'/'+month+'/'+year+' 09:46\nDescripción P. Unit Imp.(€)\n1 GARBANZO M.COCIDO 0,80\nTOTAL (€) 0,80');
+ await page.getByRole('button',{name:'Preparar productos'}).click();
+ await page.getByRole('button',{name:'Confirmar y guardar ticket'}).click();
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('micocina_v1')||'null')?.receiptPrices?.length===2);
+ const chickpea=(await state()).receiptPrices.find(r=>r.name==='Garbanzo cocido');
+ assert.equal(chickpea.price,.8);assert.equal(chickpea.formatUnconfirmed,true);
+ await page.evaluate(()=>go('compra'));
+ await page.locator('#addShopping [name=name]').fill('garbanzos');
+ const cooked=page.locator('.quick-commercial-option').filter({hasText:'Garbanzos cocidos en tarro · 570 g'});
+ const paid=cooked.locator('[data-receipt-observation]');
+ await paid.first().waitFor();
+ assert.match(await paid.first().innerText(),/0,80 € pagados/);
+ assert.match(await paid.first().innerText(),/07600/);
+ assert.match(await paid.first().innerText(),/peso pendiente|formato pendiente|formato\/peso pendiente/i);
+ const dry=page.locator('.quick-commercial-option').filter({hasText:'Garbanzos secos'});
+ assert.equal(await dry.locator('[data-receipt-observation]').count(),0);
+ assert.match(await page.evaluate(()=>marketReceiptMarkup('Garbanzo cocido','kg','Mercadona')),/0,80 € pagados/);
+ assert.ok(!(await page.evaluate(()=>marketReceiptMarkup('Garbanzo cocido','kg','Mercadona'))).includes('data-receipt-rate'));
+ console.log('PASS: actual paid price from saved receipt appears in shopping without guessed weight ('+width+'px)');
  // Simulate four local OCR passes with competing results; no OCR network calls or real receipt data.
  await page.evaluate(()=>go('tickets'));
  await page.evaluate(()=>{

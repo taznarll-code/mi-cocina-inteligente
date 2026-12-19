@@ -28,3 +28,7 @@ Update counts only on documented closure; changes to roadmap denominator must be
 ## 2026-12-19 — Lista de compra 14.38.2
 - F4.1 avanza: estados y grupos de supermercado, búsqueda, edición validada, selección de ubicación al transferir y acceso explícito a la comparación. Se conservan las 25 rutas y la lógica comercial.
 - Objetivos cerrados sin cambios (1/18). Siguiente módulo visual: comparador de supermercados; quedan pendientes la lista familiar, la revisión de accesibilidad y la validación física.
+
+## 2026-12-19 — Evidencia de tickets en Compra 14.38.3
+- F2.1/F2.2: lectura revisada del ticket personal visible inmediatamente en las sugerencias de Compra y el comparador, incluso cuando falta el peso. Se distinguen importe pagado, fecha y CP comercial de oferta comparable; nunca se deduce el precio del formato orientativo ni se mezcla cocido con seco.
+- Se reutilizan registros personales existentes, sin migración, publicación adicional de datos personales, variación de puntos ni servicios de pago. La cobertura comercial y la aceptación en iPhone siguen abiertas.
