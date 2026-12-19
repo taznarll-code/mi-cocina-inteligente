@@ -18,6 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m py_compile scripts/watch-market-sources-de.py
+      - run: python3 scripts/watch-market-sources-de.py --self-test
       - run: python3 scripts/watch-market-sources-de.py
       - run: python3 -c 'import json; d=json.load(open("market-de-review.json")); assert d["country"]=="DE" and d["publicationEnabled"] is False and d["offers"]==[] and len(d["sources"])==8'
       - uses: actions/upload-artifact@v4
