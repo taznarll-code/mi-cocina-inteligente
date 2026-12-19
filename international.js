@@ -22,6 +22,13 @@ function navigationLabel(lang,tab){return Object.hasOwn(navigation[language(lang
 function language(value){const code=String(value||"").toLowerCase().split(/[-_]/)[0];return languages.includes(code)?code:"es";}
 function market(value){const code=String(value||"").toUpperCase();return Object.hasOwn(markets,code)?code:null;}
 function translate(lang,key){return Object.hasOwn(strings[language(lang)],key)?strings[language(lang)][key]:String(key);}
+/* Conservative pilot coverage, not national borders. Unknown locations never infer a market. */
+function pilotMarket(lat,lon){
+ if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;
+ if(lat>=50.60&&lat<=50.82&&lon>=6.95&&lon<=7.30)return "DE";
+ if(lat>=39.45&&lat<=39.70&&lon>=2.45&&lon<=2.85)return "ES";
+ return null;
+}
 function priceAllowed(offer,country){const selected=market(country);return !!selected&&offer?.country===selected&&offer?.localAvailabilityConfirmed===true;}
 function germanChain(tags){
  const normalize=value=>String(value||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/ß/g,"ss").replace(/[^a-z0-9]+/g," ").trim();
@@ -83,6 +90,6 @@ function savePreferences(storage,prefs){
  const next={language:language(prefs.language),market:market(prefs.market)};
  try{storage.setItem(preferenceKey,JSON.stringify(next));return true;}catch{return false;}
 }
-const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences,navigationLabel,germanChain,bonnDiscoveryQuery,bonnDiscoveryResults,fetchBonnStores});
+const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences,navigationLabel,pilotMarket,germanChain,bonnDiscoveryQuery,bonnDiscoveryResults,fetchBonnStores});
 if(typeof module==="object"&&module.exports)module.exports=api;else root.KitchenInternational=api;
 })(globalThis);
