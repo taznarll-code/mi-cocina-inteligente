@@ -38,3 +38,10 @@ jobs:
           psql -h localhost -U postgres -d recipe_lab -v ON_ERROR_STOP=1 -f tests/recipe-contribution-lab/schema.sql
           psql -h localhost -U postgres -d recipe_lab -v ON_ERROR_STOP=1 -f docs/recipe-contributions-review.sql
           psql -h localhost -U postgres -d recipe_lab -v ON_ERROR_STOP=1 -f tests/recipe-contribution-lab/test.sql
+      - name: Simultaneous submissions and reviews
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGDATABASE: recipe_lab
+          PGPASSWORD: lab-only-password
+        run: bash tests/recipe-contribution-lab/test-race.sh

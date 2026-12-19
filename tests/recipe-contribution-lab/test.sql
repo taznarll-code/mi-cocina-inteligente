@@ -62,3 +62,27 @@ SELECT public.lab_denied('SELECT public.kitchen_recipe_mine()');
 RESET ROLE;
 SELECT public.lab_assert((SELECT payload IS NULL FROM kitchen_recipe_private.submissions WHERE id=:'id'),'withdrawal erases photos and alias');
 SELECT 'PASS recipe contribution laboratory' AS result;
+-- Rejection clears payload and allows corrected resubmission; basic award is exactly 200.
+SET ROLE authenticated;
+SELECT set_config('app.uid','00000000-0000-0000-0000-000000000003',false),set_config('app.sid','00000000-0000-0000-0000-000000000003',false);
+SELECT public.kitchen_recipe_submit(public.lab_recipe('Segunda receta de laboratorio',false)||jsonb_build_object('steps',E'Lava los tomates con cuidado bajo el agua.\nCorta los tomates y mezcla con aceite.'),true) AS rejected_id \gset
+SELECT set_config('app.uid','00000000-0000-0000-0000-000000000002',false),set_config('app.sid','00000000-0000-0000-0000-000000000002',false);
+SELECT public.lab_assert(public.kitchen_recipe_review(:'rejected_id',false)=0,'rejection awards nothing');
+SELECT public.lab_assert(public.kitchen_recipe_detail(:'rejected_id') IS NULL,'rejected inaccessible');
+SELECT set_config('app.uid','00000000-0000-0000-0000-000000000003',false),set_config('app.sid','00000000-0000-0000-0000-000000000003',false);
+SELECT public.kitchen_recipe_submit(public.lab_recipe('Segunda receta de laboratorio',false)||jsonb_build_object('steps',E'Lava los tomates con cuidado bajo el agua.\nCorta los tomates y mezcla con aceite.'),true) AS basic_id \gset
+SELECT set_config('app.uid','00000000-0000-0000-0000-000000000002',false),set_config('app.sid','00000000-0000-0000-0000-000000000002',false);
+SELECT public.lab_assert(public.kitchen_recipe_review(:'basic_id',true)=200,'basic recipe award');
+SELECT public.kitchen_recipe_submit(public.lab_recipe('Receta del moderador',false)||jsonb_build_object('steps',E'Pela las patatas y córtalas en rodajas.\nCuece en agua durante veinte minutos.'),true) AS mod_id \gset
+SELECT set_config('app.modrid',:'mod_id',false);
+SELECT public.lab_denied('SELECT public.kitchen_recipe_review(current_setting(''app.modrid'')::uuid,true)');
+SELECT public.lab_assert(public.kitchen_recipe_review_detail(:'mod_id') IS NULL,'moderator cannot review own');
+SELECT public.lab_assert(NOT EXISTS(SELECT 1 FROM jsonb_array_elements(public.kitchen_recipe_queue()) r WHERE r->>'id'=current_setting('app.modrid')),'self excluded from queue');
+SELECT public.lab_assert(public.kitchen_recipe_withdraw(:'mod_id'),'pending withdrawal');
+SELECT public.lab_assert(public.kitchen_recipe_earned()=0,'moderator no points');
+SELECT set_config('app.uid','00000000-0000-0000-0000-000000000003',false),set_config('app.sid','00000000-0000-0000-0000-000000000003',false);
+SELECT public.lab_assert(public.kitchen_recipe_earned()=200,'basic award exact');
+RESET ROLE;
+SELECT public.lab_assert((SELECT payload IS NULL FROM kitchen_recipe_private.submissions WHERE id=:'rejected_id'),'rejection erases payload');
+SELECT public.lab_assert((SELECT payload IS NULL AND points=0 FROM kitchen_recipe_private.submissions WHERE id=:'mod_id'),'pending withdrawal erases payload');
+SELECT 'PASS rejection, resubmission and moderator self-review' AS result;
