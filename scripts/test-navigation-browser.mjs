@@ -109,6 +109,11 @@ for(const width of [320,390,1280]){
  await geo.getByText('3 supermercados encontrados · 20 km.',{exact:false}).waitFor();
  assert.deepEqual(radii,[5100,10100,20100]);
  assert.equal(await geo.getByText('Aldi fixture',{exact:true}).count(),1);
+ await page.locator('[data-shopping-destination] .market-destination-card').first().waitFor();
+ assert.equal(await page.locator('[data-shopping-destination] .market-destination-card').count(),3);
+ assert.equal(await page.locator('[data-shopping-destination] .market-destination-coverage[data-complete=true]').count(),0);
+ assert.match(await page.locator('[data-shopping-destination] .market-destination-card').first().innerText(),/km en línea recta/);
+
  assert.deepEqual(errors,[]);
  console.log('PASS: Caniles rural expansion stops at 20 km with three chains ('+width+'px)');
  await page.evaluate(()=>go('tickets'));
@@ -142,16 +147,48 @@ for(const width of [320,390,1280]){
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('micocina_v1')||'null')?.receiptPrices?.length===2);
  const chickpea=(await state()).receiptPrices.find(r=>r.name==='Garbanzo cocido');
  assert.equal(chickpea.price,.8);assert.equal(chickpea.formatUnconfirmed,true);
- await page.evaluate(()=>go('compra'));
+ await page.evaluate(()=>{marketGeoLast=null;marketGeoReady=false;marketGeoPlaces=[];go('compra')});
  await page.locator('#addShopping [name=name]').fill('garbanzos');
- const cooked=page.locator('.quick-commercial-option').filter({hasText:'Garbanzos cocidos en tarro · 570 g'});
+ const cooked=page.locator('.quick-commercial-card').filter({hasText:'Garbanzos cocidos en tarro · 570 g'});
  const paid=cooked.locator('[data-receipt-observation]');
  await paid.first().waitFor();
  assert.match(await paid.first().innerText(),/0,80 € pagados/);
  assert.match(await paid.first().innerText(),/07600/);
  assert.match(await paid.first().innerText(),/peso pendiente|formato pendiente|formato\/peso pendiente/i);
- const dry=page.locator('.quick-commercial-option').filter({hasText:'Garbanzos secos'});
+ const dry=page.locator('.quick-commercial-card').filter({hasText:'Garbanzos secos'});
  assert.equal(await dry.locator('[data-receipt-observation]').count(),0);
+ assert.ok(await cooked.locator('[data-quick-comparison]').evaluate(el=>el.open));
+ assert.equal(await cooked.locator('button.quick-commercial-option button,button.quick-commercial-option select').count(),0);
+ assert.equal(await cooked.locator('button.quick-commercial-option').count(),1);
+ assert.equal(await cooked.locator('.quick-price-badge').filter({hasText:'Tu ticket'}).count(),1);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Comparator overflow '+width);
+ const input=page.locator('#addShopping [name=name]');
+ const pager=cooked.locator('[data-market-pager]');
+ if(await pager.count()){
+  await pager.getByRole('button',{name:'Siguiente'}).click();
+  assert.equal(await input.inputValue(),'garbanzos');
+  assert.equal(await pager.locator('select').inputValue(),'2');
+  await pager.getByRole('button',{name:'Anterior'}).click();
+  assert.match(await paid.first().innerText(),/0,80 € pagados/);
+ }
+ const dryFirst=dry.first();
+ if(await dryFirst.count()){
+  const comparison=dryFirst.locator('[data-quick-comparison]');
+  const initiallyOpen=await comparison.evaluate(el=>el.open);
+  await comparison.locator('summary').click();
+  assert.equal(await comparison.evaluate(el=>el.open),!initiallyOpen);
+  assert.equal(await input.inputValue(),'garbanzos');
+ }
+ if(process.env.DESIGN_SCREENSHOTS&&width===390){fs.mkdirSync(process.env.DESIGN_SCREENSHOTS,{recursive:true});await cooked.screenshot({path:process.env.DESIGN_SCREENSHOTS+'/comparison-receipt-390.png'});}
+ await cooked.locator('button.quick-commercial-option').click();
+ assert.equal(await input.inputValue(),'Garbanzos cocidos en tarro');
+ assert.equal(await page.locator('#addShopping [name=qty]').inputValue(),'570');
+ assert.equal(await page.locator('#addShopping [name=unit]').inputValue(),'g');
+ assert.equal(await page.locator('#addShopping [data-quick-comparison]').evaluate(el=>el.open),true);
+ await page.getByRole('button',{name:'Cambiar formato'}).click();
+ assert.equal(await input.inputValue(),'garbanzos');
+ console.log('PASS: independent comparison and format selection, expandable cards, pager, no overflow ('+width+'px)');
+
  assert.match(await page.evaluate(()=>marketReceiptMarkup('Garbanzo cocido','kg','Mercadona')),/0,80 € pagados/);
  assert.ok(!(await page.evaluate(()=>marketReceiptMarkup('Garbanzo cocido','kg','Mercadona'))).includes('data-receipt-rate'));
  console.log('PASS: actual paid price from saved receipt appears in shopping without guessed weight ('+width+'px)');

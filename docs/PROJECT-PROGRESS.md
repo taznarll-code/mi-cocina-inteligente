@@ -32,3 +32,7 @@ Update counts only on documented closure; changes to roadmap denominator must be
 ## 2026-12-19 — Evidencia de tickets en Compra 14.38.3
 - F2.1/F2.2: lectura revisada del ticket personal visible inmediatamente en las sugerencias de Compra y el comparador, incluso cuando falta el peso. Se distinguen importe pagado, fecha y CP comercial de oferta comparable; nunca se deduce el precio del formato orientativo ni se mezcla cocido con seco.
 - Se reutilizan registros personales existentes, sin migración, publicación adicional de datos personales, variación de puntos ni servicios de pago. La cobertura comercial y la aceptación en iPhone siguen abiertas.
+
+## 2026-12-19 — Comparador 14.38.4
+- F4.1 avanza: selección de formatos y consulta de supermercados independientes; referencias y tickets abiertos automáticamente, formatos sin datos plegados con acceso a todas las tiendas. Estados comerciales diferenciados y tarjetas de destino con distancia y cobertura de cesta.
+- Sin cambios en cálculos, permisos, proveedores, publicidad, OCR o puntos. Se conserva el objetivo abierto (1/18); siguiente módulo: recetario y detalle de receta. Pendiente aceptación física.
