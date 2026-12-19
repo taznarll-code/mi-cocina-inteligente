@@ -1,7 +1,7 @@
 name: International browser acceptance
 on:
   push:
-    branches: [feature/international-bonn]
+    branches: [main, feature/international-bonn]
     paths:
       - international.js
       - bonn-beta.html
