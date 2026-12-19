@@ -12,6 +12,12 @@ for source in registry["sources"]:
         with urllib.request.urlopen(req,timeout=12) as response:
             data=response.read(262144)
             row.update(status="reachable_review_required",httpStatus=response.status,finalUrl=response.geturl(),sampleSha256=hashlib.sha256(data).hexdigest())
+    except urllib.error.HTTPError as exc:
+        status="access_restricted" if exc.code in (401,403) else "rate_limited" if exc.code==429 else "temporary_failure" if exc.code>=500 else "unavailable"
+        row.update(status=status,httpStatus=exc.code,error=type(exc).__name__)
+        if exc.headers and exc.headers.get("Retry-After"):
+            row["retryAfter"]=exc.headers["Retry-After"]
+        exc.close()
     except (OSError,ValueError) as exc:
         row.update(status="unavailable",error=type(exc).__name__)
     rows.append(row)
