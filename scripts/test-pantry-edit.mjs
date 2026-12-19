@@ -37,12 +37,13 @@ assert.equal(ctx.habitAdd({...item,id:'a'},'manual'),false);
 assert.equal(ctx.habitAddBatch([item,{...item,id:'new-b',expiry:'2026-12-22'}],'ticket'),true);
 assert.equal(db.pantry.length,4);assert.equal(db.foodEntryLog.length,3);
 assert.equal(db.pantry[2].qty,.5);assert.equal(db.pantry[3].expiry,'2026-12-22');
-const purchaseStart=html.indexOf('function purchase(id)'),purchaseEnd=html.indexOf('function cook(',purchaseStart);
+const purchaseStart=html.indexOf('function purchase('),purchaseEnd=html.indexOf('function cook(',purchaseStart);
 ctx.alert=()=>{};ctx.save=()=>{};ctx.render=()=>{};
 db.shopping=[{id:'bad',name:'',qty:1,unit:'l'},{id:'good',name:'Leche',qty:1,unit:'l'}];
 vm.runInContext(html.slice(purchaseStart,purchaseEnd),ctx);
 ctx.purchase('bad');assert.equal(db.shopping.length,2);
-ctx.purchase('good');assert.equal(db.shopping.length,1);assert.equal(db.shopping[0].id,'bad');
+ctx.purchase('good','ubicación no válida');assert.equal(db.shopping.length,2);
+ctx.purchase('good','Nevera');assert.equal(db.shopping.length,1);assert.equal(db.shopping[0].id,'bad');assert.equal(db.pantry.at(-1).place,'Nevera');assert.equal(db.pantry.at(-1).expiry,'');
 console.log('PASS: atomic pantry batches, duplicate identifiers and shopping preservation');
 
 const fa=html.indexOf('function familyPantryFields('),fb=html.indexOf('function familyPantryEdit(id)',fa);

@@ -53,5 +53,38 @@ for(const width of [320,375,390,430,1280]){
  assert.ok((await measure()).scroll<=width,'Populated pantry overflow '+width);
  if(screenshots&&(width===390||width===1280)){await page.screenshot({path:path.join(screenshots,'pantry-'+width+'.png')});await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(screenshots,'pantry-top-'+width+'.png')});}
 
- assert.deepEqual(errors,[]);console.log('PASS viewport',width);await browser.close();
+
+ await page.locator('#tabs [data-tab="inicio"]').click();await page.locator('.home-quick button').nth(1).click();await page.locator('#shoppingMarketArea').waitFor();
+ assert.equal(await page.locator('#tabs [aria-current="page"]').getAttribute('data-tab'),'compra');
+ const shopping=page.locator('#addShopping');
+ const addShopping=async(name,qty,unit,store)=>{await shopping.locator('[name=name]').fill(name);await shopping.locator('[name=qty]').fill(String(qty));await shopping.locator('[name=unit]').selectOption(unit);if(store){await shopping.locator('details>summary').click();await shopping.locator('[name=store]').fill(store)}await shopping.getByRole('button',{name:'Añadir a la lista',exact:true}).click()};
+ await addShopping('Leche de compra',2,'l','Covirán');
+ await addShopping('Arroz de compra',1,'kg','Mercadona');
+ assert.equal((await state()).shopping.length,2);
+ assert.equal(await page.locator('[data-shopping-store-group]:visible').count(),2);
+ await page.locator('#shoppingStoreFilter').selectOption('store:Covirán');
+ assert.equal(await page.locator('[data-shopping-row]:visible').count(),1);
+ await page.locator('#shoppingClearFilters').click();
+ const milk=page.locator('[data-shopping-row]').filter({hasText:'Leche de compra'});
+ await milk.getByRole('button',{name:'Editar'}).click();
+ const edit=page.locator('#shoppingEditDialog');await edit.locator('[name=qty]').fill('3');
+ await edit.getByRole('button',{name:'Guardar cambios'}).click();
+ assert.equal((await state()).shopping.find(x=>x.name==='Leche de compra').qty,3);
+ await milk.locator('input[type=checkbox]').check();
+ assert.equal((await state()).shopping.find(x=>x.name==='Leche de compra').done,true);
+ assert.equal(await page.locator('.shopping-progress').getAttribute('aria-valuenow'),'50');
+ await page.locator('[data-shopping-filter="pending"]').click();
+ assert.equal(await milk.isVisible(),false);
+ await page.locator('[data-shopping-filter="done"]').click();
+ assert.equal(await milk.isVisible(),true);assert.equal(await page.locator('[data-shopping-row]:visible').count(),1);
+ await page.locator('#shoppingSearch').fill('arroz');assert.equal(await page.locator('[data-shopping-row]:visible').count(),0);
+ await page.locator('#shoppingClearFilters').click();
+ assert.equal(await page.locator('[data-shopping-row]:visible').count(),2);
+ assert.ok((await measure()).scroll<=width,'Shopping overflow '+width);
+ if(screenshots&&(width===390||width===1280)){await page.locator('#shoppingListPanel').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(screenshots,'shopping-list-'+width+'.png')});await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(screenshots,'shopping-top-'+width+'.png')});}
+ await milk.locator('[data-shopping-place]').selectOption('Nevera');await milk.getByRole('button',{name:'Guardar en despensa'}).click();
+ const updated=await state();assert.equal(updated.shopping.length,1);const bought=updated.pantry.find(x=>x.name==='Leche de compra');assert.equal(bought.qty,3);assert.equal(bought.place,'Nevera');assert.equal(bought.expiry,'');
+ await page.reload();await page.getByRole('button',{name:'Continuar como invitado'}).click();await page.locator('#tabs [data-tab="compra"]').click();
+ assert.equal((await state()).shopping.length,1);assert.equal((await state()).pantry.find(x=>x.name==='Leche de compra').place,'Nevera');
+  assert.deepEqual(errors,[]);console.log('PASS viewport',width);await browser.close();
 }

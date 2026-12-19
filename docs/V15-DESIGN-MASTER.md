@@ -67,3 +67,6 @@ Esta fase prepara el objetivo F4.1; no se considera cerrada la v15. Pendientes: 
 
 ## 12. Avance incremental 14.38.1 — 2026-12-19
 Despensa personal: tarjetas de ubicación y contadores de lotes, búsqueda sin modificar existencias, selección de formato comercial sin perder el toque al salir del buscador, cálculo visible de envases, fechas opcionales y acciones de consumo/edición. Conserva los lotes y equivalencias, sin fusionar ni inventar fechas; el guardado local se confirma como tal y la sincronización remota no se presume. Tutorial específico actualizado en cuatro idiomas. Pruebas de escritorio y cinco anchos móviles; queda pendiente la aceptación en dispositivos reales y el rediseño específico del hogar compartido.
+
+## 13. Avance incremental 14.38.2 — 2026-12-19
+Lista personal de compra: contadores y progreso de los productos que continúan en la lista, estados pendientes/comprados separados, grupos por supermercado, filtros, edición no destructiva, guardado de comprados con ubicación elegida y sin fecha inventada. Se mantiene la comparación independiente de la vista filtrada, con acceso directo desde Inicio, sin cambios de proveedor, precio, cobertura o cuota. Tutorial actualizado en los cuatro idiomas. Sin migraciones; sigue pendiente la renovación específica de la lista del hogar compartido y la aceptación en dispositivos reales.

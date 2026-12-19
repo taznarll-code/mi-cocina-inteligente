@@ -24,3 +24,7 @@ Update counts only on documented closure; changes to roadmap denominator must be
 ## 2026-12-19 — Despensa personal 14.38.1
 - F4.1 avanza: alta directa por formato, total de envases, filtros por ubicación y búsqueda, controles de lote visibles, mensajes de guardado y tutorial actualizado. Sin modificaciones de esquema ni costes de servicios.
 - Se conserva el objetivo abierto (1/18 cerrados). Siguiente módulo visual: compra, comparador y recetas; aceptación real en iPhone pendiente.
+
+## 2026-12-19 — Lista de compra 14.38.2
+- F4.1 avanza: estados y grupos de supermercado, búsqueda, edición validada, selección de ubicación al transferir y acceso explícito a la comparación. Se conservan las 25 rutas y la lógica comercial.
+- Objetivos cerrados sin cambios (1/18). Siguiente módulo visual: comparador de supermercados; quedan pendientes la lista familiar, la revisión de accesibilidad y la validación física.
