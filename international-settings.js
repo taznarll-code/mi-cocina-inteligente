@@ -29,7 +29,7 @@ function mount(container,api,storage,deviceLanguage){
  lang.addEventListener("change",changed);market.addEventListener("change",changed);
  const discovery=doc.createElement("section"),notice=doc.createElement("p"),button=doc.createElement("button"),results=doc.createElement("div"),marketWarning=doc.createElement("p");
  marketWarning.setAttribute("role","note");
- const warnings={es:"Beta de Bonn: el comparador principal sigue usando referencias españolas. No utilices sus precios para compras en Alemania.",de:"Bonn-Beta: Der Hauptpreisvergleich verwendet weiterhin spanische Referenzen. Nicht für Einkäufe in Deutschland verwenden.",en:"Bonn beta: the main price comparison still uses Spanish references. Do not use those prices for shopping in Germany.",fr:"Bêta Bonn : le comparateur principal utilise encore des références espagnoles. Ne pas utiliser ces prix pour les achats en Allemagne."};
+ const warnings={es:"Bonn: búsqueda de supermercados disponible. Los precios locales todavía están en validación.",de:"Bonn: Supermarktsuche verfügbar. Lokale Preise werden noch geprüft.",en:"Bonn: supermarket search available. Local prices are still being verified.",fr:"Bonn : recherche de supermarchés disponible. Les prix locaux sont encore en cours de vérification."};
  button.type="button";results.setAttribute("role","status");
  const copy={
  es:["Buscar supermercados en Bonn","Al pulsar, autorizas enviar tu ubicación aproximada a Overpass (OpenStreetMap). Solo distancias aproximadas; sin precios verificados.","Buscando…","No se encontraron establecimientos.","No se pudo completar la búsqueda."],
@@ -74,6 +74,7 @@ function mount(container,api,storage,deviceLanguage){
    if(isDemo){const p=doc.createElement("p");p.textContent=demoCopy[prefs.language][1];results.append(p);}
    if(!rows.length){const p=doc.createElement("p");p.textContent=copy[prefs.language][3];results.append(p);}
    for(const row of rows){const p=doc.createElement("p");p.textContent=row.name+" · "+new Intl.NumberFormat(prefs.language,{maximumFractionDigits:2}).format(row.distanceKm)+" km";results.append(p);}
+   if(rows.length){const p=doc.createElement("p");p.textContent=api.translate(prefs.language,"unverified");results.append(p);}
   }catch{if(!current.signal.aborted&&container.isConnected)results.textContent=copy[prefs.language][4];}
   finally{if(request===current){request=null;button.disabled=false;demo.disabled=false;}}
  }
