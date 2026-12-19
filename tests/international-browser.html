@@ -6,8 +6,8 @@
  const assert=(ok,message)=>{if(!ok)throw Error(message)};
  const api=KitchenInternational,host=document.querySelector("#fixture");
  const memory={};const storage={getItem:k=>memory[k]??null,setItem:(k,v)=>memory[k]=v};
- let calls=0;
- Object.defineProperty(navigator,"geolocation",{configurable:true,value:{getCurrentPosition:ok=>ok({coords:{latitude:50.7374,longitude:7.0982}})}});
+ let calls=0,gpsCalls=0,coords={latitude:50.7374,longitude:7.0982};
+ Object.defineProperty(navigator,"geolocation",{configurable:true,value:{getCurrentPosition:ok=>{gpsCalls++;ok({coords});}}});
  const mock={...api,fetchBonnStores:async(lat,lon,radius)=>{assert(lat===50.737&&lon===7.098&&radius===3000,"GPS precision and radius");calls++;return [{name:"REWE fixture",distanceKm:0.5}]}};
  const mount=()=>KitchenInternationalSettings.mount(host,mock,storage,"es");
  mount();let [lang,market]=host.querySelectorAll("select");
@@ -20,6 +20,12 @@
  host.querySelector("button").click();
  await new Promise(resolve=>setTimeout(resolve,30));
  assert(calls===1&&host.textContent.includes("REWE fixture"),"Discovery result");
+ coords={latitude:39.57,longitude:2.65};host.querySelector("button").click();
+ await new Promise(resolve=>setTimeout(resolve,30));
+ assert(calls===1&&host.textContent.includes("außerhalb"),"Outside pilot blocks provider request");
+ const before=gpsCalls;host.querySelectorAll("button")[1].click();
+ await new Promise(resolve=>setTimeout(resolve,30));
+ assert(calls===2&&gpsCalls===before&&host.textContent.includes("Bonn-Zentrum"),"Demo uses fixed origin without GPS");
  mount();[lang,market]=host.querySelectorAll("select");
  assert(lang.value==="de"&&market.value==="DE","Preferences persist");
  for(const code of ["fr","en","es"]) {change(lang,code);assert(host.firstElementChild.lang===code,"Language "+code);}
