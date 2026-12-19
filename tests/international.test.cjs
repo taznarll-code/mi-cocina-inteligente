@@ -93,3 +93,7 @@ for(const country of ["ES","DE",null]){
  }
 }
 console.log("Malformed discovery and country isolation matrix passed");
+
+// Geographic pilot selection must never infer a market from language.
+for(const [lat,lon,expected] of [[39.57,2.65,"ES"],[50.737,7.098,"DE"],[48.8566,2.3522,null],[52.52,13.405,null],[NaN,7.1,null],[null,2.65,null],["39.57",2.65,null]])assert.equal(i.pilotMarket(lat,lon),expected);
+console.log("Geographic pilot checks passed");
