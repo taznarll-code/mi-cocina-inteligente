@@ -12,7 +12,7 @@ function mount(container,api,storage,deviceLanguage){
  const names={es:"Español",de:"Deutsch",en:"English",fr:"Français"};
  function option(select,value,label){const el=doc.createElement("option");el.value=value;el.textContent=label;select.append(el);}
  for(const code of api.languages)option(lang,code,names[code]);
- option(market,"","—");option(market,"ES","España · Palma");option(market,"DE","Deutschland · Bonn");
+ option(market,"","Auto · GPS");option(market,"ES","España · Palma");option(market,"DE","Deutschland · Bonn");
  lang.value=prefs.language;market.value=prefs.market||"";
  function refresh(){
   panel.lang=prefs.language;
@@ -39,8 +39,24 @@ function mount(container,api,storage,deviceLanguage){
  };
  const demo=doc.createElement("button");demo.type="button";
  const demoCopy={es:["Probar desde el centro de Bonn","Distancias desde el centro de Bonn, no desde tu ubicación.","Estás fuera de la zona piloto de Bonn. Puedes usar la demostración."],de:["Vom Bonner Zentrum testen","Entfernungen ab Bonn-Zentrum, nicht von deinem Standort.","Du bist außerhalb des Bonner Pilotgebiets. Nutze die Demo."],en:["Try from central Bonn","Distances from central Bonn, not your location.","You are outside the Bonn pilot area. Try the demo."],fr:["Tester depuis le centre de Bonn","Distances depuis le centre de Bonn, pas votre position.","Vous êtes hors de la zone pilote. Essayez la démo."]};
+ const detect=doc.createElement("button");detect.type="button";
+ const geoCopy={es:["Detectar mercado por ubicación","Mercado detectado: ","Ubicación fuera de las zonas piloto o no disponible."],de:["Einkaufsland per Standort erkennen","Erkanntes Land: ","Standort außerhalb der Pilotgebiete oder nicht verfügbar."],en:["Detect market by location","Detected market: ","Location outside pilot areas or unavailable."],fr:["Détecter le marché par localisation","Marché détecté : ","Position hors des zones pilotes ou indisponible."]};
+ let detectionGeneration=0;
+ detect.addEventListener("click",async()=>{
+  const generation=++detectionGeneration;
+  detect.disabled=true;
+  try{
+   const position=await new Promise((resolve,reject)=>root.navigator.geolocation.getCurrentPosition(resolve,reject,{timeout:15000,maximumAge:60000}));
+   if(generation!==detectionGeneration||!container.isConnected)return;
+   const code=api.pilotMarket(position.coords.latitude,position.coords.longitude);
+   market.value=code||"";changed();resetDiscovery();
+   status.textContent=code?geoCopy[prefs.language][1]+code+" · "+api.markets[code].pilot:geoCopy[prefs.language][2];
+  }catch{if(generation===detectionGeneration&&container.isConnected)status.textContent=geoCopy[prefs.language][2];}
+  finally{if(generation===detectionGeneration)detect.disabled=false;}
+ });
+ market.addEventListener("change",()=>{detectionGeneration++;detect.disabled=false;});
  let request=null;
- function updateDiscovery(){marketWarning.textContent=warnings[prefs.language];discovery.hidden=prefs.market!=="DE";notice.textContent=copy[prefs.language][1];button.textContent=copy[prefs.language][0];demo.textContent=demoCopy[prefs.language][0];}
+ function updateDiscovery(){detect.textContent=geoCopy[prefs.language][0];detect.hidden=market.disabled;marketWarning.textContent=warnings[prefs.language];discovery.hidden=prefs.market!=="DE";notice.textContent=copy[prefs.language][1];button.textContent=copy[prefs.language][0];demo.textContent=demoCopy[prefs.language][0];}
  function resetDiscovery(){request?.abort();request=null;button.disabled=false;demo.disabled=false;results.replaceChildren();updateDiscovery();}
  lang.addEventListener("change",resetDiscovery);market.addEventListener("change",resetDiscovery);
  async function search(isDemo){
@@ -62,7 +78,7 @@ function mount(container,api,storage,deviceLanguage){
  }
  button.addEventListener("click",()=>search(false));demo.addEventListener("click",()=>search(true));
  discovery.append(marketWarning,notice,button,demo,results);updateDiscovery();
- panel.append(heading,langLabel,marketLabel,status,discovery);refresh();container.replaceChildren(panel);
+ panel.append(heading,langLabel,marketLabel,status,discovery,detect);refresh();container.replaceChildren(panel);
  return panel;
 }
 root.KitchenInternationalSettings=Object.freeze({mount});
