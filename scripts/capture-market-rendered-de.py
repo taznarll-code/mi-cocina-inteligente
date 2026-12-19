@@ -2,6 +2,8 @@
 """Public German catalogue DOM review. Never publishes offers."""
 import json, pathlib, re, datetime, sys
 from decimal import Decimal
+from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 def candidates(text):
@@ -34,14 +36,29 @@ def normalize_norma(cards):
             break
     return result
 
+def current_seeds(source,report,today):
+    if source["chain"]!="Lidl": return source.get("reviewSeeds",[])[:3]
+    rows=[r for r in report.get("sources",[]) if r.get("chain")=="Lidl"]
+    urls=[]
+    for row in rows:
+        for entry in row.get("currentCatalogueCandidates",[]):
+            url=entry.get("url","")
+            u=urlsplit(url)
+            if u.scheme=="https" and u.hostname=="www.lidl.de" and not u.username and not u.password and entry.get("validFrom","")<=today<=entry.get("validTo","") and url not in urls:
+                urls.append(url)
+    return urls[:3]
+
 def main():
     registry=json.loads((ROOT/"data/market-sources-de.json").read_text())
+    report_path=ROOT/"market-de-review.json"
+    report=json.loads(report_path.read_text()) if report_path.exists() else {}
+    today=datetime.datetime.now(ZoneInfo("Europe/Berlin")).date().isoformat()
     rows=[]
     with sync_playwright() as p:
         browser=p.chromium.launch()
         for source in registry["sources"]:
             if source["chain"] not in ("Lidl","Norma","PENNY"): continue
-            for url in source.get("reviewSeeds",[])[:3]:
+            for url in current_seeds(source,report,today):
                 row={"chain":source["chain"],"url":url,"localAvailabilityConfirmed":False}
                 context=browser.new_context(locale="de-DE")
                 try:
@@ -88,7 +105,12 @@ def self_test():
     assert len(rows)==1 and rows[0]["priceCents"]==749 and rows[0]["baseQuantity"]==0.8
     for bad in [card("0,00*","A\nB\nje 1 kg\n0,00*"),card("7,49*","A\nB\nje 0 g\n7,49*"),card("7,49*","A\nB\nje 800 g\n1 kg = 3,00\n7,49*"),card("7,49*","A\nB\nje 800 g\nje 1 kg\n7,49*")]:
         assert normalize_norma([bad])==[], bad
-    print("Norma normalization tests PASS")
+    source={"chain":"Lidl","reviewSeeds":["old"]}
+    entry={"url":"https://www.lidl.de/l/prospekte/test","validFrom":"2026-12-14","validTo":"2026-12-19"}
+    report={"sources":[{"chain":"Lidl","currentCatalogueCandidates":[entry,dict(entry,url="https://other.example/test")]}]}
+    assert current_seeds(source,report,"2026-12-19")==[entry["url"]]
+    assert current_seeds(source,report,"2026-12-20")==[]
+    print("Norma normalization and current catalogue tests PASS")
 if __name__=="__main__":
     if "--self-test" in sys.argv: self_test()
     else: main()
