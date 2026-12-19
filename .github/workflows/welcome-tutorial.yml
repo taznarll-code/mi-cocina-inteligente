@@ -1,0 +1,16 @@
+name: Welcome tutorial tests
+on:
+  push:
+    branches: [main]
+    paths: [index.html, tests/welcome-tutorial.test.cjs, .github/workflows/welcome-tutorial.yml]
+  pull_request:
+    paths: [index.html, tests/welcome-tutorial.test.cjs, .github/workflows/welcome-tutorial.yml]
+permissions:
+  contents: read
+jobs:
+  tutorial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/welcome-tutorial.test.cjs
