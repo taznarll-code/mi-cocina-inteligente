@@ -57,7 +57,7 @@ jobs:
                   if tag=="script" and "src" in a: self.scripts.append(a["src"])
           p=Check()
           p.feed(open("/tmp/bonn-dom.html").read())
-          assert len(p.selects)==2, p.selects
+          assert len(p.selects)==3, p.selects
           assert "disabled" in p.selects[1], p.selects
           assert p.scripts==["./international.js","./international-settings.js"], p.scripts
           print("Standalone Bonn beta: isolated scripts and locked market verified")

@@ -44,3 +44,22 @@ assert.equal(merged.length,2);
 assert.ok(merged.some(x=>x.brand==='Aldi'));
 assert.ok(merged.some(x=>x.brand==='Lidl'));
 console.log('PASS: regional inventory, radius, malformed records and same-chain duplicate handling');
+
+const comparisonStart=html.indexOf('function marketNearFarComparison('),comparisonEnd=html.indexOf('function shoppingDestinationRefresh(',comparisonStart);
+vm.runInContext(html.slice(comparisonStart,comparisonEnd),ctx);
+const near={name:'Caniles fixture',distance:1,total:6500,complete:true},far={name:'Baza fixture',distance:7,total:5700,complete:true};
+const comparison=ctx.marketNearFarComparison([near,far,{name:'Incomplete',distance:4,total:100,complete:false}]);
+assert.equal(comparison.saving,800);assert.equal(comparison.nearby.name,near.name);assert.equal(comparison.farther.name,far.name);
+assert.equal(ctx.marketNearFarComparison([near,{...far,complete:false}]),null);
+assert.equal(ctx.marketNearFarComparison([near]),null);
+console.log('PASS: near/far net-cost comparison ignores incomplete baskets');
+
+const sufficientStart=html.indexOf('function marketDiscoveryEnough('),sufficientEnd=html.indexOf('function marketNearFarComparison(',sufficientStart);
+vm.runInContext(html.slice(sufficientStart,sufficientEnd),ctx);
+const candidates=[{name:'Covirán fixture'},{name:'Lidl fixture'},{name:'Aldi fixture'}];
+ctx.marketDestinationRows=()=>[{chain:'Covirán',complete:true,total:6500},{chain:'Lidl',complete:false,total:null}];
+assert.equal(ctx.marketDiscoveryEnough(candidates,[], '2026-12-19'),true);
+assert.equal(ctx.marketDiscoveryEnough(candidates,[{}], '2026-12-19'),false);
+ctx.marketDestinationRows=()=>[{chain:'Covirán',complete:true,total:6500},{chain:'Lidl',complete:true,total:5700}];
+assert.equal(ctx.marketDiscoveryEnough(candidates,[{}], '2026-12-19'),true);
+console.log('PASS: automatic expansion requires two comparable chains for nonempty baskets');

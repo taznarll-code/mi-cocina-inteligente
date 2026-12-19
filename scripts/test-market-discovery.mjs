@@ -19,3 +19,13 @@ console.log('PASS: bounded discovery, consent, rate limiting, alternate server a
 let redirects=0;
 assert.equal((await marketDiscovery(req(p),env,{fetcher:async(url,opts)=>{redirects++;assert.equal(opts.redirect,'manual');return new Response(null,{status:302,headers:{Location:'https://other.example'}})}})).status,503);
 assert.equal(redirects,2);
+
+for(const radius of [5,10,20,30,50]){
+ const r=await marketDiscovery(req({...p,radius}),env,{fetcher:async(u,i)=>{
+  assert.match(i.body.get('data'),new RegExp('around:'+(radius*1000+100)+','));
+  assert.match(i.body.get('data'),/ISO3166-1"="ES/);
+  return Response.json({elements:[]});
+ }});
+ assert.equal(r.status,200);
+}
+console.log('PASS: five bounded rural search radii and Spanish country scope');

@@ -677,6 +677,7 @@ console.log('PASS: family chain basket net costs and incomplete coverage');
 const economyContext=vm.createContext({});
 vm.runInContext(main.slice(main.indexOf('function marketEconomicPrefs('),main.indexOf('let marketEconomy=')),economyContext);
 const defaults=economyContext.marketEconomicPrefs(null);
+assert.equal(defaults.autoExpand,true);assert.equal(economyContext.marketEconomicPrefs({radius:50,autoExpand:false}).radius,50);assert.equal(economyContext.marketEconomicPrefs({radius:30,autoExpand:false}).autoExpand,false);
 assert.equal(defaults.maxStores,3);assert.equal(defaults.minSavings,5);assert.equal(defaults.radius,5);
 const car=economyContext.marketEconomicPrefs({mode:'car',consumption:7,fuel:1.6,maxStores:4,priority:'comfort'});
 assert.ok(Math.abs(economyContext.marketEconomicKm(car)-.112)<1e-9);

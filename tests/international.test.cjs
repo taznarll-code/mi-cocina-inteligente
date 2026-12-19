@@ -46,7 +46,7 @@ console.log("German supermarket recognition checks passed");
 const lat=50.7374,lon=7.0982;
 assert.match(i.bonnDiscoveryQuery(lat,lon),/around:3000,50.73740,7.09820/);
 assert.throws(()=>i.bonnDiscoveryQuery(39.57,2.65),RangeError);
-assert.throws(()=>i.bonnDiscoveryQuery(lat,lon,5001),RangeError);
+assert.throws(()=>i.bonnDiscoveryQuery(lat,lon,50001),RangeError);
 assert.throws(()=>i.bonnDiscoveryQuery(NaN,lon),RangeError);
 const fixture={elements:[
  {type:"node",id:1,lat:50.74,lon:7.10,tags:{name:"REWE City"}},
@@ -84,7 +84,7 @@ console.log("Bonn geographic discovery checks passed");
 const malformedBonn={elements:[null,undefined,42,{type:"node",id:-1,lat,lon,tags:{name:"REWE"}},{type:"node",id:9,lat:lat+0.02,lon,tags:{name:"Lidl"}}]};
 assert.deepEqual(i.bonnDiscoveryResults(malformedBonn,lat,lon,1000),[]);
 assert.equal(i.bonnDiscoveryResults(malformedBonn,lat,lon,3000).length,1);
-assert.throws(()=>i.bonnDiscoveryResults(fixture,lat,lon,6000),RangeError);
+assert.throws(()=>i.bonnDiscoveryResults(fixture,lat,lon,60000),RangeError);
 for(const country of ["ES","DE",null]){
  for(const offerCountry of ["ES","DE",undefined]){
   for(const confirmed of [true,false,undefined]){
@@ -140,4 +140,20 @@ console.log("German branch offer validation checks passed");
  assert.equal(session.effective({...prefs,market:"DE"}),"DE");
  session.reset();assert.equal(session.area(),null);
  console.log("Caniles / Baza pilot and independent language checks passed");
+})().catch(error=>{console.error(error);process.exitCode=1;});
+
+(async()=>{
+ assert.deepEqual(i.discoveryPlan(5,true),[5,10,20,30,50]);
+ assert.deepEqual(i.discoveryPlan(20,true),[20,30,50]);assert.deepEqual(i.discoveryPlan(30,false),[30]);
+ let calls=[];let r=await i.progressiveDiscovery({lookup:async km=>{calls.push(km);return {complete:true,rows:km>=20?[1,2,3]:[1]};},enough:s=>s.rows.length>=3});
+ assert.deepEqual(calls,[5,10,20]);assert.equal(r.last.radius,20);
+ calls=[];r=await i.progressiveDiscovery({lookup:async km=>{calls.push(km);if(km===10)throw Error("503");return {complete:true,rows:[1]};}});
+ assert.deepEqual(calls,[5,10]);assert.equal(r.last.radius,5);assert.equal(r.failedRadius,10);
+ calls=[];r=await i.progressiveDiscovery({lookup:async km=>{calls.push(km);return {complete:false,rows:[1]};}});
+ assert.deepEqual(calls,[5]);assert.equal(r.incomplete,true);
+ calls=[];r=await i.progressiveDiscovery({lookup:async km=>{calls.push(km);return {complete:true,rows:[]};}});
+ assert.deepEqual(calls,[5,10,20,30,50]);assert.equal(r.last.radius,50);
+ const ctrl=new AbortController();await assert.rejects(i.progressiveDiscovery({signal:ctrl.signal,lookup:async()=>{ctrl.abort();return {complete:true,rows:[]}}}),/Cancelled/);
+ assert.match(i.bonnDiscoveryQuery(50.737,7.098,50000),/ISO3166-1"="DE/);
+ console.log("Progressive rural discovery stops on sufficiency, failure, partial response and cancellation");
 })().catch(error=>{console.error(error);process.exitCode=1;});

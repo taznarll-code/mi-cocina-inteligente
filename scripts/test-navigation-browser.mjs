@@ -86,6 +86,25 @@ for(const width of [320,390,1280]){
  assert.equal(await page.locator('#internationalShoppingMarket select').nth(1).inputValue(),'');
  assert.deepEqual(errors,[]);
  console.log('PASS: Caniles auto market, official directory fallback and no fabricated prices at '+width+'px');
+ const radii=[];
+ await page.route('https://overpass-api.de/api/interpreter',async route=>{
+  const query=new URLSearchParams(route.request().postData()).get('data');
+  const radius=Number(query.match(/around:(\d+),/)[1]);
+  radii.push(radius);
+  const stores=[{type:'node',id:111,lat:37.436,lon:-2.702,tags:{name:'Covirán fixture'}},{type:'node',id:222,lat:37.436,lon:-2.652,tags:{name:'Lidl fixture'}},{type:'node',id:333,lat:37.436,lon:-2.562,tags:{name:'Aldi fixture'}}];
+  await route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({elements:stores.slice(0,radius<=5100?1:radius<=10100?2:3)})});
+ });
+ await page.evaluate(()=>Object.defineProperty(navigator,'geolocation',{configurable:true,value:{watchPosition:ok=>{setTimeout(()=>ok({coords:{latitude:37.436,longitude:-2.722,accuracy:25}}),0);return 1},clearWatch:()=>{}}}));
+ const geo=page.locator('[data-market-geo]').first();
+ assert.deepEqual(await geo.locator('select').first().locator('option').evaluateAll(nodes=>nodes.map(n=>n.value)),['5','10','20','30','50']);
+ assert.equal(await geo.getByLabel('Ampliar automáticamente hasta 50 km si faltan tiendas o precios').isChecked(),true);
+ await geo.getByRole('button',{name:'Activar distancias cercanas'}).click();
+ await geo.getByText('3 supermercados encontrados · 20 km.',{exact:false}).waitFor();
+ assert.deepEqual(radii,[5100,10100,20100]);
+ assert.equal(await geo.getByText('Aldi fixture',{exact:true}).count(),1);
+ assert.deepEqual(errors,[]);
+ console.log('PASS: Caniles rural expansion stops at 20 km with three chains ('+width+'px)');
+
  await page.close();
 }
 }finally{await browser.close()}

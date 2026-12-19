@@ -8,7 +8,7 @@
  const memory={};const storage={getItem:k=>memory[k]??null,setItem:(k,v)=>memory[k]=v};
  let calls=0,gpsCalls=0,coords={latitude:50.7374,longitude:7.0982};
  Object.defineProperty(navigator,"geolocation",{configurable:true,value:{getCurrentPosition:ok=>{gpsCalls++;ok({coords});}}});
- const mock={...api,fetchBonnStores:async(lat,lon,radius)=>{assert(lat===50.737&&lon===7.098&&radius===3000,"GPS precision and radius");calls++;return [{name:"REWE fixture",distanceKm:0.5}]}};
+ const mock={...api,fetchBonnStores:async(lat,lon,radius)=>{assert(lat===50.737&&lon===7.098&&radius===5000,"GPS precision and radius");calls++;return [{name:"REWE fixture",distanceKm:0.5}]}};
  const mount=()=>KitchenInternationalSettings.mount(host,mock,storage,"es");
  mount();let [lang,market]=host.querySelectorAll("select");
  const change=(el,value)=>{el.value=value;el.dispatchEvent(new Event("change",{bubbles:true}))};
@@ -17,6 +17,7 @@
  assert(host.querySelector("h3").textContent==="Internationale Einstellungen","German heading");
  assert(!host.querySelector("section section").hidden,"German discovery visible");
  assert(calls===0,"No automatic GPS request");
+ host.querySelector("input[type=checkbox]").checked=false;
  host.querySelector("button").click();
  await new Promise(resolve=>setTimeout(resolve,30));
  assert(calls===1&&host.textContent.includes("REWE fixture"),"Discovery result");

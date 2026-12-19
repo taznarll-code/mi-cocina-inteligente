@@ -1,0 +1,8 @@
+# Búsqueda rural intermunicipal — 14.37.3
+
+- Radio inicial configurable: 5, 10, 20, 30 o 50 km. Ampliación automática opcional, activada por defecto, hasta 50 km. Consulta secuencial con un máximo de cinco etapas por activación explícita de la ubicación.
+- España: se detiene si localiza al menos tres cadenas/establecimientos diferenciados y, cuando existe una lista pendiente, al menos dos cadenas con cesta completa con referencias nacionales vigentes o precios documentados de sucursal. Si faltan precios, amplía mientras la consulta siga completa. Cuando falla una ampliación, conserva resultados anteriores y el radio comprobado; si la respuesta es parcial no continúa ampliando.
+- Alemania: misma progresión para el piloto de Bonn; de momento solo descubrimiento de tiendas, sin precios ni recomendación de ahorro. Los filtros de OpenStreetMap restringen la consulta al país escogido.
+- Comparación entre mejor cesta documentada dentro de 5 km y fuera de 5 km: importe de productos más gasto estimado de ida y vuelta; solo si hay cobertura completa de ingredientes en ambos lados. Distancias en línea recta, no ruta real; rutas reales mantienen su flujo opcional ya existente. Si existen precios de sucursal y cobertura suficiente, la cesta múltiple utiliza el optimizador existente.
+- No se hacen búsquedas repetidas en segundo plano. Si la ubicación cambia más de 1 km se solicita reactivar la búsqueda; al cambiar parámetros se cancela la anterior. Google Places permanece desactivado; su laboratorio conserva límites previos.
+- El reconocimiento automático de país conserva las zonas piloto existentes; no equivale todavía a cobertura territorial mundial. No se asignan precios ni distancias a direcciones sin evidencias.

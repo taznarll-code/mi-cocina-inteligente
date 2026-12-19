@@ -60,11 +60,35 @@ function germanChain(tags){
  }
  return null;
 }
+/* Bounded rural discovery shared by both markets. Never retry a failed or incomplete
+ * search with a larger radius; preserve earlier results and respect cancellation. */
+const searchRadii=Object.freeze([5,10,20,30,50]);
+function discoveryPlan(start=5,automatic=true){
+ const first=searchRadii.includes(start)?start:5;
+ return automatic?searchRadii.filter(n=>n>=first):[first];
+}
+async function progressiveDiscovery({start=5,automatic=true,lookup,enough=()=>false,onResult=()=>{},signal}){
+ let last=null;
+ for(const radius of discoveryPlan(start,automatic)){
+  if(signal?.aborted)throw new Error("Cancelled");
+  let value;
+  try{value=await lookup(radius,last);}catch(error){
+   if(signal?.aborted)throw new Error("Cancelled");
+   return {last,failedRadius:radius,incomplete:true};
+  }
+  if(signal?.aborted)throw new Error("Cancelled");
+  last={...value,radius};
+  onResult(last);
+  if(last.complete!==true)return {last,failedRadius:null,incomplete:true};
+  if(enough(last))break;
+ }
+ return {last,failedRadius:null,incomplete:false};
+}
 /* Bonn pilot: discovery only, never creates price evidence. */
 function bonnDiscoveryQuery(lat,lon,radius=3000){
  if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<50.60||lat>50.82||lon<6.95||lon>7.30)throw new RangeError("Outside Bonn pilot");
- if(!Number.isFinite(radius)||radius<100||radius>5000)throw new RangeError("Invalid radius");
- return '[out:json][timeout:25];nwr["shop"="supermarket"](around:'+Math.round(radius)+','+lat.toFixed(5)+','+lon.toFixed(5)+');out center;';
+ if(!Number.isFinite(radius)||radius<100||radius>50000)throw new RangeError("Invalid radius");
+ return '[out:json][timeout:25];area["ISO3166-1"="DE"][admin_level=2]->.country;nwr["shop"="supermarket"](area.country)(around:'+Math.round(radius)+','+lat.toFixed(5)+','+lon.toFixed(5)+');out center 500;';
 }
 function bonnDiscoveryResults(payload,lat,lon,radius=3000){
  bonnDiscoveryQuery(lat,lon,radius);
@@ -124,6 +148,6 @@ function createMarketSession(){
  return Object.freeze({effective,reset,detect,area:()=>area,state:()=>state});
 }
 const marketSession=createMarketSession();
-const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences,navigationLabel,pilotArea,pilotMarket,germanOfferAllowed,germanChain,bonnDiscoveryQuery,bonnDiscoveryResults,fetchBonnStores,createMarketSession,marketSession});
+const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences,navigationLabel,pilotArea,pilotMarket,searchRadii,discoveryPlan,progressiveDiscovery,germanOfferAllowed,germanChain,bonnDiscoveryQuery,bonnDiscoveryResults,fetchBonnStores,createMarketSession,marketSession});
 if(typeof module==="object"&&module.exports)module.exports=api;else root.KitchenInternational=api;
 })(globalThis);
