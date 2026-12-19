@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Public German catalogue DOM review. Never publishes offers."""
+import json, pathlib, re, datetime
+from playwright.sync_api import sync_playwright
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+def candidates(text):
+    return [{"rawPrice":m.group(),"context":text[max(0,m.start()-90):m.end()+90],"localAvailabilityConfirmed":False,"status":"unverified"} for m in list(re.finditer(r"(?<![\d.,])\d{1,4}[,.]\s*\d{2}\s*(?:€|EUR)(?!\w)",text))[:50]]
+def main():
+    registry=json.loads((ROOT/"data/market-sources-de.json").read_text())
+    rows=[]
+    with sync_playwright() as p:
+        browser=p.chromium.launch()
+        for source in registry["sources"]:
+            if source["chain"] not in ("Lidl","Norma","PENNY"): continue
+            for url in source.get("reviewSeeds",[])[:3]:
+                row={"chain":source["chain"],"url":url,"localAvailabilityConfirmed":False}
+                context=browser.new_context(locale="de-DE")
+                try:
+                    page=context.new_page()
+                    response=page.goto(url,wait_until="domcontentloaded",timeout=20000)
+                    row["httpStatus"]=response.status if response else None
+                    if not response or response.status>=400:
+                        row["status"]="unavailable"
+                    else:
+                        page.wait_for_timeout(1500)
+                        body=page.locator("body").inner_text(timeout=5000)[:200000]
+                        if re.search(r"access denied|captcha|zugriff verweigert",body,re.I):
+                            row["status"]="access_restricted"
+                        else:
+                            row.update(status="review_required",finalUrl=page.url,reviewCandidates=candidates(body))
+                except Exception as exc:
+                    row.update(status="unavailable",error=type(exc).__name__)
+                finally: context.close()
+                rows.append(row)
+        browser.close()
+    out={"country":"DE","checkedAt":datetime.datetime.now(datetime.timezone.utc).isoformat(),"publicationEnabled":False,"offers":[],"sources":rows}
+    (ROOT/"market-de-rendered-review.json").write_text(json.dumps(out,ensure_ascii=False,indent=2))
+    print(json.dumps(out,ensure_ascii=False))
+if __name__=="__main__": main()
