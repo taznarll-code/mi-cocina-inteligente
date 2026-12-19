@@ -1,0 +1,37 @@
+name: International browser acceptance
+on:
+  push:
+    branches: [feature/international-bonn]
+    paths:
+      - international.js
+      - international-settings.js
+      - tests/international-browser.html
+      - .github/workflows/international-browser.yml
+  pull_request:
+    paths:
+      - international.js
+      - international-settings.js
+      - tests/international-browser.html
+      - .github/workflows/international-browser.yml
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run browser acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/international-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:8765/tests/international-browser.html >/dev/null; then break; fi
+            sleep 1
+          done
+          chrome=$(command -v google-chrome || command -v chromium)
+          "$chrome" --headless --no-sandbox --disable-dev-shm-usage --virtual-time-budget=5000 --dump-dom http://127.0.0.1:8765/tests/international-browser.html > /tmp/international-dom.html
+          grep -F '<pre id="result">PASS</pre>' /tmp/international-dom.html
