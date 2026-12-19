@@ -1,0 +1,40 @@
+name: Recipe contribution PostgreSQL laboratory
+on:
+  push:
+    paths:
+      - 'docs/recipe-contributions-review.sql'
+      - 'tests/recipe-contribution-lab/**'
+      - '.github/workflows/recipe-contribution-lab.yml'
+  pull_request:
+    paths:
+      - 'docs/recipe-contributions-review.sql'
+      - 'tests/recipe-contribution-lab/**'
+      - '.github/workflows/recipe-contribution-lab.yml'
+permissions:
+  contents: read
+jobs:
+  sql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: lab-only-password
+          POSTGRES_DB: recipe_lab
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Synthetic schema, migration and access tests
+        env:
+          PGPASSWORD: lab-only-password
+        run: |
+          psql -h localhost -U postgres -d recipe_lab -v ON_ERROR_STOP=1 -f tests/recipe-contribution-lab/schema.sql
+          psql -h localhost -U postgres -d recipe_lab -v ON_ERROR_STOP=1 -f docs/recipe-contributions-review.sql
+          psql -h localhost -U postgres -d recipe_lab -v ON_ERROR_STOP=1 -f tests/recipe-contribution-lab/test.sql
