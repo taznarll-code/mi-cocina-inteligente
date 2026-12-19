@@ -11,4 +11,5 @@ const panel=KitchenInternationalSettings.mount(document.querySelector("#beta"),a
 const market=panel.querySelectorAll("select")[1];market.disabled=true;market.closest("label").hidden=true;
 const note=panel.querySelector("[role=note]");if(note)note.hidden=true;
 const syncLanguage=()=>{document.documentElement.lang=panel.lang;};panel.addEventListener("change",syncLanguage);syncLanguage();
+if("serviceWorker" in navigator&&window.isSecureContext){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
 </script></body></html>
