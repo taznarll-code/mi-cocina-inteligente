@@ -164,6 +164,21 @@ for(const width of [320,390,1280]){
  assert.equal(await page.getByRole('button',{name:'Confirmar y guardar ticket'}).count(),0);
  assert.equal(await page.getByLabel('Supermercado',{exact:true}).count(),0);
  console.log('PASS: zero useful ingredients hides saving and metadata ('+width+'px)');
+ // A close-up recovers a missing row; the original draft and store/date are retained.
+ await page.evaluate(({year,month,day})=>{
+  receiptOCRClear();receiptPrepareDraft('MERCADONA, S.A.\n07600 PALMA\n'+day+'/'+month+'/'+year+'\nDescripción P. Unit Imp.(€)\n1 BAGUETTE 0,57\nTOTAL (€) 1,47');render();
+  window.Tesseract={createWorker:async()=>({setParameters:async()=>{},recognize:async()=>({data:{text:'1 BAGUETTE 0,57\n1 LENTEJA COCIDA 0,90',confidence:86}}),terminate:async()=>{}})};
+ },{year,month,day});
+ await page.getByLabel('Añadir foto de detalle (sin sustituir el ticket)').setInputFiles({name:'recovery.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aGN0AAAAASUVORK5CYII=','base64')});
+ await page.getByText('Foto de detalle integrada.',{exact:false}).waitFor();
+ await page.getByRole('heading',{name:'2 ingredientes reconocidos'}).waitFor();
+ assert.equal(await page.evaluate(()=>receiptAnalyse(receiptText).ok),true);
+ assert.equal(await page.getByLabel('Fecha de compra').inputValue(),today);
+ assert.equal(await page.getByLabel('Código postal de la tienda (necesario para identificar zona)').inputValue(),'07600');
+ assert.equal(await page.getByRole('button',{name:'Confirmar y guardar ticket'}).isEnabled(),true);
+ assert.deepEqual(errors,[]);
+ console.log('PASS: automatic close-up recovery and single-ticket summary ('+width+'px)');
+
 
 
 
