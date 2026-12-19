@@ -1,11 +1,11 @@
 {
   "name": "mi-cocina-inteligente-mobile",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Native preview of Mi Cocina Inteligente",
   "scripts": {
     "prepare:web": "node ../scripts/prepare-mobile.mjs",
-    "test": "node ../tests/mobile-package.test.mjs",
+    "test": "node tests/capture.mjs && node ../tests/mobile-package.test.mjs && node tests/ocr.mjs",
     "add:android": "npm run prepare:web && cap add android && node configure-platforms.mjs",
     "add:ios": "npm run prepare:web && cap add ios && node configure-platforms.mjs",
     "sync": "npm run prepare:web && cap sync && node configure-platforms.mjs",
@@ -13,11 +13,15 @@
   },
   "dependencies": {
     "@capacitor/android": "8.7.1",
+    "@capacitor/camera": "8.2.8",
     "@capacitor/core": "8.7.1",
-    "@capacitor/ios": "8.7.1"
+    "@capacitor/ios": "8.7.1",
+    "@tesseract.js-data/spa": "1.0.0",
+    "tesseract.js": "6.0.1"
   },
   "devDependencies": {
     "@capacitor/cli": "8.7.1",
+    "esbuild": "0.27.3",
     "sharp": "0.34.5"
   },
   "engines": {

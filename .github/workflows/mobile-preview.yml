@@ -61,6 +61,8 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | grep -F "package: name='es.micocinainteligente.app.preview'"
           unzip -p "$apk" assets/public/index.html | cmp - www/index.html
+          unzip -p "$apk" assets/public/ocr/lang/spa.traineddata.gz | cmp - www/ocr/lang/spa.traineddata.gz
+          unzip -p "$apk" assets/public/native-receipt-camera.js | cmp - www/native-receipt-camera.js
           sha256sum "$apk"
       - uses: actions/upload-artifact@v4
         with:
@@ -90,4 +92,6 @@ jobs:
           app="$RUNNER_TEMP/mi-cocina-ios/Build/Products/Debug-iphonesimulator/App.app"
           test -d "$app"
           cmp "$app/public/index.html" www/index.html
+          cmp "$app/public/ocr/lang/spa.traineddata.gz" www/ocr/lang/spa.traineddata.gz
+          cmp "$app/public/native-receipt-camera.js" www/native-receipt-camera.js
           /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist"
