@@ -60,3 +60,7 @@ Catálogo de variantes comerciales ampliado y diferenciación producto/ingredien
 - Desactivar la publicación paralela por rama antes de depender de una puerta CI única; comprobar despliegue y versión pública.
 ## 10. Decisiones y límites
 La paleta verde salvia, navegación de cinco accesos y tipografía del sistema son propuestas iniciales, no decisiones irreversibles. La renovación visual se realizará tras madurar la funcionalidad v14; no se modifica la aplicación con este documento. Sin pruebas visuales ni dispositivos reales aún. La demostración no sustituye una implementación.
+
+## 11. Avance incremental 14.38.0 — 2026-12-19
+Rama de diseño: base visual clara, tipografía del sistema, barra principal, herramientas agrupadas, portada con indicadores reales y accesos rápidos, estados de foco y movimiento reducido. Se conservan las 25 rutas, las 317 recetas y los tutoriales. Los cuatro idiomas de navegación también disponen de la nueva portada traducida. No se modifica persistencia, permisos, precios, OCR ni publicidad.
+Esta fase prepara el objetivo F4.1; no se considera cerrada la v15. Pendientes: rediseño específico de módulos, modo oscuro, auditoría completa AA/zoom y validación física en iPhone, Android y escritorio. Sin nuevos servicios ni dependencias de ejecución.

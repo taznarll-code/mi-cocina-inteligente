@@ -16,3 +16,7 @@ Update counts only on documented closure; changes to roadmap denominator must be
 - #133 integrated (e185bc94), full invitation REST acceptance including expired invites and rejected-write integrity passed.
 - #134 integrated (1d9fc605), five shared content fields over genuine local Auth REST passed (50124667607); all five PR checks successful. Production security installation remains blocked by real encrypted backup and hosted acceptance.
 - Pause further expansion of security laboratories. Work on independent commercial objectives F2.1–F2.4 in larger batches, with no fabricated local prices or activation of paid services. Global closure count remains 1/18.
+
+## 2026-12-19 — UX incremental 14.38.0
+- F4.1 en curso: sistema visual inspirado en patrones móviles, navegación y portada con datos reales y accesos rápidos; 25 rutas conservadas. Sin cambios en la arquitectura de datos, OCR, seguridad o publicidad.
+- Se aplaza el paquete iOS nativo a petición del usuario; la web sigue siendo la plataforma actual. La aceptación en dispositivos reales y el resto del diseño v15 siguen pendientes.
