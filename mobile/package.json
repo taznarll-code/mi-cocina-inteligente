@@ -1,0 +1,26 @@
+{
+  "name": "mi-cocina-inteligente-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Native preview of Mi Cocina Inteligente",
+  "scripts": {
+    "prepare:web": "node ../scripts/prepare-mobile.mjs",
+    "test": "node ../tests/mobile-package.test.mjs",
+    "add:android": "npm run prepare:web && cap add android && node configure-platforms.mjs",
+    "add:ios": "npm run prepare:web && cap add ios && node configure-platforms.mjs",
+    "sync": "npm run prepare:web && cap sync && node configure-platforms.mjs",
+    "android:debug": "npm run sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1",
+    "@capacitor/ios": "8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1",
+    "sharp": "0.34.5"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

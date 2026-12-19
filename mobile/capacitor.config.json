@@ -1,0 +1,13 @@
+{
+  "appId": "es.micocinainteligente.app",
+  "appName": "Mi Cocina Inteligente",
+  "webDir": "www",
+  "server": {
+    "hostname": "localhost",
+    "androidScheme": "https",
+    "iosScheme": "capacitor",
+    "cleartext": false
+  },
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "automatic" }
+}
