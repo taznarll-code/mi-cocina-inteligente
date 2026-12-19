@@ -128,10 +128,11 @@ jobs:
           node -e "const c=require('./wrangler.deploy.json');if(c.vars.GOOGLE_PLACES_ENABLED!=='false')process.exit(1)"
           npx --yes wrangler@4.173.1 deploy --config wrangler.deploy.json
           # A successful upload can precede propagation to the public edge.
+          public_files=(index.html version.json sw.js international.js international-settings.js bonn-beta.html data/market-regional-inventory.json data/market-andalucia-inventory.json data/market-branches.json)
           verified=false
           for attempt in 1 2 3 4 5 6; do
             matched=0
-            for file in index.html version.json sw.js international.js international-settings.js bonn-beta.html data/market-regional-inventory.json data/market-andalucia-inventory.json data/market-branches.json; do
+            for file in "${public_files[@]}"; do
               temp=$(mktemp)
               route="$file"
               if [ "$file" = index.html ]; then route=""; fi
@@ -146,7 +147,7 @@ jobs:
               fi
               rm -f "$temp"
             done
-            if [ "$matched" = 8 ]; then verified=true; break; fi
+            if [ "$matched" = "${#public_files[@]}" ]; then verified=true; break; fi
             sleep 5
           done
           test "$verified" = true || { echo "::error::Public files do not match deployment after retries"; exit 1; }
