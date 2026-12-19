@@ -36,6 +36,18 @@ def catalogue_links(data,base):
     parser.feed(data.decode("utf-8",errors="replace"))
     return sorted(parser.links)[:50]
 
+def dated_lidl_links(links,today):
+    rows=[]
+    for url in links:
+        match=re.search(r"aktionsprospekt-(\d{2}-\d{2}-\d{4})-(\d{2}-\d{2}-\d{4})",urlsplit(url).path)
+        if not match: continue
+        try:
+            start,end=(datetime.datetime.strptime(v,"%d-%m-%Y").date() for v in match.groups())
+        except ValueError: continue
+        if start<=today<=end:
+            rows.append({"url":url,"validFrom":start.isoformat(),"validTo":end.isoformat(),"status":"review_required","localAvailabilityConfirmed":False})
+    return rows[:5]
+
 def review_candidates(data):
     parser=VisibleText()
     parser.feed(data.decode('utf-8',errors='replace'))
@@ -63,6 +75,7 @@ if "--self-test" in sys.argv:
     assert [r["amountCents"] for r in review_candidates(b"<p>7.49 EUR</p><p>5, 79 EUR</p>")]==[749,579]
     assert review_candidates(b"Spare 5.95 EUR Versand")[0]["possibleNonProductCharge"] is True
     assert review_candidates(b"Milch 1,29 EUR")[0]["possibleNonProductCharge"] is False
+    assert len(dated_lidl_links(["https://www.lidl.de/l/prospekte/aktionsprospekt-14-12-2026-19-12-2026-x","https://www.lidl.de/l/prospekte/aktionsprospekt-21-12-2026-26-12-2026-y"],datetime.date(2026,12,19)))==1
     print("German extraction self-test passed")
     sys.exit(0)
 
@@ -85,6 +98,9 @@ for source in registry["sources"]:
         exc.close()
     except (OSError,ValueError) as exc:
         row.update(status="unavailable",error=type(exc).__name__)
+    if source["chain"]=="Lidl":
+        from zoneinfo import ZoneInfo
+        row["currentCatalogueCandidates"]=dated_lidl_links(row.get("catalogueLinks",[]),datetime.datetime.now(ZoneInfo("Europe/Berlin")).date())
     row["seedReviews"]=[]
     if row["status"]=="reachable_review_required":
         for seed in source.get("reviewSeeds",[])[:3]:
