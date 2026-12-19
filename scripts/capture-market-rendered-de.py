@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Public German catalogue DOM review. Never publishes offers."""
-import json, pathlib, re, datetime
+import json, pathlib, re, datetime, sys
+from decimal import Decimal
 from playwright.sync_api import sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 def candidates(text):
@@ -15,12 +16,21 @@ def normalize_norma(cards):
             context=ancestor.get("text","")
             pack=re.search(r"(?m)^je\s+(\d+(?:,\d+)?)\s*(kg|g|l|ml)\s*$",context)
             if not pack: continue
+            packs=re.findall(r"(?m)^je\s+(\d+(?:,\d+)?)\s*(kg|g|l|ml)\s*$",context)
+            if len(set(packs))!=1: continue
+            quantity=Decimal(pack[1].replace(",","."))
+            if quantity<=0: continue
             if len(context.splitlines())<4: continue
             amount=int(price[1])*100+int(price[2])
+            if amount<=0: continue
+            unit="kg" if pack[2] in ("kg","g") else "l"
+            base=quantity/1000 if pack[2] in ("g","ml") else quantity
+            unit_price=re.search(r"(?m)^1\s+(kg|l)\s*=\s*(\d+),(\d{2})\s*$",context)
+            if unit_price and (unit_price[1]!=unit or abs(Decimal(amount)/base-Decimal(int(unit_price[2])*100+int(unit_price[3])))>Decimal("1")): continue
             identity=(amount,context.replace("\n"," ").strip())
             if identity not in seen:
                 seen.add(identity)
-                result.append({"priceCents":amount,"currency":"EUR","packQuantity":float(pack[1].replace(",",".")),"packUnit":pack[2],"context":context,"status":"unverified","localAvailabilityConfirmed":False})
+                result.append({"priceCents":amount,"currency":"EUR","packQuantity":float(pack[1].replace(",",".")),"packUnit":pack[2],"baseQuantity":float(base),"baseUnit":unit,"context":context,"status":"unverified","localAvailabilityConfirmed":False})
             break
     return result
 
@@ -70,4 +80,15 @@ def main():
     out={"country":"DE","checkedAt":datetime.datetime.now(datetime.timezone.utc).isoformat(),"publicationEnabled":False,"offers":[],"sources":rows}
     (ROOT/"market-de-rendered-review.json").write_text(json.dumps(out,ensure_ascii=False,indent=2))
     print(json.dumps(out,ensure_ascii=False))
-if __name__=="__main__": main()
+def self_test():
+    def card(price,context):
+        return {"price":price,"ancestors":[{"text":context}]}
+    good=card("7,49*","GUT LANGENHOF\nHähnchen\nje 800 g\n1 kg = 9,36\n7,49*")
+    rows=normalize_norma([good,good])
+    assert len(rows)==1 and rows[0]["priceCents"]==749 and rows[0]["baseQuantity"]==0.8
+    for bad in [card("0,00*","A\nB\nje 1 kg\n0,00*"),card("7,49*","A\nB\nje 0 g\n7,49*"),card("7,49*","A\nB\nje 800 g\n1 kg = 3,00\n7,49*"),card("7,49*","A\nB\nje 800 g\nje 1 kg\n7,49*")]:
+        assert normalize_norma([bad])==[], bad
+    print("Norma normalization tests PASS")
+if __name__=="__main__":
+    if "--self-test" in sys.argv: self_test()
+    else: main()
