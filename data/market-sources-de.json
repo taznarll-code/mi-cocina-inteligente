@@ -49,7 +49,7 @@
     },
     {
       "chain": "Lidl",
-      "url": "https://www.lidl.de/",
+      "url": "https://www.lidl.de/c/online-prospekte/s10005610/",
       "status": "pending_review",
       "branchAvailabilityConfirmed": false,
       "reviewRequirements": {
@@ -59,11 +59,13 @@
         "requiresValidityDates": true,
         "requiresPackQuantity": true,
         "requiresDepositDisclosure": true
-      }
+      },
+      "homepageUrl": "https://www.lidl.de/",
+      "sourceType": "offer_directory"
     },
     {
       "chain": "PENNY",
-      "url": "https://www.penny.de/",
+      "url": "https://www.penny.de/marktsuche/nordrhein-westfalen/bonn",
       "status": "pending_review",
       "branchAvailabilityConfirmed": false,
       "reviewRequirements": {
@@ -73,7 +75,9 @@
         "requiresValidityDates": true,
         "requiresPackQuantity": true,
         "requiresDepositDisclosure": true
-      }
+      },
+      "homepageUrl": "https://www.penny.de/",
+      "sourceType": "branch_directory"
     },
     {
       "chain": "Netto",
@@ -105,7 +109,7 @@
     },
     {
       "chain": "Norma",
-      "url": "https://www.norma-online.de/",
+      "url": "https://www.norma-online.de/de/angebote/",
       "status": "pending_review",
       "branchAvailabilityConfirmed": false,
       "reviewRequirements": {
@@ -115,7 +119,9 @@
         "requiresValidityDates": true,
         "requiresPackQuantity": true,
         "requiresDepositDisclosure": true
-      }
+      },
+      "homepageUrl": "https://www.norma-online.de/",
+      "sourceType": "offer_directory"
     }
   ],
   "offers": []
