@@ -805,3 +805,12 @@ await import('./test-functional-14.26.mjs');
  assert.equal(receiptTerritoryTest.receiptHistoricalComparison(localReceiptRows,'2027-02-01').length,0);
  assert.equal(receiptTerritoryFixtures.length,5);
  console.log('PASS: Balearic private receipt filter');
+
+const recipeCostContext=vm.createContext({marketConsolidateBasketItems:items=>items,weeklyEstimate:items=>items[0].name==='Arroz'?{covered:1,total:1.75}:{covered:0,total:0}});
+vm.runInContext(main.slice(main.indexOf('function recipeMissingCost('),main.indexOf('function recipeCostMarkup(')),recipeCostContext);
+const recipeCost=(rows)=>JSON.parse(JSON.stringify(recipeCostContext.recipeMissingCost(rows)));
+assert.deepEqual(recipeCost([]),{count:0,covered:0,total:0});
+assert.deepEqual(recipeCost([{name:'Arroz',qty:500,unit:'g'}]),{count:1,covered:1,total:1.75});
+assert.deepEqual(recipeCost([{name:'Arroz',qty:500,unit:'g'},{name:'Huevos',qty:2,unit:'ud'}]),{count:2,covered:1,total:null});
+assert.deepEqual(recipeCost([{name:'Huevos',qty:2,unit:'ud'}]),{count:1,covered:0,total:null});
+console.log('PASS: recipe missing-purchase estimate distinguishes complete, partial, missing and no additional shopping');

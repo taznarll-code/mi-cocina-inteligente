@@ -36,3 +36,7 @@ Update counts only on documented closure; changes to roadmap denominator must be
 ## 2026-12-19 — Comparador 14.38.4
 - F4.1 avanza: selección de formatos y consulta de supermercados independientes; referencias y tickets abiertos automáticamente, formatos sin datos plegados con acceso a todas las tiendas. Estados comerciales diferenciados y tarjetas de destino con distancia y cobertura de cesta.
 - Sin cambios en cálculos, permisos, proveedores, publicidad, OCR o puntos. Se conserva el objetivo abierto (1/18); siguiente módulo: recetario y detalle de receta. Pendiente aceptación física.
+
+## 2026-12-19 — Recetario 14.38.5
+- F4.1 avanza: búsqueda prioritaria de las 317 recetas, vistas Explorar/Qué puedo cocinar, filtros plegables de disponibilidad, categoría, orden y favoritos, cambio de comensales y ficha con preparación accesible antes del comparador. Fotos existentes conservadas con atribución y estado de imagen no disponible.
+- Estimaciones de compra de faltantes basadas en la lógica existente de precios; nunca se presenta un total incompleto como completo, ni el precio del ticket sin formato como comparable. Sin cambios en permisos, recetas, puntos, proveedores o publicidad. Pendiente aceptación física; siguiente módulo, menú semanal.
