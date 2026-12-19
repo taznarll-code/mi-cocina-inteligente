@@ -19,8 +19,18 @@ def review_candidates(data):
     parser=VisibleText()
     parser.feed(data.decode('utf-8',errors='replace'))
     text=' '.join(parser.parts)
-    pattern=r'(?<![\\d.,])(?:\\d{1,4},\\d{2})\\s*(?:€|EUR)(?!\\w)'
+    pattern=r'(?<![\d.,])(?:\d{1,4},\d{2})\s*(?:€|EUR)(?!\w)'
     return [{'rawPrice':m.group(), 'context':text[max(0,m.start()-90):m.end()+90], 'status':'unverified', 'localAvailabilityConfirmed':False} for m in list(re.finditer(pattern,text))[:50]]
+
+import sys
+if "--self-test" in sys.argv:
+    sample="<p>Milch 0,99 &euro;</p><script>99,99 EUR</script><style>88,88 EUR</style><p>Pfand 0,25 EUR</p><p>12345,67 EUR</p>"
+    rows=review_candidates(sample.encode("utf-8"))
+    assert [r["rawPrice"] for r in rows]==["0,99 €","0,25 EUR"],rows
+    assert all(r["status"]=="unverified" and not r["localAvailabilityConfirmed"] for r in rows)
+    assert len(review_candidates(("1,99 EUR "*80).encode()))==50
+    print("German extraction self-test passed")
+    sys.exit(0)
 
 root=pathlib.Path(__file__).resolve().parents[1]
 registry=json.loads((root/"data/market-sources-de.json").read_text())
