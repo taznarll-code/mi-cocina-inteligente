@@ -111,10 +111,15 @@ for(const width of [320,390,1280]){
  await page.locator('#receiptText').fill('MERCADONA, S.A.\n07600 PALMA\n'+day+'/'+month+'/'+year+' 09:46\nDescripción P. Unit Imp.(€)\n1 BAGUETTE 0,57\n1 BOLSA PLASTICO 0,15\nTOTAL (€) 0,72\nTARJETA BANCARIA 0,72\nIVA BASE IMPONIBLE CUOTA\nTOTAL 0,69 0,03');
  await page.getByRole('button',{name:'Preparar productos'}).click();
  assert.equal(await page.getByLabel('Guardar precios de los ingredientes del recetario').isChecked(),true);
+ assert.equal(await page.getByText('Opciones avanzadas y correcciones',{exact:true}).isVisible(),true);
+ assert.equal(await page.getByLabel('Preparar importe de gasto (personal o compartido)').isVisible(),false);
+ assert.equal(await page.getByLabel('Fecha de compra').isVisible(),false);
  assert.equal(await page.getByLabel('Fecha de compra').inputValue(),today);
  assert.equal(await page.getByLabel('Código postal de la tienda (necesario para identificar zona)').inputValue(),'07600');
- await page.getByRole('button',{name:'Guardar selección del ticket'}).click();
+ let saveDialogs=0;const countSaveDialog=()=>saveDialogs++;page.on('dialog',countSaveDialog);
+ await page.getByRole('button',{name:'Confirmar y guardar ticket'}).click();
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('micocina_v1')||'null')?.receiptPrices?.length===1);
+ page.off('dialog',countSaveDialog);assert.equal(saveDialogs,0);
  const receiptState=await state();
  assert.equal(receiptState.pantry.length,2);
  assert.equal(receiptState.receiptPrices[0].name,'Pan');
@@ -137,6 +142,7 @@ for(const width of [320,390,1280]){
  });
  await page.getByLabel('Seleccionar imagen de la galería').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aGN0AAAAASUVORK5CYII=','base64')});
  await page.getByText('3 lecturas distintas analizadas.',{exact:false}).waitFor();
+ assert.equal(await page.getByRole('heading',{name:'1 ingrediente reconocido'}).isVisible(),true);
  assert.match(await page.locator('#receiptText').inputValue(),/BAGUETTE 0,57/);
  assert.equal(await page.getByText('Importes diferentes entre lecturas:',{exact:false}).count(),1);
  assert.equal(await page.getByText('Ver foto original del ticket',{exact:true}).count(),1);
@@ -153,6 +159,11 @@ for(const width of [320,390,1280]){
  assert.match(await page.locator('#receiptText').inputValue(),/BAGUETTE 0,57/);
  assert.deepEqual(errors,[]);
  console.log('PASS: multiple OCR passes, evidence selection, conflicting prices and original review ('+width+'px)');
+ await page.evaluate(()=>{receiptPrepareDraft('MERCADONA, S.A.\n07600 PALMA\nDescripción P. Unit Imp.(€)\n1 BOLSA PLASTICO 0,15\nTOTAL (€) 0,15');render()});
+ await page.getByRole('heading',{name:'No se han reconocido ingredientes del recetario'}).waitFor();
+ assert.equal(await page.getByRole('button',{name:'Confirmar y guardar ticket'}).count(),0);
+ assert.equal(await page.getByLabel('Supermercado',{exact:true}).count(),0);
+ console.log('PASS: zero useful ingredients hides saving and metadata ('+width+'px)');
 
 
 

@@ -98,3 +98,20 @@ assert.ok(suggestions.some(x=>x.name==='BAGUETTE'&&x.old==='0,87'&&x.price==='0,
 assert.equal(ctx.receiptOCRDetailSuggestions(wrong,'0,57\n2,70','Mercadona').length,0);
 assert.equal(ctx.receiptOCRDetailSuggestions(wrong,closeup+'\n1 BAGUETTE 0,58','Mercadona').length,1);
 console.log('PASS: close-up preserves full receipt, exact unique line corrections, unlabelled prices never assigned');
+
+vm.runInContext(extract('function receiptMetadataValid(','function receiptPriceOptions(')+extract('function receiptPublishable(','function receiptSelectedPrices(')+extract('const marketAllowedIngredients=','function receiptShoppingUpdate('),ctx);
+assert.equal(ctx.receiptMetadataValid('Mercadona','2026-12-19','07600'),true);
+assert.equal(ctx.receiptMetadataValid('Mercadona','','07600'),false);
+assert.equal(ctx.receiptMetadataValid('Mercadona','2026-12-19',''),false);
+const currentDate=new Date().toLocaleDateString('sv-SE');ctx.weeklyDate=()=>currentDate;
+const shareable=recorded.map(r=>({...r,date:currentDate}));
+const eligible=ctx.receiptPublishable(shareable,{ok:true},'Mercadona',true,true);
+assert.equal(eligible.length,1);assert.equal(eligible[0].ingredient,'huevo');
+assert.equal(ctx.receiptPublishable(shareable,{ok:false},'Mercadona',true,true).length,0);
+assert.equal(ctx.receiptPublishable(shareable,{ok:true},'Mercadona',false,true).length,0);
+assert.equal(ctx.receiptPublishable(shareable,{ok:true},'Mercadona',true,false).length,0);
+const prefix='\nX\nY\nZ\nA\nB\nC\n';
+const noisy=ctx.receiptAnalyse(prefix+head+'1/BAGUETTE 0,57\n1.GARBANZO M.COCIDO. — E 0,80\nTOTAL (€) 1,37');
+assert.equal(noisy.ok,true);assert.equal(noisy.rows.length,2);
+assert.ok(noisy.rows.every(r=>ctx.receiptRecipeMatch(r.name,index)));
+console.log('PASS: valid date/location, optional sharing of comparable subset, private partial receipts and safe OCR separators');
