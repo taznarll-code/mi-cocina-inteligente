@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import crypto from 'node:crypto';
+import {gunzipSync} from 'node:zlib';
 import {createRequire} from 'node:module';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const out=path.join(root,'mobile','www');
@@ -45,7 +46,7 @@ async function receiptNativeCapture(source,detail=false){
  }catch(e){if(tab==='tickets'&&owner===personal.user){receiptOCRStatus='No se pudo abrir la foto. Comprueba los permisos o usa el selector de imágenes.';render()}}
  finally{nativeReceiptPending=false;if(tab==='tickets')document.querySelectorAll('[data-native-receipt]').forEach(b=>b.disabled=receiptOCRBusy)}
 }
-function nativeOCROptions(){return {workerPath:new URL('./ocr/worker.min.js',location.href).href,corePath:new URL('./ocr/core/',location.href).href,langPath:new URL('./ocr/lang/',location.href).href,workerBlobURL:false,cacheMethod:'none'}}
+function nativeOCROptions(){return {workerPath:new URL('./ocr/worker.min.js',location.href).href,corePath:new URL('./ocr/core/',location.href).href,langPath:new URL('./ocr/lang/',location.href).href,workerBlobURL:false,gzip:false,cacheMethod:'none'}}
 `;
 replaceOnce('</head>','<script src="./native-receipt-camera.js"></script></head>');
 replaceOnce('function receiptOCRControls(){',nativeHelpers+'function receiptOCRControls(){');
@@ -68,7 +69,8 @@ await build({entryPoints:[path.join(root,'mobile/native-receipt-camera.mjs')],ou
 for(const dir of ['ocr/core','ocr/lang','ocr/licenses'])await fs.mkdir(path.join(tmp,dir),{recursive:true});
 for(const file of ['tesseract.min.js','worker.min.js','tesseract.min.js.LICENSE.txt','worker.min.js.LICENSE.txt'])await fs.copyFile(path.join(deps,'tesseract.js/dist',file),path.join(tmp,'ocr',file));
 for(const file of ['tesseract-core-lstm.wasm.js','tesseract-core-simd-lstm.wasm.js','tesseract-core-lstm.wasm','tesseract-core-simd-lstm.wasm'])await fs.copyFile(path.join(deps,'tesseract.js-core',file),path.join(tmp,'ocr/core',file));
-await fs.copyFile(path.join(deps,'@tesseract.js-data/spa/4.0.0_best_int/spa.traineddata.gz'),path.join(tmp,'ocr/lang/spa.traineddata.gz'));
+// AAPT strips .gz extensions from Android assets. Store the decoded language model explicitly.
+await fs.writeFile(path.join(tmp,'ocr/lang/spa.traineddata'),gunzipSync(await fs.readFile(path.join(deps,'@tesseract.js-data/spa/4.0.0_best_int/spa.traineddata.gz'))));
 await fs.copyFile(path.join(deps,'tesseract.js/LICENSE.md'),path.join(tmp,'ocr/licenses/tesseract.txt'));
 await fs.copyFile(path.join(deps,'tesseract.js-core/LICENSE'),path.join(tmp,'ocr/licenses/tesseract-core-and-model.txt'));
 await fs.copyFile(path.join(deps,'@tesseract.js-data/spa/README.md'),path.join(tmp,'ocr/licenses/spanish-model.txt'));

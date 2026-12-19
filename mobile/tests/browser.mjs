@@ -61,7 +61,7 @@ try{
  await page.waitForFunction(()=>!receiptOCRBusy&&receiptOCRVariants.length>0,null,{timeout:120000});
  const ocr=await page.locator('#receiptText').inputValue();
  assert.match(ocr,/BAGUETTE/i);assert.match(ocr,/0[,.]57/);assert.match(ocr,/07600/);
- assert.ok(requests.includes('ocr/worker.min.js'));assert.ok(requests.includes('ocr/lang/spa.traineddata.gz'));
+ assert.ok(requests.includes('ocr/worker.min.js'));assert.ok(requests.includes('ocr/lang/spa.traineddata'));
  assert.ok(requests.some(r=>r.startsWith('ocr/core/')&&r.endsWith('.wasm.js')));
  assert.equal(remote.some(u=>/tesseract|projectnaptha|traineddata|jsdelivr/i.test(u)),false);
  console.log('PASS: actual offline Spanish OCR, synthetic receipt with recognized product, postal code and price');
