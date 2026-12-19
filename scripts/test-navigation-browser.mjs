@@ -123,6 +123,37 @@ for(const width of [320,390,1280]){
  assert.ok(receiptState.receiptPrices.every(r=>r.date===today&&r.storePostal==='07600'&&r.evidence==='user_reviewed_ticket'));
  assert.deepEqual(errors,[]);
  console.log('PASS: private reviewed receipt price-only import, actual date and zone, no pantry mutations ('+width+'px)');
+ // Simulate four local OCR passes with competing results; no OCR network calls or real receipt data.
+ await page.evaluate(()=>go('tickets'));
+ await page.evaluate(()=>{
+  let calls=0;
+  const header='MERCADONA, S.A.\n07600 PALMA\nDescripción P. Unit Imp.(€)\n';
+  const readings=[
+   {text:header+'1 BAGUETTE 0,87\nTOTAL (€) 0,57',confidence:99},
+   {text:header+'1 BAGUETTE 0,57\nTOTAL (€) 0,57',confidence:63},
+   {text:header+'1 BAGUETTE | 87',confidence:98},
+   {text:header+'1 BAGUETTE 0,57\nTOTAL (€) 0,57',confidence:70}];
+  window.Tesseract={createWorker:async()=>({setParameters:async()=>{},recognize:async()=>({data:readings[calls++]}),terminate:async()=>{}})};
+ });
+ await page.getByLabel('Seleccionar imagen de la galería').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aGN0AAAAASUVORK5CYII=','base64')});
+ await page.getByText('3 lecturas distintas analizadas.',{exact:false}).waitFor();
+ assert.match(await page.locator('#receiptText').inputValue(),/BAGUETTE 0,57/);
+ assert.equal(await page.getByText('Importes diferentes entre lecturas:',{exact:false}).count(),1);
+ assert.equal(await page.getByText('Ver foto original del ticket',{exact:true}).count(),1);
+ await page.getByLabel('Elegir otra lectura').selectOption('1');
+ assert.match(await page.locator('#receiptText').inputValue(),/BAGUETTE 0,87/);
+ const mainRead=await page.locator('#receiptText').inputValue();
+ await page.evaluate(()=>{window.Tesseract={createWorker:async()=>({setParameters:async()=>{},recognize:async()=>({data:{text:'1 BAGUETTE 0,57',confidence:86}}),terminate:async()=>{}})}});
+ await page.getByLabel('Añadir foto de detalle (sin sustituir el ticket)').setInputFiles({name:'detail.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aGN0AAAAASUVORK5CYII=','base64')});
+ await page.getByText('Foto de detalle leída.',{exact:false}).waitFor();
+ assert.equal(await page.locator('#receiptText').inputValue(),mainRead);
+ await page.getByRole('button',{name:'Revisar BAGUETTE · 0,87 → 0,57 €'}).click();
+ assert.match(await page.locator('#receiptText').inputValue(),/BAGUETTE 0,57/);
+ await page.getByLabel('Elegir otra lectura').selectOption('0');
+ assert.match(await page.locator('#receiptText').inputValue(),/BAGUETTE 0,57/);
+ assert.deepEqual(errors,[]);
+ console.log('PASS: multiple OCR passes, evidence selection, conflicting prices and original review ('+width+'px)');
+
 
 
  await page.close();

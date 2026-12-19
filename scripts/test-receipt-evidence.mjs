@@ -65,3 +65,36 @@ assert.equal(ctx.receiptRewardPlan({},ids,[keys[0],keys[0]]).points,100);
 assert.equal(ctx.receiptRewardPlan({receiptRewardClaims:ctx.receiptRewardPlan({},ids,[keys[0]]).history},ids,keys).points,600);
 assert.equal(ctx.receiptRewardPlan(ctx.db,await ctx.receiptRewardFingerprint(original,ctx.receiptAnalyse(original),'Mercadona','2026-12-18','07600'),keys).points,700);
 console.log('PASS: actual recipe matching, irrelevant rows excluded, egg format, observed price, reward points and duplicate protection');
+
+// Multiple OCR reads of an artificial crumpled receipt: confidence must not override coverage or reconciliation.
+vm.runInContext(extract('function receiptOCRDetailAnalyse(','let receiptOCRVariants=')+extract('function receiptOCRShadowGray(','function receiptOCRGrayCanvas('),ctx);
+const good=head+body+'TOTAL (€) 15,87';
+const wrong=head+body.replace('BAGUETTE 0,57','BAGUETTE 0,87').replace('ATÚN CLARO GIRAS PK3 2,70','ATÚN CLARO GIRAS PK3 2,10')+'TOTAL (€) 15,87';
+const poor=head+'1 BAGUETTE | 87\n1 LENTEJA COBIDA ! » po\n1 BOLSA PLASTICO 15 :\n1 GARBANZO M.COCIDO 80';
+const reads=[{label:'poor',text:poor,confidence:99},{label:'wrong',text:wrong,confidence:96},{label:'good',text:good,confidence:65}];
+let ranked=ctx.receiptOCRRank(reads,index);
+assert.equal(ranked[0].label,'good');assert.equal(ranked[0].audit.ok,true);
+assert.equal(ctx.receiptOCRRank(reads.slice(0,2),index)[0].label,'wrong');
+assert.equal(ctx.receiptOCRRank([...reads,reads[2]],index).length,3);
+const diffs=ctx.receiptOCRDisagreements(ranked,index);
+assert.ok(diffs.some(x=>x.name==='Pan'&&x.prices.join(',')==='57,87'));
+assert.ok(diffs.some(x=>x.name==='Atún en conserva'&&x.prices.join(',')==='210,270'));
+const trailing=head+'1 BAGUETTE 0,57 |\nTOTAL (€) 0,57';
+assert.equal(ctx.receiptAnalyse(trailing).ok,true);
+assert.equal(ctx.receiptAnalyse(head+'1 BAGUETTE 0,57 5\nTOTAL (€) 0,57').ok,false);
+const w=120,h=80,gray=new Uint8ClampedArray(w*h).fill(230);for(let y=0;y<h;y++)for(let x=0;x<w/2;x++)gray[y*w+x]=130;
+for(let y=20;y<40;y++)gray[y*w+25]=30;
+const corrected=ctx.receiptOCRShadowGray(gray,w,h);
+assert.equal(corrected.length,gray.length);
+assert.ok(corrected[50*w+10]>200&&corrected[50*w+110]>200);
+assert.ok(corrected[25*w+25]<100);
+console.log('PASS: competing OCR passes ranked by evidence, disagreement detection, decimal safety and local shadow normalization');
+
+vm.runInContext(extract('function receiptOCRDetailSuggestions(','function receiptOCRDetailApply('),ctx);
+const closeup='1 BAGUETTE 0,57\n1 ATÚN CLARO GIRAS PK3 2,70';
+const suggestions=ctx.receiptOCRDetailSuggestions(wrong,closeup,'Mercadona');
+assert.equal(suggestions.length,2);
+assert.ok(suggestions.some(x=>x.name==='BAGUETTE'&&x.old==='0,87'&&x.price==='0,57'));
+assert.equal(ctx.receiptOCRDetailSuggestions(wrong,'0,57\n2,70','Mercadona').length,0);
+assert.equal(ctx.receiptOCRDetailSuggestions(wrong,closeup+'\n1 BAGUETTE 0,58','Mercadona').length,1);
+console.log('PASS: close-up preserves full receipt, exact unique line corrections, unlabelled prices never assigned');
