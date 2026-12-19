@@ -82,6 +82,26 @@ for source in registry["sources"]:
         exc.close()
     except (OSError,ValueError) as exc:
         row.update(status="unavailable",error=type(exc).__name__)
+    row["seedReviews"]=[]
+    if row["status"]=="reachable_review_required":
+        for seed in source.get("reviewSeeds",[])[:3]:
+            entry={"url":seed,"localAvailabilityConfirmed":False}
+            try:
+                u=urlsplit(seed)
+                if u.scheme!="https" or u.hostname!=urlsplit(source["url"]).hostname or u.username or u.password:
+                    raise ValueError("Invalid seed origin")
+                req=urllib.request.Request(seed,headers={"User-Agent":"MiCocinaSourceReview/1.0"})
+                with urllib.request.urlopen(req,timeout=12) as response:
+                    if urlsplit(response.geturl()).hostname!=u.hostname:
+                        raise ValueError("Unexpected final origin")
+                    data=response.read(524288)
+                    entry.update(status="review_required",httpStatus=response.status,finalUrl=response.geturl(),sampleSha256=hashlib.sha256(data).hexdigest(),reviewCandidates=review_candidates(data))
+            except urllib.error.HTTPError as exc:
+                entry.update(status="unavailable",httpStatus=exc.code)
+                exc.close()
+            except (OSError,ValueError) as exc:
+                entry.update(status="unavailable",error=type(exc).__name__)
+            row["seedReviews"].append(entry)
     rows.append(row)
 out={"country":"DE","checkedAt":datetime.datetime.now(datetime.timezone.utc).isoformat(),"publicationEnabled":False,"sources":rows,"offers":[]}
 path=root/"market-de-review.json"
