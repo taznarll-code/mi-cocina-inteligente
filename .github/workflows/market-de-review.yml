@@ -1,6 +1,12 @@
 name: German commercial source review
 on:
   workflow_dispatch:
+  push:
+    branches: [feature/international-bonn]
+    paths:
+      - scripts/watch-market-sources-de.py
+      - data/market-sources-de.json
+      - .github/workflows/market-de-review.yml
   schedule:
     - cron: '40 5 * * *'
 permissions:
@@ -11,7 +17,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - run: python3 -m py_compile scripts/watch-market-sources-de.py
       - run: python3 scripts/watch-market-sources-de.py
+      - run: python3 -c 'import json; d=json.load(open("market-de-review.json")); assert d["country"]=="DE" and d["publicationEnabled"] is False and d["offers"]==[] and len(d["sources"])==8'
       - uses: actions/upload-artifact@v4
         with:
           name: german-commercial-source-review
