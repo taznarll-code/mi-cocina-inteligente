@@ -1,4 +1,4 @@
-const CACHE='mi-cocina-shell-14.37.8-spain-market';
+const CACHE='mi-cocina-shell-14.37.9-spain-market';
 const ROOT=new URL('./',self.registration.scope).href;
 const SHELL=new URL('index.html',ROOT).href;
 const BETA=new URL('bonn-beta.html',ROOT).href;

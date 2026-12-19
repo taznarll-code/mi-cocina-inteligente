@@ -7,7 +7,7 @@ const origin='http://127.0.0.1:8765';
 try{
 for(const width of [320,390,1280]){
  const page=await browser.newPage({viewport:{width,height:850},serviceWorkers:'block'});
- await page.addInitScript(()=>{Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition:(ok,fail)=>fail({code:1})}});localStorage.setItem('mi-cocina-welcome-dismissed-v1','1');});
+ await page.addInitScript(()=>{Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition:(ok,fail)=>fail({code:1})}});localStorage.setItem('mi-cocina-welcome-dismissed-v1','1');localStorage.setItem('mi-cocina-tutorial-auto-v2','0');});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',async r=>{
  const u=new URL(r.request().url());
@@ -19,6 +19,7 @@ for(const width of [320,390,1280]){
  return r.abort();
  });
  await page.goto(origin+'/index.html');
+ assert.equal(await page.locator('#welcomeTutorial[open]').count(),0);
  await page.getByRole('button',{name:'Continuar como invitado'}).click({timeout:15000});
  const destinations=await page.locator('#kitchenShell [data-tab]').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.dataset.tab))]);
  assert.equal(destinations.length,25);
@@ -31,6 +32,11 @@ for(const width of [320,390,1280]){
  await menu.locator('[data-tab="'+tab+'"]').first().click();
  }
  assert.ok(await page.locator('#app').innerText(),'Empty screen '+tab+' at '+width);
+ await page.locator('#sectionTutorialEntry button').click();
+ await page.locator('#welcomeTutorial[open]').waitFor();
+ assert.match(await page.locator('#welcomeTutorial').innerText(),/1 \/ [3-5]/);
+ await page.locator('#welcomeTutorial button').last().click();
+ assert.equal(await page.locator('#welcomeTutorial[open]').count(),0);
  assert.ok(await page.locator('#kitchenShell [data-tab="'+tab+'"].active').count(),'Inactive route '+tab);
  assert.deepEqual(errors,[],'JavaScript error in '+tab+' at '+width);
  }

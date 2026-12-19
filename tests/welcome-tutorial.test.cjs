@@ -2,35 +2,58 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const vm=require("node:vm");
 const html=fs.readFileSync("index.html","utf8");
-const source=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(x=>x.includes('mi-cocina-welcome-dismissed-v1'));
-assert.ok(source,"tutorial script present");
-function boot(storage,lang){
- const nodes={};
+const source=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(x=>x.includes('mi-cocina-section-tutorials-v2'));
+assert.ok(source);
+const routes=['inicio','inventario','escaner','recetas','compra','perfil','familia','ajustes','alarmas','auditoria','biblioteca','catalogo','clasificacion','fotosrecetas','gastos','habitos','insignias','misiones','misrecetas','preferencias','recompensas','semanal','tickets','vision','voz'];
+function boot(values,lang){
+ const nodes={};let change;
  class Element{
- constructor(tag){this.tag=tag;this.children=[];this.style={};this.events={};this.open=false;}
+ constructor(tag){this.tag=tag;this.children=[];this.style={};this.events={};this.dataset={};this.open=false;}
  append(...items){this.children.push(...items);for(const x of items)if(x?.id)nodes[x.id]=x;}
- replaceChildren(){this.children=[];}
+ replaceChildren(...items){this.children=[];this.append(...items)}
  setAttribute(){}
- addEventListener(name,fn){this.events[name]=fn;}
  showModal(){this.open=true;}
  close(){this.open=false;this.events.close?.();}
  get firstChild(){return this.children[0];}
  }
- const body=new Element("body"),host=new Element("div");nodes.welcomeTutorialEntry=host;
- const document={body,createElement:t=>new Element(t),createTextNode:t=>t,getElementById:id=>nodes[id]};
- vm.runInNewContext(source,{document,window:{KitchenInternational:{readPreferences:()=>({language:lang})}},localStorage:storage,navigator:{language:lang},MutationObserver:class{observe(){}}});
- return {dialog:nodes.welcomeTutorial,host};
+ const body=new Element("body");
+ nodes.accessScreen={hidden:false};nodes.kitchenShell={inert:true};
+ const document={body,createElement:t=>new Element(t),createTextNode:t=>t,getElementById:id=>nodes[id],querySelector:()=>Object.values(nodes).find(x=>x?.open)};
+ const localStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+ vm.runInNewContext(source,{document,window:{KitchenInternational:{readPreferences:()=>({language:lang})}},localStorage,navigator:{language:lang},MutationObserver:class{constructor(fn){change=fn}observe(){} }});
+ const route=t=>{nodes.sectionTutorialEntry=new Element('div');nodes.sectionTutorialEntry.dataset.tutorialRoute=t;nodes.welcomeTutorialEntry=t==='perfil'?new Element('div'):null;change()};
+ route('inicio');
+ return {dialog:nodes.welcomeTutorial,route,change,unlock(){nodes.accessScreen.hidden=true;nodes.kitchenShell.inert=false;change()},lock(){nodes.accessScreen.hidden=false;nodes.kitchenShell.inert=true;change()},get host(){return nodes.sectionTutorialEntry},get profile(){return nodes.welcomeTutorialEntry}};
 }
-const values=new Map(),storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
-let {dialog}=boot(storage,"es");assert.equal(dialog.open,true);
-assert.equal(dialog.children[0].textContent,"Bienvenido a Mi Cocina");
-let controls=dialog.children.at(-1);assert.equal(controls.children[0].disabled,true);
-controls.children[1].onclick();assert.equal(dialog.children[1].textContent,"2 / 6");
-dialog.close();assert.equal(values.size,0);
-({dialog}=boot(storage,"de"));assert.equal(dialog.open,true);assert.equal(dialog.children[0].textContent,"Willkommen bei Mi Cocina");
-const checkbox=dialog.children[4].children[0];checkbox.checked=true;checkbox.onchange();dialog.close();assert.equal(values.get("mi-cocina-welcome-dismissed-v1"),"1");
-let result=boot(storage,"fr");assert.equal(result.dialog.open,false);result.host.firstChild.onclick();assert.equal(result.dialog.open,true);assert.equal(result.dialog.children[0].textContent,"Bienvenue dans Mi Cocina");
-result.dialog.close();result=boot(storage,"en");result.host.firstChild.onclick();assert.equal(result.dialog.children[0].textContent,"Welcome to Mi Cocina");
-for(let i=0;i<5;i++)result.dialog.children.at(-1).children[1].onclick();
-assert.equal(result.dialog.children[1].textContent,"6 / 6");assert.equal(result.dialog.children.at(-1).children[1].disabled,true);
-console.log("Welcome tutorial: navigation, explicit opt-out, persistence, replay and four languages PASS");
+const seenKey='mi-cocina-section-tutorials-v2';
+for(const [lang,title] of Object.entries({es:'Bienvenido a Mi Cocina',en:'Welcome to Mi Cocina',de:'Willkommen bei Mi Cocina',fr:'Bienvenue dans Mi Cocina'})){
+ const values=new Map();let b=boot(values,lang);
+ assert.equal(b.dialog.open,false);assert.equal(values.size,0);
+ b.unlock();assert.equal(b.dialog.open,true);assert.equal(b.dialog.children[0].textContent,title);
+ assert.equal(b.dialog.children[1].textContent,'1 / 9');
+ assert.equal(b.dialog.children.at(-1).children[0].disabled,true);
+ b.dialog.children.at(-1).children[1].onclick();assert.equal(b.dialog.children[1].textContent,'2 / 9');
+ b.dialog.children.at(-1).children[0].onclick();assert.equal(b.dialog.children[1].textContent,'1 / 9');
+ b.dialog.close();b.change();assert.equal(b.dialog.open,false);
+ for(const route of routes){
+  b.route(route);assert.ok(b.host.firstChild.textContent);
+  assert.equal(b.dialog.open,route!=='inicio',route);
+  if(!b.dialog.open)b.host.firstChild.onclick();
+  assert.ok(b.dialog.open,route);assert.ok(b.dialog.children[2].textContent.length>20);
+  const number=Number(b.dialog.children[1].textContent.split(' / ')[1]);assert.ok(number>=3);
+  for(let i=1;i<number;i++)b.dialog.children.at(-1).children[1].onclick();
+  b.dialog.children.at(-1).children[1].onclick();assert.equal(b.dialog.open,false);
+  b.route(route);assert.equal(b.dialog.open,false);
+ }
+ assert.equal(JSON.parse(values.get(seenKey)).length,26);
+ b=boot(values,lang);b.unlock();assert.equal(b.dialog.open,false);
+ b.route('perfil');b.profile.firstChild.onclick();assert.equal(b.dialog.open,true);b.lock();assert.equal(b.dialog.open,false);
+}
+const legacy=new Map([['mi-cocina-welcome-dismissed-v1','1']]);
+const b=boot(legacy,'es');b.unlock();assert.equal(b.dialog.open,false);
+b.route('perfil');b.dialog.close();
+const opt=b.profile.children[1].children[0];opt.checked=true;opt.onchange();
+b.route('tickets');assert.equal(b.dialog.open,false);b.host.firstChild.onclick();assert.equal(b.dialog.open,true);b.dialog.close();
+const next=boot(legacy,'es');next.unlock();next.route('compra');assert.equal(next.dialog.open,false);
+next.host.firstChild.onclick();assert.equal(next.dialog.open,true);
+console.log("Tutorials: access gate, 25 sections, four languages, navigation, once-only persistence, replay, global opt-out and legacy preference PASS");
