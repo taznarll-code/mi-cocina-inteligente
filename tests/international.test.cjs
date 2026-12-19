@@ -157,3 +157,7 @@ console.log("German branch offer validation checks passed");
  assert.match(i.bonnDiscoveryQuery(50.737,7.098,50000),/ISO3166-1"="DE/);
  console.log("Progressive rural discovery stops on sufficiency, failure, partial response and cancellation");
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+for(const [lat,lon] of [[40.4168,-3.7038],[41.3874,2.1686],[43.263,-2.935],[36.7213,-4.4214],[39.715,3.35],[39.89,4.26],[28.13,-15.43],[35.89,-5.31],[35.29,-2.94]])assert.equal(i.pilotMarket(lat,lon),'ES');
+for(const [lat,lon] of [[38.72,-9.14],[42.70,2.89],[35.759,-5.834],[39.6,1.8]])assert.equal(i.pilotMarket(lat,lon),null);
+console.log("Spanish country detection: mainland, Balearics, Canaries, Ceuta/Melilla and neighbouring countries");

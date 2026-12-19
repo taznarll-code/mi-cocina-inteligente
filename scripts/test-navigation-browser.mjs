@@ -87,6 +87,7 @@ for(const width of [320,390,1280]){
  assert.deepEqual(errors,[]);
  console.log('PASS: Caniles auto market, official directory fallback and no fabricated prices at '+width+'px');
  const radii=[];
+ await page.route("**/data/market-andalucia-inventory.json",route=>route.fulfill({contentType:"application/json",body:JSON.stringify({schema:1,license:"ODbL-1.0",records:[]})}));
  await page.route('https://overpass-api.de/api/interpreter',async route=>{
   const query=new URLSearchParams(route.request().postData()).get('data');
   const radius=Number(query.match(/around:(\d+),/)[1]);
@@ -104,6 +105,22 @@ for(const width of [320,390,1280]){
  assert.equal(await geo.getByText('Aldi fixture',{exact:true}).count(),1);
  assert.deepEqual(errors,[]);
  console.log('PASS: Caniles rural expansion stops at 20 km with three chains ('+width+'px)');
+ await page.evaluate(()=>go('tickets'));
+ const today=await page.evaluate(()=>weeklyDate(0));
+ const [year,month,day]=today.split('-');
+ await page.locator('#receiptText').fill('MERCADONA, S.A.\n07600 PALMA\n'+day+'/'+month+'/'+year+' 09:46\nDescripción P. Unit Imp.(€)\n1 BAGUETTE 0,57\n1 BOLSA PLASTICO 0,15\nTOTAL (€) 0,72\nTARJETA BANCARIA 0,72\nIVA BASE IMPONIBLE CUOTA\nTOTAL 0,69 0,03');
+ await page.getByRole('button',{name:'Preparar productos'}).click();
+ assert.equal(await page.getByLabel('Guardar precios de las líneas seleccionadas').isChecked(),true);
+ assert.equal(await page.getByLabel('Fecha de compra').inputValue(),today);
+ assert.equal(await page.getByLabel('Código postal de la tienda (necesario para identificar zona)').inputValue(),'07600');
+ await page.getByRole('button',{name:'Guardar selección del ticket'}).click();
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('micocina_v1')||'null')?.receiptPrices?.length===2);
+ const receiptState=await state();
+ assert.equal(receiptState.pantry.length,2);
+ assert.ok(receiptState.receiptPrices.every(r=>r.date===today&&r.storePostal==='07600'&&r.evidence==='user_reviewed_ticket'));
+ assert.deepEqual(errors,[]);
+ console.log('PASS: private reviewed receipt price-only import, actual date and zone, no pantry mutations ('+width+'px)');
+
 
  await page.close();
 }

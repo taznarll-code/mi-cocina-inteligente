@@ -10,7 +10,7 @@ export async function marketDiscovery(request,env,{fetcher=(...args)=>globalThis
  // Fail closed on missing rate limiter; no open general-purpose proxy.
  try{if(!(await env.MARKET_GEO_LIMIT.limit({key:'market-discovery'})).success)return reply(429,{status:'rate_limited'});}catch{return reply(503,{status:'not_configured'});}
  const lat=Number(p.lat.toFixed(3)),lon=Number(p.lon.toFixed(3));
- const query='[out:json][timeout:10];area["ISO3166-1"="ES"][admin_level=2]->.country;nwr["shop"="supermarket"](area.country)(around:'+(p.radius*1000+100)+','+lat+','+lon+');out center 500;';
+ const query='[out:json][timeout:10];area["ISO3166-1"="ES"][admin_level=2]->.country;nwr["shop"~"^(supermarket|hypermarket|convenience)$"](area.country)(around:'+(p.radius*1000+100)+','+lat+','+lon+');out center 500;';
  let partial=null;
  for(const endpoint of endpoints){
   try{

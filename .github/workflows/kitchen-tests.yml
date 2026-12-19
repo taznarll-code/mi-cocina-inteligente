@@ -28,6 +28,7 @@ jobs:
       - run: node scripts/test-road-access.mjs
       - run: node scripts/test-road-comparator.mjs
       - run: node scripts/test-market-geo-lookup.mjs
+      - run: node scripts/test-receipt-evidence.mjs
       - run: node scripts/test-market-discovery.mjs
       - run: node scripts/test-market-local-fallback.mjs
       - run: node scripts/test-google-places.mjs
