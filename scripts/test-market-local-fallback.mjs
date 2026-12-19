@@ -15,3 +15,26 @@ assert.equal(ctx.marketLocalPlaces([{country:'ES',coordinates:{lat:39.57,lon:2.6
 assert.ok(html.includes('Supermercados conocidos · cobertura parcial'));
 assert.ok(html.includes('https://www.google.com/maps/search/?api=1&amp;query=supermercados'));
 console.log('PASS: documented local stores, radius, sorting, missing evidence, partial coverage and free Maps link');
+
+const caniles=branches.filter(b=>b.pilotArea==='caniles-baza');
+assert.equal(caniles.length,3);
+assert.equal(caniles.filter(b=>b.municipality==='Caniles').length,2);
+assert.ok(caniles.every(b=>b.store==='Covirán'&&b.country==='ES'&&!b.priceConfirmed&&b.coordinates===null&&b.source.startsWith('https://tutienda.coviran.es/')));
+assert.equal(ctx.marketLocalPlaces(caniles,37.436,-2.722,20).length,0,'Address-only locations do not invent distances');
+console.log('PASS: Caniles directory has three official addresses, no fabricated distances');
+
+// Test the actual app guards before geolocation discovery, not just the pilot module.
+const national=['Leche','Covirán','Fixture national',1,1,'2026-12-20','https://example.test/','2026-12-19'];
+const regional=['Leche','Covirán','Fixture regional',2,1,'2026-12-20','https://example.test/','2026-12-19'];
+const lead=['Leche','Covirán','Fixture unknown',3,1,'2026-12-20','https://example.test/','2026-12-19'];
+const scoped=vm.createContext({window:{localStorage:{},KitchenInternational:{readPreferences:()=>({market:null}),marketSession:{effective:()=>'ES',area:()=>({id:'caniles-baza'})}}},navigator:{language:'de'},marketGeoLast:null,marketGeoReady:false,marketGeoOfferScopes:new Map([[JSON.stringify(national),'national'],[JSON.stringify(regional),'regional']])});
+vm.runInContext(extract('function marketCanilesArea(','function readMarketPrice(')+extract('function marketLocalScopeAllowed(','function marketScopeLabel('),scoped);
+assert.equal(scoped.marketCanilesArea(),true);
+assert.equal(scoped.marketComparableCatalog([regional,national,lead]).length,1);
+assert.equal(scoped.marketComparableCatalog([regional,national,lead])[0],national);
+assert.equal(scoped.marketComparableTyped([{region:'Mallorca'},{region:'national'},{region:''}]).length,1);
+assert.match(scoped.marketKey('leche','l','Covirán'),/caniles-baza:/);
+scoped.window.KitchenInternational.marketSession.area=()=>({id:'palma'});
+assert.equal(scoped.marketComparableCatalog([regional,national,lead]).length,3);
+assert.doesNotMatch(scoped.marketKey('leche','l','Covirán'),/caniles-baza:/);
+console.log('PASS: Caniles geographic price scope and manual-price namespace');

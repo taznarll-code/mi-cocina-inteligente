@@ -13,7 +13,7 @@ function mount(container,api,storage,deviceLanguage){
  const names={es:"Español",de:"Deutsch",en:"English",fr:"Français"};
  function option(select,value,label){const el=doc.createElement("option");el.value=value;el.textContent=label;select.append(el);}
  for(const code of api.languages)option(lang,code,names[code]);
- option(market,"","Auto · GPS");option(market,"ES","España · Palma");option(market,"DE","Deutschland · Bonn");
+ option(market,"","Auto · GPS");option(market,"ES","España");option(market,"DE","Deutschland · Bonn");
  lang.value=prefs.language;market.value=prefs.market||"";
  function refresh(){
   panel.lang=prefs.language;
@@ -47,7 +47,7 @@ function mount(container,api,storage,deviceLanguage){
  function marketStatus(){
   const code=activeMarket();
   if(prefs.market)return;
-  status.textContent=code?geoCopy[prefs.language][1]+code+" · "+api.markets[code].pilot:unknownCopy[prefs.language];
+  status.textContent=code?geoCopy[prefs.language][1]+code+" · "+(session.area()?.label||api.markets[code].pilot):unknownCopy[prefs.language];
  }
  async function automatic(){
   if(market.disabled)return;

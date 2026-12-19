@@ -26,3 +26,10 @@ const fixed={...p,purchaseMode:'fixed_pack',formatGroup:'potatoes-plain',formatE
 assert.equal(valid(fixed),true);
 for(const patch of [{purchaseMode:'bulk'},{conditionalPrice:true},{formatEvidence:''},{formatGroup:'invalid group'},{purchaseMode:undefined}])assert.equal(valid({...fixed,...patch}),false,JSON.stringify(patch));
 console.log('PASS: optional reviewed pack-format metadata gates');
+
+const coviran={id:'coviran-caniles-aris',store:'Covirán',source:'https://tutienda.coviran.es/superaris'};
+assert.ok(officialUrl(coviran.source,coviran.store));
+assert.equal(officialUrl('https://tutienda.coviran.es.evil.example/superaris','Covirán'),null);
+assert.equal(discoverBranchFlyers('<a href="/folleto.pdf">Ver folleto</a>',coviran)[0].scope,'unverified');
+assert.equal(validateBranchPrice({...p,branchId:coviran.id,store:'Covirán',source:'https://tutienda.coviran.es/folleto.pdf',status:'review_required'},[coviran],'2026-12-12'),false);
+console.log('PASS: Covirán source validation and unpublished leaflet discovery');

@@ -73,6 +73,19 @@ for(const width of [320,390,1280]){
  assert.equal((await state()).pantry.length,2);
  assert.deepEqual(errors,[]);
  console.log('PASS: pantry creation, shopping validation, merging, purchase and persistence at '+width+'px');
+ await page.locator('#tabs [data-tab="compra"]').click();
+ await page.evaluate(()=>Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition:ok=>ok({coords:{latitude:37.436,longitude:-2.722,accuracy:25}})}}));
+ await page.locator('#internationalShoppingMarket select').first().selectOption('es');
+ await page.locator('#internationalShoppingMarket').getByRole('button',{name:'Detectar mercado por ubicación'}).click();
+ const caniles=page.locator('[data-market-pilot-directory]');
+ await caniles.getByText('Francisco y María Gracia',{exact:true}).waitFor();
+ assert.equal(await caniles.getByText('Aris',{exact:true}).count(),1);
+ assert.equal(await caniles.getByText('Carretera Caniles',{exact:true}).count(),1);
+ assert.match(await caniles.innerText(),/Distancia, precio y stock de sucursal todavía sin confirmar/);
+ assert.equal(await caniles.getByRole('link',{name:'Ficha oficial y folleto'}).count(),3);
+ assert.equal(await page.locator('#internationalShoppingMarket select').nth(1).inputValue(),'');
+ assert.deepEqual(errors,[]);
+ console.log('PASS: Caniles auto market, official directory fallback and no fabricated prices at '+width+'px');
  await page.close();
 }
 }finally{await browser.close()}

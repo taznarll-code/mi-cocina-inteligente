@@ -22,13 +22,19 @@ function navigationLabel(lang,tab){return Object.hasOwn(navigation[language(lang
 function language(value){const code=String(value||"").toLowerCase().split(/[-_]/)[0];return languages.includes(code)?code:"es";}
 function market(value){const code=String(value||"").toUpperCase();return Object.hasOwn(markets,code)?code:null;}
 function translate(lang,key){return Object.hasOwn(strings[language(lang)],key)?strings[language(lang)][key]:String(key);}
-/* Conservative pilot coverage, not national borders. Unknown locations never infer a market. */
-function pilotMarket(lat,lon){
+/* Conservative pilot coverage, not national borders. Unknown locations never infer a market.
+ * Caniles/Baza centre: Junta de Andalucía (SIMA municipality 18039).
+ * Bounds are a commercial pilot area, not administrative municipal boundaries. */
+const pilotAreas=Object.freeze([
+ Object.freeze({id:"bonn",country:"DE",label:"Bonn",bounds:[50.60,6.95,50.82,7.30]}),
+ Object.freeze({id:"palma",country:"ES",label:"Palma",bounds:[39.45,2.45,39.70,2.85]}),
+ Object.freeze({id:"caniles-baza",country:"ES",label:"Caniles / Baza (Granada)",bounds:[37.25,-2.95,37.62,-2.48]})
+]);
+function pilotArea(lat,lon){
  if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;
- if(lat>=50.60&&lat<=50.82&&lon>=6.95&&lon<=7.30)return "DE";
- if(lat>=39.45&&lat<=39.70&&lon>=2.45&&lon<=2.85)return "ES";
- return null;
+ return pilotAreas.find(({bounds:[south,west,north,east]})=>lat>=south&&lat<=north&&lon>=west&&lon<=east)||null;
 }
+function pilotMarket(lat,lon){return pilotArea(lat,lon)?.country||null;}
 function priceAllowed(offer,country){const selected=market(country);return !!selected&&offer?.country===selected&&offer?.localAvailabilityConfirmed===true;}
 /* Strict German offer validation; no inferred branch coverage or deposits. */
 function germanOfferAllowed(offer,branchId,today){
@@ -101,23 +107,23 @@ function savePreferences(storage,prefs){
 }
 /* Automatic market is session-only. Never store coordinates or infer from language. */
 function createMarketSession(){
- let detected=null, generation=0, state="idle";
+ let detected=null, area=null, generation=0, state="idle";
  function effective(prefs){return market(prefs?.market)||detected;}
- function reset(){generation++;detected=null;state="idle";}
+ function reset(){generation++;detected=null;area=null;state="idle";}
  async function detect(geo){
-  const current=++generation;detected=null;state="pending";
-  let code=null;
+  const current=++generation;detected=null;area=null;state="pending";
+  let found=null;
   try{
    const pos=await new Promise((ok,fail)=>geo.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:15000,maximumAge:60000}));
    const c=pos?.coords;
-   if(c&&(!Number.isFinite(c.accuracy)||c.accuracy<=10000))code=pilotMarket(c.latitude,c.longitude);
+   if(c&&(!Number.isFinite(c.accuracy)||c.accuracy<=10000))found=pilotArea(c.latitude,c.longitude);
   }catch{}
   if(current!==generation)return null;
-  detected=code;state=code?"detected":"unknown";return code;
+  area=found;detected=found?.country||null;state=detected?"detected":"unknown";return detected;
  }
- return Object.freeze({effective,reset,detect,state:()=>state});
+ return Object.freeze({effective,reset,detect,area:()=>area,state:()=>state});
 }
 const marketSession=createMarketSession();
-const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences,navigationLabel,pilotMarket,germanOfferAllowed,germanChain,bonnDiscoveryQuery,bonnDiscoveryResults,fetchBonnStores,createMarketSession,marketSession});
+const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences,navigationLabel,pilotArea,pilotMarket,germanOfferAllowed,germanChain,bonnDiscoveryQuery,bonnDiscoveryResults,fetchBonnStores,createMarketSession,marketSession});
 if(typeof module==="object"&&module.exports)module.exports=api;else root.KitchenInternational=api;
 })(globalThis);

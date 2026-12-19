@@ -125,3 +125,19 @@ console.log("German branch offer validation checks passed");
  assert.equal(session.effective(prefs),null);
  console.log("Automatic market session, unknown, denial, accuracy and race checks passed");
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+(async()=>{
+ const session=i.createMarketSession();
+ const prefs={language:"de",market:null};
+ assert.equal(i.pilotMarket(37.436,-2.722),"ES");
+ assert.equal(i.pilotArea(37.436,-2.722).id,"caniles-baza");
+ assert.equal(i.pilotArea(39.57,2.65).id,"palma");
+ assert.equal(i.pilotArea(50.737,7.098).id,"bonn");
+ assert.equal(i.pilotArea(48.85,2.35),null);
+ await session.detect({getCurrentPosition:ok=>ok({coords:{latitude:37.436,longitude:-2.722,accuracy:25}})});
+ assert.equal(session.effective(prefs),"ES");
+ assert.equal(session.area().label,"Caniles / Baza (Granada)");
+ assert.equal(session.effective({...prefs,market:"DE"}),"DE");
+ session.reset();assert.equal(session.area(),null);
+ console.log("Caniles / Baza pilot and independent language checks passed");
+})().catch(error=>{console.error(error);process.exitCode=1;});

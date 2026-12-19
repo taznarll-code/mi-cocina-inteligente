@@ -41,6 +41,11 @@
  await new Promise(resolve=>setTimeout(resolve,30));
  assert(api.marketSession.effective(api.readPreferences(storage,"es"))===null&&host.querySelector("section section").hidden,"Unknown location clears market and hides discovery");
  assert(calls===2,"Unknown detection never contacts provider");
+ coords={latitude:37.436,longitude:-2.722};
+ host.querySelectorAll("button")[2].click();
+ await new Promise(resolve=>setTimeout(resolve,30));
+ assert(api.marketSession.effective(api.readPreferences(storage,"es"))==="ES"&&host.textContent.includes("Caniles / Baza"),"Caniles detects Spanish market with correct area label");
+ assert(host.querySelector("section section").hidden&&calls===2,"Caniles does not use Bonn providers");
  document.querySelector("#result").textContent="PASS";
 })().catch(e=>{document.querySelector("#result").textContent="FAIL: "+e.message;});
 </script>

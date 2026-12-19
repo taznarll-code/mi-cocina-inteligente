@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "checked": "2026-12-12",
+  "lastUpdated": "2026-12-19",
   "note": "Directory observations; sourceStatus distinguishes historical official and secondary cross-checks. Geocodes only when sourced; no confirmed branch prices or stock. Missing fields are null.",
   "branches": [
     {
@@ -792,6 +793,57 @@
       "osmId": null,
       "coordinates": null,
       "priceConfirmed": false
+    },
+    {
+      "id": "coviran-caniles-francisco-maria-gracia",
+      "store": "Covirán",
+      "name": "Francisco y María Gracia",
+      "address": "Calle Pósito 46",
+      "postal": "18810",
+      "source": "https://tutienda.coviran.es/franciscoymariagracia",
+      "municipality": "Caniles",
+      "province": "Granada",
+      "country": "ES",
+      "osmId": null,
+      "coordinates": null,
+      "priceConfirmed": false,
+      "sourceStatus": "official_address_confirmed",
+      "sourceChecked": "2026-12-19",
+      "pilotArea": "caniles-baza"
+    },
+    {
+      "id": "coviran-caniles-aris",
+      "store": "Covirán",
+      "name": "Aris",
+      "address": "Calle Fiñana 89",
+      "postal": "18810",
+      "source": "https://tutienda.coviran.es/superaris",
+      "municipality": "Caniles",
+      "province": "Granada",
+      "country": "ES",
+      "osmId": null,
+      "coordinates": null,
+      "priceConfirmed": false,
+      "sourceStatus": "official_address_confirmed",
+      "sourceChecked": "2026-12-19",
+      "pilotArea": "caniles-baza"
+    },
+    {
+      "id": "coviran-baza-carretera-caniles",
+      "store": "Covirán",
+      "name": "Carretera Caniles",
+      "address": "Carretera Caniles 19",
+      "postal": "18800",
+      "source": "https://tutienda.coviran.es/carreteracaniles",
+      "municipality": "Baza",
+      "province": "Granada",
+      "country": "ES",
+      "osmId": null,
+      "coordinates": null,
+      "priceConfirmed": false,
+      "sourceStatus": "official_address_confirmed",
+      "sourceChecked": "2026-12-19",
+      "pilotArea": "caniles-baza"
     }
   ]
 }

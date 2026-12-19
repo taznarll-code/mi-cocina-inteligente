@@ -1,5 +1,5 @@
 // Discovery does not establish store applicability or price validity.
-const officialHosts={Eroski:['www.eroski.es','eroski.es'],Aldi:['www.aldi.es','aldi.es'],Lidl:['www.lidl.es','lidl.es'],Agromart:['agromart.es','www.agromart.es'],'Hiper Centro':['www.hipercentro.com','hipercentro.com'],Carrefour:['www.carrefour.es','carrefour.es'],Mercadona:['info.mercadona.es','www.mercadona.es'],Alcampo:['www.alcampo.es','alcampo.es','ccalcampomallorca.es']};
+const officialHosts={Eroski:['www.eroski.es','eroski.es'],Aldi:['www.aldi.es','aldi.es'],Lidl:['www.lidl.es','lidl.es'],Agromart:['agromart.es','www.agromart.es'],'Hiper Centro':['www.hipercentro.com','hipercentro.com'],Carrefour:['www.carrefour.es','carrefour.es'],Mercadona:['info.mercadona.es','www.mercadona.es'],Alcampo:['www.alcampo.es','alcampo.es','ccalcampomallorca.es'],'Covirán':['coviran.es','www.coviran.es','tutienda.coviran.es','tienda.coviran.es']};
 export function officialUrl(value,store){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&(!u.port||u.port==='443')&&(officialHosts[store]||[]).includes(u.hostname)?u:null}catch{return null}}
 export function discoverBranchFlyers(html,branch,limit=8){
  const base=officialUrl(branch.source,branch.store);if(!base)return [];
