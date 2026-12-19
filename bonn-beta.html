@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mi Cocina · Bonn Beta</title><style>
+body{font:16px system-ui,sans-serif;max-width:640px;margin:auto;padding:24px;color:#17251e;background:#f5f8f5}section{background:white;padding:16px;border-radius:12px;margin:12px 0}label{display:block;margin:12px 0}select,button{font:inherit;padding:10px;max-width:100%}button{background:#176442;color:white;border:0;border-radius:8px}p{line-height:1.5}
+</style></head><body><h1>Mi Cocina · Bonn Beta</h1><main id="beta"></main><footer><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></footer>
+<script src="./international.js"></script><script src="./international-settings.js"></script><script>
+"use strict";
+const api=KitchenInternational;
+const saved=api.readPreferences(localStorage,navigator.language);
+const isolatedStorage={getItem:()=>JSON.stringify({language:saved.language,market:"DE"}),setItem:()=>{}};
+const storage={getItem:()=>localStorage.getItem("mi-cocina-bonn-beta-v1")||isolatedStorage.getItem(),setItem:(_,v)=>localStorage.setItem("mi-cocina-bonn-beta-v1",v)};
+const panel=KitchenInternationalSettings.mount(document.querySelector("#beta"),api,storage,navigator.language);
+</script></body></html>
