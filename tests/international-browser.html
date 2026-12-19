@@ -8,7 +8,7 @@
  const memory={};const storage={getItem:k=>memory[k]??null,setItem:(k,v)=>memory[k]=v};
  let calls=0;
  Object.defineProperty(navigator,"geolocation",{configurable:true,value:{getCurrentPosition:ok=>ok({coords:{latitude:50.7374,longitude:7.0982}})}});
- const mock={...api,fetchBonnStores:async()=>{calls++;return [{name:"REWE fixture",distanceKm:0.5}]}};
+ const mock={...api,fetchBonnStores:async(lat,lon,radius)=>{assert(lat===50.737&&lon===7.098&&radius===3000,"GPS precision and radius");calls++;return [{name:"REWE fixture",distanceKm:0.5}]}};
  const mount=()=>KitchenInternationalSettings.mount(host,mock,storage,"es");
  mount();let [lang,market]=host.querySelectorAll("select");
  const change=(el,value)=>{el.value=value;el.dispatchEvent(new Event("change",{bubbles:true}))};
