@@ -61,7 +61,10 @@
         "requiresDepositDisclosure": true
       },
       "homepageUrl": "https://www.lidl.de/",
-      "sourceType": "offer_directory"
+      "sourceType": "offer_directory",
+      "reviewSeeds": [
+        "https://www.lidl.de/l/prospekte/aktionsprospekt-14-12-2026-19-12-2026-9921bf/ar/0?_ab=1&lf=HHZ"
+      ]
     },
     {
       "chain": "PENNY",
@@ -121,7 +124,11 @@
         "requiresDepositDisclosure": true
       },
       "homepageUrl": "https://www.norma-online.de/",
-      "sourceType": "offer_directory"
+      "sourceType": "offer_directory",
+      "reviewSeeds": [
+        "https://www.norma-online.de/de/angebote/ab-freitag,-18.12.26/feiertags-spezial-t-398485/haehnchen-minutenschnitzel-i-399253/",
+        "https://www.norma-online.de/de/angebote/ab-freitag,-18.12.26/feiertags-spezial-t-398485/haehnchen-steaks-i-399256/"
+      ]
     }
   ],
   "offers": []
