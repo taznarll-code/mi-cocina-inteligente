@@ -2,6 +2,7 @@
 """Review-only German source availability; unverified price candidates only; no publication."""
 import json, urllib.request, urllib.error, datetime, pathlib, hashlib, re
 from html.parser import HTMLParser
+from urllib.parse import urljoin, urlsplit
 
 class VisibleText(HTMLParser):
     def __init__(self):
@@ -14,6 +15,26 @@ class VisibleText(HTMLParser):
         if tag in ('script','style','template'): self.hidden=max(0,self.hidden-1)
     def handle_data(self,data):
         if not self.hidden: self.parts.append(data.strip())
+
+class CatalogueLinks(HTMLParser):
+    def __init__(self,base):
+        super().__init__(convert_charrefs=True)
+        self.base=base
+        self.links=set()
+    def handle_starttag(self,tag,attrs):
+        if tag!="a": return
+        href=dict(attrs).get("href")
+        if not href: return
+        try:
+            u=urlsplit(urljoin(self.base,href))
+            if u.scheme=="https" and u.hostname==urlsplit(self.base).hostname and not u.username and not u.password and re.search(r"prospekt|angebote|marktsuche|\.pdf$",u.path,re.I):
+                self.links.add(u._replace(fragment="").geturl())
+        except ValueError: pass
+
+def catalogue_links(data,base):
+    parser=CatalogueLinks(base)
+    parser.feed(data.decode("utf-8",errors="replace"))
+    return sorted(parser.links)[:50]
 
 def review_candidates(data):
     parser=VisibleText()
@@ -38,6 +59,7 @@ if "--self-test" in sys.argv:
     assert rows[1]["possibleDeposit"] is True
     assert review_candidates(b"<p>Milch 1,29 EUR</p>")[0]["possibleDeposit"] is False
     assert len(review_candidates(("1,99 EUR "*80).encode()))==50
+    assert catalogue_links(b'<a href="/angebote/">A</a><a href="https://other.example/prospekt">B</a>',"https://www.penny.de/")==["https://www.penny.de/angebote/"]
     print("German extraction self-test passed")
     sys.exit(0)
 
@@ -51,7 +73,7 @@ for source in registry["sources"]:
         req=urllib.request.Request(source["url"],headers={"User-Agent":"MiCocinaSourceReview/1.0"})
         with urllib.request.urlopen(req,timeout=12) as response:
             data=response.read(262144)
-            row.update(status="reachable_review_required",httpStatus=response.status,finalUrl=response.geturl(),sampleSha256=hashlib.sha256(data).hexdigest(),reviewCandidates=review_candidates(data))
+            row.update(status="reachable_review_required",httpStatus=response.status,finalUrl=response.geturl(),sampleSha256=hashlib.sha256(data).hexdigest(),reviewCandidates=review_candidates(data),catalogueLinks=catalogue_links(data,response.geturl()))
     except urllib.error.HTTPError as exc:
         status="access_restricted" if exc.code in (401,403) else "rate_limited" if exc.code==429 else "temporary_failure" if exc.code>=500 else "unavailable"
         row.update(status=status,httpStatus=exc.code,error=type(exc).__name__)
