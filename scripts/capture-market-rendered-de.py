@@ -5,6 +5,25 @@ from playwright.sync_api import sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 def candidates(text):
     return [{"rawPrice":m.group(),"context":text[max(0,m.start()-90):m.end()+90],"localAvailabilityConfirmed":False,"status":"unverified"} for m in list(re.finditer(r"(?<![\d.,])\d{1,4}[,.]\s*\d{2}\s*(?:€|EUR)(?!\w)",text))[:50]]
+def normalize_norma(cards):
+    result=[]
+    seen=set()
+    for card in cards:
+        price=re.fullmatch(r"(\d{1,4}),(\d{2})\*?",card.get("price",""))
+        if not price: continue
+        for ancestor in reversed(card.get("ancestors",[])):
+            context=ancestor.get("text","")
+            pack=re.search(r"(?m)^je\s+(\d+(?:,\d+)?)\s*(kg|g|l|ml)\s*$",context)
+            if not pack: continue
+            if len(context.splitlines())<4: continue
+            amount=int(price[1])*100+int(price[2])
+            identity=(amount,context.replace("\n"," ").strip())
+            if identity not in seen:
+                seen.add(identity)
+                result.append({"priceCents":amount,"currency":"EUR","packQuantity":float(pack[1].replace(",",".")),"packUnit":pack[2],"context":context,"status":"unverified","localAvailabilityConfirmed":False})
+            break
+    return result
+
 def main():
     registry=json.loads((ROOT/"data/market-sources-de.json").read_text())
     rows=[]
@@ -41,6 +60,7 @@ def main():
                             row["priceElementEvidence"]=page.locator('[class*="price"], [class*="preis"]').evaluate_all("""els => els.slice(0,30).map(e => ({tag:e.tagName,className:String(e.className).slice(0,160),text:(e.innerText || e.textContent || '').trim().slice(0,250),visible:!!e.getClientRects().length,alt:e.getAttribute('alt'),title:e.getAttribute('title'),status:'unverified'}))""")
                             if source["chain"]=="Norma":
                                 row["normaCardEvidence"]=page.locator(".produktBox-cont-wrapper-price").evaluate_all("""els => els.filter(e=>e.getClientRects().length).slice(0,20).map(e=>({price:e.textContent.trim(),ancestors:(()=>{let p=e.parentElement,rows=[];for(let i=0;p&&i<7;i++,p=p.parentElement){if(p.querySelectorAll('.produktBox-cont-wrapper-price').length>1)break;rows.push({className:String(p.className).slice(0,160),text:p.innerText.slice(0,1200)});}return rows;})(),status:'unverified',localAvailabilityConfirmed:false}))""")
+                            if source["chain"]=="Norma": row["normalizedReviewCandidates"]=normalize_norma(row.get("normaCardEvidence",[]))
                             row["frameEvidence"]=page.evaluate("""() => Array.from(document.querySelectorAll('iframe')).slice(0,10).map(e => ({title:e.title,origin:e.src ? new URL(e.src,location.href).origin : null}))""")
                 except Exception as exc:
                     row.update(status="unavailable",error=type(exc).__name__)
