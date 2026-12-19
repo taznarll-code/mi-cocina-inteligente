@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import {chromium} from 'playwright';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const extract=(name,end)=>{const a=html.indexOf('function '+name+'('),b=html.indexOf(end,a);assert.ok(a>=0&&b>a,name);return html.slice(a,b);};
-const code=extract('marketDirectoryMatch','let marketBranchDirectory=')+extract('branchBasketCosts','let marketBranchPriceRows=')+extract('optimizeBranchBasket','function renderBranchBasketPanel(')+extract('renderBranchBasketPanel','function marketScopeLabel(');
+const code=extract('marketDirectoryMatch','let marketBranchDirectory=')+extract('branchBasketCosts','let marketBranchPriceRows=')+extract('optimizeBranchBasket','function renderBranchBasketPanel(')+extract('renderBranchBasketPanel','function marketLocalScopeAllowed(');
 const browser=await chromium.launch();
 try{
  for(const width of [320,390,1280]){
@@ -27,6 +27,7 @@ try{
   window.invalidSourceFixture=()=>{marketBranchPriceRows=marketBranchPriceRows.map(o=>({...o,source:'https://www.aldi.es.example.invalid/test'}));renderFixture()};
   renderFixture();`});
   const root=page.locator('#root');
+  assert.deepEqual(errors,[],'Comparator fixture initialization');
   assert.match(await root.innerText(),/Stock no confirmado/);
   assert.match(await root.innerText(),/línea recta/);
   assert.match(await root.innerText(),/Total: 4\.00 €/);
