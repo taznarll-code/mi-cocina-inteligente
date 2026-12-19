@@ -80,3 +80,16 @@ console.log("Bonn geographic discovery checks passed");
  await assert.rejects(i.fetchBonnStores(lat,lon,3000,{signal:controller.signal,fetcher:async(url,options)=>{assert.equal(options.signal.aborted,true);throw Error("aborted");}}),/aborted/);
  console.log("Overpass transport checks passed");
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+const malformedBonn={elements:[null,undefined,42,{type:"node",id:-1,lat,lon,tags:{name:"REWE"}},{type:"node",id:9,lat:lat+0.02,lon,tags:{name:"Lidl"}}]};
+assert.deepEqual(i.bonnDiscoveryResults(malformedBonn,lat,lon,1000),[]);
+assert.equal(i.bonnDiscoveryResults(malformedBonn,lat,lon,3000).length,1);
+assert.throws(()=>i.bonnDiscoveryResults(fixture,lat,lon,6000),RangeError);
+for(const country of ["ES","DE",null]){
+ for(const offerCountry of ["ES","DE",undefined]){
+  for(const confirmed of [true,false,undefined]){
+   assert.equal(i.priceAllowed({country:offerCountry,localAvailabilityConfirmed:confirmed},country),!!country&&offerCountry===country&&confirmed===true);
+  }
+ }
+}
+console.log("Malformed discovery and country isolation matrix passed");
