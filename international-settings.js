@@ -37,26 +37,31 @@ function mount(container,api,storage,deviceLanguage){
  en:["Find supermarkets in Bonn","By tapping, you allow your approximate location to be sent to Overpass (OpenStreetMap). Approximate distances only; no verified prices.","Searching…","No stores found.","Search failed."],
  fr:["Chercher des supermarchés à Bonn","En appuyant, vous autorisez l’envoi de votre position approximative à Overpass (OpenStreetMap). Distances approximatives, sans prix vérifiés.","Recherche…","Aucun magasin trouvé.","Échec de la recherche."]
  };
+ const demo=doc.createElement("button");demo.type="button";
+ const demoCopy={es:["Probar desde el centro de Bonn","Distancias desde el centro de Bonn, no desde tu ubicación.","Estás fuera de la zona piloto de Bonn. Puedes usar la demostración."],de:["Vom Bonner Zentrum testen","Entfernungen ab Bonn-Zentrum, nicht von deinem Standort.","Du bist außerhalb des Bonner Pilotgebiets. Nutze die Demo."],en:["Try from central Bonn","Distances from central Bonn, not your location.","You are outside the Bonn pilot area. Try the demo."],fr:["Tester depuis le centre de Bonn","Distances depuis le centre de Bonn, pas votre position.","Vous êtes hors de la zone pilote. Essayez la démo."]};
  let request=null;
- function updateDiscovery(){marketWarning.textContent=warnings[prefs.language];discovery.hidden=prefs.market!=="DE";notice.textContent=copy[prefs.language][1];button.textContent=copy[prefs.language][0];}
- function resetDiscovery(){request?.abort();request=null;button.disabled=false;results.replaceChildren();updateDiscovery();}
+ function updateDiscovery(){marketWarning.textContent=warnings[prefs.language];discovery.hidden=prefs.market!=="DE";notice.textContent=copy[prefs.language][1];button.textContent=copy[prefs.language][0];demo.textContent=demoCopy[prefs.language][0];}
+ function resetDiscovery(){request?.abort();request=null;button.disabled=false;demo.disabled=false;results.replaceChildren();updateDiscovery();}
  lang.addEventListener("change",resetDiscovery);market.addEventListener("change",resetDiscovery);
- button.addEventListener("click",async()=>{
-  if(prefs.market!=="DE"||!root.navigator?.geolocation||!api.fetchBonnStores){results.textContent=copy[prefs.language][4];return;}
-  request?.abort();const current=new AbortController();request=current;button.disabled=true;results.textContent=copy[prefs.language][2];
+ async function search(isDemo){
+  if(prefs.market!=="DE"||(!isDemo&&!root.navigator?.geolocation)||!api.fetchBonnStores){results.textContent=copy[prefs.language][4];return;}
+  request?.abort();const current=new AbortController();request=current;button.disabled=true;demo.disabled=true;results.textContent=copy[prefs.language][2];
   try{
-   const position=await new Promise((resolve,reject)=>root.navigator.geolocation.getCurrentPosition(resolve,reject,{timeout:15000,maximumAge:60000}));
+   const position=isDemo?{coords:{latitude:50.737,longitude:7.098}}:await new Promise((resolve,reject)=>root.navigator.geolocation.getCurrentPosition(resolve,reject,{timeout:15000,maximumAge:60000}));
    if(current.signal.aborted||!container.isConnected)return;
    const latitude=Math.round(position.coords.latitude*1000)/1000,longitude=Math.round(position.coords.longitude*1000)/1000;
+   if(latitude<50.60||latitude>50.82||longitude<6.95||longitude>7.30){results.textContent=demoCopy[prefs.language][2];return;}
    const rows=await api.fetchBonnStores(latitude,longitude,3000,{signal:current.signal});
    if(current.signal.aborted||!container.isConnected)return;
    results.replaceChildren();
-   if(!rows.length)results.textContent=copy[prefs.language][3];
+   if(isDemo){const p=doc.createElement("p");p.textContent=demoCopy[prefs.language][1];results.append(p);}
+   if(!rows.length){const p=doc.createElement("p");p.textContent=copy[prefs.language][3];results.append(p);}
    for(const row of rows){const p=doc.createElement("p");p.textContent=row.name+" · "+new Intl.NumberFormat(prefs.language,{maximumFractionDigits:2}).format(row.distanceKm)+" km";results.append(p);}
   }catch{if(!current.signal.aborted&&container.isConnected)results.textContent=copy[prefs.language][4];}
-  finally{if(request===current){request=null;button.disabled=false;}}
- });
- discovery.append(marketWarning,notice,button,results);updateDiscovery();
+  finally{if(request===current){request=null;button.disabled=false;demo.disabled=false;}}
+ }
+ button.addEventListener("click",()=>search(false));demo.addEventListener("click",()=>search(true));
+ discovery.append(marketWarning,notice,button,demo,results);updateDiscovery();
  panel.append(heading,langLabel,marketLabel,status,discovery);refresh();container.replaceChildren(panel);
  return panel;
 }
