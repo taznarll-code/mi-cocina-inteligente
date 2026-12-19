@@ -44,17 +44,18 @@ function bonnDiscoveryQuery(lat,lon,radius=3000){
  if(!Number.isFinite(radius)||radius<100||radius>5000)throw new RangeError("Invalid radius");
  return '[out:json][timeout:25];nwr["shop"="supermarket"](around:'+Math.round(radius)+','+lat.toFixed(5)+','+lon.toFixed(5)+');out center;';
 }
-function bonnDiscoveryResults(payload,lat,lon){
- bonnDiscoveryQuery(lat,lon);
+function bonnDiscoveryResults(payload,lat,lon,radius=3000){
+ bonnDiscoveryQuery(lat,lon,radius);
  const seen=new Set(),rows=[];
  for(const item of Array.isArray(payload?.elements)?payload.elements:[]){
+  if(!item||typeof item!=="object")continue;
   const chain=germanChain(item.tags),y=item.lat??item.center?.lat,x=item.lon??item.center?.lon;
-  if(!chain||!Number.isFinite(y)||!Number.isFinite(x)||Math.abs(y)>90||Math.abs(x)>180||!["node","way","relation"].includes(item.type)||!Number.isSafeInteger(item.id))continue;
+  if(!chain||!Number.isFinite(y)||!Number.isFinite(x)||Math.abs(y)>90||Math.abs(x)>180||!["node","way","relation"].includes(item.type)||(!Number.isSafeInteger(item.id)||item.id<=0))continue;
   const id=item.type+"/"+item.id;if(seen.has(id))continue;seen.add(id);
   const rad=Math.PI/180,dY=(y-lat)*rad,dX=(x-lon)*rad;
   const h=Math.sin(dY/2)**2+Math.cos(lat*rad)*Math.cos(y*rad)*Math.sin(dX/2)**2;
   const distanceKm=6371*2*Math.asin(Math.sqrt(Math.min(1,Math.max(0,h))));
-  if(distanceKm>5)continue;
+  if(distanceKm>radius/1000)continue;
   rows.push({id,chain,name:String(item.tags?.name||chain),country:"DE",distanceKm,price:null,localAvailabilityConfirmed:false});
  }
  return rows.sort((a,b)=>a.distanceKm-b.distanceKm);
@@ -70,7 +71,7 @@ async function fetchBonnStores(lat,lon,radius=3000,{fetcher=globalThis.fetch,sig
   if(!response.ok)throw new Error("Overpass HTTP "+response.status);
   const payload=await response.json();
   if(!Array.isArray(payload?.elements)||payload.remark)throw new Error("Incomplete Overpass response");
-  return bonnDiscoveryResults(payload,lat,lon).filter(row=>row.distanceKm<=radius/1000);
+  return bonnDiscoveryResults(payload,lat,lon,radius);
  }finally{clearTimeout(timer);signal?.removeEventListener("abort",cancel);}
 }
 const preferenceKey="mi-cocina-international-v1";
