@@ -1,0 +1,95 @@
+const assert=require("node:assert/strict");
+const i=require("../international.js");
+for(const l of ["es","de","en","fr"]){assert.equal(i.language(l+"-XX"),l);for(const k of ["language","market","pantry","recipes","shopping","stores","settings","unverified"])assert.notEqual(i.translate(l,k),k);}
+assert.equal(i.language("it"),"es");
+assert.equal(i.market("de"),"DE");
+assert.equal(i.market("FR"),null);
+assert.equal(i.markets.DE.pilot,"Bonn");
+assert.equal(i.markets.DE.chains.length,8);
+assert.equal(i.priceAllowed({country:"ES",localAvailabilityConfirmed:true},"DE"),false);
+assert.equal(i.priceAllowed({country:"DE",localAvailabilityConfirmed:false},"DE"),false);
+assert.equal(i.priceAllowed({country:"DE",localAvailabilityConfirmed:true},"DE"),true);
+assert.equal(i.priceAllowed({},null),false);
+console.log("International foundation checks passed");
+
+const memory=new Map();
+const storage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)};
+assert.deepEqual(i.readPreferences(storage,"de-DE"),{language:"de",market:null});
+assert.equal(i.savePreferences(storage,{language:"es",market:"DE"}),true);
+assert.deepEqual(i.readPreferences(storage,"fr-FR"),{language:"es",market:"DE"});
+assert.equal(i.savePreferences(storage,{language:"fr",market:"ES"}),true);
+assert.deepEqual(i.readPreferences(storage,"de-DE"),{language:"fr",market:"ES"});
+assert.deepEqual(i.readPreferences({getItem:()=>"{broken"},"en-GB"),{language:"en",market:null});
+assert.equal(i.savePreferences({setItem(){throw Error("blocked")}},{language:"de",market:"DE"}),false);
+console.log("Preference persistence checks passed");
+
+for(const lang of i.languages){
+ for(const tab of ["inicio","despensa","escaner","recetas","compra","perfil","ajustes"]){
+  assert.equal(typeof i.navigationLabel(lang,tab),"string");
+  assert.ok(i.navigationLabel(lang,tab).length>0);
+ }
+}
+assert.equal(i.navigationLabel("de-DE","compra"),"Einkauf");
+assert.equal(i.navigationLabel("fr","inicio"),"Accueil");
+assert.equal(i.navigationLabel("en","despensa"),"Pantry");
+assert.equal(i.navigationLabel("es","unknown"),null);
+assert.equal(i.navigationLabel("de","constructor"),null);
+console.log("Navigation dictionary checks passed");
+
+for(const [input,expected] of [
+ ["ALDI SÜD","ALDI SÜD"],["Aldi Sued",null],["ALDI Nord",null],["REWE City","REWE"],["EDEKA Center","EDEKA"],["Lidl","Lidl"],["Penny Markt","PENNY"],["Netto Marken-Discount","Netto"],["Kaufland Bonn","Kaufland"],["NORMA","Norma"],["Mercadona",null],["Reweird",null]
+])assert.equal(i.germanChain({name:input}),expected,input);
+assert.equal(i.germanChain({brand:"REWE",name:"Local shop"}),"REWE");
+assert.equal(i.germanChain(null),null);
+console.log("German supermarket recognition checks passed");
+
+const lat=50.7374,lon=7.0982;
+assert.match(i.bonnDiscoveryQuery(lat,lon),/around:3000,50.73740,7.09820/);
+assert.throws(()=>i.bonnDiscoveryQuery(39.57,2.65),RangeError);
+assert.throws(()=>i.bonnDiscoveryQuery(lat,lon,5001),RangeError);
+assert.throws(()=>i.bonnDiscoveryQuery(NaN,lon),RangeError);
+const fixture={elements:[
+ {type:"node",id:1,lat:50.74,lon:7.10,tags:{name:"REWE City"}},
+ {type:"way",id:2,center:{lat,lon},tags:{brand:"Lidl"}},
+ {type:"node",id:1,lat:50.74,lon:7.10,tags:{name:"REWE City"}},
+ {type:"node",id:3,lat,lon,tags:{name:"Mercadona"}},
+ {type:"node",id:4,lat:51,lon:7.1,tags:{name:"REWE"}},
+ {type:"node",id:5,lat:NaN,lon,tags:{name:"REWE"}}
+]};
+const rows=i.bonnDiscoveryResults(fixture,lat,lon);
+assert.deepEqual(rows.map(x=>x.chain),["Lidl","REWE"]);
+assert.equal(rows[0].distanceKm,0);
+assert.ok(rows[1].distanceKm>0&&rows[1].distanceKm<1);
+assert.ok(rows.every(x=>x.country==="DE"&&x.price===null&&!i.priceAllowed(x,"DE")));
+assert.deepEqual(i.bonnDiscoveryResults(null,lat,lon),[]);
+console.log("Bonn geographic discovery checks passed");
+
+(async()=>{
+ let calls=0;
+ const rows=await i.fetchBonnStores(lat,lon,3000,{fetcher:async(url,options)=>{
+  calls++;assert.equal(url,"https://overpass-api.de/api/interpreter");
+  assert.equal(options.method,"POST");assert.equal(options.credentials,"omit");
+  assert.equal(options.referrerPolicy,"no-referrer");
+  assert.match(options.body.get("data"),/around:3000/);
+  return {ok:true,json:async()=>fixture};
+ }});
+ assert.equal(calls,1);assert.equal(rows.length,2);
+ await assert.rejects(i.fetchBonnStores(lat,lon,3000,{fetcher:async()=>({ok:false,status:429})}),/429/);
+ await assert.rejects(i.fetchBonnStores(lat,lon,3000,{fetcher:async()=>({ok:true,json:async()=>({elements:[],remark:"timeout"})})}),/Incomplete/);
+ const controller=new AbortController();controller.abort();
+ await assert.rejects(i.fetchBonnStores(lat,lon,3000,{signal:controller.signal,fetcher:async(url,options)=>{assert.equal(options.signal.aborted,true);throw Error("aborted");}}),/aborted/);
+ console.log("Overpass transport checks passed");
+})().catch(error=>{console.error(error);process.exitCode=1;});
+
+const malformedBonn={elements:[null,undefined,42,{type:"node",id:-1,lat,lon,tags:{name:"REWE"}},{type:"node",id:9,lat:lat+0.02,lon,tags:{name:"Lidl"}}]};
+assert.deepEqual(i.bonnDiscoveryResults(malformedBonn,lat,lon,1000),[]);
+assert.equal(i.bonnDiscoveryResults(malformedBonn,lat,lon,3000).length,1);
+assert.throws(()=>i.bonnDiscoveryResults(fixture,lat,lon,6000),RangeError);
+for(const country of ["ES","DE",null]){
+ for(const offerCountry of ["ES","DE",undefined]){
+  for(const confirmed of [true,false,undefined]){
+   assert.equal(i.priceAllowed({country:offerCountry,localAvailabilityConfirmed:confirmed},country),!!country&&offerCountry===country&&confirmed===true);
+  }
+ }
+}
+console.log("Malformed discovery and country isolation matrix passed");

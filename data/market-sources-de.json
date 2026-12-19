@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "country": "DE",
+  "currency": "EUR",
+  "pilot": "Bonn",
+  "publicationEnabled": false,
+  "sources": [
+    {
+      "chain": "ALDI SÜD",
+      "url": "https://www.aldi-sued.de/",
+      "status": "pending_review",
+      "branchAvailabilityConfirmed": false
+    },
+    {
+      "chain": "REWE",
+      "url": "https://www.rewe.de/",
+      "status": "pending_review",
+      "branchAvailabilityConfirmed": false
+    },
+    {
+      "chain": "EDEKA",
+      "url": "https://www.edeka.de/",
+      "status": "pending_review",
+      "branchAvailabilityConfirmed": false
+    },
+    {
+      "chain": "Lidl",
+      "url": "https://www.lidl.de/",
+      "status": "pending_review",
+      "branchAvailabilityConfirmed": false
+    },
+    {
+      "chain": "PENNY",
+      "url": "https://www.penny.de/",
+      "status": "pending_review",
+      "branchAvailabilityConfirmed": false
+    },
+    {
+      "chain": "Netto",
+      "url": "https://www.netto-online.de/",
+      "status": "pending_review",
+      "branchAvailabilityConfirmed": false
+    },
+    {
+      "chain": "Kaufland",
+      "url": "https://www.kaufland.de/",
+      "status": "pending_review",
+      "branchAvailabilityConfirmed": false
+    },
+    {
+      "chain": "Norma",
+      "url": "https://www.norma-online.de/",
+      "status": "pending_review",
+      "branchAvailabilityConfirmed": false
+    }
+  ],
+  "offers": []
+}

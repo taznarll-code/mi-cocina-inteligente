@@ -1,0 +1,64 @@
+/* Preview settings component. Does not change the live commercial catalogue. */
+(function(root){
+"use strict";
+function mount(container,api,storage,deviceLanguage){
+ const doc=container.ownerDocument;
+ let prefs=api.readPreferences(storage,deviceLanguage);
+ const panel=doc.createElement("section");
+ const heading=doc.createElement("h3");
+ const langLabel=doc.createElement("label"),marketLabel=doc.createElement("label");
+ const lang=doc.createElement("select"),market=doc.createElement("select");
+ const status=doc.createElement("p");status.setAttribute("role","status");
+ const names={es:"Español",de:"Deutsch",en:"English",fr:"Français"};
+ function option(select,value,label){const el=doc.createElement("option");el.value=value;el.textContent=label;select.append(el);}
+ for(const code of api.languages)option(lang,code,names[code]);
+ option(market,"","—");option(market,"ES","España · Palma");option(market,"DE","Deutschland · Bonn");
+ lang.value=prefs.language;market.value=prefs.market||"";
+ function refresh(){
+  panel.lang=prefs.language;
+  heading.textContent=({es:"Preferencias internacionales",de:"Internationale Einstellungen",en:"International preferences",fr:"Préférences internationales"})[prefs.language];
+  langLabel.firstChild.textContent=api.translate(prefs.language,"language")+" ";
+  marketLabel.firstChild.textContent=api.translate(prefs.language,"market")+" ";
+ }
+ function changed(){
+  prefs={language:api.language(lang.value),market:api.market(market.value)};
+  const saved=api.savePreferences(storage,prefs);refresh();
+  status.textContent=({es:saved?"Preferencias guardadas. Vista previa; no cambia el catálogo.":"No se pudieron guardar las preferencias.",de:saved?"Gespeichert. Vorschau; Katalog unverändert.":"Speichern fehlgeschlagen.",en:saved?"Saved. Preview; catalogue unchanged.":"Unable to save preferences.",fr:saved?"Enregistré. Aperçu ; catalogue inchangé.":"Impossible d’enregistrer."})[prefs.language];
+ }
+ langLabel.append(doc.createTextNode(""),lang);marketLabel.append(doc.createTextNode(""),market);
+ lang.addEventListener("change",changed);market.addEventListener("change",changed);
+ const discovery=doc.createElement("section"),notice=doc.createElement("p"),button=doc.createElement("button"),results=doc.createElement("div"),marketWarning=doc.createElement("p");
+ marketWarning.setAttribute("role","note");
+ const warnings={es:"Beta de Bonn: el comparador principal sigue usando referencias españolas. No utilices sus precios para compras en Alemania.",de:"Bonn-Beta: Der Hauptpreisvergleich verwendet weiterhin spanische Referenzen. Nicht für Einkäufe in Deutschland verwenden.",en:"Bonn beta: the main price comparison still uses Spanish references. Do not use those prices for shopping in Germany.",fr:"Bêta Bonn : le comparateur principal utilise encore des références espagnoles. Ne pas utiliser ces prix pour les achats en Allemagne."};
+ button.type="button";results.setAttribute("role","status");
+ const copy={
+ es:["Buscar supermercados en Bonn","Al pulsar, autorizas enviar tu ubicación aproximada a Overpass (OpenStreetMap). Solo distancias aproximadas; sin precios verificados.","Buscando…","No se encontraron establecimientos.","No se pudo completar la búsqueda."],
+ de:["Supermärkte in Bonn suchen","Beim Antippen wird dein ungefährer Standort an Overpass (OpenStreetMap) übermittelt. Nur ungefähre Entfernungen; keine bestätigten Preise.","Suche läuft…","Keine Märkte gefunden.","Suche fehlgeschlagen."],
+ en:["Find supermarkets in Bonn","By tapping, you allow your approximate location to be sent to Overpass (OpenStreetMap). Approximate distances only; no verified prices.","Searching…","No stores found.","Search failed."],
+ fr:["Chercher des supermarchés à Bonn","En appuyant, vous autorisez l’envoi de votre position approximative à Overpass (OpenStreetMap). Distances approximatives, sans prix vérifiés.","Recherche…","Aucun magasin trouvé.","Échec de la recherche."]
+ };
+ let request=null;
+ function updateDiscovery(){marketWarning.textContent=warnings[prefs.language];discovery.hidden=prefs.market!=="DE";notice.textContent=copy[prefs.language][1];button.textContent=copy[prefs.language][0];}
+ function resetDiscovery(){request?.abort();request=null;button.disabled=false;results.replaceChildren();updateDiscovery();}
+ lang.addEventListener("change",resetDiscovery);market.addEventListener("change",resetDiscovery);
+ button.addEventListener("click",async()=>{
+  if(prefs.market!=="DE"||!root.navigator?.geolocation||!api.fetchBonnStores){results.textContent=copy[prefs.language][4];return;}
+  request?.abort();const current=new AbortController();request=current;button.disabled=true;results.textContent=copy[prefs.language][2];
+  try{
+   const position=await new Promise((resolve,reject)=>root.navigator.geolocation.getCurrentPosition(resolve,reject,{timeout:15000,maximumAge:60000}));
+   if(current.signal.aborted||!container.isConnected)return;
+   const latitude=Math.round(position.coords.latitude*1000)/1000,longitude=Math.round(position.coords.longitude*1000)/1000;
+   const rows=await api.fetchBonnStores(latitude,longitude,3000,{signal:current.signal});
+   if(current.signal.aborted||!container.isConnected)return;
+   results.replaceChildren();
+   if(!rows.length)results.textContent=copy[prefs.language][3];
+   for(const row of rows){const p=doc.createElement("p");p.textContent=row.name+" · "+new Intl.NumberFormat(prefs.language,{maximumFractionDigits:2}).format(row.distanceKm)+" km";results.append(p);}
+  }catch{if(!current.signal.aborted&&container.isConnected)results.textContent=copy[prefs.language][4];}
+  finally{if(request===current){request=null;button.disabled=false;}}
+ });
+ discovery.append(marketWarning,notice,button,results);updateDiscovery();
+ panel.append(heading,langLabel,marketLabel,status,discovery);refresh();container.replaceChildren(panel);
+ return panel;
+}
+root.KitchenInternationalSettings=Object.freeze({mount});
+})(globalThis);
