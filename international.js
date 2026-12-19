@@ -30,6 +30,15 @@ function pilotMarket(lat,lon){
  return null;
 }
 function priceAllowed(offer,country){const selected=market(country);return !!selected&&offer?.country===selected&&offer?.localAvailabilityConfirmed===true;}
+/* Strict German offer validation; no inferred branch coverage or deposits. */
+function germanOfferAllowed(offer,branchId,today){
+ const date=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+ if(!priceAllowed(offer,"DE")||!markets.DE.chains.includes(offer.chain)||typeof branchId!=="string"||!branchId.trim()||offer.branchId!==branchId)return false;
+ if(!date(today)||!date(offer.validFrom)||!date(offer.validUntil)||today<offer.validFrom||today>offer.validUntil)return false;
+ if(typeof offer.name!=="string"||!offer.name.trim()||offer.currency!=="EUR"||!["kg","l","unit"].includes(offer.unit)||!Number.isFinite(offer.quantity)||offer.quantity<=0)return false;
+ if(!Number.isSafeInteger(offer.priceCents)||offer.priceCents<=0||!Number.isSafeInteger(offer.depositCents)||offer.depositCents<0||!Number.isSafeInteger(offer.priceCents+offer.depositCents))return false;
+ try{const u=new URL(offer.sourceUrl);const domains={"ALDI SÜD":"aldi-sued.de",REWE:"rewe.de",EDEKA:"edeka.de",Lidl:"lidl.de",PENNY:"penny.de",Netto:"netto-online.de",Kaufland:"kaufland.de",Norma:"norma-online.de"};const domain=domains[offer.chain];return u.protocol==="https:"&&!u.username&&!u.password&&(u.hostname===domain||u.hostname.endsWith("."+domain));}catch{return false;}
+}
 function germanChain(tags){
  const normalize=value=>String(value||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/ß/g,"ss").replace(/[^a-z0-9]+/g," ").trim();
  for(const value of [tags?.brand,tags?.name,tags?.operator]){
@@ -90,6 +99,6 @@ function savePreferences(storage,prefs){
  const next={language:language(prefs.language),market:market(prefs.market)};
  try{storage.setItem(preferenceKey,JSON.stringify(next));return true;}catch{return false;}
 }
-const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences,navigationLabel,pilotMarket,germanChain,bonnDiscoveryQuery,bonnDiscoveryResults,fetchBonnStores});
+const api=Object.freeze({languages,markets,language,market,translate,priceAllowed,readPreferences,savePreferences,navigationLabel,pilotMarket,germanOfferAllowed,germanChain,bonnDiscoveryQuery,bonnDiscoveryResults,fetchBonnStores});
 if(typeof module==="object"&&module.exports)module.exports=api;else root.KitchenInternational=api;
 })(globalThis);
