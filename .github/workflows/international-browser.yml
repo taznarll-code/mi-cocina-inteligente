@@ -5,6 +5,8 @@ on:
     paths:
       - international.js
       - bonn-beta.html
+      - sw.js
+      - tests/international-cache.test.cjs
       - international-settings.js
       - tests/international-browser.html
       - .github/workflows/international-browser.yml
@@ -12,6 +14,8 @@ on:
     paths:
       - international.js
       - bonn-beta.html
+      - sw.js
+      - tests/international-cache.test.cjs
       - international-settings.js
       - tests/international-browser.html
       - .github/workflows/international-browser.yml
@@ -23,6 +27,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - name: Test international cache
+        run: node tests/international-cache.test.cjs
       - name: Run browser acceptance
         shell: bash
         run: |
