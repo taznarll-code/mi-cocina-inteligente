@@ -2558,7 +2558,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){familyStop
  }catch{}
  }
  document.addEventListener("change",event=>{
- if(event.target.closest("#internationalSettingsPreview,#internationalShoppingMarket"))translateMainNavigation();
+ if(event.target.closest("#internationalSettingsPreview,#internationalShoppingMarket")){
+ translateMainNavigation();
+ if(event.target.matches("select")&&event.target===event.target.closest("section")?.querySelectorAll("select")[1]){render();translateMainNavigation();}
+ }
  });
  translateMainNavigation();
  new MutationObserver(()=>{mountInternationalPreview();mountInternationalShopping();}).observe(document.body,{childList:true,subtree:true});
