@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Review-only German source availability; no price extraction or publication."""
+"""Review-only German source availability; unverified price candidates only; no publication."""
 import json, urllib.request, urllib.error, datetime, pathlib, hashlib, re
 from html.parser import HTMLParser
 
@@ -20,7 +20,13 @@ def review_candidates(data):
     parser.feed(data.decode('utf-8',errors='replace'))
     text=' '.join(parser.parts)
     pattern=r'(?<![\d.,])(?:\d{1,4},\d{2})\s*(?:€|EUR)(?!\w)'
-    return [{'rawPrice':m.group(), 'context':text[max(0,m.start()-90):m.end()+90], 'status':'unverified', 'localAvailabilityConfirmed':False} for m in list(re.finditer(pattern,text))[:50]]
+    rows=[]
+    for m in list(re.finditer(pattern,text))[:50]:
+        raw=m.group()
+        amount=re.match(r'(\d+),(\d{2})',raw)
+        context=text[max(0,m.start()-90):m.end()+90]
+        rows.append({'rawPrice':raw,'amountCents':int(amount[1])*100+int(amount[2]),'context':context,'possibleDeposit':bool(re.search(r'\bpfand\b',context,re.I)),'status':'unverified','localAvailabilityConfirmed':False})
+    return rows
 
 import sys
 if "--self-test" in sys.argv:
@@ -28,6 +34,9 @@ if "--self-test" in sys.argv:
     rows=review_candidates(sample.encode("utf-8"))
     assert [r["rawPrice"] for r in rows]==["0,99 €","0,25 EUR"],rows
     assert all(r["status"]=="unverified" and not r["localAvailabilityConfirmed"] for r in rows)
+    assert [r["amountCents"] for r in rows]==[99,25]
+    assert rows[1]["possibleDeposit"] is True
+    assert review_candidates(b"<p>Milch 1,29 EUR</p>")[0]["possibleDeposit"] is False
     assert len(review_candidates(("1,99 EUR "*80).encode()))==50
     print("German extraction self-test passed")
     sys.exit(0)
