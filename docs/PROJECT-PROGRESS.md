@@ -20,3 +20,7 @@ Update counts only on documented closure; changes to roadmap denominator must be
 ## 2026-12-19 — UX incremental 14.38.0
 - F4.1 en curso: sistema visual inspirado en patrones móviles, navegación y portada con datos reales y accesos rápidos; 25 rutas conservadas. Sin cambios en la arquitectura de datos, OCR, seguridad o publicidad.
 - Se aplaza el paquete iOS nativo a petición del usuario; la web sigue siendo la plataforma actual. La aceptación en dispositivos reales y el resto del diseño v15 siguen pendientes.
+
+## 2026-12-19 — Despensa personal 14.38.1
+- F4.1 avanza: alta directa por formato, total de envases, filtros por ubicación y búsqueda, controles de lote visibles, mensajes de guardado y tutorial actualizado. Sin modificaciones de esquema ni costes de servicios.
+- Se conserva el objetivo abierto (1/18 cerrados). Siguiente módulo visual: compra, comparador y recetas; aceptación real en iPhone pendiente.
