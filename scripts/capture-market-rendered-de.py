@@ -38,6 +38,8 @@ def main():
                                 priceElements: document.querySelectorAll('[itemprop="price"], [class*="price"], [class*="preis"]').length
                             })""")
                             row["structuredPriceCandidates"]=page.locator('[itemprop="price"]').evaluate_all("""els => els.slice(0,30).map(e => ({rawPrice:e.getAttribute('content') || e.innerText || '',status:'unverified',localAvailabilityConfirmed:false}))""")
+                            row["priceElementEvidence"]=page.locator('[class*="price"], [class*="preis"]').evaluate_all("""els => els.slice(0,30).map(e => ({tag:e.tagName,className:String(e.className).slice(0,160),text:(e.innerText || e.textContent || '').trim().slice(0,250),visible:!!e.getClientRects().length,alt:e.getAttribute('alt'),title:e.getAttribute('title'),status:'unverified'}))""")
+                            row["frameEvidence"]=page.evaluate("""() => Array.from(document.querySelectorAll('iframe')).slice(0,10).map(e => ({title:e.title,origin:e.src ? new URL(e.src,location.href).origin : null}))""")
                 except Exception as exc:
                     row.update(status="unavailable",error=type(exc).__name__)
                 finally: context.close()
