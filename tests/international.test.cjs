@@ -97,3 +97,13 @@ console.log("Malformed discovery and country isolation matrix passed");
 // Geographic pilot selection must never infer a market from language.
 for(const [lat,lon,expected] of [[39.57,2.65,"ES"],[50.737,7.098,"DE"],[48.8566,2.3522,null],[52.52,13.405,null],[NaN,7.1,null],[null,2.65,null],["39.57",2.65,null]])assert.equal(i.pilotMarket(lat,lon),expected);
 console.log("Geographic pilot checks passed");
+
+const germanOffer={country:"DE",localAvailabilityConfirmed:true,chain:"REWE",branchId:"fixture-bonn",name:"Mineralwasser",currency:"EUR",unit:"l",quantity:1.5,priceCents:49,depositCents:25,validFrom:"2026-12-17",validUntil:"2026-12-20",sourceUrl:"https://www.rewe.de/angebote/"};
+const allowed=(offer,branch="fixture-bonn",day="2026-12-19")=>i.germanOfferAllowed(offer,branch,day);
+assert.equal(allowed(germanOffer),true);
+assert.equal(allowed(germanOffer,"fixture-other"),false);
+for(const day of ["2026-12-16","2026-12-21","2026-02-30","invalid"])assert.equal(allowed(germanOffer,"fixture-bonn",day),false);
+for(const day of ["2026-12-17","2026-12-20"])assert.equal(allowed(germanOffer,"fixture-bonn",day),true);
+for(const patch of [{country:"ES"},{localAvailabilityConfirmed:false},{chain:"Mercadona"},{branchId:""},{name:""},{currency:"USD"},{unit:"unknown"},{quantity:0},{quantity:Infinity},{priceCents:0},{priceCents:49.5},{depositCents:undefined},{depositCents:-1},{sourceUrl:"https://rewe.de.example.org/"},{sourceUrl:"http://rewe.de/"},{sourceUrl:"https://user@rewe.de/"},{validFrom:"2026-02-30"}])assert.equal(allowed({...germanOffer,...patch}),false,JSON.stringify(patch));
+assert.equal(allowed({...germanOffer,depositCents:0}),true);
+console.log("German branch offer validation checks passed");
