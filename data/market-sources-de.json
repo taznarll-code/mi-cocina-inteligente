@@ -9,49 +9,113 @@
       "chain": "ALDI SÜD",
       "url": "https://www.aldi-sued.de/",
       "status": "pending_review",
-      "branchAvailabilityConfirmed": false
+      "branchAvailabilityConfirmed": false,
+      "reviewRequirements": {
+        "country": "DE",
+        "pilot": "Bonn",
+        "requiresBranchEvidence": true,
+        "requiresValidityDates": true,
+        "requiresPackQuantity": true,
+        "requiresDepositDisclosure": true
+      }
     },
     {
       "chain": "REWE",
       "url": "https://www.rewe.de/",
       "status": "pending_review",
-      "branchAvailabilityConfirmed": false
+      "branchAvailabilityConfirmed": false,
+      "reviewRequirements": {
+        "country": "DE",
+        "pilot": "Bonn",
+        "requiresBranchEvidence": true,
+        "requiresValidityDates": true,
+        "requiresPackQuantity": true,
+        "requiresDepositDisclosure": true
+      }
     },
     {
       "chain": "EDEKA",
       "url": "https://www.edeka.de/",
       "status": "pending_review",
-      "branchAvailabilityConfirmed": false
+      "branchAvailabilityConfirmed": false,
+      "reviewRequirements": {
+        "country": "DE",
+        "pilot": "Bonn",
+        "requiresBranchEvidence": true,
+        "requiresValidityDates": true,
+        "requiresPackQuantity": true,
+        "requiresDepositDisclosure": true
+      }
     },
     {
       "chain": "Lidl",
       "url": "https://www.lidl.de/",
       "status": "pending_review",
-      "branchAvailabilityConfirmed": false
+      "branchAvailabilityConfirmed": false,
+      "reviewRequirements": {
+        "country": "DE",
+        "pilot": "Bonn",
+        "requiresBranchEvidence": true,
+        "requiresValidityDates": true,
+        "requiresPackQuantity": true,
+        "requiresDepositDisclosure": true
+      }
     },
     {
       "chain": "PENNY",
       "url": "https://www.penny.de/",
       "status": "pending_review",
-      "branchAvailabilityConfirmed": false
+      "branchAvailabilityConfirmed": false,
+      "reviewRequirements": {
+        "country": "DE",
+        "pilot": "Bonn",
+        "requiresBranchEvidence": true,
+        "requiresValidityDates": true,
+        "requiresPackQuantity": true,
+        "requiresDepositDisclosure": true
+      }
     },
     {
       "chain": "Netto",
       "url": "https://www.netto-online.de/",
       "status": "pending_review",
-      "branchAvailabilityConfirmed": false
+      "branchAvailabilityConfirmed": false,
+      "reviewRequirements": {
+        "country": "DE",
+        "pilot": "Bonn",
+        "requiresBranchEvidence": true,
+        "requiresValidityDates": true,
+        "requiresPackQuantity": true,
+        "requiresDepositDisclosure": true
+      }
     },
     {
       "chain": "Kaufland",
       "url": "https://www.kaufland.de/",
       "status": "pending_review",
-      "branchAvailabilityConfirmed": false
+      "branchAvailabilityConfirmed": false,
+      "reviewRequirements": {
+        "country": "DE",
+        "pilot": "Bonn",
+        "requiresBranchEvidence": true,
+        "requiresValidityDates": true,
+        "requiresPackQuantity": true,
+        "requiresDepositDisclosure": true
+      }
     },
     {
       "chain": "Norma",
       "url": "https://www.norma-online.de/",
       "status": "pending_review",
-      "branchAvailabilityConfirmed": false
+      "branchAvailabilityConfirmed": false,
+      "reviewRequirements": {
+        "country": "DE",
+        "pilot": "Bonn",
+        "requiresBranchEvidence": true,
+        "requiresValidityDates": true,
+        "requiresPackQuantity": true,
+        "requiresDepositDisclosure": true
+      }
     }
   ],
   "offers": []
