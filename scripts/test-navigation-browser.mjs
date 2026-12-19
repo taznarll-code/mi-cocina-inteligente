@@ -110,13 +110,16 @@ for(const width of [320,390,1280]){
  const [year,month,day]=today.split('-');
  await page.locator('#receiptText').fill('MERCADONA, S.A.\n07600 PALMA\n'+day+'/'+month+'/'+year+' 09:46\nDescripción P. Unit Imp.(€)\n1 BAGUETTE 0,57\n1 BOLSA PLASTICO 0,15\nTOTAL (€) 0,72\nTARJETA BANCARIA 0,72\nIVA BASE IMPONIBLE CUOTA\nTOTAL 0,69 0,03');
  await page.getByRole('button',{name:'Preparar productos'}).click();
- assert.equal(await page.getByLabel('Guardar precios de las líneas seleccionadas').isChecked(),true);
+ assert.equal(await page.getByLabel('Guardar precios de los ingredientes del recetario').isChecked(),true);
  assert.equal(await page.getByLabel('Fecha de compra').inputValue(),today);
  assert.equal(await page.getByLabel('Código postal de la tienda (necesario para identificar zona)').inputValue(),'07600');
  await page.getByRole('button',{name:'Guardar selección del ticket'}).click();
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem('micocina_v1')||'null')?.receiptPrices?.length===2);
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('micocina_v1')||'null')?.receiptPrices?.length===1);
  const receiptState=await state();
  assert.equal(receiptState.pantry.length,2);
+ assert.equal(receiptState.receiptPrices[0].name,'Pan');
+ assert.equal(receiptState.receiptPrices[0].formatUnconfirmed,true);
+ assert.equal(await page.evaluate(()=>receiptRewardTotal(db)),100);
  assert.ok(receiptState.receiptPrices.every(r=>r.date===today&&r.storePostal==='07600'&&r.evidence==='user_reviewed_ticket'));
  assert.deepEqual(errors,[]);
  console.log('PASS: private reviewed receipt price-only import, actual date and zone, no pantry mutations ('+width+'px)');
