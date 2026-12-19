@@ -51,6 +51,7 @@ function mount(container,api,storage,deviceLanguage){
    const code=api.pilotMarket(position.coords.latitude,position.coords.longitude);
    market.value=code||"";changed();resetDiscovery();
    status.textContent=code?geoCopy[prefs.language][1]+code+" · "+api.markets[code].pilot:geoCopy[prefs.language][2];
+   if(code)market.dispatchEvent(new Event("change",{bubbles:true}));
   }catch{if(generation===detectionGeneration&&container.isConnected)status.textContent=geoCopy[prefs.language][2];}
   finally{if(generation===detectionGeneration)detect.disabled=false;}
  });
