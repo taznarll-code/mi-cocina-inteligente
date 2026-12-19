@@ -5,8 +5,10 @@ body{font:16px system-ui,sans-serif;max-width:640px;margin:auto;padding:24px;col
 <script src="./international.js"></script><script src="./international-settings.js"></script><script>
 "use strict";
 const api=KitchenInternational;
-const saved=api.readPreferences(localStorage,navigator.language);
-const isolatedStorage={getItem:()=>JSON.stringify({language:saved.language,market:"DE"}),setItem:()=>{}};
-const storage={getItem:()=>localStorage.getItem("mi-cocina-bonn-beta-v1")||isolatedStorage.getItem(),setItem:(_,v)=>localStorage.setItem("mi-cocina-bonn-beta-v1",v)};
+const saved=api.readPreferences({getItem:()=>null},navigator.language);
+const storage={getItem:()=>{let language=saved.language;try{language=api.language(JSON.parse(localStorage.getItem("mi-cocina-bonn-beta-v1")||"{}").language||language);}catch{}return JSON.stringify({language,market:"DE"});},setItem:(_,v)=>localStorage.setItem("mi-cocina-bonn-beta-v1",JSON.stringify({language:api.language(JSON.parse(v).language),market:"DE"}))};
 const panel=KitchenInternationalSettings.mount(document.querySelector("#beta"),api,storage,navigator.language);
+const market=panel.querySelectorAll("select")[1];market.disabled=true;market.closest("label").hidden=true;
+const note=panel.querySelector("[role=note]");if(note)note.hidden=true;
+const syncLanguage=()=>{document.documentElement.lang=panel.lang;};panel.addEventListener("change",syncLanguage);syncLanguage();
 </script></body></html>
