@@ -135,6 +135,7 @@ jobs:
               temp=$(mktemp)
               route="$file"
               if [ "$file" = index.html ]; then route=""; fi
+              if [ "$file" = bonn-beta.html ]; then route="bonn-beta"; fi
               http=$(curl --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://mi-cocina-inteligente.taznarll.workers.dev/$route" -o "$temp" -w '%{http_code}') || http=000
               if [ "$http" = 200 ] && cmp -s "dist/$file" "$temp"; then
                 matched=$((matched+1))
