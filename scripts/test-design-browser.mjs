@@ -189,7 +189,7 @@ for(const width of [320,375,390,430,1280]){
  await page.getByRole('button',{name:'Restablecer filtros'}).click();
  assert.equal(await search.inputValue(),'');
  assert.equal(await page.locator('#recipeCategorySelect').inputValue(),'Todas');
- await page.getByRole('button',{name:'Aportar receta · hasta 350 puntos'}).click();
+ await page.getByRole('button',{name:'Mis recetas',exact:true}).click();
  await page.getByRole('button',{name:'+ Nueva receta'}).click();
  const draft=page.locator('#myRecipeDialog');
  await draft.locator('#myRecipeAuthor').fill('Cocinero Mallorca');
@@ -198,7 +198,7 @@ for(const width of [320,375,390,430,1280]){
  await draft.getByRole('textbox',{name:'Ingrediente',exact:true}).fill('Garbanzos');
  await draft.getByRole('spinbutton',{name:'Cantidad'}).fill('200');
  await draft.locator('#myRecipeSteps').fill('Escurre los garbanzos y reserva en un cuenco.\nCalienta en la sartén durante cinco minutos.');
- assert.match(await draft.locator('#myRecipeQuality').innerText(),/200 puntos potenciales/);
+ assert.match(await draft.locator('#myRecipeQuality').innerText(),/5 de 7 requisitos preparados/);
  const photo=async(color)=>Buffer.from(await page.evaluate(c=>{const x=document.createElement('canvas');x.width=32;x.height=32;const ctx=x.getContext('2d');ctx.fillStyle=c;ctx.fillRect(0,0,32,32);return x.toDataURL('image/png').split(',')[1]},color),'base64');
  await draft.locator('#myRecipePhotoInput').setInputFiles({name:'plato.png',mimeType:'image/png',buffer:await photo('#005500')});
  await draft.locator('#myRecipePhotoPreview img').waitFor();
@@ -206,7 +206,7 @@ for(const width of [320,375,390,430,1280]){
   await draft.locator('#myRecipeStepPhotos input').nth(i).setInputFiles({name:'paso.png',mimeType:'image/png',buffer:await photo(c)});
   await draft.locator('#myRecipeStepPhotos img').nth(i).waitFor();
  }
- assert.match(await draft.locator('#myRecipeQuality').innerText(),/350 puntos potenciales/);
+ assert.match(await draft.locator('#myRecipeQuality').innerText(),/7 de 7 requisitos preparados/);
  assert.ok(await draft.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Recipe editor overflow '+width);
  await draft.locator('#myRecipeIngredientSharing').uncheck();
  await draft.getByRole('button',{name:'Guardar receta',exact:true}).click();
@@ -221,9 +221,9 @@ for(const width of [320,375,390,430,1280]){
  await share.getByRole('button',{name:'Cerrar',exact:true}).click();
 
  await page.getByRole('button',{name:'Editar',exact:true}).click();
- assert.match(await draft.locator('#myRecipeQuality').innerText(),/350 puntos potenciales/);
+ assert.match(await draft.locator('#myRecipeQuality').innerText(),/7 de 7 requisitos preparados/);
  await draft.locator('#myRecipeSteps').fill('Escurre los garbanzos y reserva en un plato.\nCalienta en la sartén durante cinco minutos.');
- assert.match(await draft.locator('#myRecipeQuality').innerText(),/200 puntos potenciales/);
+ assert.match(await draft.locator('#myRecipeQuality').innerText(),/6 de 7 requisitos preparados/);
  assert.equal(await draft.locator('#myRecipeStepPhotos img').count(),1);
  await draft.getByRole('button',{name:'Cancelar',exact:true}).click();
  await page.goto(origin+'/index.html?receta=tortilla-de-patatas');
