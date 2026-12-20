@@ -4,6 +4,14 @@ try{
  execFileSync(process.execPath,['scripts/build-share-recipes.mjs',dir],{stdio:'inherit'});
  const files=fs.readdirSync(path.join(dir,'recetas-publicas'));
  assert.equal(files.length,317);
+ const host='https://mi-cocina-inteligente.taznarll.workers.dev';
+ const sitemap=fs.readFileSync(path.join(dir,'sitemap.xml'),'utf8');
+ const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+ assert.equal(urls.length,319);assert.equal(new Set(urls).size,319);
+ assert.ok(urls.includes(host+'/')&&urls.includes(host+'/recetario'));
+ const robots=fs.readFileSync(path.join(dir,'robots.txt'),'utf8');assert.ok(robots.includes('Sitemap: '+host+'/sitemap.xml'));
+ const catalog=fs.readFileSync(path.join(dir,'recetario.html'),'utf8');
+ assert.equal((catalog.match(/href="https:\/\/mi-cocina-inteligente\.taznarll\.workers\.dev\/recetas-publicas\//g)||[]).length,317);
  let withPhoto=0,withLogo=0;
  for(const f of files){
   assert.match(f,/^[a-z0-9-]+\.html$/);
@@ -14,13 +22,20 @@ try{
   assert.equal((h.match(/Crear cuenta gratis o iniciar sesión/g)||[]).length,2);
   assert.equal((h.match(/Instalar Mi Cocina Inteligente/g)||[]).length,2);
   assert.equal(h.split('href="https://mi-cocina-inteligente.taznarll.workers.dev/?receta='+key+'"').length-1,4);
+  const canonical=host+'/recetas-publicas/'+key;
+  assert.ok(urls.includes(canonical));assert.ok(catalog.includes('href="'+canonical+'"'));
+  const fb=new URL(h.match(/href="(https:\/\/www\.facebook\.com\/sharer\/[^"]+)"/)[1]);
+  const wa=new URL(h.match(/href="(https:\/\/wa\.me\/[^"]+)"/)[1]);
+  assert.equal(fb.searchParams.get('u'),canonical);
+  assert.ok(wa.searchParams.get('text').endsWith('\n'+canonical));
+  assert.ok(h.includes('href="'+host+'/recetario"'));
   assert.match(h,/Estamos en fase beta/);
   assert.match(h,/te pedimos disculpas de antemano/);
   assert.doesNotMatch(h,/supabase|localStorage|sessionStorage|data:image|<script|fb:app_id/i);
   assert.match(h,/og:description" content="\d+ min · 1 ración de referencia · Recetario inicial/);
   const image=h.match(/property="og:image" content="([^"]+)"/)?.[1];
-  if(image.endsWith('/assets/share-icon.png')){withLogo++;assert.doesNotMatch(h,/<figure>/)}else{
-   withPhoto++;assert.match(image,/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//);
+  if(image.endsWith('/assets/share-icon.png')){withLogo++;assert.doesNotMatch(h,/<figure>|schema\.org\/Recipe/)}else{
+   withPhoto++;assert.match(h,/itemscope itemtype="https:\/\/schema\.org\/Recipe"/);assert.match(h,/itemprop="recipeIngredient"/);assert.match(h,/itemprop="recipeInstructions"/);assert.match(h,/itemprop="image"/);assert.match(image,/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//);
    assert.ok(h.includes('<img src="'+image+'"'));
    assert.match(h,/property="og:image:width" content="\d+"/);assert.match(h,/property="og:image:height" content="\d+"/);
    assert.match(h,/<figcaption>Resultado orientativo.*Foto: <a href="https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
