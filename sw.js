@@ -1,4 +1,4 @@
-const CACHE='mi-cocina-shell-14.38.20-news-feed';
+const CACHE='mi-cocina-shell-14.38.21-latest-recipes';
 const ROOT=new URL('./',self.registration.scope).href;
 const SHELL=new URL('index.html',ROOT).href;
 const BETA=new URL('bonn-beta.html',ROOT).href;
