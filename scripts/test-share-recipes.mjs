@@ -11,6 +11,9 @@ try{
   assert.ok(h.includes('property="og:url" content="https://mi-cocina-inteligente.taznarll.workers.dev/recetas-publicas/'+key+'"'));
   assert.ok(h.includes('property="og:title"')&&h.includes('property="og:image"'));
   assert.ok(h.includes('?receta='+key)&&h.includes('Ingredientes para 1 persona')&&h.includes('Preparación'));
+  assert.equal((h.match(/Crear cuenta gratis o iniciar sesión/g)||[]).length,2);
+  assert.equal((h.match(/Instalar Mi Cocina Inteligente/g)||[]).length,2);
+  assert.equal(h.split('href="https://mi-cocina-inteligente.taznarll.workers.dev/?receta='+key+'"').length-1,4);
   assert.doesNotMatch(h,/supabase|localStorage|sessionStorage|data:image|<script|fb:app_id/i);
   assert.match(h,/og:description" content="\d+ min · 1 ración de referencia · Recetario inicial/);
   const image=h.match(/property="og:image" content="([^"]+)"/)?.[1];
