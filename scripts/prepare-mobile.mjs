@@ -21,7 +21,7 @@ replaceOnce('<button class="primary" onclick="personalOAuth(\'google\')">Continu
 replaceOnce('<section aria-label="Acceso con proveedores">','<section aria-label="Acceso con proveedores" hidden>');
 replaceOnce('<button onclick="personalLogin(true)">Crear cuenta</button>','<button disabled>Crear cuenta · disponible en la web</button>');
 replaceOnce('<button type="button" onclick="personalRecover()">He olvidado mi contraseña</button>','<button type="button" disabled>Recuperar contraseña · disponible en la web</button>');
-replaceOnce('<details><summary>Conexión familiar existente (configuración técnica)</summary>','<details hidden><summary>Conexión familiar existente (configuración técnica)</summary>');
+// Legacy technical access is already hidden in the production account gate.
 replaceOnce("const personalEnabledProviders=['google'];","const personalEnabledProviders=[];");
 replaceOnce("async function personalLogin(register=false){","async function personalLogin(register=false){if(register)return personalStatus('Crea tu cuenta en la versión web.');");
 replaceOnce("async function personalRecover(){","async function personalRecover(){return personalStatus('Recupera tu contraseña desde la versión web.');");

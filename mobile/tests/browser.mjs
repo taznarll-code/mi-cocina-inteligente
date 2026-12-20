@@ -1,3 +1,4 @@
+import {openLocalFixture} from '../../scripts/test-local-fixture.mjs';
 import {chromium} from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,9 +28,9 @@ try{
   return route.continue();
  });
  await page.goto(origin+'/');
- await page.getByRole('button',{name:'Continuar como invitado'}).click();
+ await openLocalFixture(page);
  const routes=await page.locator('#kitchenShell [data-tab]').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.dataset.tab))]);
- assert.equal(routes.length,25);
+ assert.equal(routes.length,26);
  for(const route of routes){
   await page.evaluate(t=>go(t),route);
   assert.ok(await page.locator('#app').innerText());
@@ -41,7 +42,7 @@ try{
  await food.locator('[name=qty]').fill('2');
  await food.locator('[name=unit]').selectOption('ud');
  await food.getByRole('button',{name:'+ Añadir alimento',exact:true}).click();
- await page.reload();await page.getByRole('button',{name:'Continuar como invitado'}).click();
+ await page.reload();await openLocalFixture(page);
  const pantry=await page.evaluate(()=>JSON.parse(localStorage.getItem('micocina_v1')).pantry);
  assert.equal(pantry.find(x=>x.name==='Tomate nativo de prueba').qty,2);
  await page.evaluate(()=>go('tickets'));

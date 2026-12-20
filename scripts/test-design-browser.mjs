@@ -1,3 +1,4 @@
+import {openLocalFixture} from './test-local-fixture.mjs';
 import {chromium} from 'playwright';import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
 const root=new URL('../',import.meta.url).pathname;
 
@@ -9,7 +10,7 @@ for(const width of [320,375,390,430,1280]){
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{localStorage.setItem('mi-cocina-welcome-dismissed-v1','1');localStorage.setItem('mi-cocina-tutorial-auto-v2','0');});
  await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==origin)return r.abort();const p=path.join(root,u.pathname);if(!fs.existsSync(p)||!fs.statSync(p).isFile())return r.abort();return r.fulfill({contentType:({'.html':'text/html','.js':'application/javascript','.json':'application/json','.svg':'image/svg+xml'})[path.extname(p)]||'application/octet-stream',body:fs.readFileSync(p)})});
- await page.goto(origin+'/index.html');await page.getByRole('button',{name:'Continuar como invitado'}).click();await page.locator('#homeTodayTitle').waitFor();
+ await page.goto(origin+'/index.html');await openLocalFixture(page);await page.locator('#homeTodayTitle').waitFor();
  const measure=()=>page.evaluate(()=>({window:innerWidth,scroll:document.documentElement.scrollWidth,nav:document.querySelector('#tabs').getBoundingClientRect().toJSON()}));
  assert.ok((await measure()).scroll<=width,'Home overflow: '+width+' '+JSON.stringify(await measure()));
  assert.ok((await page.locator('#tabs button').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().height))).every(n=>n>=44));
@@ -84,7 +85,7 @@ for(const width of [320,375,390,430,1280]){
  if(screenshots&&(width===390||width===1280)){await page.locator('#shoppingListPanel').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(screenshots,'shopping-list-'+width+'.png')});await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(screenshots,'shopping-top-'+width+'.png')});}
  await milk.locator('[data-shopping-place]').selectOption('Nevera');await milk.getByRole('button',{name:'Guardar en despensa'}).click();
  const updated=await state();assert.equal(updated.shopping.length,1);const bought=updated.pantry.find(x=>x.name==='Leche de compra');assert.equal(bought.qty,3);assert.equal(bought.place,'Nevera');assert.equal(bought.expiry,'');
- await page.reload();await page.getByRole('button',{name:'Continuar como invitado'}).click();await page.locator('#tabs [data-tab="compra"]').click();
+ await page.reload();await openLocalFixture(page);await page.locator('#tabs [data-tab="compra"]').click();
  assert.equal((await state()).shopping.length,1);assert.equal((await state()).pantry.find(x=>x.name==='Leche de compra').place,'Nevera');
 
  await page.locator('#tabs [data-tab="recetas"]').click();
@@ -215,7 +216,7 @@ for(const width of [320,375,390,430,1280]){
  assert.equal(await draft.locator('#myRecipeStepPhotos img').count(),1);
  await draft.getByRole('button',{name:'Cancelar',exact:true}).click();
  await page.goto(origin+'/index.html?receta=tortilla-de-patatas');
- await page.getByRole('button',{name:'Continuar como invitado'}).click();
+ await openLocalFixture(page);
  await detail.waitFor();
  assert.equal(await detail.locator('h2').first().innerText(),'Tortilla de patatas');
  assert.equal(new URL(page.url()).searchParams.has('receta'),false);

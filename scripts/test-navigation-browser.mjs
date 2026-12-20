@@ -1,3 +1,4 @@
+import {openLocalFixture} from './test-local-fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {chromium} from 'playwright';
@@ -20,7 +21,7 @@ for(const width of [320,390,1280]){
  });
  await page.goto(origin+'/index.html');
  assert.equal(await page.locator('#welcomeTutorial[open]').count(),0);
- await page.getByRole('button',{name:'Continuar como invitado'}).click({timeout:15000});
+ await openLocalFixture(page);
  const destinations=await page.locator('#kitchenShell [data-tab]').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.dataset.tab))]);
  assert.equal(destinations.length,26);
  assert.ok(destinations.includes('referidos'));
@@ -41,7 +42,7 @@ for(const width of [320,390,1280]){
  assert.ok(await page.locator('#kitchenShell [data-tab="'+tab+'"].active').count(),'Inactive route '+tab);
  assert.deepEqual(errors,[],'JavaScript error in '+tab+' at '+width);
  }
- console.log('PASS: all '+destinations.length+' guest navigation routes at '+width+'px');
+ console.log('PASS: all '+destinations.length+' isolated local-storage navigation routes at '+width+'px');
  await page.locator('#tabs [data-tab="inventario"]').click();
  const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('micocina_v1')||'null'));
  const food=page.locator('#addFood');
@@ -75,7 +76,7 @@ for(const width of [320,390,1280]){
  assert.equal((await state()).shopping.length,0);
  assert.equal((await state()).pantry.find(x=>x.name==='Leche de prueba').qty,5);
  await page.reload();
- await page.getByRole('button',{name:'Continuar como invitado'}).click();
+ await openLocalFixture(page);
  await page.locator('#tabs [data-tab="inventario"]').click();
  assert.equal((await state()).pantry.length,2);
  assert.deepEqual(errors,[]);

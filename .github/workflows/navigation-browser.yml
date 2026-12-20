@@ -4,6 +4,8 @@ on:
     paths:
       - 'index.html'
       - 'scripts/test-navigation-browser.mjs'
+      - 'scripts/test-account-gate-browser.mjs'
+      - 'scripts/test-local-fixture.mjs'
       - 'scripts/test-design-browser.mjs'
       - '.github/workflows/navigation-browser.yml'
   workflow_dispatch:
@@ -20,6 +22,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --package-lock=false playwright@1.58.2
       - run: npx playwright install --with-deps chromium
+      - run: node scripts/test-account-gate-browser.mjs
       - run: node scripts/test-navigation-browser.mjs
       - run: DESIGN_SCREENSHOTS=design-screenshots node scripts/test-design-browser.mjs
       - uses: actions/upload-artifact@v4

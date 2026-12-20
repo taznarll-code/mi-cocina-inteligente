@@ -29,7 +29,8 @@ assert.match(mobile,/function premiumTestVisible\(\)\{return false;/);
 assert.match(mobile,/async function pwaInit\(\)\{pwaShowStatus\([^;]+;return;/);
 assert.match(mobile,/Publicidad<\/h3><p>Desactivada en esta edición móvil/);
 assert.match(mobile,/Vista previa móvil/);
-assert.match(mobile,/Continuar como invitado/);
+assert.doesNotMatch(mobile,/Continuar como invitado|function accessGuest\(/);
+assert.match(mobile,/function accessAuthorized\(\)/);
 assert.match(mobile,/grant_type=password/);
 assert.equal(mobile.match(/data-tab="[a-z]+"/g).length,original.match(/data-tab="[a-z]+"/g).length);
 for(const [_,source] of mobile.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(source);
@@ -55,4 +56,4 @@ for(const [prefix,manifest] of [['mobile/android/app/src/main/assets/public','mo
   assert.match(read('mobile/ios/App/App.xcodeproj/project.pbxproj'),/IPHONEOS_DEPLOYMENT_TARGET = 16.0;/);
  }
 }
-console.log('PASS: native package, 25 sections, shared assets, syntax, safe preview restrictions, permissions and immutable PWA');
+console.log('PASS: native package, 26 sections, shared assets, syntax, safe preview restrictions, permissions and immutable PWA');
