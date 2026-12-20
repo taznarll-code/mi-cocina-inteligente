@@ -14,7 +14,7 @@ const check=(markup,expected,title)=>{
  const msg=wa.searchParams.get('text');assert.ok(msg.endsWith('\n'+expected));assert.ok(msg.includes(title));
  assert.doesNotMatch(msg,/access_token|refresh_token|supabase/);
 };
-const access=html.match(/<section class="access-share"[\s\S]*?<\/section>/)[0];
+const access=html.match(/<section class="access-share" aria-label="Compartir Mi Cocina Inteligente"[\s\S]*?<\/section>/)[0];
 check(access,'https://mi-cocina-inteligente.taznarll.workers.dev/','Mi Cocina Inteligente');
 assert.equal(ctx.rows.length,317);
 for(const row of ctx.rows)check(ctx.recipeSocialLinks(row),ctx.recipePublicShareURL(row),row.name);

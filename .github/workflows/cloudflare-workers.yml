@@ -1,4 +1,4 @@
-# 14.38.15: public recipe signup and installation; advertising remains off.
+# 14.38.15: public recipe signup and installation; validated sharing selector.
 name: Cloudflare Workers - manual deployment
 on:
   push:
