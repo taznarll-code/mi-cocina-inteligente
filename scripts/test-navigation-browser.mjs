@@ -24,6 +24,9 @@ for(const width of [320,390,1280]){
  await openLocalFixture(page);
  const destinations=await page.locator('#kitchenShell [data-tab]').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.dataset.tab))]);
  assert.equal(destinations.length,28);
+ const hiddenRoutes=["biblioteca","voz","vision","auditoria","fotosrecetas","misiones","clasificacion","insignias","recompensas"]; 
+ assert.deepEqual((await page.locator('#kitchenMenu [data-tab][hidden]').evaluateAll(nodes=>nodes.map(n=>n.dataset.tab))).sort(),hiddenRoutes.slice().sort());
+ assert.equal(destinations.filter(t=>!hiddenRoutes.includes(t)).length,19);
  assert.ok(destinations.includes('referidos'));
  assert.equal(await page.locator('#tabs [data-tab="escaner"]').count(),0);
  assert.equal(await page.locator('#kitchenMenu [data-tab="escaner"]').count(),1);
@@ -45,7 +48,10 @@ for(const width of [320,390,1280]){
  for(const tab of destinations){
  const menu=page.locator('#kitchenMenu');
  const nav=page.locator('#tabs [data-tab="'+tab+'"]');
- if(await nav.count())await nav.click();
+ if(hiddenRoutes.includes(tab)){
+ assert.equal(await menu.locator('[data-tab="'+tab+'"]').isVisible(),false);
+ await page.evaluate(t=>go(t),tab);
+ }else if(await nav.count())await nav.click();
  else{
  if(!(await menu.isVisible()))await page.locator('#kitchenMenuToggle').click();
  await menu.locator('[data-tab="'+tab+'"]').first().click();
