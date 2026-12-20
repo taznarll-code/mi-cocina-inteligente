@@ -1,0 +1,28 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const out=path.resolve(process.argv[2]||path.join(root,'dist'));
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const ctx=vm.createContext({db:{}});
+vm.runInContext(html.slice(html.indexOf('const recipes=['),html.indexOf("const app=document.getElementById('app')"))+'\nthis.rows=recipes;',ctx);
+vm.runInContext(html.slice(html.indexOf('function recipeShareSlug('),html.indexOf('function recipePublicShareURL(')),ctx);
+const slug=ctx.recipeShareSlug;
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const host='https://mi-cocina-inteligente.taznarll.workers.dev';
+const dir=path.join(out,'recetas-publicas');
+fs.mkdirSync(dir,{recursive:true});
+const seen=new Set();
+for(const r of ctx.rows){
+ const key=slug(r.name);
+ assert.ok(key&&key.length<=150&&!seen.has(key),'Missing or duplicate public recipe slug: '+r.name);seen.add(key);
+ const url=host+'/recetas-publicas/'+key;
+ const desc=r.name+' · '+r.minutes+' min · Consulta ingredientes y preparación en Mi Cocina Inteligente.';
+ const steps=String(r.steps||'').split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(Boolean);
+ const page='<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="'+esc(desc)+'"><title>'+esc(r.name)+' | Mi Cocina Inteligente</title><link rel="canonical" href="'+url+'"><meta property="og:type" content="article"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Mi Cocina Inteligente"><meta property="og:title" content="'+esc(r.name)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+url+'"><meta property="og:image" content="'+host+'/assets/share-icon.png"><meta property="og:image:alt" content="Logotipo de Mi Cocina Inteligente"><link rel="icon" href="../assets/icon.svg"><style>*,*::before,*::after{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;background:#f3f5f2;color:#253126;margin:0;padding:24px 16px;line-height:1.55}main{max-width:680px;margin:auto;background:#fff;border:1px solid #dfe5df;border-radius:26px;padding:clamp(20px,5vw,36px)}header{display:flex;align-items:center;gap:12px;margin-bottom:20px}header img{width:48px;height:48px;border-radius:12px}header a{color:#245640;font-weight:750;text-decoration:none}h1{font-size:clamp(28px,6vw,42px);line-height:1.12;margin:18px 0 8px;letter-spacing:-.04em}h2{font-size:22px;margin-top:26px}p,li{overflow-wrap:anywhere}.meta{color:#51665a}.cta{display:block;text-align:center;background:#245640;color:#fff;padding:14px;border-radius:14px;font-weight:750;text-decoration:none;margin:20px 0}li{margin:8px 0}ul,ol{padding-left:24px}footer{color:#51665a;font-size:14px;border-top:1px solid #e1e6e1;margin-top:24px;padding-top:16px}</style></head><body><main><header><img src="../assets/icon.svg" alt=""><a href="'+host+'/">Mi Cocina Inteligente</a></header><h1>'+esc(r.name)+'</h1><p class="meta">'+esc(r.cuisine||'')+' · '+esc(r.category)+' · '+esc(r.minutes)+' min</p><p class="meta">Recetario inicial · autor no registrado</p><a class="cta" href="'+host+'/?receta='+encodeURIComponent(key)+'">Abrir en Mi Cocina Inteligente</a><h2>Ingredientes para 1 persona</h2><ul>'+r.ingredients.map(([n,q,u])=>'<li>'+esc(n)+' · '+esc(q)+' '+esc(u)+'</li>').join('')+'</ul><h2>Preparación</h2><ol>'+steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol><p class="meta">Cantidades y tiempos orientativos. Ajusta las raciones en la aplicación.</p><a class="cta" href="'+host+'/?receta='+encodeURIComponent(key)+'">Cocinar con Mi Cocina</a><footer>Recetario gratuito. En la aplicación puedes organizar tu despensa y consultar recetas. No hace falta una cuenta para leer esta página.</footer></main></body></html>';
+ fs.writeFileSync(path.join(dir,key+'.html'),page);
+}
+assert.equal(seen.size,ctx.rows.length);
+console.log('Generated '+seen.size+' public catalog recipe pages with individual Open Graph metadata');

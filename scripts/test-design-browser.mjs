@@ -121,6 +121,16 @@ for(const width of [320,375,390,430,1280]){
  assert.ok(await detail.locator('.recipe-missing-list li').count()>0);
  assert.equal(await detail.locator('.recipe-detail-meta span').nth(1).locator('strong').innerText(),'3');
  assert.ok(await detail.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Recipe detail overflow '+width);
+ await detail.getByRole('button',{name:'Compartir receta',exact:true}).click();
+ const share=page.locator('#recipeShareDialog');
+ await share.waitFor();
+ const link=await share.locator('#recipeShareValue').inputValue();
+ assert.match(link,/^https:\/\/mi-cocina-inteligente\.taznarll\.workers\.dev\/recetas-publicas\/[a-z0-9-]+$/);
+ assert.equal(new URL(await share.getByRole('link',{name:'Compartir en Facebook'}).getAttribute('href')).searchParams.get('u'),link);
+ assert.equal(await share.getByRole('link',{name:'Compartir en Facebook'}).getAttribute('rel'),'noopener noreferrer');
+ assert.ok(await share.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Share dialog overflow '+width);
+ await share.getByRole('button',{name:'Cerrar',exact:true}).click();
+
  if(screenshots&&width===390)await page.screenshot({path:path.join(screenshots,'recipe-detail-390.png')});
  const oldPantry=JSON.stringify((await state()).pantry),oldShopping=(await state()).shopping.length;
  page.once('dialog',d=>d.accept());
@@ -163,11 +173,25 @@ for(const width of [320,375,390,430,1280]){
  await draft.getByRole('button',{name:'Guardar receta',exact:true}).click();
  const saved=(await state()).myRecipes[0];assert.equal(saved.author,'Cocinero Mallorca');assert.equal(saved.stepPhotos.length,2);assert.equal(saved.points,undefined);
  assert.ok(await page.getByText('Autor: Cocinero Mallorca',{exact:true}).isVisible());
+ await page.getByRole('button',{name:'Compartir receta',exact:true}).click();
+ const privateText=await share.locator('#recipeShareValue').inputValue();
+ assert.match(privateText,/Garbanzos de prueba/);
+ assert.match(privateText,/Autor: Cocinero Mallorca/);
+ assert.doesNotMatch(privateText,/data:image|recetas-publicas|micocina_v1/);
+ assert.equal(await share.getByRole('link').count(),0);
+ await share.getByRole('button',{name:'Cerrar',exact:true}).click();
+
  await page.getByRole('button',{name:'Editar',exact:true}).click();
  assert.match(await draft.locator('#myRecipeQuality').innerText(),/350 puntos potenciales/);
  await draft.locator('#myRecipeSteps').fill('Escurre los garbanzos y reserva en un plato.\nCalienta en la sartén durante cinco minutos.');
  assert.match(await draft.locator('#myRecipeQuality').innerText(),/200 puntos potenciales/);
  assert.equal(await draft.locator('#myRecipeStepPhotos img').count(),1);
  await draft.getByRole('button',{name:'Cancelar',exact:true}).click();
+ await page.goto(origin+'/index.html?receta=tortilla-de-patatas');
+ await page.getByRole('button',{name:'Continuar como invitado'}).click();
+ await detail.waitFor();
+ assert.equal(await detail.locator('h2').first().innerText(),'Tortilla de patatas');
+ assert.equal(new URL(page.url()).searchParams.has('receta'),false);
+ await detail.getByRole('button',{name:'Cerrar receta'}).click();
  assert.deepEqual(errors,[]);console.log('PASS viewport',width);await browser.close();
 }

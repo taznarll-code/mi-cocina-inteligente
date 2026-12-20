@@ -64,6 +64,20 @@
       "data": "Not enabled; prospective treatment not approved",
       "status": "disabled",
       "retention": "not_applicable_until_review"
+    },
+    {
+      "area": "Voluntary sharing of recipe links and text",
+      "provider": "Facebook / user-selected share target",
+      "data": "Only public catalog URL or user-selected private recipe text, including optional author alias; no embedded Facebook SDK, no automatic posting, no account connection",
+      "status": "user_initiated",
+      "retention": "External provider terms; no local share log"
+    },
+    {
+      "area": "Facebook sign-in and identity linking",
+      "provider": "Meta / Supabase",
+      "data": "Not activated: prospective public profile and email; no friend list or posts permission",
+      "status": "disabled_pending_configuration",
+      "retention": "Requires review"
     }
   ],
   "rights": {
