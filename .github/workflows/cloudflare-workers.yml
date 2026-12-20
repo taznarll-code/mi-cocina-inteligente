@@ -1,4 +1,4 @@
-# 14.38.9: publish the tested recipe experience refresh, retaining existing Worker settings.
+# 14.38.10: publish the tested recipe experience refresh, retaining existing Worker settings.
 name: Cloudflare Workers - manual deployment
 on:
   push:
@@ -44,7 +44,11 @@ jobs:
           mkdir -p dist
           cp index.html manifest.webmanifest sw.js version.json market-history.html diagnostico.html ads.txt international.js international-settings.js bonn-beta.html dist/
           cp -R assets data dist/
-          node scripts/build-share-recipes.mjs dist
+          npm install --prefix "$RUNNER_TEMP/social-render" --no-save --ignore-scripts sharp@0.35.6
+          export NODE_PATH="$RUNNER_TEMP/social-render/node_modules"
+          node scripts/test-social-recipe-card.cjs
+          node scripts/build-share-recipes.mjs dist --cards
+          node scripts/verify-social-recipe-cards.cjs dist
           node -e "JSON.parse(require('fs').readFileSync('dist/version.json','utf8'))"
           grep -Fq 'p.costs.length===count' dist/index.html
           grep -Fq 'google-adsense-account' dist/index.html
@@ -110,7 +114,7 @@ jobs:
           }
           JS
       - name: Publish Workers assets
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-14.38.9]')))
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-14.38.10]')))
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
           ROAD_PILOT: ${{ github.event_name == 'push' || inputs.enable_road_pilot }}
@@ -118,7 +122,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: bba1159d631c927f77931bc202a3dc04
         run: |
           set -euo pipefail
-          if [ "$GITHUB_EVENT_NAME" = push ]; then node -e "if(require('./version.json').version!=='14.38.9')process.exit(1)"; fi
+          if [ "$GITHUB_EVENT_NAME" = push ]; then node -e "if(require('./version.json').version!=='14.38.10')process.exit(1)"; fi
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_WORKERS_API_TOKEN"; exit 1; }
           if [ "$ROAD_PILOT" = true ]; then
             node -e "const fs=require('fs'),p='wrangler.deploy.json',c=JSON.parse(fs.readFileSync(p));c.vars.ROAD_ROUTING_ENABLED='true';fs.writeFileSync(p,JSON.stringify(c))"
@@ -129,7 +133,7 @@ jobs:
           node -e "const c=require('./wrangler.deploy.json');if(c.vars.GOOGLE_PLACES_ENABLED!=='false')process.exit(1)"
           npx --yes wrangler@4.173.1 deploy --config wrangler.deploy.json
           # A successful upload can precede propagation to the public edge.
-          public_files=(index.html version.json sw.js international.js international-settings.js bonn-beta.html data/market-regional-inventory.json data/market-andalucia-inventory.json data/market-branches.json recetas-publicas/tortilla-de-patatas.html assets/share-icon.png)
+          public_files=(index.html version.json sw.js international.js international-settings.js bonn-beta.html data/market-regional-inventory.json data/market-andalucia-inventory.json data/market-branches.json recetas-publicas/tortilla-de-patatas.html recetas-publicas/pollo-con-tomate-estilo-cacciatora.html assets/social-recipes/v14.38.10/pollo-con-tomate-estilo-cacciatora.jpg assets/share-icon.png)
           verified=false
           for attempt in 1 2 3 4 5 6; do
             matched=0
