@@ -45,7 +45,7 @@ for(const [lang,title] of Object.entries({es:'Bienvenido a Mi Cocina',en:'Welcom
   b.dialog.children.at(-1).children[1].onclick();assert.equal(b.dialog.open,false);
   b.route(route);assert.equal(b.dialog.open,false);
  }
- assert.equal(JSON.parse(values.get(seenKey)).length,26);
+ assert.equal(JSON.parse(values.get(seenKey)).length,routes.length+1);
  b=boot(values,lang);b.unlock();assert.equal(b.dialog.open,false);
  b.route('perfil');b.profile.firstChild.onclick();assert.equal(b.dialog.open,true);b.lock();assert.equal(b.dialog.open,false);
 }
@@ -56,4 +56,4 @@ const opt=b.profile.children[1].children[0];opt.checked=true;opt.onchange();
 b.route('tickets');assert.equal(b.dialog.open,false);b.host.firstChild.onclick();assert.equal(b.dialog.open,true);b.dialog.close();
 const next=boot(legacy,'es');next.unlock();next.route('compra');assert.equal(next.dialog.open,false);
 next.host.firstChild.onclick();assert.equal(next.dialog.open,true);
-console.log("Tutorials: access gate, 25 sections, four languages, navigation, once-only persistence, replay, global opt-out and legacy preference PASS");
+console.log("Tutorials: access gate, 26 sections, four languages, navigation, once-only persistence, replay, global opt-out and legacy preference PASS");
