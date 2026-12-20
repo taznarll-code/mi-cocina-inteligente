@@ -117,6 +117,14 @@ jobs:
             }catch(e){console.log(JSON.stringify({check:'supabase-'+label,error:e?.name||'Error'}));}
           }
           JS
+      - name: Create temporary IndexNow ownership proof for launch
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && contains(github.event.head_commit.message, '[indexnow-launch]')
+        run: |
+          set -euo pipefail
+          key=$(openssl rand -hex 16)
+          echo "::add-mask::$key"
+          printf '%s' "$key" > "$RUNNER_TEMP/indexnow-key"
+          printf '%s' "$key" > "dist/$key.txt"
       - name: Publish Workers assets
         if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-14.38.17]')))
         env:
@@ -181,3 +189,28 @@ jobs:
           places_status=$(curl --silent --show-error --max-time 20 -o /tmp/places-response.json -w '%{http_code}' -X POST https://mi-cocina-inteligente.taznarll.workers.dev/api/market/google-prototype)
           test "$places_status" = 503 || { echo "::error::Google Places expected HTTP 503, received $places_status"; exit 1; }
           node -e "if(JSON.parse(require('fs').readFileSync('/tmp/places-response.json','utf8')).status!=='not_configured')process.exit(1)"
+
+      - name: Notify IndexNow of the public launch
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && contains(github.event.head_commit.message, '[indexnow-launch]')
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          key=$(cat "$RUNNER_TEMP/indexnow-key")
+          echo "::add-mask::$key"
+          base=https://mi-cocina-inteligente.taznarll.workers.dev
+          curl --fail --silent --show-error --retry 3 "$base/$key.txt" -o "$RUNNER_TEMP/indexnow-proof"
+          cmp "$RUNNER_TEMP/indexnow-key" "$RUNNER_TEMP/indexnow-proof"
+          curl --fail --silent --show-error "$base/sitemap.xml" -o "$RUNNER_TEMP/indexnow-sitemap"
+          cmp dist/sitemap.xml "$RUNNER_TEMP/indexnow-sitemap"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const host='mi-cocina-inteligente.taznarll.workers.dev';
+          const key=fs.readFileSync(process.env.RUNNER_TEMP+'/indexnow-key','utf8');
+          const urlList=[...fs.readFileSync('dist/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+          assert.equal(urlList.length,319);assert.equal(new Set(urlList).size,319);
+          assert.ok(urlList.every(u=>new URL(u).origin==='https://'+host));
+          const response=await fetch('https://api.indexnow.org/indexnow',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify({host,key,keyLocation:'https://'+host+'/'+key+'.txt',urlList}),signal:AbortSignal.timeout(30000)});
+          console.log('IndexNow receipt: HTTP '+response.status+' for '+urlList.length+' URLs');
+          if(![200,202].includes(response.status))process.exitCode=1;
+          JS
