@@ -37,6 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           node admin/auth-controller.test.mjs
+          node admin/economy.test.mjs
           test -s admin-dist/vendor/supabase.mjs
           node --check admin-dist/vendor/supabase.mjs
           node --check admin-dist/client.mjs
@@ -89,7 +90,9 @@ jobs:
           set -euo pipefail
           site=https://mi-cocina-admin.pages.dev
           curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 4 -D "$RUNNER_TEMP/admin-headers.txt" "$site/" -o "$RUNNER_TEMP/admin-index.html"
+          cmp admin-dist/index.html "$RUNNER_TEMP/admin-index.html"
           grep -Fq 'Acceso del propietario' "$RUNNER_TEMP/admin-index.html"
+          grep -Fq 'versión 0.15' "$RUNNER_TEMP/admin-index.html"
           grep -i '^content-security-policy:' "$RUNNER_TEMP/admin-headers.txt"
           grep -i '^cache-control:.*no-store' "$RUNNER_TEMP/admin-headers.txt"
           curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 4 "$site/manifest.webmanifest" | jq -e '.name=="Mi Cocina Admin" and .display=="standalone"'
