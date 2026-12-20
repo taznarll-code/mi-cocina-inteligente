@@ -14,6 +14,8 @@ try{
   assert.equal((h.match(/Crear cuenta gratis o iniciar sesión/g)||[]).length,2);
   assert.equal((h.match(/Instalar Mi Cocina Inteligente/g)||[]).length,2);
   assert.equal(h.split('href="https://mi-cocina-inteligente.taznarll.workers.dev/?receta='+key+'"').length-1,4);
+  assert.match(h,/Estamos en fase beta/);
+  assert.match(h,/te pedimos disculpas de antemano/);
   assert.doesNotMatch(h,/supabase|localStorage|sessionStorage|data:image|<script|fb:app_id/i);
   assert.match(h,/og:description" content="\d+ min · 1 ración de referencia · Recetario inicial/);
   const image=h.match(/property="og:image" content="([^"]+)"/)?.[1];
