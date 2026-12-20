@@ -1,0 +1,1056 @@
+{
+  "source": "Wikimedia Commons imageinfo",
+  "verifiedOn": "2026-12-20",
+  "files": {
+    "-2019-10-27 Potato & onion frittata, Cromer.JPG": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/-2019-10-27_Potato_%26_onion_frittata%2C_Cromer.JPG/960px--2019-10-27_Potato_%26_onion_frittata%2C_Cromer.JPG",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:-2019-10-27_Potato_%26_onion_frittata,_Cromer.JPG",
+      "author": "Kolforn",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Arroz a la cubana.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Arroz_a_la_cubana.jpg/960px-Arroz_a_la_cubana.jpg",
+      "width": 960,
+      "height": 762,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Arroz_a_la_cubana.jpg",
+      "author": "Jacob Sunol",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Baby bella mushrooms being sautéed.jpg": {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/5/59/Baby_bella_mushrooms_being_saut%C3%A9ed.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Baby_bella_mushrooms_being_saut%C3%A9ed.jpg",
+      "author": "Cheryl from River City (Richmond), VA, USA",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+    },
+    "Baked Tofu with Potatoes and Broccoli.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Baked_Tofu_with_Potatoes_and_Broccoli.jpg/960px-Baked_Tofu_with_Potatoes_and_Broccoli.jpg",
+      "width": 960,
+      "height": 975,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Baked_Tofu_with_Potatoes_and_Broccoli.jpg",
+      "author": "Miscellaneous contributor",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Bean and cheese burrito.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Bean_and_cheese_burrito.jpg/960px-Bean_and_cheese_burrito.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Bean_and_cheese_burrito.jpg",
+      "author": "Joe Hall from Oakland, USA",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Beef and potato stew in Japanese-style (6225795153).jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Beef_and_potato_stew_in_Japanese-style_%286225795153%29.jpg/960px-Beef_and_potato_stew_in_Japanese-style_%286225795153%29.jpg",
+      "width": 960,
+      "height": 640,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Beef_and_potato_stew_in_Japanese-style_(6225795153).jpg",
+      "author": "pelican from Tokyo, Japan",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+    },
+    "Berenjena y champiñones con arroz basmati (4789646685).jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Berenjena_y_champi%C3%B1ones_con_arroz_basmati_%284789646685%29.jpg/960px-Berenjena_y_champi%C3%B1ones_con_arroz_basmati_%284789646685%29.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Berenjena_y_champi%C3%B1ones_con_arroz_basmati_(4789646685).jpg",
+      "author": "Lablascovegmenu from London",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Bitter Gourd & Eggplant Lentil Stew.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Bitter_Gourd_%26_Eggplant_Lentil_Stew.jpg/960px-Bitter_Gourd_%26_Eggplant_Lentil_Stew.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Bitter_Gourd_%26_Eggplant_Lentil_Stew.jpg",
+      "author": "Raseswari",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Boeuf Bourguignon Paris Beaubourg.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Boeuf_Bourguignon_Paris_Beaubourg.jpg/960px-Boeuf_Bourguignon_Paris_Beaubourg.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Boeuf_Bourguignon_Paris_Beaubourg.jpg",
+      "author": "Asamboi",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Brazilian Fish Moqueca.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Brazilian_Fish_Moqueca.jpg/960px-Brazilian_Fish_Moqueca.jpg",
+      "width": 960,
+      "height": 1280,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Brazilian_Fish_Moqueca.jpg",
+      "author": "Mutsch Ado about History",
+      "license": "CC0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Brazilian_Fish_Moqueca.jpg"
+    },
+    "Broccoli cheddar soup and grilled cheese sandwich.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Broccoli_cheddar_soup_and_grilled_cheese_sandwich.jpg/960px-Broccoli_cheddar_soup_and_grilled_cheese_sandwich.jpg",
+      "width": 960,
+      "height": 637,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Broccoli_cheddar_soup_and_grilled_cheese_sandwich.jpg",
+      "author": "Photos of Japan",
+      "license": "CC0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Broccoli_cheddar_soup_and_grilled_cheese_sandwich.jpg"
+    },
+    "BroccoliPasta.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/BroccoliPasta.jpg/960px-BroccoliPasta.jpg",
+      "width": 960,
+      "height": 924,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:BroccoliPasta.jpg",
+      "author": "AnticoMu90",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Carbonada.JPG": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Carbonada.JPG/960px-Carbonada.JPG",
+      "width": 960,
+      "height": 640,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Carbonada.JPG",
+      "author": "Marco Antonio Correa Flores",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Cauliflower soup at a sittning.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Cauliflower_soup_at_a_sittning.jpg/960px-Cauliflower_soup_at_a_sittning.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Cauliflower_soup_at_a_sittning.jpg",
+      "author": "JIP",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Chana Masala - Mohammed - Spice Of Life 2024-05-27.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Chana_Masala_-_Mohammed_-_Spice_Of_Life_2024-05-27.jpg/960px-Chana_Masala_-_Mohammed_-_Spice_Of_Life_2024-05-27.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Chana_Masala_-_Mohammed_-_Spice_Of_Life_2024-05-27.jpg",
+      "author": "Andy Li",
+      "license": "CC0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Chana_Masala_-_Mohammed_-_Spice_Of_Life_2024-05-27.jpg"
+    },
+    "Chicken Tacos (2382785084).jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Chicken_Tacos_%282382785084%29.jpg/960px-Chicken_Tacos_%282382785084%29.jpg",
+      "width": 960,
+      "height": 955,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Chicken_Tacos_(2382785084).jpg",
+      "author": "Glen Edelson from ATLANTA, USA",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Chicken Tikka Masala KellySue.JPG": {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/4/44/Chicken_Tikka_Masala_KellySue.JPG",
+      "width": 960,
+      "height": 674,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Chicken_Tikka_Masala_KellySue.JPG",
+      "author": "Kelly Sue",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Chicken and Zucchini dinner.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Chicken_and_Zucchini_dinner.jpg/960px-Chicken_and_Zucchini_dinner.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Chicken_and_Zucchini_dinner.jpg",
+      "author": "Infrogmation of New Orleans",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Chicken breast with paprika and other spices, sauteed broccoli, and sauteed, sliced potato - Massachusetts.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Chicken_breast_with_paprika_and_other_spices%2C_sauteed_broccoli%2C_and_sauteed%2C_sliced_potato_-_Massachusetts.jpg/960px-Chicken_breast_with_paprika_and_other_spices%2C_sauteed_broccoli%2C_and_sauteed%2C_sliced_potato_-_Massachusetts.jpg",
+      "width": 960,
+      "height": 960,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Chicken_breast_with_paprika_and_other_spices,_sauteed_broccoli,_and_sauteed,_sliced_potato_-_Massachusetts.jpg",
+      "author": "Daderot",
+      "license": "CC0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Chicken_breast_with_paprika_and_other_spices,_sauteed_broccoli,_and_sauteed,_sliced_potato_-_Massachusetts.jpg"
+    },
+    "Chicken cacciatore (cropped).jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Chicken_cacciatore_%28cropped%29.jpg/960px-Chicken_cacciatore_%28cropped%29.jpg",
+      "width": 960,
+      "height": 1177,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Chicken_cacciatore_(cropped).jpg",
+      "author": "Evan Joshua Swigart (TheCulinaryGeek)",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Chicken stew (Turkey).jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Chicken_stew_%28Turkey%29.jpg/960px-Chicken_stew_%28Turkey%29.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Chicken_stew_(Turkey).jpg",
+      "author": "E4024",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Chickpea salad w- lambs lettuce, flax seeds, oregano and balsamic vinegar (8005908417).jpg": {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Chickpea_salad_w-_lambs_lettuce%2C_flax_seeds%2C_oregano_and_balsamic_vinegar_%288005908417%29.jpg",
+      "width": 960,
+      "height": 960,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Chickpea_salad_w-_lambs_lettuce,_flax_seeds,_oregano_and_balsamic_vinegar_(8005908417).jpg",
+      "author": "Lablascovegmenu from London",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Cocido.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Cocido.jpg/960px-Cocido.jpg",
+      "width": 960,
+      "height": 538,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Cocido.jpg",
+      "author": "Rubendene",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Cream Mushroom soup 2.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Cream_Mushroom_soup_2.jpg/960px-Cream_Mushroom_soup_2.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Cream_Mushroom_soup_2.jpg",
+      "author": "Redeemer|Vodesnet",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "Cream of spinach soup.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Cream_of_spinach_soup.jpg/960px-Cream_of_spinach_soup.jpg",
+      "width": 960,
+      "height": 1280,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Cream_of_spinach_soup.jpg",
+      "author": "Cynthia Closkey from Butler, PA, USA",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Curried cauliflower and chickpea stew.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Curried_cauliflower_and_chickpea_stew.jpg/960px-Curried_cauliflower_and_chickpea_stew.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Curried_cauliflower_and_chickpea_stew.jpg",
+      "author": "Jim Reynolds from Cleveland, USA",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Estofado de carne.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Estofado_de_carne.jpg/960px-Estofado_de_carne.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Estofado_de_carne.jpg",
+      "author": "PapiPijuan",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Fabada Asturiana.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Fabada_Asturiana.jpg/960px-Fabada_Asturiana.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Fabada_Asturiana.jpg",
+      "author": "Cariyandres",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Falafels 2.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Falafels_2.jpg/960px-Falafels_2.jpg",
+      "width": 960,
+      "height": 540,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Falafels_2.jpg",
+      "author": "Popo le Chien",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "Fasolada.JPG": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Fasolada.JPG/960px-Fasolada.JPG",
+      "width": 960,
+      "height": 953,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Fasolada.JPG",
+      "author": "Miansari66",
+      "license": "CC0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Fasolada.JPG"
+    },
+    "Feijoada à brasileira -02.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Feijoada_%C3%A0_brasileira_-02.jpg/960px-Feijoada_%C3%A0_brasileira_-02.jpg",
+      "width": 960,
+      "height": 820,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Feijoada_%C3%A0_brasileira_-02.jpg",
+      "author": "Bradleyzm",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Flickr - cyclonebill - Omelet med squash, ost og estragon.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Flickr_-_cyclonebill_-_Omelet_med_squash%2C_ost_og_estragon.jpg/960px-Flickr_-_cyclonebill_-_Omelet_med_squash%2C_ost_og_estragon.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Flickr_-_cyclonebill_-_Omelet_med_squash,_ost_og_estragon.jpg",
+      "author": "cyclonebill",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+    },
+    "French Onion Soup, Applebee's.jpg": {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/b/be/French_Onion_Soup%2C_Applebee%27s.jpg",
+      "width": 960,
+      "height": 960,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:French_Onion_Soup,_Applebee%27s.jpg",
+      "author": "Jim G",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Fried Rice with Egg and Dalmote.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Fried_Rice_with_Egg_and_Dalmote.jpg/960px-Fried_Rice_with_Egg_and_Dalmote.jpg",
+      "width": 960,
+      "height": 1280,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Fried_Rice_with_Egg_and_Dalmote.jpg",
+      "author": "Gaurav Dhwaj Khadka",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Fried Zucchini dish.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Fried_Zucchini_dish.jpg/960px-Fried_Zucchini_dish.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Fried_Zucchini_dish.jpg",
+      "author": "Chris Olszewski",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Frische, selbstgemachte Reibekuchen-8786.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Frische%2C_selbstgemachte_Reibekuchen-8786.jpg/960px-Frische%2C_selbstgemachte_Reibekuchen-8786.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Frische,_selbstgemachte_Reibekuchen-8786.jpg",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Gazpacho Cazuela Barro.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Gazpacho_Cazuela_Barro.jpg/960px-Gazpacho_Cazuela_Barro.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Gazpacho_Cazuela_Barro.jpg",
+      "author": "Bocadorada",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+    },
+    "Goulash hungarian.jpg": {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Goulash_hungarian.jpg",
+      "width": 960,
+      "height": 608,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Goulash_hungarian.jpg",
+      "author": "RitaE",
+      "license": "CC0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Goulash_hungarian.jpg"
+    },
+    "Gratin dauphinois.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Gratin_dauphinois.jpg/960px-Gratin_dauphinois.jpg",
+      "width": 960,
+      "height": 640,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Gratin_dauphinois.jpg",
+      "author": "Ludovic Péron",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "Greek Briam – Traditional Oven-Roasted Vegetables.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Greek_Briam_%E2%80%93_Traditional_Oven-Roasted_Vegetables.jpg/960px-Greek_Briam_%E2%80%93_Traditional_Oven-Roasted_Vegetables.jpg",
+      "width": 960,
+      "height": 640,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Greek_Briam_%E2%80%93_Traditional_Oven-Roasted_Vegetables.jpg",
+      "author": "Christin568",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Green Bean Salad (17119484051).jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Green_Bean_Salad_%2817119484051%29.jpg/960px-Green_Bean_Salad_%2817119484051%29.jpg",
+      "width": 960,
+      "height": 1438,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Green_Bean_Salad_(17119484051).jpg",
+      "author": "Rod Waddington",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+    },
+    "Guiso de lentejas argentino con chorizo y verduras cocidas lentamente.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Guiso_de_lentejas_argentino_con_chorizo_y_verduras_cocidas_lentamente.jpg/960px-Guiso_de_lentejas_argentino_con_chorizo_y_verduras_cocidas_lentamente.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Guiso_de_lentejas_argentino_con_chorizo_y_verduras_cocidas_lentamente.jpg",
+      "author": "Horacio Cambeiro",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "Huevos rellenos de atún, mayonesa y yema de huevo rallada.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Huevos_rellenos_de_at%C3%BAn%2C_mayonesa_y_yema_de_huevo_rallada.jpg/960px-Huevos_rellenos_de_at%C3%BAn%2C_mayonesa_y_yema_de_huevo_rallada.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Huevos_rellenos_de_at%C3%BAn,_mayonesa_y_yema_de_huevo_rallada.jpg",
+      "author": "Juan Emilio Prades Bel",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Hummus with Olive Oil.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Hummus_with_Olive_Oil.jpg/960px-Hummus_with_Olive_Oil.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Hummus_with_Olive_Oil.jpg",
+      "author": "TechnoKittyCat",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+    },
+    "Hunan cuisine, stir-fried tomato with eggs.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Hunan_cuisine%2C_stir-fried_tomato_with_eggs.jpg/960px-Hunan_cuisine%2C_stir-fried_tomato_with_eggs.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Hunan_cuisine,_stir-fried_tomato_with_eggs.jpg",
+      "author": "Huangdan2060",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+    },
+    "Insalata-di-patate-con-tonno-cipolla-e-pomodorini.jpg": {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Insalata-di-patate-con-tonno-cipolla-e-pomodorini.jpg",
+      "width": 960,
+      "height": 640,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Insalata-di-patate-con-tonno-cipolla-e-pomodorini.jpg",
+      "author": "Mrmaugi",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Irish-stew.jpg": {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/5/52/Irish-stew.jpg",
+      "width": 960,
+      "height": 699,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Irish-stew.jpg",
+      "author": "Abbeyvet",
+      "license": "CC BY 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.5"
+    },
+    "Leek & Potato + celeriac soup.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Leek_%26_Potato_%2B_celeriac_soup.jpg/960px-Leek_%26_Potato_%2B_celeriac_soup.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Leek_%26_Potato_%2B_celeriac_soup.jpg",
+      "author": "Andy Li",
+      "license": "CC0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Leek_%26_Potato_%2B_celeriac_soup.jpg"
+    },
+    "Liat Portal for Foodie Disorder - Herb Omelette with Israeli Salad and Orange Juice.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Liat_Portal_for_Foodie_Disorder_-_Herb_Omelette_with_Israeli_Salad_and_Orange_Juice.jpg/960px-Liat_Portal_for_Foodie_Disorder_-_Herb_Omelette_with_Israeli_Salad_and_Orange_Juice.jpg",
+      "width": 960,
+      "height": 1280,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Herb_Omelette_with_Israeli_Salad_and_Orange_Juice.jpg",
+      "author": "HaJunkiyada",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Liat Portal for Foodie Disorder - Oven-baked teriyaki salmon with vegetables.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Liat_Portal_for_Foodie_Disorder_-_Oven-baked_teriyaki_salmon_with_vegetables.jpg/960px-Liat_Portal_for_Foodie_Disorder_-_Oven-baked_teriyaki_salmon_with_vegetables.jpg",
+      "width": 960,
+      "height": 1280,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Oven-baked_teriyaki_salmon_with_vegetables.jpg",
+      "author": "HaJunkiyada",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Liat Portal for Foodie Disorder - Roasted Eggplant Halves (Base Preparation).jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Liat_Portal_for_Foodie_Disorder_-_Roasted_Eggplant_Halves_%28Base_Preparation%29.jpg/960px-Liat_Portal_for_Foodie_Disorder_-_Roasted_Eggplant_Halves_%28Base_Preparation%29.jpg",
+      "width": 960,
+      "height": 1280,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Roasted_Eggplant_Halves_(Base_Preparation).jpg",
+      "author": "HaJunkiyada",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Liat Portal for Foodie Disorder - Roasted chicken with cauliflower broccoli potatoes rice and salad.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Liat_Portal_for_Foodie_Disorder_-_Roasted_chicken_with_cauliflower_broccoli_potatoes_rice_and_salad.jpg/960px-Liat_Portal_for_Foodie_Disorder_-_Roasted_chicken_with_cauliflower_broccoli_potatoes_rice_and_salad.jpg",
+      "width": 960,
+      "height": 1280,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Roasted_chicken_with_cauliflower_broccoli_potatoes_rice_and_salad.jpg",
+      "author": "HaJunkiyada",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Liat Portal for Foodie Disorder - Roasted zucchini and cauliflower.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Liat_Portal_for_Foodie_Disorder_-_Roasted_zucchini_and_cauliflower.jpg/960px-Liat_Portal_for_Foodie_Disorder_-_Roasted_zucchini_and_cauliflower.jpg",
+      "width": 960,
+      "height": 1280,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Roasted_zucchini_and_cauliflower.jpg",
+      "author": "HaJunkiyada",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Liat Portal for Foodie Disorder - Sautéed Green Beans with Onions.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Liat_Portal_for_Foodie_Disorder_-_Saut%C3%A9ed_Green_Beans_with_Onions.jpg/960px-Liat_Portal_for_Foodie_Disorder_-_Saut%C3%A9ed_Green_Beans_with_Onions.jpg",
+      "width": 960,
+      "height": 1280,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Saut%C3%A9ed_Green_Beans_with_Onions.jpg",
+      "author": "HaJunkiyada",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Malapascua, Vegetable fried rice, Philippines.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Malapascua%2C_Vegetable_fried_rice%2C_Philippines.jpg/960px-Malapascua%2C_Vegetable_fried_rice%2C_Philippines.jpg",
+      "width": 960,
+      "height": 640,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Malapascua,_Vegetable_fried_rice,_Philippines.jpg",
+      "author": "Vyacheslav Argenberg",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+    },
+    "Marmitako.JPG": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Marmitako.JPG/960px-Marmitako.JPG",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Marmitako.JPG",
+      "author": "Núria Pueyo",
+      "license": "CC BY-SA 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+    },
+    "MashedPotatoes.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/MashedPotatoes.jpg/960px-MashedPotatoes.jpg",
+      "width": 960,
+      "height": 743,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:MashedPotatoes.jpg",
+      "author": "Renee Comet (photographer)",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:MashedPotatoes.jpg"
+    },
+    "Meatballs with tomato sauce (Spain).jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Meatballs_with_tomato_sauce_%28Spain%29.jpg/960px-Meatballs_with_tomato_sauce_%28Spain%29.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Meatballs_with_tomato_sauce_(Spain).jpg",
+      "author": "Juan Emilio Prades Bel",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+    },
+    "Mercimek çorbasi.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Mercimek_%C3%A7orbasi.jpg/960px-Mercimek_%C3%A7orbasi.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Mercimek_%C3%A7orbasi.jpg",
+      "author": "E4024",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Mushroom Omelette - Breakfast At Tiffany's Brighton.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Mushroom_Omelette_-_Breakfast_At_Tiffany%27s_Brighton.jpg/960px-Mushroom_Omelette_-_Breakfast_At_Tiffany%27s_Brighton.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Mushroom_Omelette_-_Breakfast_At_Tiffany%27s_Brighton.jpg",
+      "author": "Andy Li",
+      "license": "CC0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Mushroom_Omelette_-_Breakfast_At_Tiffany%27s_Brighton.jpg"
+    },
+    "Mushroom and Leek Risotto (49535206656).jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Mushroom_and_Leek_Risotto_%2849535206656%29.jpg/960px-Mushroom_and_Leek_Risotto_%2849535206656%29.jpg",
+      "width": 960,
+      "height": 640,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Mushroom_and_Leek_Risotto_(49535206656).jpg",
+      "author": "spurekar",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Mushroom and tomato sauce pasta (4261192837).jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Mushroom_and_tomato_sauce_pasta_%284261192837%29.jpg/960px-Mushroom_and_tomato_sauce_pasta_%284261192837%29.jpg",
+      "width": 960,
+      "height": 643,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Mushroom_and_tomato_sauce_pasta_(4261192837).jpg",
+      "author": "pelican from Tokyo, Japan",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+    },
+    "Möhrensuppe-92056.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/M%C3%B6hrensuppe-92056.jpg/960px-M%C3%B6hrensuppe-92056.jpg",
+      "width": 960,
+      "height": 960,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:M%C3%B6hrensuppe-92056.jpg",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Nargesi omelette.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Nargesi_omelette.jpg/960px-Nargesi_omelette.jpg",
+      "width": 960,
+      "height": 764,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Nargesi_omelette.jpg",
+      "author": "Reza babaeian",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Onion Pakora 01.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Onion_Pakora_01.jpg/960px-Onion_Pakora_01.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Onion_Pakora_01.jpg",
+      "author": "Marajozkee",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Orecchiette al Pomodoro.jpg": {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/0/01/Orecchiette_al_Pomodoro.jpg",
+      "width": 960,
+      "height": 904,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Orecchiette_al_Pomodoro.jpg",
+      "author": "turos (Flickr), retoque AM",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Oyakodon 003.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Oyakodon_003.jpg/960px-Oyakodon_003.jpg",
+      "width": 960,
+      "height": 641,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Oyakodon_003.jpg",
+      "author": "Ocdp",
+      "license": "CC0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Oyakodon_003.jpg"
+    },
+    "Pasta al pesto fatto in casa.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Pasta_al_pesto_fatto_in_casa.jpg/960px-Pasta_al_pesto_fatto_in_casa.jpg",
+      "width": 960,
+      "height": 1440,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Pasta_al_pesto_fatto_in_casa.jpg",
+      "author": "Marco Del Torchio 95",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Pasta with eggplant and tomatoes.jpg": {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Pasta_with_eggplant_and_tomatoes.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Pasta_with_eggplant_and_tomatoes.jpg",
+      "author": "Kanko*",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Pasta with tomato sauce, capers and tuna (50540741211).jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Pasta_with_tomato_sauce%2C_capers_and_tuna_%2850540741211%29.jpg/960px-Pasta_with_tomato_sauce%2C_capers_and_tuna_%2850540741211%29.jpg",
+      "width": 960,
+      "height": 635,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Pasta_with_tomato_sauce,_capers_and_tuna_(50540741211).jpg",
+      "author": "Julien Seguinot from Lille, France",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+    },
+    "Patatas a la riojana.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Patatas_a_la_riojana.jpg/960px-Patatas_a_la_riojana.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Patatas_a_la_riojana.jpg",
+      "author": "Lorena Suárez",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+    },
+    "Patatas a lo pobre (7456975814).jpg": {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Patatas_a_lo_pobre_%287456975814%29.jpg",
+      "width": 960,
+      "height": 960,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Patatas_a_lo_pobre_(7456975814).jpg",
+      "author": "Lablascovegmenu from London",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Persian eggplant salad (1712872053).jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Persian_eggplant_salad_%281712872053%29.jpg/960px-Persian_eggplant_salad_%281712872053%29.jpg",
+      "width": 960,
+      "height": 1280,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Persian_eggplant_salad_(1712872053).jpg",
+      "author": "Titanas",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+    },
+    "Pisto con huevos.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Pisto_con_huevos.jpg/960px-Pisto_con_huevos.jpg",
+      "width": 960,
+      "height": 812,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Pisto_con_huevos.jpg",
+      "author": "El Mono Español",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Potaje de vigilia.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Potaje_de_vigilia.jpg/960px-Potaje_de_vigilia.jpg",
+      "width": 960,
+      "height": 834,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Potaje_de_vigilia.jpg",
+      "author": "Toniher",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Pumpkin soup with seeds and croutons in Bosnia and Herzegovina-bs.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Pumpkin_soup_with_seeds_and_croutons_in_Bosnia_and_Herzegovina-bs.jpg/960px-Pumpkin_soup_with_seeds_and_croutons_in_Bosnia_and_Herzegovina-bs.jpg",
+      "width": 960,
+      "height": 1162,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Pumpkin_soup_with_seeds_and_croutons_in_Bosnia_and_Herzegovina-bs.jpg",
+      "author": "Minja Klarić",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Ratatouille.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Ratatouille.jpg/960px-Ratatouille.jpg",
+      "width": 960,
+      "height": 807,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Ratatouille.jpg",
+      "author": "Marcus Guimarães",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Red braised pork (20141106191221).JPG": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Red_braised_pork_%2820141106191221%29.JPG/960px-Red_braised_pork_%2820141106191221%29.JPG",
+      "width": 960,
+      "height": 717,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Red_braised_pork_(20141106191221).JPG",
+      "author": "N509FZ",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Revuelto de tortilla con alcachofas, España.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Revuelto_de_tortilla_con_alcachofas%2C_Espa%C3%B1a.jpg/960px-Revuelto_de_tortilla_con_alcachofas%2C_Espa%C3%B1a.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Revuelto_de_tortilla_con_alcachofas,_Espa%C3%B1a.jpg",
+      "author": "Juan Emilio Prades Bel",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Roasted Bell Peppers (3138711870).jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Roasted_Bell_Peppers_%283138711870%29.jpg/960px-Roasted_Bell_Peppers_%283138711870%29.jpg",
+      "width": 960,
+      "height": 718,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Roasted_Bell_Peppers_(3138711870).jpg",
+      "author": "Ryan Snyder",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Roasted Cauliflower in Indian style.JPG": {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Roasted_Cauliflower_in_Indian_style.JPG",
+      "width": 960,
+      "height": 814,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Roasted_Cauliflower_in_Indian_style.JPG",
+      "author": "KoyeliC",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Roasted Pumpkin, Onion and Garlic.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Roasted_Pumpkin%2C_Onion_and_Garlic.jpg/960px-Roasted_Pumpkin%2C_Onion_and_Garlic.jpg",
+      "width": 960,
+      "height": 640,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Roasted_Pumpkin,_Onion_and_Garlic.jpg",
+      "author": "Polonist",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Roasted artichokes (7514540068).jpg": {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Roasted_artichokes_%287514540068%29.jpg",
+      "width": 960,
+      "height": 960,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Roasted_artichokes_(7514540068).jpg",
+      "author": "Lablascovegmenu from London",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Roasted baby carrots - San Francisco, CA.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Roasted_baby_carrots_-_San_Francisco%2C_CA.jpg/960px-Roasted_baby_carrots_-_San_Francisco%2C_CA.jpg",
+      "width": 960,
+      "height": 960,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Roasted_baby_carrots_-_San_Francisco,_CA.jpg",
+      "author": "Daderot",
+      "license": "CC0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Roasted_baby_carrots_-_San_Francisco,_CA.jpg"
+    },
+    "Sauteed spinach and tomatoes (41368303650).jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Sauteed_spinach_and_tomatoes_%2841368303650%29.jpg/960px-Sauteed_spinach_and_tomatoes_%2841368303650%29.jpg",
+      "width": 960,
+      "height": 640,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sauteed_spinach_and_tomatoes_(41368303650).jpg",
+      "author": "Joey Doll",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Shakshuka by Calliopejen1.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Shakshuka_by_Calliopejen1.jpg/960px-Shakshuka_by_Calliopejen1.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Shakshuka_by_Calliopejen1.jpg",
+      "author": "Calliopejen1",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "Ship, Wandsworth, London (4829658903).jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Ship%2C_Wandsworth%2C_London_%284829658903%29.jpg/960px-Ship%2C_Wandsworth%2C_London_%284829658903%29.jpg",
+      "width": 960,
+      "height": 641,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Ship,_Wandsworth,_London_(4829658903).jpg",
+      "author": "Ewan Munro from London, UK",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+    },
+    "Soup of the day (carrot and potato) - Vios 2024-01-09.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Soup_of_the_day_%28carrot_and_potato%29_-_Vios_2024-01-09.jpg/960px-Soup_of_the_day_%28carrot_and_potato%29_-_Vios_2024-01-09.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Soup_of_the_day_(carrot_and_potato)_-_Vios_2024-01-09.jpg",
+      "author": "Andy Li",
+      "license": "CC0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Soup_of_the_day_(carrot_and_potato)_-_Vios_2024-01-09.jpg"
+    },
+    "Spanish Spinach Omelette - Tivoli Cafe 2025-09-17.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Spanish_Spinach_Omelette_-_Tivoli_Cafe_2025-09-17.jpg/960px-Spanish_Spinach_Omelette_-_Tivoli_Cafe_2025-09-17.jpg",
+      "width": 960,
+      "height": 723,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Spanish_Spinach_Omelette_-_Tivoli_Cafe_2025-09-17.jpg",
+      "author": "Andy Li",
+      "license": "CC0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Spanish_Spinach_Omelette_-_Tivoli_Cafe_2025-09-17.jpg"
+    },
+    "Spinach pasta (3383218355).jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Spinach_pasta_%283383218355%29.jpg/960px-Spinach_pasta_%283383218355%29.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Spinach_pasta_(3383218355).jpg",
+      "author": "Karen and Brad Emerson",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Stir Fry with Tofu.JPG": {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/5/50/Stir_Fry_with_Tofu.JPG",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Stir_Fry_with_Tofu.JPG",
+      "author": "ParentingPatch",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "Tadka Dal.jpg": {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Tadka_Dal.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Tadka_Dal.jpg",
+      "author": "Southofindia",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "Thyme roasted mushrooms.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Thyme_roasted_mushrooms.jpg/960px-Thyme_roasted_mushrooms.jpg",
+      "width": 960,
+      "height": 703,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Thyme_roasted_mushrooms.jpg",
+      "author": "Lalithya Dwivedula",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Tomato and egg soup.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Tomato_and_egg_soup.jpg/960px-Tomato_and_egg_soup.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Tomato_and_egg_soup.jpg",
+      "author": "NNU-10-HanRongrong",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+    },
+    "Tomato salad with onions and tuna.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Tomato_salad_with_onions_and_tuna.jpg/960px-Tomato_salad_with_onions_and_tuna.jpg",
+      "width": 960,
+      "height": 640,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Tomato_salad_with_onions_and_tuna.jpg",
+      "author": "Kritzolina",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Tomatoes creamy-soup with crunchy croutons.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Tomatoes_creamy-soup_with_crunchy_croutons.jpg/960px-Tomatoes_creamy-soup_with_crunchy_croutons.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Tomatoes_creamy-soup_with_crunchy_croutons.jpg",
+      "author": "Lauren Stephan",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Tombet6116.JPG": {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Tombet6116.JPG",
+      "width": 960,
+      "height": 742,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Tombet6116.JPG",
+      "author": "Xufanc",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "Tortilla de patatas en un plato.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Tortilla_de_patatas_en_un_plato.jpg/960px-Tortilla_de_patatas_en_un_plato.jpg",
+      "width": 960,
+      "height": 640,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Tortilla_de_patatas_en_un_plato.jpg",
+      "author": "Tamorlan",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+    },
+    "Turkish egg dish Menemen.jpg": {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Turkish_egg_dish_Menemen.jpg",
+      "width": 960,
+      "height": 765,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Turkish_egg_dish_Menemen.jpg",
+      "author": "E4024",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Turkish rice pudding, just cooked.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Turkish_rice_pudding%2C_just_cooked.jpg/960px-Turkish_rice_pudding%2C_just_cooked.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Turkish_rice_pudding,_just_cooked.jpg",
+      "author": "E4024",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Ugandan brown bean stew.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Ugandan_brown_bean_stew.jpg/960px-Ugandan_brown_bean_stew.jpg",
+      "width": 960,
+      "height": 720,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Ugandan_brown_bean_stew.jpg",
+      "author": "Roxanne.heston",
+      "license": "CC0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Ugandan_brown_bean_stew.jpg"
+    },
+    "Vichyssoise.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Vichyssoise.jpg/960px-Vichyssoise.jpg",
+      "width": 960,
+      "height": 704,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Vichyssoise.jpg",
+      "author": "BocaDorada",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+    },
+    "Yogurt fruit bowl.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Yogurt_fruit_bowl.jpg/960px-Yogurt_fruit_bowl.jpg",
+      "width": 960,
+      "height": 1707,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Yogurt_fruit_bowl.jpg",
+      "author": "Jumbocombo0811",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Zucchini oil pasta.jpg": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Zucchini_oil_pasta.jpg/960px-Zucchini_oil_pasta.jpg",
+      "width": 960,
+      "height": 960,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Zucchini_oil_pasta.jpg",
+      "author": "chomjong",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "Zucchini soup.JPG": {
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Zucchini_soup.JPG/960px-Zucchini_soup.JPG",
+      "width": 960,
+      "height": 835,
+      "mime": "image/jpeg",
+      "source": "https://commons.wikimedia.org/wiki/File:Zucchini_soup.JPG",
+      "author": "Sb2s3",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  }
+}

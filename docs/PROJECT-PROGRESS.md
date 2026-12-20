@@ -54,3 +54,7 @@ Update counts only on documented closure; changes to roadmap denominator must be
 ## 2026-12-20 — Acceso directo a Facebook 14.38.8
 - El enlace «Compartir en Facebook» es visible junto al encabezado en cada tarjeta del recetario y de las sugerencias inteligentes, y al principio y al final de la ficha detallada. Se reutiliza el enlace seguro a la página pública de cada receta, sin abrir menús adicionales ni publicar automáticamente.
 - Se mantienen el menú general de compartir, la privacidad de las recetas personales, el acceso actual y las 317 recetas. No se toca Supabase ni la configuración de Meta.
+
+## 2026-12-20 — Vista previa social 14.38.9
+- Las 317 páginas públicas incluyen tiempo, ración de referencia y procedencia del recetario. Las 107 recetas iniciales con referencia fotográfica utilizan la imagen pública de Wikimedia (105 archivos distintos, metadatos de licencia comprobados), dimensiones, créditos y enlace de licencia; las restantes conservan el logotipo. También se muestra la foto orientativa y su atribución en la página pública. No se exponen fotos personales, identificadores de cuenta ni autores no registrados.
+- Sin servicios adicionales: el manifiesto estático versionado conserva las URLs de imagen públicas, no requiere consultas a Wikimedia en cada despliegue. La presentación definitiva y la actualización de caché de Facebook dependen de Meta.
