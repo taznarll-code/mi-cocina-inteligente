@@ -91,10 +91,14 @@ jobs:
         run: |
           set -euo pipefail
           site=https://mi-cocina-admin.pages.dev
-          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 4 -D "$RUNNER_TEMP/admin-headers.txt" "$site/" -o "$RUNNER_TEMP/admin-index.html"
-          cmp admin-dist/index.html "$RUNNER_TEMP/admin-index.html"
+          matched=0
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error -D "$RUNNER_TEMP/admin-headers.txt" "$site/?verify=${GITHUB_SHA}-$attempt" -o "$RUNNER_TEMP/admin-index.html" && cmp -s admin-dist/index.html "$RUNNER_TEMP/admin-index.html"; then matched=1; break; fi
+            sleep 5
+          done
+          test "$matched" = 1 || { echo "::error::Production bytes do not match deployment"; exit 1; }
           grep -Fq 'Acceso del propietario' "$RUNNER_TEMP/admin-index.html"
-          grep -Eq 'versión [0-9]+\.[0-9]+' "$RUNNER_TEMP/admin-index.html"
+          grep -Fq 'versión 0.18' "$RUNNER_TEMP/admin-index.html"
           grep -i '^content-security-policy:' "$RUNNER_TEMP/admin-headers.txt"
           grep -i '^cache-control:.*no-store' "$RUNNER_TEMP/admin-headers.txt"
           curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 4 "$site/manifest.webmanifest" | jq -e '.name=="Mi Cocina Admin" and .display=="standalone"'
