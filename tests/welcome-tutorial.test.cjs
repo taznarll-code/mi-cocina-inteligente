@@ -4,7 +4,7 @@ const vm=require("node:vm");
 const html=fs.readFileSync("index.html","utf8");
 const source=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(x=>x.includes('mi-cocina-section-tutorials-v2'));
 assert.ok(source);
-const routes=['inicio','inventario','escaner','recetas','compra','perfil','familia','ajustes','alarmas','auditoria','biblioteca','catalogo','clasificacion','fotosrecetas','gastos','habitos','insignias','misiones','misrecetas','preferencias','recompensas','referidos','semanal','tickets','vision','voz'];
+const routes=['inicio','inventario','escaner','novedades','soporte','recetas','compra','perfil','familia','ajustes','alarmas','auditoria','biblioteca','catalogo','clasificacion','fotosrecetas','gastos','habitos','insignias','misiones','misrecetas','preferencias','recompensas','referidos','semanal','tickets','vision','voz'];
 function boot(values,lang){
  const nodes={};let change;
  class Element{
@@ -56,4 +56,4 @@ const opt=b.profile.children[1].children[0];opt.checked=true;opt.onchange();
 b.route('tickets');assert.equal(b.dialog.open,false);b.host.firstChild.onclick();assert.equal(b.dialog.open,true);b.dialog.close();
 const next=boot(legacy,'es');next.unlock();next.route('compra');assert.equal(next.dialog.open,false);
 next.host.firstChild.onclick();assert.equal(next.dialog.open,true);
-console.log("Tutorials: access gate, 26 sections, four languages, navigation, once-only persistence, replay, global opt-out and legacy preference PASS");
+console.log("Tutorials: access gate, 28 sections, four languages, navigation, once-only persistence, replay, global opt-out and legacy preference PASS");

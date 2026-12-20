@@ -23,8 +23,25 @@ for(const width of [320,390,1280]){
  assert.equal(await page.locator('#welcomeTutorial[open]').count(),0);
  await openLocalFixture(page);
  const destinations=await page.locator('#kitchenShell [data-tab]').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.dataset.tab))]);
- assert.equal(destinations.length,26);
+ assert.equal(destinations.length,28);
  assert.ok(destinations.includes('referidos'));
+ assert.equal(await page.locator('#tabs [data-tab="escaner"]').count(),0);
+ assert.equal(await page.locator('#kitchenMenu [data-tab="escaner"]').count(),1);
+ await page.locator('#tabs [data-tab="novedades"]').click();
+ assert.equal(await page.locator('.news-post').count(),6);
+ assert.ok(await page.locator('.news-editorial').count());
+ assert.ok(await page.locator('.news-recipe').count());
+ await page.locator('[data-news-filter="recipes"]').click();
+ assert.equal(await page.locator('.news-editorial').count(),0);
+ await page.locator('#newsMore').click();
+ assert.equal(await page.locator('.news-recipe').count(),12);
+ await page.locator('.news-recipe button').first().click();
+ await page.locator('#recipeDetail[open]').waitFor();
+ await page.locator('#recipeDetail .recipe-close').click();
+ await page.locator('[data-news-filter="all"]').click();
+ assert.ok(await page.locator('.news-editorial').count());
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'News overflow');
+
  for(const tab of destinations){
  const menu=page.locator('#kitchenMenu');
  const nav=page.locator('#tabs [data-tab="'+tab+'"]');
