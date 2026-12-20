@@ -176,6 +176,9 @@ for(const width of [320,375,390,430,1280]){
  assert.equal(JSON.stringify((await state()).pantry),oldPantry);
  await detail.getByRole('button',{name:'Cocinar paso a paso'}).click();
  await detail.locator('.guide-wrap').waitFor();
+ assert.equal(await detail.locator('#guideMicButton').isVisible(),false);
+ assert.equal(await detail.locator('#guideMicStatus').isVisible(),false);
+ assert.equal(await detail.locator('#guideHelp').count(),0);
  assert.ok(await detail.locator('.guide-step-text').innerText());
  await detail.getByRole('button',{name:'Guardar y salir'}).click();
  if(await detail.isVisible())await detail.getByRole('button',{name:'Cerrar receta'}).click();

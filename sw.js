@@ -1,4 +1,4 @@
-const CACHE='mi-cocina-shell-14.38.22-public-cleanup';
+const CACHE='mi-cocina-shell-14.38.23-operational-tools';
 const ROOT=new URL('./',self.registration.scope).href;
 const SHELL=new URL('index.html',ROOT).href;
 const BETA=new URL('bonn-beta.html',ROOT).href;

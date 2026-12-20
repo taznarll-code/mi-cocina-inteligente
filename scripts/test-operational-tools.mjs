@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const html=fs.readFileSync('index.html','utf8');
+const read=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert.ok(i>=0&&j>i);return html.slice(i,j)};
+const isEnabled=new Function(read('function publicToolEnabled(', 'function guideHelpMarkup(')+';return publicToolEnabled')();
+for(const tool of ['guideHandsFree','googlePlaces','roadRouting'])assert.equal(isEnabled(tool),false);
+assert.ok(isEnabled('scanner'));
+assert.ok(html.includes("if(!publicToolEnabled('guideHandsFree'))return ''"));
+assert.ok(html.includes("publicToolEnabled('googlePlaces')&&marketGoogleEligible()"));
+assert.ok(html.includes("if(publicToolEnabled('roadRouting'))"));
+assert.ok(html.includes('if(result&&barcodeValid(result.getText())){controls.stop();acceptScan(result.getText())}'));
+assert.match(html,/data-release-tool="camera" \$\{!navigator\.mediaDevices\?\.getUserMedia\?'hidden':''\}/);
+const barcode=new Function(read('function barcodeValid(', 'function barcodeProductForm(')+';return barcodeValid')();
+for(const code of ['4006381333931','96385074','036000291452','00012345600012'])assert.ok(barcode(code),code);
+for(const code of ['4006381333932','123456789','x'])assert.equal(barcode(code),false,code);
+const voice=new Function(read('function voiceParse(', 'function voiceStop(')+';return voiceParse')();
+assert.deepEqual(voice('Dos litros de leche, seis huevos y un kilo de patatas').map(x=>[x.name,x.qty,x.unit]),[['leche',2,'l'],['huevos',6,'ud'],['patatas',1,'kg']]);
+console.log('PASS operational tools: pilots kept out of view, camera capability detection, GTIN checksum and voice parser');
