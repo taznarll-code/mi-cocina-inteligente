@@ -202,6 +202,10 @@ jobs:
           cmp "$RUNNER_TEMP/indexnow-key" "$RUNNER_TEMP/indexnow-proof"
           curl --fail --silent --show-error "$base/sitemap.xml" -o "$RUNNER_TEMP/indexnow-sitemap"
           cmp dist/sitemap.xml "$RUNNER_TEMP/indexnow-sitemap"
+          # Allow the public edge to propagate the newly created ownership file.
+          sleep 20
+          curl --fail --silent --show-error -A 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)' "$base/$key.txt" -o "$RUNNER_TEMP/indexnow-bing-proof"
+          cmp "$RUNNER_TEMP/indexnow-key" "$RUNNER_TEMP/indexnow-bing-proof"
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           import assert from 'node:assert/strict';
@@ -210,7 +214,7 @@ jobs:
           const urlList=[...fs.readFileSync('dist/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
           assert.equal(urlList.length,319);assert.equal(new Set(urlList).size,319);
           assert.ok(urlList.every(u=>new URL(u).origin==='https://'+host));
-          const response=await fetch('https://api.indexnow.org/indexnow',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify({host,key,keyLocation:'https://'+host+'/'+key+'.txt',urlList}),signal:AbortSignal.timeout(30000)});
+          const response=await fetch('https://www.bing.com/indexnow',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify({host,key,keyLocation:'https://'+host+'/'+key+'.txt',urlList}),signal:AbortSignal.timeout(30000)});
           console.log('IndexNow receipt: HTTP '+response.status+' for '+urlList.length+' URLs');
-          if(![200,202].includes(response.status))process.exitCode=1;
+          if(![200,202].includes(response.status)){const reason=(await response.text()).replaceAll(key,'[redacted]').slice(0,400);console.log('IndexNow rejection detail: '+reason);process.exitCode=1;}
           JS
