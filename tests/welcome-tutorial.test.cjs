@@ -4,7 +4,7 @@ const vm=require("node:vm");
 const html=fs.readFileSync("index.html","utf8");
 const source=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(x=>x.includes('mi-cocina-section-tutorials-v2'));
 assert.ok(source);
-const routes=['inicio','inventario','escaner','recetas','compra','perfil','familia','ajustes','alarmas','auditoria','biblioteca','catalogo','clasificacion','fotosrecetas','gastos','habitos','insignias','misiones','misrecetas','preferencias','recompensas','semanal','tickets','vision','voz'];
+const routes=['inicio','inventario','escaner','recetas','compra','perfil','familia','ajustes','alarmas','auditoria','biblioteca','catalogo','clasificacion','fotosrecetas','gastos','habitos','insignias','misiones','misrecetas','preferencias','recompensas','referidos','semanal','tickets','vision','voz'];
 function boot(values,lang){
  const nodes={};let change;
  class Element{

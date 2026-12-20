@@ -235,7 +235,8 @@ vm.runInContext(main.slice(main.indexOf('function rewardBalance('),main.indexOf(
 assert.equal(rewardTest.rewardBalance(500,[{cost:150},{cost:300}]),50);
 assert.equal(rewardTest.rewardBalance(10,[{cost:150}]),0);
 assert.ok(main.includes("if(tab==='recompensas')html=rewardScreen()"));
-assert.ok(main.includes("JSON.stringify({reward_code:item.code})"));
+assert.ok(main.includes("JSON.stringify({reward_code:item.code,cost:item.cost})"));
+assert.equal(rewardTest.rewardBalance(500,[{cost:150}],100),250);
 console.log('PASS: reward balance, route and server-controlled cost');
 
 const familyPermissionContext=vm.createContext({personal:{user:'owner'},family:{invites:[]}});

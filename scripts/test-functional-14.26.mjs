@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const expected=['familia','semanal','biblioteca','misrecetas','voz','vision','tickets','catalogo','habitos','gastos','alarmas','auditoria','fotosrecetas','misiones','clasificacion','insignias','recompensas','ajustes','perfil','preferencias','inicio','inventario','escaner','recetas','compra'];
+const expected=['familia','semanal','biblioteca','misrecetas','voz','vision','tickets','catalogo','habitos','gastos','alarmas','auditoria','fotosrecetas','misiones','clasificacion','insignias','recompensas','referidos','ajustes','perfil','preferencias','inicio','inventario','escaner','recetas','compra'];
 const tabs=new Set([...html.matchAll(/data-tab=["']([a-z]+)["']/g)].map(m=>m[1]));
 const start=html.indexOf('function render(){'),end=html.indexOf('\nfunction bind(){',start);
 assert.ok(start>=0&&end>start,'Render dispatcher found');

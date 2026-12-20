@@ -22,7 +22,8 @@ for(const width of [320,390,1280]){
  assert.equal(await page.locator('#welcomeTutorial[open]').count(),0);
  await page.getByRole('button',{name:'Continuar como invitado'}).click({timeout:15000});
  const destinations=await page.locator('#kitchenShell [data-tab]').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.dataset.tab))]);
- assert.equal(destinations.length,25);
+ assert.equal(destinations.length,26);
+ assert.ok(destinations.includes('referidos'));
  for(const tab of destinations){
  const menu=page.locator('#kitchenMenu');
  const nav=page.locator('#tabs [data-tab="'+tab+'"]');

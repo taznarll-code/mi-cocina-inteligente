@@ -1,4 +1,4 @@
-const CACHE='mi-cocina-shell-14.38.11-dynamic-rewards';
+const CACHE='mi-cocina-shell-14.38.12-dynamic-rewards';
 const ROOT=new URL('./',self.registration.scope).href;
 const SHELL=new URL('index.html',ROOT).href;
 const BETA=new URL('bonn-beta.html',ROOT).href;
