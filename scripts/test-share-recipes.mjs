@@ -12,6 +12,10 @@ try{
  const robots=fs.readFileSync(path.join(dir,'robots.txt'),'utf8');assert.ok(robots.includes('Sitemap: '+host+'/sitemap.xml'));
  const catalog=fs.readFileSync(path.join(dir,'recetario.html'),'utf8');
  assert.equal((catalog.match(/href="https:\/\/mi-cocina-inteligente\.taznarll\.workers\.dev\/recetas-publicas\//g)||[]).length,317);
+ const feed=fs.readFileSync(path.join(dir,'recetario.xml'),'utf8');
+ assert.equal((feed.match(/<item>/g)||[]).length,317);
+ assert.equal(new Set([...feed.matchAll(/<guid isPermaLink="true">([^<]+)<\/guid>/g)].map(m=>m[1])).size,317);
+ assert.ok(catalog.includes('href="'+host+'/recetario.xml"'));
  let withPhoto=0,withLogo=0;
  for(const f of files){
   assert.match(f,/^[a-z0-9-]+\.html$/);
@@ -34,8 +38,8 @@ try{
   assert.doesNotMatch(h,/supabase|localStorage|sessionStorage|data:image|<script|fb:app_id/i);
   assert.match(h,/og:description" content="\d+ min · 1 ración de referencia · Recetario inicial/);
   const image=h.match(/property="og:image" content="([^"]+)"/)?.[1];
-  if(image.endsWith('/assets/share-icon.png')){withLogo++;assert.doesNotMatch(h,/<figure>|schema\.org\/Recipe/)}else{
-   withPhoto++;assert.match(h,/itemscope itemtype="https:\/\/schema\.org\/Recipe"/);assert.match(h,/itemprop="recipeIngredient"/);assert.match(h,/itemprop="recipeInstructions"/);assert.match(h,/itemprop="image"/);assert.match(image,/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//);
+  if(image.endsWith('/assets/share-icon.png')){withLogo++;assert.doesNotMatch(h,/Guardar en Pinterest/);assert.doesNotMatch(h,/<figure>|schema\.org\/Recipe/)}else{
+   withPhoto++;const pin=new URL(h.match(/href="(https:\/\/www\.pinterest\.com\/pin\/create\/button\/\?[^\"]+)"/)[1].replaceAll('&amp;','&'));assert.equal(pin.searchParams.get('url'),canonical);assert.equal(pin.searchParams.get('media'),image);assert.ok(pin.searchParams.get('description').includes('Foto orientativa:'));assert.match(h,/itemscope itemtype="https:\/\/schema\.org\/Recipe"/);assert.match(h,/itemprop="recipeIngredient"/);assert.match(h,/itemprop="recipeInstructions"/);assert.match(h,/itemprop="image"/);assert.match(image,/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//);
    assert.ok(h.includes('<img src="'+image+'"'));
    assert.match(h,/property="og:image:width" content="\d+"/);assert.match(h,/property="og:image:height" content="\d+"/);
    assert.match(h,/<figcaption>Resultado orientativo.*Foto: <a href="https:\/\/commons\.wikimedia\.org\/wiki\/File:/);

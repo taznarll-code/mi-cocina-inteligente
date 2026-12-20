@@ -151,7 +151,7 @@ jobs:
           node -e "const c=require('./wrangler.deploy.json');if(c.vars.GOOGLE_PLACES_ENABLED!=='false')process.exit(1)"
           npx --yes wrangler@4.173.1 deploy --config wrangler.deploy.json
           # A successful upload can precede propagation to the public edge.
-          public_files=(index.html recetario.html sitemap.xml robots.txt version.json sw.js international.js international-settings.js bonn-beta.html data/market-regional-inventory.json data/market-andalucia-inventory.json data/market-branches.json recetas-publicas/tortilla-de-patatas.html recetas-publicas/pollo-con-tomate-estilo-cacciatora.html assets/social-recipes/v14.38.10/pollo-con-tomate-estilo-cacciatora.jpg assets/share-icon.png)
+          public_files=(index.html recetario.html recetario.xml sitemap.xml robots.txt version.json sw.js international.js international-settings.js bonn-beta.html data/market-regional-inventory.json data/market-andalucia-inventory.json data/market-branches.json recetas-publicas/tortilla-de-patatas.html recetas-publicas/pollo-con-tomate-estilo-cacciatora.html assets/social-recipes/v14.38.10/pollo-con-tomate-estilo-cacciatora.jpg assets/share-icon.png)
           verified=false
           for attempt in 1 2 3 4 5 6; do
             matched=0
