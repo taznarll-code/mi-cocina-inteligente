@@ -1,0 +1,12 @@
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+const html=fs.readFileSync('index.html','utf8');
+assert.doesNotMatch(html,/by thor|thor-watermark|creado por thor/i);
+const src=html.slice(html.indexOf('const acquisitionChannels='),html.indexOf('function marketReleaseNotice('));
+const calls=[];const ctx=vm.createContext({personal:{user:'fixture',acquisitionNew:true},accessAuthorized:()=>true,card:x=>x,esc:x=>String(x),tab:'perfil',render(){},document:{getElementById:()=>({value:'facebook'})},kitchenEconomyRPC:async(name,args)=>{calls.push([name,args]);return {eligible:true,source:name.endsWith('save')?args.p_source:null}}});
+vm.runInContext(src,ctx);
+assert.match(ctx.acquisitionPanel(true),/Responder \(opcional\)/);
+await ctx.acquisitionLoad();assert.equal(calls.length,1);assert.match(ctx.acquisitionPanel(),/Enviar mi respuesta/);
+await ctx.acquisitionSave();assert.equal(calls[1][1].p_source,'facebook');assert.match(ctx.acquisitionPanel(),/Retirar mi respuesta/);assert.equal(ctx.acquisitionPanel(true),'');
+await ctx.acquisitionSave(true);assert.equal(calls[2][1].p_source,null);
+vm.runInContext("personal.user='other';acquisitionScope()",ctx);assert.match(ctx.acquisitionPanel(),/Responder \(opcional\)/);
+console.log('PASS brand-only UI, optional source submission, withdrawal and account isolation');

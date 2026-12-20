@@ -4,7 +4,7 @@ Borradores listos para revisión y publicación en la página oficial. Dos publi
 
 ## Presentación de la página
 
-🍳 ¡Hola! Soy Thor, creador de Mi Cocina Inteligente. Una app gratuita para organizar tu despensa, encontrar ideas de recetas y planificar tus compras. Estamos en fase beta y agradecemos tu ayuda para mejorar. ¿Te animas a probarla?
+🍳 ¡Bienvenidos a Mi Cocina Inteligente! Una aplicación gratuita para organizar tu despensa, encontrar ideas de recetas y planificar tus compras. Ya tenemos más de 300 recetas y seguimos mejorando cada día. Estamos en fase beta y agradecemos vuestra ayuda para mejorar. ¿Te animas a probarla?
 
 https://mi-cocina-inteligente.taznarll.workers.dev/
 
@@ -152,4 +152,4 @@ https://mi-cocina-inteligente.taznarll.workers.dev/recetas-publicas/pollo-con-to
 
 - Recetario: https://mi-cocina-inteligente.taznarll.workers.dev/recetario
 - Aplicación: https://mi-cocina-inteligente.taznarll.workers.dev/
-- No se han publicado estos borradores. La medición por canal requerirá una implementación y comprobación separadas; no se atribuirán registros sin evidencia.
+- No se han publicado estos borradores. La app permite que los nuevos usuarios indiquen voluntariamente cómo nos han conocido. Cocina Admin muestra respuestas agregadas de cuentas verificadas; no mide visitas ni atribuye automáticamente enlaces.
