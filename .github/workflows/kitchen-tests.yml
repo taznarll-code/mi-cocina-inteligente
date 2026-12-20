@@ -16,6 +16,7 @@ jobs:
           node-version: '22'
       - run: node scripts/test-kitchen.mjs
       - run: node scripts/test-share-recipes.mjs
+      - run: node scripts/test-whatsapp-sharing.mjs
       - run: node scripts/test-pantry-edit.mjs
       - run: node scripts/test-pantry-packages.mjs
       - run: node scripts/test-personal-pending.mjs

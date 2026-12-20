@@ -1,4 +1,4 @@
-const CACHE='mi-cocina-shell-14.38.13-account-required';
+const CACHE='mi-cocina-shell-14.38.14-whatsapp-sharing';
 const ROOT=new URL('./',self.registration.scope).href;
 const SHELL=new URL('index.html',ROOT).href;
 const BETA=new URL('bonn-beta.html',ROOT).href;
