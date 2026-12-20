@@ -112,10 +112,35 @@ for(const width of [320,375,390,430,1280]){
  assert.equal(await page.locator('[data-recipe-card]').count(),1);
  await page.locator('#servings').selectOption('3');
  assert.equal((await state()).servings,3);
+ // Facebook direct link is visible without opening any additional options.
+ const directFacebook=item.getByRole('link',{name:'Compartir en Facebook',exact:true});
+ assert.equal(await directFacebook.count(),1);
+ assert.ok(await directFacebook.isVisible());
+ const directHref=await directFacebook.getAttribute('href');
+ const fbUrl=new URL(directHref);
+ assert.equal(fbUrl.origin,'https://www.facebook.com');
+ assert.equal(fbUrl.pathname,'/sharer/sharer.php');
+ const directRecipe=fbUrl.searchParams.get('u');
+ assert.match(directRecipe,/^https:\/\/mi-cocina-inteligente\.taznarll\.workers\.dev\/recetas-publicas\/[a-z0-9-]+$/);
+ assert.equal(await directFacebook.getAttribute('target'),'_blank');
+ assert.equal(await directFacebook.getAttribute('rel'),'noopener noreferrer');
+ assert.ok((await directFacebook.boundingBox()).height>=44);
+ const positions=await item.evaluate(el=>({share:el.querySelector('.recipe-facebook-link').offsetTop,availability:el.querySelector('.recipe-availability').offsetTop}));
+ assert.ok(positions.share<positions.availability,'Share is placed before availability');
+
  if(screenshots&&width===390){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(screenshots,'recipes-390.png')});await item.screenshot({path:path.join(screenshots,'recipe-card-390.png')});}
  await item.getByRole('button',{name:'Ver receta'}).click();
  const detail=page.locator('#recipeDetail');
  await detail.waitFor();
+ const directDetail=detail.getByRole('link',{name:'Compartir en Facebook',exact:true});
+ assert.equal(await directDetail.count(),2);
+ for(const anchor of await directDetail.all()){
+  assert.ok(await anchor.isVisible());
+  assert.equal(await anchor.getAttribute('href'),directHref);
+  assert.equal(await anchor.getAttribute('rel'),'noopener noreferrer');
+ }
+ assert.ok(await detail.evaluate(el=>el.querySelector('.recipe-facebook-link').getBoundingClientRect().top<el.querySelector('.recipe-detail-photo').getBoundingClientRect().top));
+
  assert.equal(await detail.locator('[data-recipe-ready]').getAttribute('data-recipe-ready'),'false');
  assert.equal(await detail.locator('.recipe-market-fold').evaluate(el=>el.open),false);
  assert.ok(await detail.locator('.recipe-missing-list li').count()>0);
@@ -144,6 +169,8 @@ for(const width of [320,375,390,430,1280]){
  if(await detail.isVisible())await detail.getByRole('button',{name:'Cerrar receta'}).click();
  await page.getByRole('button',{name:'Qué puedo cocinar',exact:true}).click();
  await page.locator('#suggestionTop').waitFor();
+ assert.ok(await page.locator('[data-recipe-card]').first().getByRole('link',{name:'Compartir en Facebook',exact:true}).isVisible());
+
  assert.ok((await measure()).scroll<=width);
  await page.getByRole('button',{name:'Explorar',exact:true}).click();
  assert.equal(await search.inputValue(),'garbanzos');
