@@ -32,8 +32,10 @@ try{
  await page.locator('#accessActions').waitFor({state:'visible'});
  assert.equal(await page.getByRole('button',{name:'Continuar como invitado'}).count(),0);
  assert.ok(await page.getByRole('button',{name:'Compartir Mi Cocina Inteligente'}).isVisible());
- const facebook=page.locator('#accessScreen .recipe-facebook-link'),whatsapp=page.locator('#accessScreen .recipe-whatsapp-link');
+ const facebook=page.locator('#accessScreen').getByRole('link',{name:'Compartir en Facebook',exact:true}),whatsapp=page.locator('#accessScreen .recipe-whatsapp-link');
  assert.ok(await facebook.isVisible());assert.ok(await whatsapp.isVisible());
+ const official=page.locator('#accessScreen').getByRole('link',{name:'Síguenos en Facebook',exact:true});
+ assert.ok(await official.isVisible());assert.equal(await official.getAttribute('href'),'https://www.facebook.com/1572766102577839');assert.equal(await official.getAttribute('rel'),'noopener noreferrer');
  assert.equal(new URL(await whatsapp.getAttribute('href')).searchParams.get('text').split('\n').at(-1),new URL(await facebook.getAttribute('href')).searchParams.get('u'));
  assert.ok(await page.locator('#kitchenShell').isHidden());
  assert.equal(await page.evaluate(()=>accessEnter()),false);
