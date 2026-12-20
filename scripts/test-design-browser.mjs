@@ -126,6 +126,13 @@ for(const width of [320,375,390,430,1280]){
  assert.equal(await directFacebook.getAttribute('target'),'_blank');
  assert.equal(await directFacebook.getAttribute('rel'),'noopener noreferrer');
  assert.ok((await directFacebook.boundingBox()).height>=44);
+ const directWhatsApp=item.getByRole('link',{name:'Compartir por WhatsApp',exact:true});
+ assert.equal(await directWhatsApp.count(),1);
+ assert.ok(await directWhatsApp.isVisible());
+ assert.ok((await directWhatsApp.boundingBox()).height>=44);
+ const whatsHref=await directWhatsApp.getAttribute('href');
+ assert.equal(new URL(whatsHref).origin,'https://wa.me');
+ assert.equal(new URL(whatsHref).searchParams.get('text').split('\n').at(-1),directRecipe);
  const positions=await item.evaluate(el=>({share:el.querySelector('.recipe-facebook-link').offsetTop,availability:el.querySelector('.recipe-availability').offsetTop}));
  assert.ok(positions.share<positions.availability,'Share is placed before availability');
 
@@ -140,6 +147,9 @@ for(const width of [320,375,390,430,1280]){
   assert.equal(await anchor.getAttribute('href'),directHref);
   assert.equal(await anchor.getAttribute('rel'),'noopener noreferrer');
  }
+ const detailWhatsApp=detail.getByRole('link',{name:'Compartir por WhatsApp',exact:true});
+ assert.equal(await detailWhatsApp.count(),2);
+ for(const anchor of await detailWhatsApp.all()){assert.ok(await anchor.isVisible());assert.equal(await anchor.getAttribute('href'),whatsHref);}
  assert.ok(await detail.evaluate(el=>el.querySelector('.recipe-facebook-link').getBoundingClientRect().top<el.querySelector('.recipe-detail-photo').getBoundingClientRect().top));
 
  assert.equal(await detail.locator('[data-recipe-ready]').getAttribute('data-recipe-ready'),'false');
@@ -154,6 +164,7 @@ for(const width of [320,375,390,430,1280]){
  assert.match(link,/^https:\/\/mi-cocina-inteligente\.taznarll\.workers\.dev\/recetas-publicas\/[a-z0-9-]+$/);
  assert.equal(new URL(await share.getByRole('link',{name:'Compartir en Facebook'}).getAttribute('href')).searchParams.get('u'),link);
  assert.equal(await share.getByRole('link',{name:'Compartir en Facebook'}).getAttribute('rel'),'noopener noreferrer');
+ assert.equal(await share.getByRole('link',{name:'Compartir por WhatsApp'}).getAttribute('href'),whatsHref);
  assert.ok(await share.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Share dialog overflow '+width);
  await share.getByRole('button',{name:'Cerrar',exact:true}).click();
 
