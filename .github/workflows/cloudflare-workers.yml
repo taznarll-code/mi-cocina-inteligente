@@ -1,4 +1,4 @@
-# 14.38.18: brand-only identification and voluntary acquisition survey.
+# 14.38.19: official Facebook page links.
 name: Cloudflare Workers - manual deployment
 on:
   push:
@@ -65,6 +65,7 @@ jobs:
           node scripts/test-account-gate.mjs
           node scripts/test-whatsapp-sharing.mjs
           node scripts/test-acquisition-ui.mjs
+          node scripts/test-official-facebook.mjs
           node scripts/test-share-recipes.mjs
           node scripts/test-road-handler.mjs
           node scripts/test-road-access.mjs
@@ -127,7 +128,7 @@ jobs:
           printf '%s' "$key" > "$RUNNER_TEMP/indexnow-key"
           printf '%s' "$key" > "dist/$key.txt"
       - name: Publish Workers assets
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-14.38.18]')))
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-14.38.19]')))
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
           ROAD_PILOT: ${{ github.event_name == 'push' || inputs.enable_road_pilot }}
@@ -135,7 +136,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: bba1159d631c927f77931bc202a3dc04
         run: |
           set -euo pipefail
-          if [ "$GITHUB_EVENT_NAME" = push ]; then node -e "if(require('./version.json').version!=='14.38.18')process.exit(1)"; fi
+          if [ "$GITHUB_EVENT_NAME" = push ]; then node -e "if(require('./version.json').version!=='14.38.19')process.exit(1)"; fi
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_WORKERS_API_TOKEN"; exit 1; }
           if [ "$ROAD_PILOT" = true ]; then
             node -e "const fs=require('fs'),p='wrangler.deploy.json',c=JSON.parse(fs.readFileSync(p));c.vars.ROAD_ROUTING_ENABLED='true';fs.writeFileSync(p,JSON.stringify(c))"

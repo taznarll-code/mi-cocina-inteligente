@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const html=readFileSync('index.html','utf8');
+const url='https://www.facebook.com/1572766102577839';
+const links=[...html.matchAll(/<a class="recipe-facebook-link official-facebook-link" href="([^"]+)" target="_blank" rel="noopener noreferrer">/g)];
+assert.equal(links.length,2);for(const match of links)assert.equal(match[1],url);
+assert.ok(html.includes('function officialFacebookLink()'));
+assert.ok(html.includes('+officialFacebookLink()+'));
+assert.ok(html.includes('card(officialFacebookLink())'));
+assert.ok(html.includes('Compartir en Facebook'));
+assert.equal(JSON.parse(readFileSync('version.json','utf8')).version,'14.38.19');
+console.log('PASS official Facebook page links, independent from sharing');
