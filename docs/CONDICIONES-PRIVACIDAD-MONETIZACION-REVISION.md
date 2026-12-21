@@ -1,13 +1,13 @@
 # Mi Cocina Inteligente — textos legales y monetización
 Fecha: 21-12-2026. **BORRADOR DE REVISIÓN; NO PUBLICAR NI ACTIVAR COBROS O ANUNCIOS.**
-Titular previsto: persona física, régimen fiscal y datos de identificación pendientes de verificar. Contacto previsto: buzón exclusivo de la app, pendiente de creación/verificación. No guardar datos personales del titular ni secretos en este repositorio.
+Titular previsto: persona física, régimen fiscal y datos de identificación pendientes de verificar. Contacto de soporte: micocinainteligente.soporte@gmail.com (envío y recepción verificados el 21-12-2026). No guardar datos personales del titular ni secretos en este repositorio.
 
 Este documento desarrolla el [borrador interno](PRIVACIDAD-Y-MONETIZACION-BORRADOR.md) y el [registro técnico](privacy-processing-register.json). El [TODO de Stripe](../STRIPE_INTEGRATION_TODO.md) sigue siendo la referencia de implementación. Las propuestas contienen campos deliberadamente pendientes y no certifican cumplimiento.
 
 ## 1. Aviso legal — propuesta
 Mi Cocina Inteligente es una aplicación web para consultar recetas, organizar menús, ingredientes y compras domésticas, y acceder a las herramientas que se encuentren habilitadas.
 
-Titular y contacto: [PENDIENTE: nombre legal, NIF aplicable, domicilio profesional o establecimiento válido, correo exclusivo y otros medios de contacto exigibles]. [PENDIENTE: inscripción registral si corresponde]. Dominio previsto: https://mi-cocina-inteligente.taznarll.workers.dev/; comprobar también dominios alternativos.
+Titular y contacto: [PENDIENTE: nombre legal, NIF aplicable, domicilio profesional o establecimiento válido y otros medios de contacto exigibles]. Correo de soporte: micocinainteligente.soporte@gmail.com. [PENDIENTE: inscripción registral si corresponde]. Dominio previsto: https://mi-cocina-inteligente.taznarll.workers.dev/; comprobar también dominios alternativos.
 
 La información sobre recetas, establecimientos, productos, precios y rutas puede proceder de terceros y presentar variaciones. Comprueba los precios y la información del producto en el establecimiento y en su etiquetado. Verifica los ingredientes y alérgenos antes de preparar o consumir una receta. La app no sustituye asesoramiento sanitario individual. Nada de lo anterior limita los derechos imperativos de los consumidores.
 
@@ -17,7 +17,7 @@ Los elementos originales de la app y los contenidos de terceros se rigen por sus
 ### Uso y cuenta
 Las funciones se destinan a la organización doméstica. Mantén tus credenciales protegidas y utiliza únicamente cuentas y datos sobre los que tengas autorización. En hogares compartidos, revisa qué información se comparte y con quién. No uses las herramientas para difundir contenido ilícito o vulnerar derechos ajenos. Las funciones opcionales pueden depender de servicios externos y de los permisos que concedas.
 
-Los datos proporcionados por terceros pueden cambiar. Las incidencias, reclamaciones y solicitudes relacionadas con la cuenta pueden dirigirse a [PENDIENTE: contacto operativo]. Las medidas sobre cuentas deben ser proporcionadas y conservar los derechos legalmente reconocidos. [PENDIENTE: flujos de incidencia, moderación si aplica, edad mínima y baja de cuenta.]
+Los datos proporcionados por terceros pueden cambiar. Las incidencias, reclamaciones y solicitudes relacionadas con la cuenta pueden dirigirse a micocinainteligente.soporte@gmail.com. Las medidas sobre cuentas deben ser proporcionadas y conservar los derechos legalmente reconocidos. [PENDIENTE: flujos de incidencia, moderación si aplica, edad mínima y baja de cuenta.]
 
 ### Servicio de pago
 Actualmente la integración Stripe es de prueba: no es una oferta comercial. Antes de vender, la ficha de cada producto indicará su contenido, duración, precio total con impuestos aplicables, modalidad de pago, requisitos técnicos, momento de activación y condiciones de renovación y cancelación si existen.
@@ -30,7 +30,7 @@ Cuando sea aplicable, el consumidor podrá desistir dentro del plazo legal gener
 [PENDIENTE: definir producto y duración; revisar tratamiento de servicio digital frente a contenido digital; procedimiento efectivo de devolución, desistimiento, cancelación, facturación y atención. No usar cláusulas genéricas de no devolución.]
 
 ## 3. Política de privacidad — propuesta
-Responsable: [PENDIENTE: identidad y contacto]. Este texto debe reflejar exclusivamente el tratamiento verificado en cada función publicada.
+Responsable: [PENDIENTE: identidad legal]. Contacto de privacidad: micocinainteligente.soporte@gmail.com. Este texto debe reflejar exclusivamente el tratamiento verificado en cada función publicada.
 
 | Finalidad y datos previstos | Proveedor observado o candidato | Base jurídica propuesta, pendiente de validación |
 |---|---|---|
@@ -45,7 +45,7 @@ Responsable: [PENDIENTE: identidad y contacto]. Este texto debe reflejar exclusi
 
 La cámara y los permisos del dispositivo se analizarán por separado: comprobar si alguna imagen se transmite o almacena, y a quién. No afirmar que todo se procesa localmente sin prueba. Verificar los datos de diagnóstico, comunidad y eventuales usos de IA antes de describirlos. No utilizar información de salud o alergias con fines publicitarios.
 
-Los usuarios podrán ejercer acceso, rectificación, supresión, limitación, oposición y portabilidad cuando procedan, retirar el consentimiento y reclamar ante la Agencia Española de Protección de Datos (https://www.aepd.es/). [PENDIENTE: buzón verificado, flujo para solicitudes, verificación de identidad, plazos y tratamiento de copias de seguridad]. Existe una exportación local y copia cifrada; no presentarlas como una exportación completa de los datos del servidor. La eliminación de la cuenta y el alcance de la exportación del servidor siguen pendientes.
+Los usuarios podrán ejercer acceso, rectificación, supresión, limitación, oposición y portabilidad cuando procedan, retirar el consentimiento y reclamar ante la Agencia Española de Protección de Datos (https://www.aepd.es/). Contacto: micocinainteligente.soporte@gmail.com. [PENDIENTE: flujo para solicitudes, verificación de identidad, plazos y tratamiento de copias de seguridad]. Existe una exportación local y copia cifrada; no presentarlas como una exportación completa de los datos del servidor. La eliminación de la cuenta y el alcance de la exportación del servidor siguen pendientes.
 
 [PENDIENTE: plazos de conservación por finalidad y copias, base jurídica definitiva, destinatarios y roles de cada proveedor, contratos, ubicaciones y mecanismos de transferencia internacional, datos obligatorios y consecuencias de no facilitarlos, derechos de menores y decisiones automatizadas si existen.] Los avisos deben estar disponibles en el momento de recoger datos y también mediante un enlace permanente.
 
@@ -58,8 +58,8 @@ AdSense está desactivado. No añadir scripts ni activar anuncios hasta disponer
 
 ## 5. Lista de comprobación antes de publicar
 - [x] Titular previsto: persona física (confirmado por el usuario; no presupone alta fiscal).
-- [x] Contacto previsto: buzón dedicado para soporte y privacidad (confirmado; aún no existe verificación).
-- [ ] Confirmar identidad, datos públicos exigibles, contacto verificado y situación fiscal con asesoría. Introducir datos únicamente en un canal aprobado para su publicación; nunca secretos en GitHub.
+- [x] Contacto de soporte y privacidad: micocinainteligente.soporte@gmail.com (envío y recepción verificados).
+- [ ] Confirmar identidad, datos públicos exigibles y situación fiscal con asesoría. Introducir datos únicamente en un canal aprobado para su publicación; nunca secretos en GitHub.
 - [ ] Inventariar cookies y flujos reales, bases jurídicas, encargados, transferencias, conservación, edad y derechos; verificar baja y exportación servidor.
 - [ ] Preparar páginas públicas estables, accesibles sin cuenta; revisar textos y coherencia con interfaz y configuración; registrar versión y fecha.
 - [ ] Definir producto y precio comercial, impuestos, confirmación de pedido, entrega, reembolso, desistimiento y cancelación.
@@ -74,9 +74,9 @@ Revisión 21-12-2026: Stripe confirmó por correo la activación de la cuenta co
 Mi Cocina Inteligente es un proyecto independiente que nace para simplificar la organización de la cocina doméstica. Reúne recetas, planificación de menús, gestión de ingredientes y listas de compra para ayudar a aprovechar los alimentos y organizar mejor el día a día. Las herramientas de consulta permiten explorar productos y precios cuando hay información disponible; las decisiones de compra corresponden siempre al usuario. Queremos mejorar la aplicación escuchando sugerencias y corrigiendo incidencias.
 
 ### Contacto — texto para completar
-Para consultas sobre la aplicación, avisos de errores, sugerencias o solicitudes de privacidad, contacta con [PENDIENTE: buzón exclusivo verificado]. No incluyas contraseñas, códigos de verificación, datos de tarjetas ni información innecesaria en los mensajes. [PENDIENTE: información de atención comercial y datos del titular legal según normativa aplicable.]
+Para consultas sobre la aplicación, avisos de errores, sugerencias o solicitudes de privacidad, contacta con micocinainteligente.soporte@gmail.com. No incluyas contraseñas, códigos de verificación, datos de tarjetas ni información innecesaria en los mensajes. [PENDIENTE: información de atención comercial y datos del titular legal según normativa aplicable.]
 
-Crear un buzón independiente gratuito, confirmar que recibe y envía correctamente, configurar recuperación y doble factor. No contratar Google Workspace ni cambiar el titular del AdSense o de Stripe sin una decisión expresa. Añadir los enlaces públicos antes de inicio de sesión, también accesibles desde los ajustes de la app. No publicar el texto con marcadores pendientes.
+Buzón independiente gratuito creado: micocinainteligente.soporte@gmail.com. Envío, recepción, recuperación y doble factor comprobados por el usuario. Pendiente: ajustar el nombre visible del remitente. No contratar Google Workspace ni cambiar el titular del AdSense o de Stripe sin una decisión expresa. Añadir los enlaces públicos antes de inicio de sesión, también accesibles desde los ajustes de la app. No publicar el texto con marcadores pendientes.
 
 ### Última evidencia CI
 En main, las pruebas de [privacidad](https://github.com/taznarll-code/mi-cocina-inteligente/actions/runs/50788317203), [navegación](https://github.com/taznarll-code/mi-cocina-inteligente/actions/runs/50788317185), [cocina](https://github.com/taznarll-code/mi-cocina-inteligente/actions/runs/50788317154) y [despliegue Worker](https://github.com/taznarll-code/mi-cocina-inteligente/actions/runs/50788317183) finalizaron correctamente el 21-12-2026. Esto no sustituye pruebas de Stripe ni certifica privacidad. Mantener el bloqueo de anuncios y las pruebas de pagos aisladas.
