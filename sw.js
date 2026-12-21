@@ -1,4 +1,4 @@
-const CACHE='mi-cocina-shell-14.38.24-pinterest';
+const CACHE='mi-cocina-shell-14.38.25-pinterest-catalog';
 const ROOT=new URL('./',self.registration.scope).href;
 const SHELL=new URL('index.html',ROOT).href;
 const BETA=new URL('bonn-beta.html',ROOT).href;

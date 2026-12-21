@@ -5,7 +5,7 @@ assert.match(html,/<section><h3>Despensa<\/h3><button data-tab="escaner"/);
 const recipes=Array.from({length:25},(_,i)=>({name:'Receta '+i,category:'Cena',minutes:15,ingredients:[['Tomate',1,'ud']]}));
 const ctx=vm.createContext({recipes,esc:String,communityHas:()=>false,aiDishPhotos:{},dishPhotos:{},officialFacebookLink:()=>'<a>Facebook</a>',card:x=>x,diagnosticScreen:()=>'<p>Informe técnico</p>'});
 vm.runInContext(html.slice(html.indexOf("let newsFilter='all'"),html.indexOf('function marketReleaseNotice')),ctx);
-assert.equal(ctx.newsItems().length,19);assert.equal(ctx.newsItems()[1].i,24);assert.match(ctx.newsScreen(),/Receta 24/);assert.match(ctx.newsScreen(),/Facebook/);assert.match(ctx.supportScreen(),/Informe técnico/);
+assert.equal(ctx.newsItems().length,19);assert.equal(ctx.newsItems()[1].i,24);assert.match(ctx.newsScreen(),/Receta 24/);assert.match(ctx.newsScreen(),/Facebook/);assert.match(ctx.newsScreen(),/Síguenos en Pinterest/);assert.match(ctx.newsScreen(),/https:\/\/www\.pinterest\.com\/MiCocinainteligente0\//);assert.match(ctx.supportScreen(),/Informe técnico/);
 vm.runInContext("newsFilter='recipes'",ctx);assert.equal(ctx.newsItems().length,15);assert.equal(ctx.newsItems()[0].i,24);assert.match(ctx.newsScreen(),/Ver más publicaciones/);assert.match(ctx.newsScreen(),/Nueva receta/);assert.equal(ctx.newsItems().at(-1).i,10);assert.ok(!ctx.newsItems().some(x=>x.i<10));
 vm.runInContext("newsFilter='community'",ctx);assert.equal(ctx.newsItems().length,1);assert.match(ctx.newsMarkup(),/hidden/);
 console.log('PASS news feed ordering, filter, sharing, support, scanner route and pagination markup');

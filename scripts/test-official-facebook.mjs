@@ -8,5 +8,5 @@ assert.ok(html.includes('function officialFacebookLink()'));
 assert.ok(html.includes('+officialFacebookLink()+'));
 assert.ok(html.includes('card(officialFacebookLink())'));
 assert.ok(html.includes('Compartir en Facebook'));
-assert.equal(JSON.parse(readFileSync('version.json','utf8')).version,'14.38.24');
+assert.equal(JSON.parse(readFileSync('version.json','utf8')).version,'14.38.25');
 console.log('PASS official Facebook page links, independent from sharing');
