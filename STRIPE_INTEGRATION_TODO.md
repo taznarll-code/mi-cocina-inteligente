@@ -45,14 +45,14 @@ El resto permanece idéntico, incluyendo metadata, client_reference_id, line_ite
 
 ## Setup and next steps
 **Bloqueos antes de desplegar incluso el checkout de prueba:**
-1. Stripe exige URL válida de términos de servicio al usar `terms_of_service: required`. Publicar condiciones revisadas y configurar URL en [datos públicos](https://dashboard.stripe.com/settings/public) del entorno apropiado.
+1. Consultar el [borrador de condiciones y privacidad](docs/CONDICIONES-PRIVACIDAD-MONETIZACION-REVISION.md). Stripe exige URL válida de términos de servicio al usar `terms_of_service: required`. Publicar condiciones revisadas y configurar URL en [datos públicos](https://dashboard.stripe.com/settings/public) del entorno apropiado.
 2. La referencia de Stripe documenta que `consent_collection.promotions: auto` solo está disponible para comerciantes y clientes de EE. UU. Cuenta española: confirmar con Stripe si admite el parámetro; si no, autorizar desactivar esa función en Checkout Studio y gestionar un consentimiento independiente en la app. No cambiar el valor fijo sin autorización.
 3. Los webhooks y la reconciliación existentes exigen exactamente 499 céntimos; los descuentos alterarían el importe. No crear ni distribuir códigos en Sandbox hasta que se decida si mantener el precio fijo o aprobar una revisión separada de conciliación. No hay conflicto actual con un parámetro discounts (no existe).
 4. Confirmar configuración / identificador de integración en entorno Sandbox; comprobar que API efectiva acepta todos los parámetros antes de sustituir las funciones actuales.
 
 **Entorno y dependencias:** ya existe Supabase/Deno con pg y adaptador REST Stripe. No se instala SDK ni se crea .env. Mantener `STRIPE_TEST_SECRET_KEY`, `STRIPE_TEST_WEBHOOK_SECRET` y configuración restringida de base y autenticación existentes en secretos del servidor; no convertir a claves live. No compartir secretos por chat. Mantener verify_jwt true para checkout y configuración de webhook existente.
 
-**Estructura:** único archivo nuevo en esta rama: STRIPE_INTEGRATION_TODO.md. No se añaden rutas ni archivos de aplicación. Antes de desplegar, volver a descargar los archivos de las funciones y comprobar versiones para no sobrescribir cambios concurrentes; aplicar únicamente el cambio indicado a ambas copias.
+**Estructura:** STRIPE_INTEGRATION_TODO.md y [borrador coordinado legal y de monetización](docs/CONDICIONES-PRIVACIDAD-MONETIZACION-REVISION.md). No se añaden rutas ni archivos de aplicación. Titular previsto persona física y buzón exclusivo de soporte, confirmados como elección; datos y situación fiscal por verificar. Antes de desplegar, volver a descargar los archivos de las funciones y comprobar versiones para no sobrescribir cambios concurrentes; aplicar únicamente el cambio indicado a ambas copias.
 
 **Flujo actual:** cuenta verificada → pedido de prueba en servidor → creación de sesión Stripe test → redirección hospedada → webhook firmado y consulta canónica de Stripe → historial de compras de prueba. Nunca concede acceso Premium comercial.
 
