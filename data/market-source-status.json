@@ -5,57 +5,112 @@
     {
       "store": "Aldi",
       "url": "https://www.aldi.es/ofertas.html",
-      "checked_at": "2026-12-15T02:21:50.509508+00:00",
-      "fingerprint": "2e6084f5954f1a69b52a9e43cc1db9dd6c35ca53f98a5d097113ddafefca6a8d",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
+      "fingerprint": "ad5e717522fb8e51f0ffc5cf005624c34e3b69d941745f9cd9d80c4e7cd94c1a",
       "links": [
         "https://www.aldi.es/folleto.html",
         "https://www.aldi.es/ofertas.html",
-        "https://www.aldi.es/ofertas.html#Desde-el-14-12-Ofertas-en-carne-y-pescado",
-        "https://www.aldi.es/ofertas.html#Desde-el-14-12-Ofertas-en-despensa-y-refrigerados",
-        "https://www.aldi.es/ofertas.html#Desde-el-14-12-Ofertas-en-fruta-y-verdura",
-        "https://www.aldi.es/ofertas.html#Desde-el-18-12-Ofertas-extra-de-fin-de-semana"
+        "https://www.aldi.es/ofertas.html#Desde-el-21-12-Ofertas-en-carne-y-pescado",
+        "https://www.aldi.es/ofertas.html#Desde-el-21-12-Ofertas-en-despensa-y-refrigerados",
+        "https://www.aldi.es/ofertas.html#Desde-el-21-12-Ofertas-en-fruta-y-verdura",
+        "https://www.aldi.es/ofertas.html#Desde-el-24-12-Ofertas-extra-de-fin-de-semana"
+      ],
+      "status": "possible_change",
+      "last_success": "2026-12-21T15:53:28.886919+00:00"
+    },
+    {
+      "store": "Aldi Baleares Ofertas",
+      "url": "https://www.aldi.es/bal/ofertas.html",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
+      "fingerprint": "f2ce57693b7e08c12a68b4171c38b31943570e39c81a6ef14ff18ba58caadf82",
+      "links": [
+        "https://www.aldi.es/bal/folleto.html",
+        "https://www.aldi.es/bal/ofertas.html",
+        "https://www.aldi.es/bal/ofertas.html#Desde-el-21-12-Ofertas-en-carne-y-pescado",
+        "https://www.aldi.es/bal/ofertas.html#Desde-el-21-12-Ofertas-en-despensa-y-refrigerados",
+        "https://www.aldi.es/bal/ofertas.html#Desde-el-21-12-Ofertas-en-fruta-y-verdura",
+        "https://www.aldi.es/bal/ofertas.html#Desde-el-24-12-Ofertas-extra-de-fin-de-semana",
+        "https://www.aldi.es/folleto.html",
+        "https://www.aldi.es/ofertas.html"
       ],
       "status": "baseline",
-      "last_success": "2026-12-15T02:21:50.509508+00:00"
+      "last_success": "2026-12-21T15:53:28.886919+00:00"
+    },
+    {
+      "store": "Aldi Baleares Folletos",
+      "url": "https://www.aldi.es/bal/folleto.html",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
+      "fingerprint": "a27bc7191ac93f23250340fe08237f57196831d06e3dde05b84fc85000158d61",
+      "links": [
+        "https://www.aldi.es/bal/folleto.html",
+        "https://www.aldi.es/bal/ofertas.html",
+        "https://www.aldi.es/folleto.html",
+        "https://www.aldi.es/folleto/catalogo-special.html",
+        "https://www.aldi.es/folleto/juguetes-navidad.html",
+        "https://www.aldi.es/folleto/semanal-52-2026.html",
+        "https://www.aldi.es/folleto/semanal-53-2026.html",
+        "https://www.aldi.es/ofertas.html"
+      ],
+      "status": "baseline",
+      "last_success": "2026-12-21T15:53:28.886919+00:00"
     },
     {
       "store": "Lidl",
       "url": "https://www.lidl.es/c/store/ofertas-semanales/a10089449",
-      "checked_at": "2026-12-15T02:21:50.509508+00:00",
-      "fingerprint": "73962934121d048c18a753d05d2a6403f58447f0e17e776bacac1ec2b1a116f6",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
+      "fingerprint": "00d7832821c5b6986f8d35f2d8d4b2555af4610bad22ccb46927b7dbe757531e",
       "links": [
         "https://mindshiftcms-prod.odj.cloud/static/assets/LegalguaranteenoticeESN-2480490.pdf",
         "https://www.lidl.es/c/descubre-nuevas-ofertas-cada-semana-folletos-lidl/s10087402",
-        "https://www.lidl.es/c/ofertas-en-regalos-de-navidad/s10104169",
+        "https://www.lidl.es/c/store/ofertas-semanales/a10089449"
+      ],
+      "status": "possible_change",
+      "last_success": "2026-12-21T15:53:28.886919+00:00"
+    },
+    {
+      "store": "Lidl Súper finde",
+      "url": "https://www.lidl.es/c/store/super-finde/a10089450",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
+      "fingerprint": "00d7832821c5b6986f8d35f2d8d4b2555af4610bad22ccb46927b7dbe757531e",
+      "links": [
+        "https://mindshiftcms-prod.odj.cloud/static/assets/LegalguaranteenoticeESN-2480490.pdf",
+        "https://www.lidl.es/c/descubre-nuevas-ofertas-cada-semana-folletos-lidl/s10087402",
         "https://www.lidl.es/c/store/ofertas-semanales/a10089449"
       ],
       "status": "baseline",
-      "last_success": "2026-12-15T02:21:50.509508+00:00"
+      "last_success": "2026-12-21T15:53:28.886919+00:00"
+    },
+    {
+      "store": "Eroski Ofertas online",
+      "url": "https://supermercado.eroski.es/en/supermarket/filter/offers/",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
+      "status": "unavailable",
+      "error": "HTTPError"
     },
     {
       "store": "Carrefour",
       "url": "https://www.carrefour.es/",
-      "checked_at": "2026-12-15T02:21:50.509508+00:00",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
       "status": "unavailable",
       "error": "HTTPError"
     },
     {
       "store": "Eroski",
       "url": "https://supermercado.eroski.es/",
-      "checked_at": "2026-12-15T02:21:50.509508+00:00",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
       "status": "unavailable",
       "error": "HTTPError"
     },
     {
       "store": "Alcampo",
       "url": "https://www.compraonline.alcampo.es/",
-      "checked_at": "2026-12-15T02:21:50.509508+00:00",
-      "fingerprint": "a77b9343a57de066c4eb3ffdf858ff5c3762ecaa40910249b55c18bb799a80d3",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
+      "fingerprint": "3df18d5c812634ce1b3276b882c96ce64968862463c7dbaa53f450f61e582f37",
       "links": [
         "https://www.aepd.es/sites/default/files/2019-09/guia-compra-segura-digital-web.pdf",
         "https://www.compraonline.alcampo.es/categories/folletos-y-promociones/OCEspMarNavidad",
         "https://www.compraonline.alcampo.es/categories/folletos-y-promociones/OCFYP",
-        "https://www.compraonline.alcampo.es/categories/folletos-y-promociones/cestas-y-lotes-de-navidad/cestas-y-lotes-navidad/OCCestasnavidad",
+        "https://www.compraonline.alcampo.es/categories/folletos-y-promociones/cestas-y-lotes-de-navidad/OCCestas",
         "https://www.compraonline.alcampo.es/categories/folletos-y-promociones/folleto-alimentaci%2525C3%2525B3n-excepto-canarias/OC3009192",
         "https://www.compraonline.alcampo.es/categories/folletos-y-promociones/folleto-hogar-y-tecnolog%25C3%25ADa/OC3009191",
         "https://www.compraonline.alcampo.es/categories/folletos-y-promociones/regalos-navidad-2026/OCRN",
@@ -68,15 +123,114 @@
         "https://www.compraonline.alcampo.es/shop-in-shop/ofertas-exclusivas-online-frescos?type=componentized&source=CAROUSEL_IMAGE",
         "https://www.compraonline.alcampo.es/shop-in-shop/ofertas-exclusivas-online-lacteos?type=componentized&source=CAROUSEL_IMAGE"
       ],
-      "status": "baseline",
-      "last_success": "2026-12-15T02:21:50.509508+00:00"
+      "status": "possible_change",
+      "last_success": "2026-12-21T15:53:28.886919+00:00"
     },
     {
       "store": "Mercadona",
       "url": "https://www.mercadona.es/",
-      "checked_at": "2026-12-15T02:21:50.509508+00:00",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
       "status": "unavailable",
       "error": "ValueError"
+    },
+    {
+      "store": "Eroski Palma Indioteria",
+      "url": "https://www.eroski.es/localizador-de-tiendas/supermercado/baleares/palma/eroskicity-indioteria/",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
+      "fingerprint": "d28d230de4224585c5e5be54b3146e5938626b80aa7b9cd444d8ac4a3cb490b1",
+      "links": [
+        "https://www.eroski.es/ofertas-juguetes/",
+        "https://www.eroski.es/ofertas/catalogos-y-folletos/",
+        "https://www.eroski.es/tus-ofertas",
+        "https://www.eroski.es/tus-ofertas/"
+      ],
+      "status": "baseline",
+      "last_success": "2026-12-21T15:53:28.886919+00:00"
+    },
+    {
+      "store": "Eroski Palma Son Moix",
+      "url": "https://www.eroski.es/localizador-de-tiendas/supermercado/baleares/palma/eroskicenter-son-moix/",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
+      "status": "unavailable",
+      "error": "TimeoutError"
+    },
+    {
+      "store": "Lidl Palma Aragón",
+      "url": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/c-aragon-201/",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
+      "fingerprint": "ef066726380fca5d7fac09d91792ee7348fbb20b660079e6273151eead47c816",
+      "links": [
+        "https://mindshiftcms-prod.odj.cloud/static/assets/LegalguaranteenoticeESN-2480490.pdf",
+        "https://www.lidl.es/c/descubre-nuevas-ofertas-cada-semana-folletos-lidl/s10087402"
+      ],
+      "status": "baseline",
+      "last_success": "2026-12-21T15:53:28.886919+00:00"
+    },
+    {
+      "store": "Lidl Palma México",
+      "url": "https://www.lidl.es/s/es-ES/tiendas/palma-de-mallorca/avda-de-mexico-5/",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
+      "fingerprint": "ef066726380fca5d7fac09d91792ee7348fbb20b660079e6273151eead47c816",
+      "links": [
+        "https://mindshiftcms-prod.odj.cloud/static/assets/LegalguaranteenoticeESN-2480490.pdf",
+        "https://www.lidl.es/c/descubre-nuevas-ofertas-cada-semana-folletos-lidl/s10087402"
+      ],
+      "status": "baseline",
+      "last_success": "2026-12-21T15:53:28.886919+00:00"
+    },
+    {
+      "store": "Carrefour Palma",
+      "url": "https://www.carrefour.es/tiendas-carrefour/hipermercados/carrefour/palma.aspx",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
+      "status": "unavailable",
+      "error": "HTTPError"
+    },
+    {
+      "store": "Eroski Palma Coll II",
+      "url": "https://www.eroski.es/localizador-de-tiendas/supermercado/baleares/palma/eroskicenter-coll-ii/",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
+      "fingerprint": "d28d230de4224585c5e5be54b3146e5938626b80aa7b9cd444d8ac4a3cb490b1",
+      "links": [
+        "https://www.eroski.es/ofertas-juguetes/",
+        "https://www.eroski.es/ofertas/catalogos-y-folletos/",
+        "https://www.eroski.es/tus-ofertas",
+        "https://www.eroski.es/tus-ofertas/"
+      ],
+      "status": "baseline",
+      "last_success": "2026-12-21T15:53:28.886919+00:00"
+    },
+    {
+      "store": "Eroski Palma Eusebio Estada",
+      "url": "https://www.eroski.es/localizador-de-tiendas/supermercado/baleares/palma/eroskicenter-eusebio-estada/",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
+      "fingerprint": "d28d230de4224585c5e5be54b3146e5938626b80aa7b9cd444d8ac4a3cb490b1",
+      "links": [
+        "https://www.eroski.es/ofertas-juguetes/",
+        "https://www.eroski.es/ofertas/catalogos-y-folletos/",
+        "https://www.eroski.es/tus-ofertas",
+        "https://www.eroski.es/tus-ofertas/"
+      ],
+      "status": "baseline",
+      "last_success": "2026-12-21T15:53:28.886919+00:00"
+    },
+    {
+      "store": "Aldi Palma Carretera Militar",
+      "url": "https://www.aldi.es/encuentra-tu-supermercado/palma/carretera-militar-199/5865811.html",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
+      "fingerprint": "85abc9004f2fc01c2f3091a6d2e654ea0761bab57c9937cba140a6f8c57f61eb",
+      "links": [
+        "https://www.aldi.es/folleto.html",
+        "https://www.aldi.es/ofertas.html"
+      ],
+      "status": "baseline",
+      "last_success": "2026-12-21T15:53:28.886919+00:00"
+    },
+    {
+      "store": "Carrefour Porto Pi",
+      "url": "https://www.carrefour.es/tiendas-carrefour/hipermercados/carrefour/porto_pi.aspx",
+      "checked_at": "2026-12-21T15:53:28.886919+00:00",
+      "status": "unavailable",
+      "error": "HTTPError"
     }
   ]
 }
