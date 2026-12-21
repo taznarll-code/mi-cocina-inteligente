@@ -67,6 +67,20 @@ AdSense está desactivado. No añadir scripts ni activar anuncios hasta disponer
 - [ ] Configurar CMP, comprobar bloqueo previo, rechazo y retirada; revisar AdSense y obtener autorización antes de activar publicidad.
 - [ ] Mantener controles de seguridad existentes; no cambiar el registro a aprobado ni modificar el release gate antes de satisfacer evidencias y revisión legal.
 
+## 6. Transparencia y contacto requeridos antes de monetizar
+Revisión 21-12-2026: Stripe confirmó por correo la activación de la cuenta comercial; esto no activa los pagos de la aplicación. Google AdSense informó el 16-12-2026 de que el sitio estaba en revisión y recomendó secciones públicas «Quiénes somos» y «Contacto». No consta aprobación posterior en el correo consultado. No almacenar enlaces privados al buzón ni identificadores de cuenta en el repositorio.
+
+### Quiénes somos — texto para futura sección pública
+Mi Cocina Inteligente es un proyecto independiente que nace para simplificar la organización de la cocina doméstica. Reúne recetas, planificación de menús, gestión de ingredientes y listas de compra para ayudar a aprovechar los alimentos y organizar mejor el día a día. Las herramientas de consulta permiten explorar productos y precios cuando hay información disponible; las decisiones de compra corresponden siempre al usuario. Queremos mejorar la aplicación escuchando sugerencias y corrigiendo incidencias.
+
+### Contacto — texto para completar
+Para consultas sobre la aplicación, avisos de errores, sugerencias o solicitudes de privacidad, contacta con [PENDIENTE: buzón exclusivo verificado]. No incluyas contraseñas, códigos de verificación, datos de tarjetas ni información innecesaria en los mensajes. [PENDIENTE: información de atención comercial y datos del titular legal según normativa aplicable.]
+
+Crear un buzón independiente gratuito, confirmar que recibe y envía correctamente, configurar recuperación y doble factor. No contratar Google Workspace ni cambiar el titular del AdSense o de Stripe sin una decisión expresa. Añadir los enlaces públicos antes de inicio de sesión, también accesibles desde los ajustes de la app. No publicar el texto con marcadores pendientes.
+
+### Última evidencia CI
+En main, las pruebas de [privacidad](https://github.com/taznarll-code/mi-cocina-inteligente/actions/runs/50788317203), [navegación](https://github.com/taznarll-code/mi-cocina-inteligente/actions/runs/50788317185), [cocina](https://github.com/taznarll-code/mi-cocina-inteligente/actions/runs/50788317154) y [despliegue Worker](https://github.com/taznarll-code/mi-cocina-inteligente/actions/runs/50788317183) finalizaron correctamente el 21-12-2026. Esto no sustituye pruebas de Stripe ni certifica privacidad. Mantener el bloqueo de anuncios y las pruebas de pagos aisladas.
+
 ## Fuentes oficiales de consulta
 - [Ley 34/2002, arts. 10, 21, 22, 27 y 28](https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758)
 - [TRLGDCU, arts. 97–108 y derechos de conformidad](https://www.boe.es/buscar/act.php?id=BOE-A-2007-20555)
