@@ -77,3 +77,5 @@ Comprobaciones realizadas: pruebas locales con adaptador REST simulado de ambas 
 - `premium-sandbox` v18: se añadió exclusivamente diagnóstico privado de la respuesta de Stripe en `_shared/premium-sandbox-stripe.mjs`. No se cambiaron parámetros de Checkout, autenticación JWT ni restricciones de modo de pruebas. Los otros 14 archivos coinciden byte a byte; el webhook no se modificó.
 - Pruebas simuladas: rechazo de API, privacidad de datos, respuesta sandbox válida, rechazo de modo activo y error de transporte. La causa real aún no está confirmada.
 - Pendiente: el propietario debe intentar abrir el pago de prueba una vez; consultar después `function_edge_logs` para obtener el campo rechazado o la etapa fallida. No usar tarjetas reales. No activar cobros reales hasta validar la compra completa y su reconciliación.
+
+- Segundo intento, 10:52:30 (Europe/Madrid): Stripe respondió HTTP 400 `invalid_request_error`, solicitud `req_fiWh123VZKSKK5`, sin código o parámetro identificados en el diagnóstico sanitizado. Pendiente consultar el cuerpo de respuesta en Stripe Workbench del mismo sandbox. No modificar parámetros por conjetura.
