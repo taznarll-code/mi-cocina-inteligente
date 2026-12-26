@@ -6,7 +6,9 @@ const links=[...html.matchAll(/<a class="recipe-facebook-link official-facebook-
 assert.equal(links.length,2);for(const match of links)assert.equal(match[1],url);
 assert.ok(html.includes('function officialFacebookLink()'));
 assert.ok(html.includes('+officialFacebookLink()+'));
-assert.ok(html.includes('card(officialFacebookLink())'));
+const profile=html.split('\n').find(line=>line.startsWith('function profileScreen()'));
+assert.ok(profile?.includes('card(officialFacebookLink()+'));
+assert.ok(profile?.includes('data-tab="soporte">Ayuda y contacto</button>'));
 assert.ok(html.includes('Compartir en Facebook'));
 assert.equal(JSON.parse(readFileSync('version.json','utf8')).version,'14.38.25');
 console.log('PASS official Facebook page links, independent from sharing');
