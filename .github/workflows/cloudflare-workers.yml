@@ -1,4 +1,4 @@
-# 14.38.25: restore private Stripe sandbox panel; retain existing pilot visibility.
+# 14.38.25: restore private Stripe sandbox panel and validate profile support link; retain existing pilots.
 name: Cloudflare Workers - manual deployment
 on:
   push:
