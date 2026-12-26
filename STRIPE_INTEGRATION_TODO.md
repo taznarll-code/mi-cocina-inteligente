@@ -55,6 +55,12 @@ No se eliminaron parámetros. Se conservaron metadata, client_reference_id, idem
 
 Comprobaciones realizadas: pruebas locales con adaptador REST simulado de ambas copias (codificación de parámetros, importes, metadata, idempotencia, rechazo de clave live y detección de descuento incompatible). Despliegue de ambas funciones verificado releyendo los 15 y 14 archivos respectivos; todos coinciden con el contenido previsto. **No se ha realizado una transacción real ni una transacción de sandbox extremo a extremo con tarjeta**, pendiente de la prueba autenticada.
 
+### Verificación posterior — 26/12/2026
+
+- Las funciones de pruebas siguen activas en las versiones 17 (Checkout, JWT requerido) y 14 (webhook, validación de firma en el código).
+- La base de datos registra 6 pedidos de prueba, 5 compras verificadas (2 pagadas, 2 en disputa y 1 reembolsada), 5 eventos asociados y 0 derechos Premium activos. El último pedido registrado es del 18/12/2026, anterior al despliegue actual; por tanto, no acredita el nuevo Checkout.
+- Bloqueo de interfaz: en `index.html`, `premiumTestPanel()` sigue definido con control de visibilidad para la cuenta verificada del propietario, pero no tiene ninguna invocación. La página publicada abre correctamente (v14.38.25), pero no existe una sesión autenticada del propietario en el navegador de comprobación. Pendiente confirmar el comportamiento en esa sesión y, si el panel no aparece, recuperar su invocación exclusivamente para el propietario, como cambio de interfaz separado y autorizado. No exponer el pago a clientes ni modificar autenticación.
+
 ### Recursos
 
 - https://docs.stripe.com/api/checkout/sessions/create
