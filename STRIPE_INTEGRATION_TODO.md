@@ -21,7 +21,7 @@ La llamada de servidor está alojada en Supabase Edge Functions, no en el árbol
 
 - [premium-sandbox](https://supabase.com/dashboard/project/evxuploifsajbobvqfry/functions/premium-sandbox), archivo interno `_shared/premium-test-checkout.mjs`, versión 17.
 - [premium-sandbox-webhook](https://supabase.com/dashboard/project/evxuploifsajbobvqfry/functions/premium-sandbox-webhook), archivo interno `_shared/premium-test-checkout.mjs`, versión 14.
-- [index.html](index.html) contiene el cliente existente que llama a la función, sin cambios.
+- [index.html](index.html) contiene el cliente existente; se restauró la invocación privada de su panel en Perfil por autorización posterior del propietario.
 
 | Parámetro | Valor |
 |---|---|
@@ -59,7 +59,7 @@ Comprobaciones realizadas: pruebas locales con adaptador REST simulado de ambas 
 
 - Las funciones de pruebas siguen activas en las versiones 17 (Checkout, JWT requerido) y 14 (webhook, validación de firma en el código).
 - La base de datos registra 6 pedidos de prueba, 5 compras verificadas (2 pagadas, 2 en disputa y 1 reembolsada), 5 eventos asociados y 0 derechos Premium activos. El último pedido registrado es del 18/12/2026, anterior al despliegue actual; por tanto, no acredita el nuevo Checkout.
-- Bloqueo de interfaz: en `index.html`, `premiumTestPanel()` sigue definido con control de visibilidad para la cuenta verificada del propietario, pero no tiene ninguna invocación. La página publicada abre correctamente (v14.38.25), pero no existe una sesión autenticada del propietario en el navegador de comprobación. Pendiente confirmar el comportamiento en esa sesión y, si el panel no aparece, recuperar su invocación exclusivamente para el propietario, como cambio de interfaz separado y autorizado. No exponer el pago a clientes ni modificar autenticación.
+- Interfaz: se restauró `premiumTestPanel()` en Perfil y se reutilizó `accessAuthorized()` como requisito adicional de sesión verificada. Diez comprobaciones locales de la interfaz pasaron, incluyendo cuenta propietaria, otras cuentas, ausencia de sesión, verificación y avisos de retorno/cancelación. Se verificó en el código desplegado de Supabase que `fetchVerifiedUser()` exige el correo verificado del propietario igualmente en el servidor. Pendiente comprobar la publicación y realizar una prueba autenticada con tarjeta de sandbox; no se han activado cobros reales.
 
 ### Recursos
 
