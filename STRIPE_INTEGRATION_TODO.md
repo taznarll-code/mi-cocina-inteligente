@@ -69,3 +69,11 @@ Comprobaciones realizadas: pruebas locales con adaptador REST simulado de ambas 
 - https://dashboard.stripe.com/workbench/webhooks
 - https://support.stripe.com
 - https://docs.stripe.com/mcp
+
+
+## Diagnóstico HTTP 503 — 26/12/2026
+
+- El intento del propietario a las 10:48:52 (Europe/Madrid) creó un pedido de pruebas en la base de datos, pero el endpoint devolvió HTTP 503.
+- `premium-sandbox` v18: se añadió exclusivamente diagnóstico privado de la respuesta de Stripe en `_shared/premium-sandbox-stripe.mjs`. No se cambiaron parámetros de Checkout, autenticación JWT ni restricciones de modo de pruebas. Los otros 14 archivos coinciden byte a byte; el webhook no se modificó.
+- Pruebas simuladas: rechazo de API, privacidad de datos, respuesta sandbox válida, rechazo de modo activo y error de transporte. La causa real aún no está confirmada.
+- Pendiente: el propietario debe intentar abrir el pago de prueba una vez; consultar después `function_edge_logs` para obtener el campo rechazado o la etapa fallida. No usar tarjetas reales. No activar cobros reales hasta validar la compra completa y su reconciliación.
