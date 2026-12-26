@@ -1,0 +1,65 @@
+# STRIPE_INTEGRATION_TODO — Mi Cocina Inteligente
+
+Revisión: 2026-12-26. Escenario A: ya existe una llamada de creación de Checkout Session. Solo se modificó el objeto de parámetros en las dos copias desplegadas del módulo de Checkout. Entorno de pruebas exclusivamente.
+
+## Values to Replace
+
+No se detectaron valores de ejemplo ni parámetros sample_only ausentes en las llamadas existentes. No se sustituyeron por placeholders.
+
+| Campo conservado | Valor actual |
+|---|---|
+| mode | payment (pago único) |
+| success_url | base + ?premium=test-return (base existente, no de ejemplo) |
+| cancel_url | base + ?premium=test-cancel (base existente, no de ejemplo) |
+| line_items | quantity: 1; price_data dinámico del pedido, 499 céntimos EUR; Mi Cocina Premium (prueba) |
+
+El catálogo de pruebas que facilitó el propietario tiene un producto y precio de 4,99 EUR. No se sustituyó el price_data existente por su Price ID, por la regla de preservación del escenario A. Si se desea vincular el catálogo, verificar que ese precio pertenece al mismo sandbox y autorizar el cambio por separado.
+
+## Configured Parameters
+
+La llamada de servidor está alojada en Supabase Edge Functions, no en el árbol GitHub actual. No se inventan rutas relativas de archivos que no existen en el repositorio. Localizaciones verificadas:
+
+- [premium-sandbox](https://supabase.com/dashboard/project/evxuploifsajbobvqfry/functions/premium-sandbox), archivo interno `_shared/premium-test-checkout.mjs`, versión 17.
+- [premium-sandbox-webhook](https://supabase.com/dashboard/project/evxuploifsajbobvqfry/functions/premium-sandbox-webhook), archivo interno `_shared/premium-test-checkout.mjs`, versión 14.
+- [index.html](index.html) contiene el cliente existente que llama a la función, sin cambios.
+
+| Parámetro | Valor |
+|---|---|
+| ui_mode | hosted_page |
+| billing_address_collection | auto |
+| phone_number_collection.enabled | false |
+| automatic_tax.enabled | false |
+| allow_promotion_codes | true |
+| submit_type | auto |
+| consent_collection.terms_of_service | required |
+| name_collection.individual.enabled | true |
+| name_collection.individual.optional | true |
+| integration_identifier | hosted_web_0001 |
+| origin_context | web |
+| payment_method_collection | omitido: solo corresponde a subscription según las instrucciones |
+
+No se eliminaron parámetros. Se conservaron metadata, client_reference_id, idempotency key, URLs, producto e importe. No se modificaron autenticación, permisos JWT, adaptador REST ni webhook.
+
+## Setup and next steps
+
+- [ ] Confirmar en Workbench la versión efectiva de API del sandbox: actualmente se usa REST directo, sin SDK de Stripe ni cabecera Stripe-Version. Se aplicó hosted_page tal como indica Studio cuando no hay versión SDK determinable. Si se adopta SDK <21.0.0, revisar hosted; a partir de 21.0.0, hosted_page. Confirmar que también admite integration_identifier y origin_context. No se fijó una versión de API inventada.
+- [ ] Verificar en Supabase que existen los secretos de servidor `STRIPE_TEST_SECRET_KEY` y `STRIPE_TEST_WEBHOOK_SECRET` (del mismo sandbox), y la configuración de base de datos restringida `PREMIUM_DATABASE_PASSWORD`. Se mantienen los nombres existentes y no se cambian valores. Nunca copiar claves a GitHub ni al navegador. No se necesitan nuevas dependencias Stripe, ni .env ni VITE_ para este adaptador; usa fetch.
+- [ ] Verificar que en el sandbox de Stripe están configuradas las URL públicas reales de condiciones de servicio, privacidad y soporte; el asistente de Stripe mostraba URL de ejemplo. La aceptación de condiciones es obligatoria; no usar esos enlaces de ejemplo para clientes.
+- [ ] PRUEBA DE EXTREMO A EXTREMO: iniciar sesión con una cuenta de prueba verificada y habilitada para Premium de prueba, solicitar un pedido nuevo, comprobar redirección al Checkout alojado y verificar que muestra 4,99 EUR, nombre opcional, condiciones y campo de código promocional. Usar tarjeta de prueba Visa 4242 4242 4242 4242, fecha futura (12/34), CVC 123, solo en sandbox. Probar también rechazo con 4000 0000 0000 0002 y cancelación. No usar tarjetas reales. Revisar eventos en Stripe y registro de pedidos; confirmar idempotencia, retorno y rechazo de solicitudes no autorizadas.
+- [ ] BLOQUEO PARA DESCUENTOS: el webhook conserva deliberadamente la validación exacta de 499 céntimos EUR. Un código que reduzca el total puede cobrarse en sandbox pero no conciliarse (400). No crear ni utilizar cupones reductores hasta autorizar por separado una revisión segura de los importes y descuentos del pedido. También revisar el efecto de Adaptive Pricing en caso de monedas distintas. No se ha debilitado esta validación.
+- [ ] BLOQUEO PARA PRODUCCIÓN: el código rechaza claves y sesiones live, y el webhook de pruebas registra operaciones sin conceder Premium. Diseñar y aprobar por separado el cumplimiento de pedidos y asignación del derecho Premium tras un pago confirmado; probar duplicados, reembolsos, disputas y seguimiento. Resolver configuración fiscal y comercial, condiciones y privacidad antes de producción. No cambiar las claves a live en estas funciones ni activar cobros reales.
+
+### Estructura y flujo
+
+Único archivo nuevo en el repositorio: este documento. No se añadieron rutas, tablas ni archivos de servidor. Flujo existente: cliente autenticado → Edge Function de pruebas → pedido de servidor → Stripe Hosted Checkout → retorno al cliente → webhook firmado → validación del pedido y registro de prueba (sin conceder Premium).
+
+Comprobaciones realizadas: pruebas locales con adaptador REST simulado de ambas copias (codificación de parámetros, importes, metadata, idempotencia, rechazo de clave live y detección de descuento incompatible). Despliegue de ambas funciones verificado releyendo los 15 y 14 archivos respectivos; todos coinciden con el contenido previsto. **No se ha realizado una transacción real ni una transacción de sandbox extremo a extremo con tarjeta**, pendiente de la prueba autenticada.
+
+### Recursos
+
+- https://docs.stripe.com/api/checkout/sessions/create
+- https://docs.stripe.com/testing
+- https://dashboard.stripe.com/test/apikeys
+- https://dashboard.stripe.com/workbench/webhooks
+- https://support.stripe.com
+- https://docs.stripe.com/mcp
