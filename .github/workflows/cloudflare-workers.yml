@@ -42,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp index.html manifest.webmanifest sw.js version.json market-history.html diagnostico.html ads.txt international.js international-settings.js bonn-beta.html dist/
+          cp index.html manifest.webmanifest sw.js version.json market-history.html diagnostico.html ads.txt international.js international-settings.js bonn-beta.html _headers dist/
           cp -R assets data dist/
           npm install --prefix "$RUNNER_TEMP/social-render" --no-save --ignore-scripts sharp@0.35.6
           export NODE_PATH="$RUNNER_TEMP/social-render/node_modules"
@@ -60,6 +60,7 @@ jobs:
           node tests/international.test.cjs
           node tests/international-cache.test.cjs
           node scripts/test-functional-14.26.mjs
+          node scripts/test-recipe-numeric-safety.mjs
           node scripts/test-advertising-status.mjs
           node scripts/test-reward-economy-ui.mjs
           node scripts/test-account-gate.mjs
@@ -176,6 +177,16 @@ jobs:
             sleep 5
           done
           test "$verified" = true || { echo "::error::Public files do not match deployment after retries"; exit 1; }
+          curl --fail --silent --show-error --max-time 20 -D /tmp/security-headers.txt -o /dev/null https://mi-cocina-inteligente.taznarll.workers.dev/
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const headers=fs.readFileSync('/tmp/security-headers.txt','utf8').toLowerCase();
+          for(const [name,value] of Object.entries({'x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-frame-options':'sameorigin','content-security-policy':"frame-ancestors 'self'; object-src 'none'; base-uri 'self'",'strict-transport-security':'max-age=31536000'})){
+            assert.ok(headers.split(/\r?\n/).some(line=>line.startsWith(name+':')&&line.slice(name.length+1).trim().includes(value)),name+' missing or invalid');
+          }
+          console.log('Five static security headers verified');
+          JS
           status=$(curl --silent --show-error --max-time 20 -o /tmp/road-response.json -w '%{http_code}' -X POST https://mi-cocina-inteligente.taznarll.workers.dev/api/market/road-matrix)
           if [ "$ROAD_PILOT" = true ]; then
             test "$status" = 403 || { echo "::error::Road endpoint expected HTTP 403, received $status"; exit 1; }

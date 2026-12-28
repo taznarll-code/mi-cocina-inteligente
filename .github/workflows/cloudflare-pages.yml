@@ -25,7 +25,7 @@ jobs:
       - name: Prepare public assets
         run: |
           mkdir -p dist
-          cp index.html manifest.webmanifest sw.js version.json market-history.html diagnostico.html ads.txt international.js international-settings.js bonn-beta.html dist/
+          cp index.html manifest.webmanifest sw.js version.json market-history.html diagnostico.html ads.txt international.js international-settings.js bonn-beta.html _headers dist/
           cp -R assets data dist/
           npm install --prefix "$RUNNER_TEMP/social-render" --no-save --ignore-scripts sharp@0.35.6
           export NODE_PATH="$RUNNER_TEMP/social-render/node_modules"

@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Audit locked npm dependencies
+        run: npm audit --package-lock-only --audit-level=moderate
       - run: npm ci --no-audit --no-fund
       - run: npm run add:android && npm run add:ios && npm test
       - run: npm install --no-save --package-lock=false playwright@1.58.2
