@@ -30,7 +30,7 @@ try{
  await page.goto(origin+'/');
  await openLocalFixture(page);
  const routes=await page.locator('#kitchenShell [data-tab]').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.dataset.tab))]);
- assert.equal(routes.length,26);
+ assert.deepEqual([...routes].sort(),["ajustes","alarmas","auditoria","biblioteca","catalogo","clasificacion","compra","escaner","familia","fotosrecetas","gastos","habitos","inicio","insignias","inventario","misiones","misrecetas","novedades","perfil","preferencias","recetas","recompensas","referidos","semanal","soporte","tickets","vision","voz"]);
  for(const route of routes){
   await page.evaluate(t=>go(t),route);
   assert.ok(await page.locator('#app').innerText());
@@ -70,5 +70,5 @@ try{
  assert.match(await page.locator('#app').innerText(),/edición móvil de prueba/i);
  assert.equal(await page.evaluate(()=>premiumTestVisible()),false);
  assert.deepEqual(errors,[]);
- console.log('PASS: 25 native routes, offline pantry persistence, ticket preparation and native settings; external requests blocked for test.');
+ console.log('PASS: '+routes.length+' native routes, offline pantry persistence, ticket preparation and native settings; external requests blocked for test.');
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
