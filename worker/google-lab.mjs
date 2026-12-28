@@ -8,6 +8,6 @@ export default {
   const path=new URL(request.url).pathname;
   if(path==='/api/market/google-auth-probe')return probe(request,env);
   if(path==='/api/market/google-prototype')return handler(request,env);
-  return Response.json({status:'not_found'},{status:404,headers:{'Cache-Control':'no-store'}});
+  return Response.json({status:'not_found'},{status:404,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
  }
 };

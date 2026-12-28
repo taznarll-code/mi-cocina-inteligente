@@ -72,6 +72,7 @@ jobs:
           node scripts/test-public-release.mjs
           node scripts/test-operational-tools.mjs
           node scripts/test-share-recipes.mjs
+          node scripts/test-api-response-headers.mjs
           node scripts/test-road-handler.mjs
           node scripts/test-road-access.mjs
           node scripts/test-road-runtime.mjs
