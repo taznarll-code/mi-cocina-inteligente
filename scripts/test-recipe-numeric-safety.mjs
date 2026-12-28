@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const names=['myRecipeBoundedInteger','myRecipes','myRecipeEditor','myRecipeAddMissing'];
+const code=names.map(n=>{const line=html.split('\n').find(l=>l.startsWith('function '+n+'('));assert.ok(line,n);return line}).join('\n');
+const form={addEventListener(){}};
+const dialog={innerHTML:'',querySelector(){return form},showModal(){}};
+let captured;
+const context=vm.createContext({db:{myRecipes:[],servings:4},personal:{user:'test'},myRecipePhotoGeneration:0,myRecipeStepGeneration:0,myRecipeEditing:null,myRecipePhotoBusy:false,myRecipePhoto:'',myRecipeOwner:'',myRecipeStepBusy:0,myRecipeStepPhotos:[],myRecipeSafePhoto:()=>'',recipeContributionPhotos:()=>[],recipeContributionSteps:()=>[],recipeAuthorAlias:()=>'',esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),myRecipeRow:()=>'',myRecipePhotoRender(){},myRecipeStepRender(){},document:{getElementById:()=>dialog},recipeData:r=>{captured=r;return {missing:[]}},alert(){},render(){}});
+vm.runInContext(code,context);
+const normalize=(value,max,fallback)=>context.myRecipeBoundedInteger(value,max,fallback);
+let count=0;
+for(const [v,max,fallback,expected] of [[1,100,4,1],[100,100,4,100],[1440,1440,30,1440],['12',100,4,12],['0030',1440,30,30],[0,100,4,4],[-1,100,4,4],[101,100,4,4],[1441,1440,30,30],[1.5,100,4,4],[NaN,100,4,4],[Infinity,100,4,4],[true,100,4,4],[{},100,4,4],[[],100,4,4],[null,100,4,4],[' 12 ',100,4,4],['1e2',100,4,4],['7" <marker>',100,4,4]]){assert.equal(normalize(v,max,fallback),expected);count++;}
+const recipe={id:'a',name:'A',ingredients:[['arroz',200,'g']],servings:'7" <marker>',minutes:'<marker>'};
+context.db.myRecipes=[recipe];
+const normalized=context.myRecipes()[0];assert.equal(normalized.servings,4);assert.equal(normalized.minutes,30);assert.equal(recipe.servings,'7" <marker>');count++;
+context.myRecipeEditor('a');assert.match(dialog.innerHTML,/id="myRecipeServings"[^>]+value="4"/);assert.match(dialog.innerHTML,/id="myRecipeMinutes"[^>]+value="30"/);assert.ok(!dialog.innerHTML.includes('<marker>'));count++;
+context.myRecipeAddMissing('a');assert.equal(captured.ingredients[0][1],50);count++;
+context.db.myRecipes=[{...recipe,servings:8,minutes:120}];context.myRecipeEditor('a');assert.match(dialog.innerHTML,/id="myRecipeServings"[^>]+value="8"/);assert.match(dialog.innerHTML,/id="myRecipeMinutes"[^>]+value="120"/);count++;
+console.log('Recipe numeric safety: '+count+' cases passed');
