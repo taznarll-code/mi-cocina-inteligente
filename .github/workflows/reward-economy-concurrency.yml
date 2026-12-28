@@ -1,0 +1,37 @@
+name: Reward economy isolated concurrency
+on:
+  push:
+    branches: [reward-economy-concurrency-review]
+  pull_request:
+    paths: ['backend/dynamic-reward-economy.sql','tests/transfer-lab/*reward-economy*','.github/workflows/reward-economy-concurrency.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: lab-only-password
+          POSTGRES_DB: reward_economy_lab
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: lab-only-password
+      PGDATABASE: reward_economy_lab
+    steps:
+      - uses: actions/checkout@v4
+      - run: psql -X -v ON_ERROR_STOP=1 -f tests/transfer-lab/reward-economy-setup.sql
+      - run: psql -X -v ON_ERROR_STOP=1 -f backend/dynamic-reward-economy.sql
+      - run: psql -X -v ON_ERROR_STOP=1 -c 'CREATE TRIGGER reward_lab_guard BEFORE INSERT ON public.kitchen_reward_redemptions FOR EACH ROW EXECUTE FUNCTION kitchen_mission_private.guard_reward_redemption()'
+      - run: bash tests/transfer-lab/test-reward-economy-concurrency.sh
+      - run: node scripts/test-reward-economy-ui.mjs
