@@ -64,8 +64,23 @@ try {
       const n=performance.getEntriesByType('navigation')[0];
       return {domContentLoadedMs:Math.round(n.domContentLoadedEventEnd),loadMs:Math.round(n.loadEventEnd),domElements:document.querySelectorAll('*').length,transferBytes:n.transferSize};
     });
+    // The public screen must not initiate the three market requests, including during idle time.
+    await page.waitForTimeout(300);
     const initialRequests=requests.slice();
+    const marketPaths=['/data/supermarket-prices.json','/data/market-branches.json','/data/market-branch-prices.json'];
+    assert.equal(initialRequests.filter(r=>marketPaths.includes(r.path)).length,0,'Market requests before access');
     await openLocalFixture(page);
+    const marketReady=await page.evaluate(async()=>{
+      await marketStartAfterAccess();
+      accessEnter();
+      await marketStartAfterAccess();
+      return {catalog:publishedMarketPrices.length,directory:marketBranchDirectory.length,status:marketCatalogStatus};
+    });
+    assert.ok(marketReady.catalog>0 && marketReady.directory>0,'Market catalog/directory loaded after access');
+    assert.ok(marketReady.status.startsWith('Catálogo externo cargado.'),'Market catalog finished successfully');
+    for(const path of marketPaths){
+      assert.equal(requests.filter(r=>r.path===path && r.status===200).length,1,'Expected one successful request '+path);
+    }
     const screens=[];
     for(const tab of ['inicio','inventario','novedades','recetas','compra']){
       const result=await page.evaluate(async tab=>{
@@ -81,7 +96,7 @@ try {
     }
     await page.waitForTimeout(500);
     const tasks=await page.evaluate(()=>window.__perfLongTasks.map(Math.round));
-    scenarios.push({cpu,initial,initialRequests,screens,longTasks:tasks,requests:requests.slice(),blockedHosts:[...blocked],errors});
+    scenarios.push({cpu,initial,initialRequests,marketReady,screens,longTasks:tasks,requests:requests.slice(),blockedHosts:[...blocked],errors});
     await context.close();
     assert.deepEqual(errors,[], 'Uncaught JavaScript errors');
   }

@@ -21,3 +21,21 @@ Los límites brutos iniciales de 1.550.000, 80.000 y 13.000 bytes son guardarra�
 propuestos, no objetivos de optimización. Los tiempos se informan sin umbral
 hasta disponer de mediciones repetidas y comparables.
 No se modifica el código de la aplicación ni la publicación.
+
+## Resultado de referencia (sin optimización)
+GitHub Actions 52339859683 / 52339869013: éxito. Carga local completa 200 ms
+(CPU 1x) y 531 ms (4x). 5 pantallas en ambos escenarios, sin excepciones JS.
+En CPU 4x: recetas 130 ms hasta dos frames, tres tareas largas de 247, 70 y 79 ms.
+Las tres solicitudes de mercado ocurrían antes del inicio de sesión, con
+23.528 bytes de cuerpo gzip en conjunto (no incluye cabeceras).
+
+## Cambio propuesto
+Posponer exclusivamente estas tres peticiones hasta la entrada autorizada;
+una promesa compartida evita duplicar solicitudes por entradas repetidas.
+El usuario no autenticado debe generar cero solicitudes de mercado incluso
+tras esperar 300 ms. Después del acceso sintético, el catálogo y el directorio
+deben contener datos, y cada solicitud debe completarse una vez. No se toca
+la autorización, el catálogo, sus precios, ni su tratamiento. No se impone
+una mejora temporal mínima; depende de las condiciones del runner.
+El servicio worker y las llamadas a terceros permanecen bloqueados en el
+laboratorio, por lo que la experiencia offline y el acceso real quedan pendientes.
