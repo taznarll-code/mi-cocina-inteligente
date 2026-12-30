@@ -27,6 +27,7 @@ const server=createServer(async(req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
 const engine=process.argv[2]||'chromium';
+const baseline=process.argv.includes('--baseline');
 assert.ok(['chromium','webkit'].includes(engine));
 let browser;
 try{
@@ -46,16 +47,19 @@ try{
   });
   assert.ok(cached.includes(prefix+'index.html'),'Shell was not cached');
   assert.ok(cached.includes(prefix+'international.js'),'International module was not cached');
-  assert.equal(paths.filter(p=>market.includes(p)).length,0,'Market loaded before authorization');
+  if(baseline){
+    await page.waitForFunction(()=>publishedMarketPrices.length>0&&marketBranchDirectory.length>0);
+    assert.equal(paths.filter(p=>market.includes(p)).length,3,'Expected baseline market preloads');
+  }else assert.equal(paths.filter(p=>market.includes(p)).length,0,'Market loaded before authorization');
   await openLocalFixture(page);
-  const loaded=await page.evaluate(async()=>{await marketStartAfterAccess();return {offers:publishedMarketPrices.length,branches:marketBranchDirectory.length}});
+  const loaded=await page.evaluate(async()=>{if(typeof marketStartAfterAccess==='function')await marketStartAfterAccess();return {offers:publishedMarketPrices.length,branches:marketBranchDirectory.length}});
   assert.ok(loaded.offers>0 && loaded.branches>0);
   for(const path of market)assert.equal(paths.filter(p=>p===path).length,1,'Duplicate '+path);
   for(const tab of ['inicio','inventario','novedades','recetas','compra']){
     const length=await page.evaluate(tab=>{go(tab);return document.querySelector('#app').innerText.trim().length},tab);
     assert.ok(length>20,'Empty tab '+tab);
   }
-  console.log('PWA_ONLINE_OK '+JSON.stringify({engine,loaded,cached}));
+  console.log('PWA_ONLINE_OK '+JSON.stringify({engine,baseline,loaded,cached}));
   shellUnavailable=true;
   const outageResponse=await page.goto(origin+prefix,{waitUntil:'domcontentloaded',timeout:30000});
   assert.equal(outageResponse.status(),200,'Shell did not recover from HTTP 503');
