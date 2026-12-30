@@ -1,6 +1,6 @@
 import {createGoogleAuthProbe} from './google-auth-probe.mjs';
 const directProbe=createGoogleAuthProbe();
-const probeReply=(status,data)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
+const probeReply=(status,data)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 async function directPrivateProbe(request,env){
  if(request.method!=='POST')return probeReply(405,{status:'method_not_allowed'});
  if(env.GOOGLE_AUTH_PROBE_ENABLED!=='true'||!env.GOOGLE_AUTH_PROBE_LIMIT?.limit||!env.GOOGLE_TESTER_ID||!env.ROAD_AUTH_PUBLISHABLE_KEY)return probeReply(503,{status:'not_configured',code:'D01'});
@@ -28,7 +28,7 @@ export default {
   if(path==='/api/market/google-prototype')return googlePrototype(request,env);
   if(path==='/api/market/discovery')return marketDiscovery(request,env);
   if(path==='/api/market/road-matrix')return road(request,env);
-  if(path.startsWith('/api/'))return Response.json({status:'not_found'},{status:404,headers:{'Cache-Control':'no-store'}});
+  if(path.startsWith('/api/'))return Response.json({status:'not_found'},{status:404,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
   return env.ASSETS.fetch(request);
  }
 };
