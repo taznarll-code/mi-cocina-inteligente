@@ -10,6 +10,7 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const prefix='/mi-cocina-inteligente/';
 const market=['data/supermarket-prices.json','data/market-branches.json','data/market-branch-prices.json'];
 const paths=[];
+let shellUnavailable=false;
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.css':'text/css'};
 const server=createServer(async(req,res)=>{
   try {
@@ -17,6 +18,7 @@ const server=createServer(async(req,res)=>{
     if(!pathname.startsWith(prefix))return res.writeHead(404).end();
     const name=pathname.slice(prefix.length)||'index.html';
     if(!/^(?:index\.html|bonn-beta\.html|sw\.js|manifest\.webmanifest|version\.json|international(?:-settings)?\.js|data\/[\w.-]+\.json|assets\/[\w.-]+)$/.test(name))return res.writeHead(404).end();
+    if(shellUnavailable&&name==='index.html'){paths.push('shell-503');return res.writeHead(503).end('Simulated outage');}
     const bytes=await readFile(resolve(root,name));
     paths.push(name);
     res.writeHead(200,{'Content-Type':mime[extname(name)]||'application/octet-stream','Cache-Control':'no-store'}).end(bytes);
@@ -53,8 +55,21 @@ try{
     const length=await page.evaluate(tab=>{go(tab);return document.querySelector('#app').innerText.trim().length},tab);
     assert.ok(length>20,'Empty tab '+tab);
   }
+  console.log('PWA_ONLINE_OK '+JSON.stringify({engine,loaded,cached}));
+  shellUnavailable=true;
+  const outageResponse=await page.goto(origin+prefix,{waitUntil:'domcontentloaded',timeout:30000});
+  assert.equal(outageResponse.status(),200,'Shell did not recover from HTTP 503');
+  await page.locator('#accessActions').waitFor({state:'visible',timeout:15000});
+  assert.ok(paths.includes('shell-503'),'Server failure was not exercised');
+  console.log('PWA_503_CACHE_OK '+engine);
+  shellUnavailable=false;
   await context.setOffline(true);
-  await page.reload({waitUntil:'domcontentloaded',timeout:30000});
+  try {
+    await page.reload({waitUntil:'domcontentloaded',timeout:30000});
+  } catch(error) {
+    console.error('PWA_OFFLINE_RELOAD_FAILED '+engine+' '+error.message);
+    throw error;
+  }
   await page.locator('#accessActions').waitFor({state:'visible',timeout:15000});
   assert.equal(await page.locator('#kitchenShell').evaluate(el=>el.inert),true,'Offline reload bypassed access gate');
   assert.equal(await page.evaluate(()=>navigator.onLine),false,'Offline mode not set');
