@@ -44,3 +44,17 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.58.2
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: node scripts/test-pwa-release-smoke.mjs ${{ matrix.browser }}
+  pwa-webkit-previous-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git checkout 9a488ae29ae7fff69b5ba6a8a1fbaf75978ecf9c -- index.html sw.js version.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps webkit
+      - run: node scripts/test-pwa-release-smoke.mjs webkit --baseline
