@@ -6,11 +6,13 @@ on:
       - 'international*.js'
       - 'data/**'
       - 'scripts/test-performance-budget.mjs'
+      - 'scripts/test-pwa-release-smoke.mjs'
       - 'scripts/test-local-fixture.mjs'
       - '.github/workflows/performance-budget.yml'
   push:
     paths:
       - 'scripts/test-performance-budget.mjs'
+      - 'scripts/test-pwa-release-smoke.mjs'
       - '.github/workflows/performance-budget.yml'
   workflow_dispatch:
 permissions:
@@ -27,3 +29,18 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: node scripts/test-performance-budget.mjs
+  pwa-release-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node scripts/test-pwa-release-smoke.mjs ${{ matrix.browser }}
