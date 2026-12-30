@@ -30,6 +30,7 @@ const engine=process.argv[2]||'chromium';
 const baseline=process.argv.includes('--baseline');
 assert.ok(['chromium','webkit'].includes(engine));
 let browser;
+let originStopped=false;
 try{
   browser=await ({chromium,webkit}[engine]).launch();
   const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,serviceWorkers:'allow'});
@@ -67,20 +68,39 @@ try{
   assert.ok(paths.includes('shell-503'),'Server failure was not exercised');
   console.log('PWA_503_CACHE_OK '+engine);
   shellUnavailable=false;
-  await context.setOffline(true);
-  try {
-    await page.reload({waitUntil:'domcontentloaded',timeout:30000});
-  } catch(error) {
-    console.error('PWA_OFFLINE_RELOAD_FAILED '+engine+' '+error.message);
-    throw error;
+  async function checkCachedGate(label){
+    const response=await page.reload({waitUntil:'domcontentloaded',timeout:30000});
+    assert.equal(response.status(),200,label+' did not recover shell');
+    assert.equal(response.fromServiceWorker(),true,label+' did not use service worker');
+    await page.locator('#accessActions').waitFor({state:'visible',timeout:15000});
+    assert.equal(await page.locator('#kitchenShell').evaluate(el=>el.inert),true,label+' bypassed access gate');
   }
-  await page.locator('#accessActions').waitFor({state:'visible',timeout:15000});
-  assert.equal(await page.locator('#kitchenShell').evaluate(el=>el.inert),true,'Offline reload bypassed access gate');
-  assert.equal(await page.evaluate(()=>navigator.onLine),false,'Offline mode not set');
+  // WebKit's setOffline can reject navigation even for a literal SW response:
+  // https://github.com/microsoft/playwright/issues/42775
+  // Preserve Chromium emulation and independently stop the origin in both engines.
+  if(engine==='chromium'){
+    await context.setOffline(true);
+    await checkCachedGate('emulated offline');
+    assert.equal(await page.evaluate(()=>navigator.onLine),false,'Offline mode not set');
+    await context.setOffline(false);
+  }else console.log('PWA_WEBKIT_EMULATION_LIMITATION issue #42775; origin-stop tested below');
+  await new Promise((resolve,reject)=>{
+    server.close(err=>err?reject(err):resolve());
+    server.closeAllConnections();
+  });
+  originStopped=true;
+  assert.equal(server.listening,false);
+  await assert.rejects(fetch(origin+prefix,{signal:AbortSignal.timeout(5000)}),'Origin should be unreachable');
+  const negative=await browser.newContext({serviceWorkers:'block'});
+  try{
+    const fresh=await negative.newPage();
+    await assert.rejects(fresh.goto(origin+prefix,{waitUntil:'domcontentloaded',timeout:10000}),'Fresh browser must not load from stopped origin');
+  }finally{await negative.close();}
+  await checkCachedGate('origin stopped');
   assert.deepEqual(errors,[],'Uncaught JS errors');
-  console.log('PWA_RELEASE_SMOKE '+JSON.stringify({engine,loaded,cached,offlineGate:true,errors}));
+  console.log('PWA_RELEASE_SMOKE '+JSON.stringify({engine,baseline,loaded,cached,offlineGate:true,originStopped,negativeControl:true,offlineEmulated:engine==='chromium',errors}));
   await context.close();
 }finally{
   await browser?.close();
-  await new Promise(r=>server.close(r));
+  if(!originStopped)await new Promise(r=>{server.close(r);server.closeAllConnections();});
 }
