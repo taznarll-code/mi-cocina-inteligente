@@ -156,6 +156,101 @@ form .quick-price-grid .market-pager{margin:2px 0 0}
 @media(min-width:700px){.recipe-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recipe-detail-actions{grid-template-columns:1.4fr 1fr}}@media(min-width:1050px){.recipe-catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:350px){.recipe-hub-title h2{font-size:22px}.recipe-person-row{grid-template-columns:1fr 58px auto}.recipe-person-row button{font-size:12px}.recipe-detail-section{padding:10px}.recipe-detail-section .food-icon{width:34px;height:34px}.recipe-detail-head h2{font-size:22px}}
 </style>
+<style id="native-interface-candidate">
+/* Native interface candidate — visual only, no data or entitlement changes. */
+:root{--native-bg:#f5f4ed;--native-card:#fffefa;--native-ink:#22392d;--native-muted:#56675c;--native-green:#225741;--native-soft:#e4ece0;--native-line:#dce4d9;--native-radius:24px;--native-shadow:0 6px 24px #243a2910}
+body:not(.cosmetic-theme){background:var(--native-bg);color:var(--native-ink)}
+#kitchenShell{width:100%;max-width:1180px}
+#kitchenShell>header{display:flex;position:sticky;top:0;z-index:24;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 20px 10px;gap:12px;background:var(--native-bg);border-radius:0;border-bottom:1px solid var(--native-line);color:var(--native-ink)}
+#kitchenShell>header .brand{gap:10px;align-items:center;min-width:0}
+#kitchenShell>header .brandmark{width:43px;height:43px;flex:0 0 43px;border-radius:14px;background:#374a35 url('./assets/icon.svg') center/cover no-repeat;box-shadow:none}
+#kitchenShell>header .brandmark svg{visibility:hidden}
+#kitchenShell>header h1{font-size:23px;letter-spacing:-.06em;line-height:1.04;margin:0;color:var(--native-ink)}
+#kitchenShell>header .brand p{font-size:11px;line-height:1.35;margin:3px 0 0;color:var(--native-muted)}
+#kitchenShell>header .account{width:44px;height:44px;border-radius:50%;border:1px solid var(--native-line);background:#fffefa;color:var(--native-green);box-shadow:none;flex:none}
+#kitchenShell>.sectionbar{padding:10px 20px 0;gap:8px;align-items:center}
+#kitchenShell>.sectionbar button{font-size:12px;min-height:44px;padding:8px 14px;border:0;border-radius:99px;background:#e6ece2;color:#234b37;white-space:normal;box-shadow:none}
+#kitchenShell>.sectionbar small{font-size:10px;color:var(--native-muted);margin-left:auto;white-space:nowrap}
+#kitchenShell>#tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,1180px);z-index:30;border:0;border-top:1px solid #d6e0d5;border-radius:0;padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#fffefa;box-shadow:0 -4px 24px #243a2910}
+#kitchenShell>#tabs button{padding:3px 0 4px;min-height:57px;min-width:0;border:0;background:transparent;box-shadow:none;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#58685d}
+#kitchenShell>#tabs button svg{width:49px;height:29px;padding:3px 12px;border-radius:99px;box-sizing:border-box;stroke-width:1.8}
+#kitchenShell>#tabs button span{font-size:10px;line-height:1.2;font-weight:650;letter-spacing:0;white-space:nowrap}
+#kitchenShell>#tabs button.active{background:transparent;color:#194934}
+#kitchenShell>#tabs button.active svg{background:#dcead9;stroke-width:2.1}
+#kitchenShell>#tabs button.active span{font-weight:800}
+#kitchenShell>main#app{padding:18px 20px 22px;min-width:0}
+#kitchenShell>.footer{padding-bottom:calc(100px + env(safe-area-inset-bottom));color:var(--native-muted);font-size:11px}
+#kitchenShell #app h2{font-size:clamp(25px,6.8vw,36px);line-height:1.12;letter-spacing:-.045em;font-weight:780}
+#kitchenShell #app h3{letter-spacing:-.025em;line-height:1.3}
+#kitchenShell #app .panel,#kitchenShell #app .recipe-tile,#kitchenShell #app .news-post{border-radius:var(--native-radius);box-shadow:var(--native-shadow)}
+body:not(.cosmetic-theme) #app .panel,body:not(.cosmetic-theme) #app .recipe-tile,body:not(.cosmetic-theme) #app .news-post{background:var(--native-card);border-color:var(--native-line)}
+#app input:not([type=checkbox]):not([type=radio]):not([type=range]),#app select,#app textarea{border-radius:13px;min-height:46px;font-size:16px}
+#app button:not([hidden]),#kitchenMenu button:not([hidden]),#kitchenMenu a{min-height:44px}
+#app button.primary{border-radius:15px;font-weight:730}
+#app button.secondary{border-radius:14px}
+body:not(.cosmetic-theme) #app button.primary{background:var(--native-green);color:#fff;border-color:var(--native-green)}
+#app .home-dashboard{gap:14px}
+#app .home-intro{background:linear-gradient(145deg,#173e2e,#29634a);border:0;border-radius:30px;padding:27px 22px;gap:14px;min-height:230px;box-shadow:0 12px 25px #194b3520}
+#app .home-intro h2{color:#fff;font-size:clamp(32px,8vw,46px);letter-spacing:-.06em;max-width:13ch;line-height:1.02}
+#app .home-intro p{color:#e0eae1;max-width:36ch;line-height:1.5;font-size:14px}
+#app .home-intro .home-primary{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#app .home-intro .home-primary button{font-size:13px;line-height:1.25;min-width:0;padding:12px 8px;border:1px solid #b5caba;border-radius:16px}
+#app .home-intro .home-primary button.primary{background:#fffefa;color:#214f38;border-color:#fffefa}
+#app .home-intro .home-primary button.secondary{background:transparent;color:white}
+#app .home-stat{min-height:100px;border-radius:20px;padding:12px;box-shadow:none;border-color:#dbe4d9}
+#app .home-stat strong{font-size:30px;letter-spacing:-.06em}
+#app .home-stat small{font-size:11px;font-weight:650}
+#app .home-stat:nth-child(1){background:#fffefa}
+#app .home-stat:nth-child(2){background:#e2edde}
+#app .home-stat:nth-child(3){background:#f6eadb}
+#app .home-quick{border-radius:24px;padding:17px;gap:2px;box-shadow:var(--native-shadow)}
+#app .home-quick button{min-height:60px;padding:10px 0}
+#app .home-quick .quick-icon{width:44px;height:44px;border-radius:14px;background:#e4ece0}
+#app .home-quick button::after{content:'›';font-size:24px;color:#617669;margin-left:auto}
+#kitchenShell #kitchenMenu:not(.hidden){margin:12px 20px;padding:16px;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));background:#fffefa;border:1px solid var(--native-line);border-radius:26px;box-shadow:var(--native-shadow)}
+#kitchenShell #kitchenMenu section{min-width:0;padding:6px;display:grid;gap:6px;align-content:start}
+#kitchenShell #kitchenMenu section h3{font-size:13px;color:#58685d;margin:0 0 4px}
+#kitchenShell #kitchenMenu button,#kitchenShell #kitchenMenu a{background:#eef2e9;border:0;color:#254633;border-radius:13px;padding:10px;font-weight:650;line-height:1.3;text-align:left;overflow-wrap:anywhere;white-space:normal}
+#kitchenShell #kitchenMenu button[hidden],#kitchenShell #kitchenMenu.hidden{display:none!important}
+#app .pantry-overview,#app .shopping-header{align-items:flex-start;gap:12px}
+#app .pantry-locations button,#app .shopping-states button{border-radius:17px;min-height:76px;background:#f0f3eb;border-color:#dce4d9}
+#app .pantry-locations button[aria-pressed=true],#app .shopping-states button[aria-pressed=true]{background:#e0ebdc;border-color:#568064;color:#17452e}
+#app .shopping-progress{height:9px;border-radius:99px}
+#app .recipe-tile{overflow:hidden;padding:0 16px 16px}
+#app .recipe-tile .recipe-preview{border-radius:0;margin:0 -16px 14px;overflow:hidden}
+#app .recipe-tile .recipe-preview img{width:100%;height:clamp(160px,54vw,240px);object-fit:cover;display:block}
+#app .recipe-tile-title h3{font-size:22px;line-height:1.16;font-weight:760}
+#app .recipe-tile .recipe-heart{border-radius:50%;width:44px;height:44px;min-width:44px;background:#f1f3eb}
+#app .recipe-availability,#app .recipe-cost{border-radius:14px}
+#app .news-intro{padding:0 0 10px;background:transparent;color:var(--native-ink);display:block}
+#app .news-filters{gap:6px;display:flex;overflow-x:auto;padding:3px 0 9px}
+#app .news-filters button{border-radius:99px;flex:0 0 auto;padding:10px 13px}
+#app .news-filters button[aria-pressed=true]{background:#225741;color:#fff;border-color:#225741}
+#app .news-photo{overflow:hidden;border-radius:17px}
+#app .news-post h3{font-size:23px;font-weight:760}
+#accessScreen{padding:calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));background:var(--native-bg);place-items:start center}
+#accessScreen .access-card{width:min(100%,440px);padding:24px 20px 20px;border:0;border-radius:0;background:transparent;box-shadow:none}
+#accessScreen .access-card>img{width:75px;height:75px;margin:0 auto 13px;border-radius:23px;display:block;box-shadow:0 6px 20px #243a2915}
+#accessScreen .access-card>h1{font-size:48px;line-height:1;letter-spacing:-.07em;margin:0 0 7px;color:var(--native-green)}
+#accessScreen .access-tagline{font-size:14px;margin:0 0 24px;color:var(--native-muted)}
+#accessScreen .access-card>h2{font-size:29px;letter-spacing:-.045em;line-height:1.1;margin:7px 0;color:var(--native-ink)}
+#accessScreen .access-card>p.muted{font-size:14px;line-height:1.45;margin:8px 0 16px}
+#accessScreen .beta-notice{margin:12px 0;padding:14px;border:1px solid #d8e2d4;border-radius:18px;background:#e8eee1;color:#304d3a;text-align:left}
+#accessScreen .beta-notice strong{font-size:14px}
+#accessScreen .beta-notice p{font-size:12px;line-height:1.5;margin:5px 0 0}
+#accessScreen #accessStatus{font-size:13px;margin:16px 0 10px}
+#accessScreen #accessActions{display:grid;gap:8px}
+#accessScreen #accessActions button{min-height:52px;border-radius:16px;margin:0;font-size:15px}
+#accessScreen #accessActions button.primary{background:#235741;color:#fff;border-color:#235741}
+#accessScreen #accessActions p{font-size:12px;line-height:1.5;margin:4px 0}
+#accessScreen .access-public-catalog{display:block;margin:15px 0 10px;padding:10px 0;font-weight:750;color:#234b37}
+#app button:focus-visible,#tabs button:focus-visible,#kitchenMenu button:focus-visible,#accessScreen button:focus-visible{outline:3px solid #a96538;outline-offset:3px}
+@media(min-width:740px){#kitchenShell #kitchenMenu:not(.hidden){grid-template-columns:repeat(4,minmax(0,1fr))}#kitchenShell>main#app{padding:24px 30px}#app .home-intro{padding:32px;min-height:260px}#kitchenShell>header{padding-left:30px;padding-right:30px}}
+@media(max-width:500px){#kitchenShell>header{padding-left:16px;padding-right:16px}#kitchenShell>.sectionbar{padding-left:16px;padding-right:16px}#kitchenShell>main#app{padding:16px 16px 22px}#kitchenShell #kitchenMenu:not(.hidden){margin:12px 16px}dialog:not(.guide-mode)[open]{position:fixed;inset:auto 0 0;width:100%;max-width:100%;max-height:90dvh;margin:0;border-radius:26px 26px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto}#cloudDialog[open]{width:100%;max-width:100%;border-radius:26px 26px 0 0}dialog::backdrop{background:#17362888}}
+@media(max-width:350px){#kitchenShell>.sectionbar button{padding:7px 8px;font-size:11px}#kitchenShell>#tabs button span{font-size:9px}#app .home-stat{padding:8px}}
+@media(prefers-reduced-motion:reduce){#kitchenShell *,#accessScreen *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+
 <dialog id="shoppingEditDialog" class="shopping-edit-dialog" aria-labelledby="shoppingEditTitle"><h2 id="shoppingEditTitle">Editar producto</h2><form><label>Producto<input name="name" maxlength="120" required></label><div class="grid"><label>Cantidad<input name="qty" type="number" required min="0.000001" max="100000" step="any"></label><label>Unidad<select name="unit"><option>ud</option><option>g</option><option>kg</option><option>ml</option><option>l</option></select></label></div><label>Supermercado (opcional)<input name="store" maxlength="120"></label><p class="muted" role="status"></p><div class="actions"><button type="button" class="secondary" onclick="this.closest('dialog').close()">Cancelar</button><button type="submit" class="primary">Guardar cambios</button></div></form></dialog>
 <dialog id="pantryEditDialog" style="max-width:480px;width:calc(100% - 32px);max-height:85dvh;overflow:auto;box-sizing:border-box;border:0;border-radius:16px"><h2>Editar alimento</h2><p class="muted">Se conserva el lote y su código de barras. No se registra una nueva compra.</p><form><label>Producto<input name="name" maxlength="120" required></label><label>Cantidad<input name="qty" type="number" min="0.000001" max="100000" step="any" required></label><label>Unidad<select name="unit"><option>g</option><option>kg</option><option>ml</option><option>l</option><option>ud</option></select></label><label>Ubicación<select name="place"><option>Nevera</option><option>Despensa</option><option>Congelador</option></select></label><label>Fecha del envase<input name="expiry" type="date"></label><label>Tipo de fecha<select name="expiryType"><option>Caducidad</option><option>Consumo preferente</option></select></label><p role="status" aria-live="polite"></p><button class="primary" type="submit">Guardar cambios</button><button type="button" class="secondary" onclick="document.getElementById('pantryEditDialog').close()">Cancelar</button></form></dialog><dialog id="pantryConsumeDialog" style="max-width:480px;width:calc(100% - 32px);max-height:85dvh;overflow:auto;box-sizing:border-box;border:0;border-radius:16px"><h2>Registrar consumo</h2><p data-stock></p><form><label>Cantidad consumida<input name="amount" type="number" min="0.000001" step="any" required></label><label>Unidad<select name="unit"></select></label><p role="status" aria-live="polite"></p><button class="primary" type="submit">Descontar consumo</button><button type="button" class="secondary" onclick="document.getElementById('pantryConsumeDialog').close()">Cancelar</button></form></dialog><dialog id="missionDialog"></dialog><dialog id="missionReviewDialog"></dialog><dialog id="personalRecoveryDialog"><h2>Restablecer contraseña</h2><label>Nueva contraseña<input type="password" id="recoveryPass" autocomplete="new-password"></label><label>Repetir contraseña<input type="password" id="recoveryRepeat" autocomplete="new-password"></label><p id="recoveryStatus" role="status"></p><button class="primary" onclick="personalRecoveryUpdate()">Cambiar contraseña</button><button class="secondary" onclick="personalRecoveryCancel()">Cancelar</button></dialog><dialog id="cloudDialog"><h2>☁️ Mi cuenta</h2><section aria-label="Acceso con proveedores"><h3>Iniciar sesión</h3><p class="muted">Accede con Google o con tu correo electrónico.</p><div style="display:grid;gap:6px"><button type="button" class="primary" onclick="personalOAuth('google')">Continuar con Google</button></div><p class="muted">Puedes compartir recetas en Facebook y WhatsApp sin vincular tus cuentas. Necesitas una cuenta personal para entrar en la aplicación.</p></section><section><h3>Cuenta personal por correo (beta)</h3><label>Correo electrónico<input id="personalEmail" type="email" autocomplete="email"></label><label>Contraseña<input id="personalPass" type="password" autocomplete="current-password"></label><button onclick="personalLogin(false)">Entrar</button><button onclick="personalLogin(true)">Crear cuenta</button><button type="button" onclick="personalRecover()">He olvidado mi contraseña</button><p class="muted">La sesión puede recuperarse al recargar la misma pestaña. Guarda los cambios antes de cerrar. Los datos locales guardados anteriormente no se transfieren automáticamente; podrás recuperarlos desde Mi perfil. Con una cuenta iniciada, enviamos una señal de actividad mientras la aplicación está visible; conservamos la última señal durante un máximo aproximado de siete días para conocer la disponibilidad y uso del servicio. No incluye ubicación ni historial de navegación.</p></section><details hidden style="display:none"><summary>Configuración técnica anterior</summary><p>Conexión heredada, no disponible desde la pantalla de acceso.</p>
 <label>URL del proyecto Supabase</label><input id="cloudUrl" placeholder="https://xxxxx.supabase.co" autocomplete="off">
