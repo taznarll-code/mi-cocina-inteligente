@@ -1,0 +1,27 @@
+name: Native interface review
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'scripts/test-native-visual.mjs'
+      - '.github/workflows/native-interface.yml'
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/test-native-visual.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-interface-screens
+          path: visual-*.png
+          if-no-files-found: ignore
