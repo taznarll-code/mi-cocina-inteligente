@@ -15,6 +15,9 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/test-kitchen.mjs
+      - run: node scripts/test-account-gate.mjs
+      - run: node scripts/test-official-facebook.mjs
+      - run: node scripts/test-worker-publication.mjs
       - run: node scripts/test-recipe-numeric-safety.mjs
       - run: node scripts/test-share-recipes.mjs
       - run: node scripts/test-whatsapp-sharing.mjs

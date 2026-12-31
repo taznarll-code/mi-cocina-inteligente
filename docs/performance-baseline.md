@@ -59,3 +59,15 @@ Validación local del candidato: política de publicación (incluye negativos),
 Facebook, novedades y control de módulos públicos, sin contactar producción.
 Pendientes: CI del commit integrado, prueba física Safari/iPhone, validación
 del procedimiento de recuperación del despliegue y autorización de publicación.
+
+### Segunda pasada de CI
+El commit integrado `aeafcde` aprobó 9/10 workflows. La nueva validación
+Workers (52922806965) reveló que el fixture VM de test-account-gate.mjs
+no definía marketStartAfterAccess, una dependencia introducida en el candidato.
+El fixture ahora registra la llamada y verifica cero inicios sin sesión válida,
+un inicio con acceso verificado y ningún inicio adicional al volver a bloquear.
+No se modificó la función real de autorización ni la carga del mercado.
+Se añadieron las pruebas de acceso, Facebook y política de publicación al
+workflow de regresión común. Las 18 pruebas restantes de runtime/comportamiento
+se ejecutaron localmente sobre los archivos del candidato, con proveedores
+simulados cuando correspondía; el dry-run de Wrangler se verifica en CI.
