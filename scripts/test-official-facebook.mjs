@@ -10,5 +10,5 @@ const profile=html.split('\n').find(line=>line.startsWith('function profileScree
 assert.ok(profile?.includes('card(officialFacebookLink()+'));
 assert.ok(profile?.includes('data-tab="soporte">Ayuda y contacto</button>'));
 assert.ok(html.includes('Compartir en Facebook'));
-assert.equal(JSON.parse(readFileSync('version.json','utf8')).version,'14.38.25');
+// Release consistency is validated separately by worker-publication.mjs.
 console.log('PASS official Facebook page links, independent from sharing');
