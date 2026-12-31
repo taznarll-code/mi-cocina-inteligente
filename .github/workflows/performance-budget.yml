@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'index.html'
+      - 'sw.js'
+      - 'version.json'
+      - 'manifest.webmanifest'
+      - 'assets/icon.svg'
       - 'international*.js'
       - 'data/**'
       - 'scripts/test-performance-budget.mjs'
@@ -11,6 +15,13 @@ on:
       - '.github/workflows/performance-budget.yml'
   push:
     paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'version.json'
+      - 'manifest.webmanifest'
+      - 'assets/icon.svg'
+      - 'international*.js'
+      - 'scripts/test-local-fixture.mjs'
       - 'scripts/test-performance-budget.mjs'
       - 'scripts/test-pwa-release-smoke.mjs'
       - '.github/workflows/performance-budget.yml'

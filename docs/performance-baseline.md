@@ -39,3 +39,23 @@ la autorización, el catálogo, sus precios, ni su tratamiento. No se impone
 una mejora temporal mínima; depende de las condiciones del runner.
 El servicio worker y las llamadas a terceros permanecen bloqueados en el
 laboratorio, por lo que la experiencia offline y el acceso real quedan pendientes.
+
+## 31/12/2026 — controles de publicación y CI
+La versión del candidato es 14.38.26. Los 13 fallos del 30/12 se separaron
+entre la emulación offline WebKit (10) y metadatos de versión desincronizados (3).
+La última prueba WebKit recupera el shell con origen HTTP detenido y control
+negativo; no equivale al modo avión de un iPhone real.
+
+- La prueba de Facebook verifica sus enlaces sin acoplarse a una versión fija.
+- Workers comprueba versión visible, diagnóstico y caché del service worker.
+- La publicación requiere main y una orden manual explícita, o un marcador
+  de publicación único que coincide exactamente con version.json en un push
+  autorizado por los filtros del workflow. Las pruebas y PR no publican.
+- IndexNow solo se habilita junto a una publicación explícita en main.
+- La validación Workers por PR no consulta endpoints de producción.
+- Las modificaciones de shell, SW, versión y manifiesto disparan la prueba PWA.
+
+Validación local del candidato: política de publicación (incluye negativos),
+Facebook, novedades y control de módulos públicos, sin contactar producción.
+Pendientes: CI del commit integrado, prueba física Safari/iPhone, validación
+del procedimiento de recuperación del despliegue y autorización de publicación.
