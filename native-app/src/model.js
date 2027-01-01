@@ -15,5 +15,16 @@ function reducer(state, action) {
   default:return state;
  }
 }
-function parse(raw) { if(!raw) return initial; const x=JSON.parse(raw); if(!x||!Array.isArray(x.inventory)||!Array.isArray(x.shopping)||!Array.isArray(x.saved)) throw Error('Datos locales inválidos'); return x; }
-module.exports={initial,reducer,parse};
+function parse(raw) {
+ if(!raw) return initial;
+ const x=JSON.parse(raw);
+ const validRow=r=>r&&typeof r.id==='string'&&r.id.length>0&&typeof r.name==='string'&&r.name.trim().length>0&&typeof r.category==='string'&&typeof r.done==='boolean';
+ if(!x||!Array.isArray(x.inventory)||!Array.isArray(x.shopping)||!Array.isArray(x.saved)||!x.inventory.every(validRow)||!x.shopping.every(validRow)||!x.saved.every(id=>typeof id==='string')) throw Error('Datos locales inválidos');
+ return {inventory:x.inventory,shopping:x.shopping,saved:x.saved};
+}
+function routeFromUrl(url) {
+ const routes={inicio:'Inicio',despensa:'Despensa',recetas:'Recetas',compra:'Compra',novedades:'Novedades'};
+ const match=typeof url==='string'&&/^micocinalab:\/\/(inicio|despensa|recetas|compra|novedades)\/?$/i.exec(url);
+ return match?routes[match[1].toLowerCase()]:null;
+}
+module.exports={initial,reducer,parse,routeFromUrl};

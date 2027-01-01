@@ -17,3 +17,6 @@ No production credentials, live user tables or payments accessed.
 4. App lifecycle, gestures, accessibility, Dynamic Type, safe area, tablet layout, localization, device performance, network interruption, storage recovery.
 5. Native purchase/ads policy review for each store; current Stripe sandbox and AdSense are not automatically transferred. Keep monetization off in LAB.
 6. Repeat full security protocol and verify signed builds, real-device tests, privacy disclosures, store listing and review.
+
+## iPhone simulator verification
+A separate iOS workflow on branch `native/mobile-lab-ios` builds an unsigned simulator app using macOS/Xcode, launches it, and captures the five native tabs. The app accepts only the five explicit LAB navigation links. This does not produce a signed IPA or make any App Store submission. Invalid local rows now fail closed rather than rendering malformed data.

@@ -1,0 +1,66 @@
+name: Native LAB iPhone
+on:
+  push:
+    branches: ['native/mobile-lab-ios']
+    paths: ['native-app/**', '.github/workflows/native-lab-ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios-simulator:
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: native-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: native-app/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npx expo install --check
+      - run: npx expo prebuild --platform ios --no-install
+      - name: Install native dependencies
+        run: cd ios && pod install
+      - name: Build unsigned simulator app
+        run: |
+          set -euo pipefail
+          workspace="$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)"
+          test -n "$workspace"
+          scheme="$(basename "$workspace" .xcworkspace)"
+          xcodebuild -version
+          xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$PWD/build-ios" CODE_SIGNING_ALLOWED=NO build > ios-build.log 2>&1 || { tail -100 ios-build.log; exit 1; }
+      - name: Launch app and capture iPhone screens
+        run: |
+          set -euo pipefail
+          mkdir -p native-screens
+          xcrun simctl list devices available -j > devices.json
+          device="$(python3 -c 'import json; d=json.load(open("devices.json"))["devices"]; x=[i for v in reversed(list(d.values())) for i in v if i["isAvailable"] and i["name"].startswith("iPhone")]; print(next((i["udid"] for i in x if i["name"]=="iPhone 17 Pro"),x[0]["udid"]))')"
+          app="$(find build-ios/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' -print -quit)"
+          test -n "$app"
+          xcrun simctl boot "$device" || true
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl status_bar "$device" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState unplugged --batteryLevel 100
+          xcrun simctl install "$device" "$app"
+          xcrun simctl launch "$device" com.micocinainteligente.lab
+          sleep 12
+          xcrun simctl io "$device" screenshot native-screens/01-inicio.png
+          for spec in 02-despensa 03-recetas 04-compra 05-novedades; do
+            xcrun simctl openurl "$device" "micocinalab://${spec#*-}"
+            sleep 4
+            xcrun simctl io "$device" screenshot "native-screens/$spec.png"
+          done
+          ls -lh native-screens
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-lab-iphone
+          path: |
+            native-app/native-screens/
+            native-app/ios-build.log
+            native-app/devices.json
+          if-no-files-found: warn

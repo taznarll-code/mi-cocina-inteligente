@@ -5,7 +5,7 @@ import {Ionicons} from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {StatusBar} from 'expo-status-bar';
 import recipes from './recipes.json';
-const {initial,reducer,parse}=require('./model');
+const {initial,reducer,parse,routeFromUrl}=require('./model');
 const T={bg:'#F6F4ED',ink:'#182C23',muted:'#64766B',green:'#244D3B',light:'#DDE8D6',white:'#FFFDF8',line:'#DFE4DA',orange:'#B96543'};
 const tabs=[['Inicio','home-outline'],['Despensa','file-tray-outline'],['Recetas','book-outline'],['Compra','cart-outline'],['Novedades','sparkles-outline']];
 const categories=['Verduras','Fruta','Proteínas','Despensa','Lácteos','Otros'];
@@ -22,6 +22,7 @@ function Shell(){
  useEffect(()=>{let active=true;AsyncStorage.getItem(STORAGE).then(raw=>{if(active){dispatch({type:'load',value:parse(raw)});setReady(true);}}).catch(()=>{if(active)setError('No se pudieron leer los datos. No se modificarán hasta resolverlo.');});return()=>{active=false;};},[]);
  useEffect(()=>{if(ready)AsyncStorage.setItem(STORAGE,JSON.stringify(state)).catch(()=>setError('No se pudieron guardar los cambios en el dispositivo.'));},[state,ready]);
  useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',()=>{if(tab!=='Inicio'){setTab('Inicio');setQuery('');return true;}return false;});return()=>sub.remove();},[tab]);
+ useEffect(()=>{let active=true;const navigate=url=>{const target=routeFromUrl(url);if(active&&target){setModal(null);setQuery('');setTab(target);}};const sub=Linking.addEventListener('url',e=>navigate(e.url));Linking.getInitialURL().then(navigate).catch(()=>{});return()=>{active=false;sub.remove();};},[]);
  const go=t=>{setQuery('');setTab(t);};const openAdd=list=>{setName('');setCategory('Otros');setModal({type:'add',list});};
  const add=()=>{if(!name.trim())return;dispatch({type:'add',list:modal.list,name,category});setModal(null);};
  const recipeCard=(r,hero=false)=><RecipeCard key={r.id} recipe={r} hero={hero} onPress={()=>setModal({type:'recipe',recipe:r})} saved={state.saved.includes(r.id)} onSave={()=>dispatch({type:'save',id:r.id})}/>;
