@@ -1,7 +1,7 @@
-name: Native LAB Android
+name: Native SDK58 Android
 on:
   push:
-    branches: ['native/mobile-lab-v1']
+    branches: ['native/sdk58-candidate']
     paths: ['native-app/**', '.github/workflows/native-lab-android.yml']
   workflow_dispatch:
 permissions:
@@ -9,7 +9,7 @@ permissions:
 jobs:
   native-android:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: native-app
@@ -24,6 +24,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: android-actions/setup-android@v4
       - run: npm ci
       - run: npm run check
       - run: npx expo install --check
@@ -36,15 +37,18 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Install and test on emulator
-        run: |
-          sdkmanager 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'
-          echo no | avdmanager create avd -n mci_lab -k 'system-images;android-35;google_apis;x86_64' --force
-          emulator -avd mci_lab -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > emulator.log 2>&1 &
-          adb wait-for-device
-          until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 5; done
-          adb shell input keyevent 82
-          adb install android/app/build/outputs/apk/release/app-release.apk
-          python3 scripts/android-smoke.py
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          working-directory: native-app
+          script: |
+            mkdir -p native-screens
+            adb install android/app/build/outputs/apk/release/app-release.apk
+            python3 scripts/android-smoke.py || { adb logcat -d > native-screens/logcat.txt; adb exec-out screencap -p > native-screens/failure.png; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

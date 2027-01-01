@@ -1,7 +1,7 @@
-name: Native LAB iPhone
+name: Native SDK58 iPhone
 on:
   push:
-    branches: ['native/mobile-lab-ios']
+    branches: ['native/sdk58-candidate']
     paths: ['native-app/**', '.github/workflows/native-lab-ios.yml']
   workflow_dispatch:
 permissions:
@@ -34,6 +34,11 @@ jobs:
           scheme="$(basename "$workspace" .xcworkspace)"
           xcodebuild -version
           xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$PWD/build-ios" CODE_SIGNING_ALLOWED=NO build > ios-build.log 2>&1 || { tail -100 ios-build.log; exit 1; }
+      - name: Archive simulator app for repeatable testing
+        run: |
+          app="$(find build-ios/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' -print -quit)"
+          test -n "$app"
+          ditto -c -k --keepParent "$app" simulator-app.zip
       - name: Launch app and capture iPhone screens
         run: |
           set -euo pipefail
@@ -44,7 +49,7 @@ jobs:
           test -n "$app"
           xcrun simctl boot "$device" || true
           xcrun simctl bootstatus "$device" -b
-          xcrun simctl status_bar "$device" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState unplugged --batteryLevel 100
+          xcrun simctl status_bar "$device" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState discharging --batteryLevel 100 || true
           xcrun simctl install "$device" "$app"
           xcrun simctl launch "$device" com.micocinainteligente.lab
           sleep 12
@@ -63,4 +68,5 @@ jobs:
             native-app/native-screens/
             native-app/ios-build.log
             native-app/devices.json
+            native-app/simulator-app.zip
           if-no-files-found: warn
