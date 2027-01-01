@@ -26,3 +26,7 @@ Expo 58.1.5 / React Native 0.88.2 / React 19.3.0, using the versions declared in
 
 ## Real catalog migration (2027-01-01)
 317 recipes from the existing public HTML snapshot (SHA-256 `29629cca1d79e16b952635d157ce2adca1897a218530cb68235671a2a983e9f8`), including 22 revision maps, ingredient quantities/units and preparation instructions. Static AST importer does not execute the web app. Stable recipe IDs, searchable accent-insensitive catalog, category and favorites filters, 18-item pagination, last 15 entries in catalog order. Only three existing attributed photographs are used; other entries have compact neutral placeholders. Shopping adds ingredient names, not scaled quantities. No live community recipes or profiles are migrated yet. Validate with `npm run check` and `npm run bundle`.
+
+## Guided cooking (2027-01-01)
+Native full-screen step-by-step preparation using the imported instructions without rewriting them. Adjustable foreground timer (1–120 min) based on an absolute deadline; no background alarm, no saved cooking progress. Pantry matches exact normalized names only, not quantities or synonyms. Add missing ingredients to the pending shopping list as a deduplicated batch. 19 local tests and both platform exports. Device UI validation pending.
+iOS SDK55 baseline built and launched; only the initial screenshot was valid. Remaining images showed the system deep-link confirmation. Candidate iOS switches to real UI taps and per-screen assertions plus distinct-image validation; do not count a build alone as a navigation pass.

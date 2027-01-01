@@ -39,6 +39,14 @@ jobs:
           app="$(find build-ios/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' -print -quit)"
           test -n "$app"
           ditto -c -k --keepParent "$app" simulator-app.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Maestro UI runner
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - name: Launch app and capture iPhone screens
         run: |
           set -euo pipefail
@@ -51,14 +59,14 @@ jobs:
           xcrun simctl bootstatus "$device" -b
           xcrun simctl status_bar "$device" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState discharging --batteryLevel 100 || true
           xcrun simctl install "$device" "$app"
-          xcrun simctl launch "$device" com.micocinainteligente.lab
-          sleep 12
-          xcrun simctl io "$device" screenshot native-screens/01-inicio.png
-          for spec in 02-despensa 03-recetas 04-compra 05-novedades; do
-            xcrun simctl openurl "$device" "micocinalab://${spec#*-}"
-            sleep 4
-            xcrun simctl io "$device" screenshot "native-screens/$spec.png"
-          done
+          maestro --device "$device" test --test-output-dir native-screens scripts/ios-smoke.yml
+          python3 - <<'PY'
+          import hashlib,pathlib
+          files=list(pathlib.Path("native-screens").rglob("*.png"))
+          expected=["01-inicio","02-despensa","03-recetas","04-compra","05-novedades","07-receta-detalle","08-modo-cocina"]
+          images=[next(p for p in files if p.stem==n) for n in expected]
+          assert len({hashlib.sha256(p.read_bytes()).digest() for p in images})==len(expected)
+          PY
           ls -lh native-screens
       - uses: actions/upload-artifact@v4
         if: always()

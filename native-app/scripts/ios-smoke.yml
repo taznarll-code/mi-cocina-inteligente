@@ -1,0 +1,30 @@
+appId: com.micocinainteligente.lab
+---
+- launchApp
+- assertVisible: "¿Qué cocinamos hoy?"
+- takeScreenshot: 01-inicio
+- tapOn: Despensa
+- assertVisible: "Mi despensa"
+- takeScreenshot: 02-despensa
+- tapOn: Recetas
+- assertVisible: "317 recetas"
+- takeScreenshot: 03-recetas
+- tapOn: "Ver Tortilla de patatas"
+- assertVisible: "Empezar a cocinar"
+- takeScreenshot: 07-receta-detalle
+- tapOn: "Empezar a cocinar"
+- assertVisible: "Paso 1"
+- takeScreenshot: 08-modo-cocina
+- tapOn: Siguiente
+- assertVisible: "Paso 2"
+- tapOn: Anterior
+- assertVisible: "Paso 1"
+- tapOn: "Salir del modo cocina"
+- assertVisible: "Empezar a cocinar"
+- tapOn: Cerrar
+- tapOn: Compra
+- assertVisible: "Mi compra"
+- takeScreenshot: 04-compra
+- tapOn: Novedades
+- assertVisible: "Últimas incorporaciones"
+- takeScreenshot: 05-novedades

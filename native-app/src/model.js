@@ -8,6 +8,14 @@ function reducer(state, action) {
    const name=clean(action.name); if(!name || !['inventory','shopping'].includes(action.list)) return state;
    return {...state,[action.list]:[{id:uid(),name,category:clean(action.category)||'Otros',done:false},...state[action.list]]};
   }
+  case 'addMany': {
+   if(action.list!=='shopping'||!Array.isArray(action.names))return state;
+   const normalize=v=>clean(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
+   const existing=new Set(state.shopping.filter(i=>!i.done).map(i=>normalize(i.name)));
+   const rows=[];
+   for(const v of action.names.slice(0,100)){const name=clean(v),key=normalize(name);if(!key||existing.has(key))continue;existing.add(key);rows.push({id:uid(),name,category:'Otros',done:false});}
+   return rows.length?{...state,shopping:[...rows,...state.shopping]}:state;
+  }
   case 'toggle': return {...state,shopping:state.shopping.map(i=>i.id===action.id?{...i,done:!i.done}:i)};
   case 'remove': return ['inventory','shopping'].includes(action.list)?{...state,[action.list]:state[action.list].filter(i=>i.id!==action.id)}:state;
   case 'save': return {...state,saved:state.saved.includes(action.id)?state.saved.filter(i=>i!==action.id):[...state.saved,action.id]};
