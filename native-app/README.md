@@ -20,3 +20,6 @@ No production credentials, live user tables or payments accessed.
 
 ## iPhone simulator verification
 A separate iOS workflow on branch `native/mobile-lab-ios` builds an unsigned simulator app using macOS/Xcode, launches it, and captures the five native tabs. The app accepts only the five explicit LAB navigation links. This does not produce a signed IPA or make any App Store submission. Invalid local rows now fail closed rather than rendering malformed data.
+
+## Isolated SDK upgrade candidate (2027-01-01)
+Expo 58.1.5 / React Native 0.88.2 / React 19.3.0, using the versions declared in Expo's bundled native module matrix. Local dependency check, 8 logic tests and both platform exports passed. npm audit baseline: 11 alerts (2 high, 9 moderate); upgrade candidate: 3 moderate, 0 high/critical. Remaining reports concern minimatch in the Expo fingerprint/build dependency chain. No forced downgrade or incompatible override applied. Native APK and iPhone simulator verification must still be repeated on this candidate before adoption; the ongoing builds use SDK 55. Node 22.13+ is required for this candidate.
