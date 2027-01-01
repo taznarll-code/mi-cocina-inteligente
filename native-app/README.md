@@ -30,3 +30,17 @@ Expo 58.1.5 / React Native 0.88.2 / React 19.3.0, using the versions declared in
 ## Guided cooking (2027-01-01)
 Native full-screen step-by-step preparation using the imported instructions without rewriting them. Adjustable foreground timer (1–120 min) based on an absolute deadline; no background alarm, no saved cooking progress. Pantry matches exact normalized names only, not quantities or synonyms. Add missing ingredients to the pending shopping list as a deduplicated batch. 19 local tests and both platform exports. Device UI validation pending.
 iOS SDK55 baseline built and launched; only the initial screenshot was valid. Remaining images showed the system deep-link confirmation. Candidate iOS switches to real UI taps and per-screen assertions plus distinct-image validation; do not count a build alone as a navigation pass.
+
+## Registro multiplataforma — 2027-01-01
+Web estable: 14.38.26 (main, b483147ad8007611cacb48ca1091f5157a34e431). Native LAB: SDK58, iOS y Android comparten los mismos componentes y lógica. Cada cambio funcional debe registrarse y contrastarse con la web; si ya existe en una plataforma, no se duplica ni sustituye una implementación más completa.
+
+| Función | Web | Native LAB iOS/Android |
+| --- | --- | --- |
+| Catálogo público | Operativo | 317 recetas importadas; actualización automática pendiente |
+| Ingredientes preparados | Lista y borrador | Lista temporal, no modifica despensa |
+| Temporizador principal | Pausa, ajustes y alarmas | Pausa, reanudación, ±1/5 min, máximo 180 min; sin alarma en segundo plano |
+| Temporizadores adicionales, voz, guardado de preparación | Presentes en web según disponibilidad del navegador | Pendientes |
+| Cuenta, datos y familia | Web existente | Persistencia local aislada; integración segura pendiente |
+| Premium y anuncios | Estado comercial existente | Desactivados en LAB |
+
+Gate: comprobación de web sin sesión y sesión de prueba cuando corresponda; pruebas unitarias, compilación y navegación real en ambos sistemas nativos; registrar limitaciones y resultados por separado. Publicar web solo mediante su flujo de release, nunca desde la rama LAB. No realizar cobros reales ni activar Apple Developer sin autorización. No se toca el PC.

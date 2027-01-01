@@ -23,4 +23,25 @@ function timerRemaining(deadline,now){
 function timerText(seconds){
  const t=Math.max(0,Math.floor(seconds));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
 }
-module.exports={preparationSteps,ingredientAvailability,missingForShopping,timerRemaining,timerText};
+// All timer transitions use the same wall clock, including after app suspension.
+const MAX_TIMER=10800;
+function cookingTimer(state,action,now){
+ if(!Number.isFinite(now))return state;
+ const left=state.deadline===null?state.left:timerRemaining(state.deadline,now);
+ switch(action.type){
+  case 'start': return state.deadline===null&&left>0?{left,deadline:now+left*1000}:state;
+  case 'pause': return state.deadline!==null&&left>0?{left,deadline:null}:state;
+  case 'adjust': {
+   if(![-300,-60,60,300].includes(action.seconds)||left===0)return state;
+   const next=Math.max(1,Math.min(MAX_TIMER,left+action.seconds));
+   return {left:next,deadline:state.deadline===null?null:Math.max(now+1000,Math.min(now+MAX_TIMER*1000,state.deadline+action.seconds*1000))};
+  }
+  case 'reset': return {left:300,deadline:null};
+  default:return state;
+ }
+}
+function togglePrepared(indices,index,count){
+ if(!Number.isInteger(index)||index<0||index>=count)return indices;
+ return indices.includes(index)?indices.filter(i=>i!==index):[...indices,index];
+}
+module.exports={preparationSteps,ingredientAvailability,missingForShopping,timerRemaining,timerText,cookingTimer,togglePrepared};
