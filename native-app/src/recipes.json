@@ -1,0 +1,69 @@
+[
+  {
+    "id": "tortilla",
+    "title": "Tortilla de patatas",
+    "time": "35 min",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Tortilla_de_patatas_en_un_plato.jpg/960px-Tortilla_de_patatas_en_un_plato.jpg",
+    "attribution": {
+      "source": "https://commons.wikimedia.org/wiki/File:Tortilla_de_patatas_en_un_plato.jpg",
+      "author": "Tamorlan",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+    },
+    "ingredients": [
+      "Patatas",
+      "Huevos",
+      "Aceite de oliva"
+    ],
+    "steps": [
+      "Pela y corta las patatas.",
+      "Cocina las patatas a fuego medio hasta que estén tiernas.",
+      "Mezcla con los huevos batidos y cuaja por ambos lados hasta que el huevo esté completamente hecho."
+    ]
+  },
+  {
+    "id": "garbanzos",
+    "title": "Ensalada de garbanzos",
+    "time": "15 min",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Chickpea_salad_w-_lambs_lettuce%2C_flax_seeds%2C_oregano_and_balsamic_vinegar_%288005908417%29.jpg",
+    "attribution": {
+      "source": "https://commons.wikimedia.org/wiki/File:Chickpea_salad_w-_lambs_lettuce,_flax_seeds,_oregano_and_balsamic_vinegar_(8005908417).jpg",
+      "author": "Lablascovegmenu from London",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "ingredients": [
+      "Garbanzos cocidos",
+      "Canónigos",
+      "Orégano",
+      "Vinagre"
+    ],
+    "steps": [
+      "Enjuaga y escurre los garbanzos.",
+      "Mezcla con los canónigos lavados.",
+      "Aliña con vinagre, aceite y orégano."
+    ]
+  },
+  {
+    "id": "pasta",
+    "title": "Pasta con pesto",
+    "time": "25 min",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Pasta_al_pesto_fatto_in_casa.jpg/960px-Pasta_al_pesto_fatto_in_casa.jpg",
+    "attribution": {
+      "source": "https://commons.wikimedia.org/wiki/File:Pasta_al_pesto_fatto_in_casa.jpg",
+      "author": "Marco Del Torchio 95",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "ingredients": [
+      "Pasta",
+      "Pesto",
+      "Aceite de oliva"
+    ],
+    "steps": [
+      "Cuece la pasta según el envase.",
+      "Escúrrela y mezcla con el pesto.",
+      "Sirve inmediatamente."
+    ]
+  }
+]

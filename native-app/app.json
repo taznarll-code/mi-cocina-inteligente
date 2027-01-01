@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Mi Cocina Inteligente LAB",
+    "slug": "mi-cocina-native-lab",
+    "version": "0.1.0",
+    "scheme": "micocinalab",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.micocinainteligente.lab"
+    },
+    "android": {
+      "package": "com.micocinainteligente.lab",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#354b35"
+      }
+    },
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "icon": "./assets/icon.png"
+  }
+}

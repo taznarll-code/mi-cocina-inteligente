@@ -1,0 +1,10 @@
+node_modules/
+.expo/
+dist/
+*.log
+.env
+.env.*
+!.env.example
+*.jks
+*.p12
+*.mobileprovision

@@ -1,0 +1,19 @@
+# Mi Cocina Inteligente — Native LAB 0.1.0
+
+2027-01-01. New separate React Native/Expo project, no WebView, no HTML/CSS app shell. iOS and Android targets. The existing public PWA, backend, and monetization remain unchanged. Temporary LAB bundle identity; not an app-store submission.
+
+## Included
+Native views for Inicio, Despensa, Recetas, Compra and Novedades; native modal sheets; shopping progress; local add/remove/check; recipe favorites and ingredient-to-shopping; local persistence. Existing brand icon and bundled sample images with attribution. The news feed is a three-recipe offline sample, not the live publication feed.
+
+## Run
+Node 20.19+; npm ci; npm run check; npx expo install --check; npm run bundle.
+A device/simulator needs an Expo-compatible native development build or the Android LAB APK. The JS bundles are not APK/IPA installers. CI is separate from the public deployment.
+No production credentials, live user tables or payments accessed.
+
+## Gate before store release
+1. Real screenshots on native Android and iPhone, app layout and interaction review.
+2. Integrate existing account/session (secure token storage, OAuth deep links), confirm Supabase RLS and per-user authorization. Local LAB data must never silently sync into a real account.
+3. Migrate actual recipe catalog, inventory and shopping, offline conflict handling, Novedades, tools, tickets, rewards and referrals. Existing functionalities do not disappear from the PWA during migration.
+4. App lifecycle, gestures, accessibility, Dynamic Type, safe area, tablet layout, localization, device performance, network interruption, storage recovery.
+5. Native purchase/ads policy review for each store; current Stripe sandbox and AdSense are not automatically transferred. Keep monetization off in LAB.
+6. Repeat full security protocol and verify signed builds, real-device tests, privacy disclosures, store listing and review.
