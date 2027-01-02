@@ -1,4 +1,4 @@
-# Release 14.38.27: Spanish regional recipe catalog expansion.
+# Release 14.38.27: Spanish regional recipe catalog expansion; validate 330 public pages.
 # Validate each release; publish only from main with explicit matching intent.
 name: Cloudflare Workers - manual deployment
 on:
