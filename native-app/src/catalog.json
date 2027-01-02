@@ -10164,5 +10164,620 @@
       }
     ],
     "preparation": "Congela el mango pelado y troceado. Tritura con el zumo de limón y un poco de agua hasta obtener una textura cremosa. Sirve inmediatamente."
+  },
+  {
+    "id": "r-af523c8e9439e43b30ae",
+    "title": "Porrusalda vasca",
+    "category": "Comida",
+    "cuisine": "España",
+    "minutes": 40,
+    "ingredients": [
+      {
+        "name": "Puerro",
+        "quantity": 140,
+        "unit": "g"
+      },
+      {
+        "name": "Patata",
+        "quantity": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Zanahoria",
+        "quantity": 60,
+        "unit": "g"
+      },
+      {
+        "name": "Aceite de oliva",
+        "quantity": 10,
+        "unit": "ml"
+      },
+      {
+        "name": "Caldo de verduras",
+        "quantity": 350,
+        "unit": "ml"
+      },
+      {
+        "name": "Sal",
+        "quantity": 1,
+        "unit": "g"
+      }
+    ],
+    "preparation": "Retira las raíces y las partes duras del puerro, ábrelo a lo largo y lávalo entre las hojas. Corta el puerro y la zanahoria en rodajas y casca la patata pelada en trozos de 3 cm. Rehoga el puerro y la zanahoria en el aceite durante 8 minutos sin dorarlos. Incorpora la patata, el caldo y la sal; lleva a ebullición y baja el fuego. Cocina tapado 22–25 minutos hasta que la patata esté tierna. Remueve suavemente y sirve caliente, con parte del caldo."
+  },
+  {
+    "id": "r-40c5f6175f924d0530dd",
+    "title": "Zarangollo murciano",
+    "category": "Cena",
+    "cuisine": "España",
+    "minutes": 35,
+    "ingredients": [
+      {
+        "name": "Calabacín",
+        "quantity": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Cebolla",
+        "quantity": 100,
+        "unit": "g"
+      },
+      {
+        "name": "Huevo",
+        "quantity": 2,
+        "unit": "ud"
+      },
+      {
+        "name": "Aceite de oliva",
+        "quantity": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Sal",
+        "quantity": 1,
+        "unit": "g"
+      }
+    ],
+    "preparation": "Lava el calabacín y córtalo en medias lunas finas; pela la cebolla y córtala en juliana. Pocha la cebolla en el aceite a fuego medio-bajo durante 10 minutos. Añade el calabacín y la sal y cocina destapado otros 15 minutos, removiendo para evaporar el agua. Bate los huevos y viértelos sobre las verduras. Remueve a fuego bajo hasta que el huevo esté completamente cuajado. Sirve templado."
+  },
+  {
+    "id": "r-a30e0d5c3cbd688d83a0",
+    "title": "Ajoblanco malagueño",
+    "category": "Entrante",
+    "cuisine": "España",
+    "minutes": 80,
+    "ingredients": [
+      {
+        "name": "Almendra cruda pelada",
+        "quantity": 55,
+        "unit": "g"
+      },
+      {
+        "name": "Pan",
+        "quantity": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Ajo",
+        "quantity": 3,
+        "unit": "g"
+      },
+      {
+        "name": "Agua",
+        "quantity": 220,
+        "unit": "ml"
+      },
+      {
+        "name": "Aceite de oliva",
+        "quantity": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Vinagre",
+        "quantity": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Sal",
+        "quantity": 1,
+        "unit": "g"
+      },
+      {
+        "name": "Uva",
+        "quantity": 60,
+        "unit": "g"
+      }
+    ],
+    "preparation": "Remoja la miga de pan en parte del agua durante 10 minutos. Tritura las almendras, el ajo pelado, el pan y el resto del agua hasta que no queden grumos. Añade el aceite en hilo mientras trituras para emulsionar. Incorpora el vinagre y la sal; rectifica la textura con parte del agua si fuera necesario. Refrigera el ajoblanco al menos una hora. Lava las uvas y sírvelas partidas encima de la sopa fría."
+  },
+  {
+    "id": "r-288e5cb8ee587ce228f1",
+    "title": "Pipirrana de Jaén",
+    "category": "Entrante",
+    "cuisine": "España",
+    "minutes": 45,
+    "ingredients": [
+      {
+        "name": "Tomate",
+        "quantity": 230,
+        "unit": "g"
+      },
+      {
+        "name": "Pimiento verde",
+        "quantity": 60,
+        "unit": "g"
+      },
+      {
+        "name": "Huevo",
+        "quantity": 1,
+        "unit": "ud"
+      },
+      {
+        "name": "Atún en conserva",
+        "quantity": 65,
+        "unit": "g"
+      },
+      {
+        "name": "Ajo",
+        "quantity": 3,
+        "unit": "g"
+      },
+      {
+        "name": "Aceite de oliva",
+        "quantity": 15,
+        "unit": "ml"
+      },
+      {
+        "name": "Sal",
+        "quantity": 1,
+        "unit": "g"
+      }
+    ],
+    "preparation": "Cuece el huevo 10–12 minutos desde que hierva el agua; enfríalo y pélalo. Lava tomate y pimiento, retira las semillas del pimiento y corta ambos en dados pequeños. Machaca el ajo con la sal y la yema cocida; añade el aceite poco a poco hasta ligar el aliño. Pica la clara y desmenuza el atún escurrido. Mezcla todo con el jugo del tomate y el aliño. Refrigera 20 minutos y sirve fresca."
+  },
+  {
+    "id": "r-2a5264bd0f0a5ac0baef",
+    "title": "Empedrat de alubias y bacalao",
+    "category": "Comida",
+    "cuisine": "España",
+    "minutes": 25,
+    "ingredients": [
+      {
+        "name": "Alubia blanca cocida",
+        "quantity": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Bacalao desalado",
+        "quantity": 100,
+        "unit": "g"
+      },
+      {
+        "name": "Tomate",
+        "quantity": 100,
+        "unit": "g"
+      },
+      {
+        "name": "Pimiento rojo",
+        "quantity": 60,
+        "unit": "g"
+      },
+      {
+        "name": "Cebolla",
+        "quantity": 35,
+        "unit": "g"
+      },
+      {
+        "name": "Aceituna negra",
+        "quantity": 20,
+        "unit": "g"
+      },
+      {
+        "name": "Aceite de oliva",
+        "quantity": 12,
+        "unit": "ml"
+      },
+      {
+        "name": "Vinagre",
+        "quantity": 5,
+        "unit": "ml"
+      }
+    ],
+    "preparation": "Cuece suavemente el bacalao en agua durante 6–8 minutos según grosor, hasta que esté hecho y se separe en lascas; escurre y deja enfriar. Enjuaga las alubias cocidas y escúrrelas. Lava el tomate y el pimiento y corta en dados; pela y pica la cebolla. Retira las espinas del bacalao y mezcla con las alubias y las verduras. Añade las aceitunas, el aceite y el vinagre. Sirve frío o templado."
+  },
+  {
+    "id": "r-a996b63a92c22edbaa4c",
+    "title": "Sopa castellana de ajo",
+    "category": "Cena",
+    "cuisine": "España",
+    "minutes": 30,
+    "ingredients": [
+      {
+        "name": "Pan",
+        "quantity": 65,
+        "unit": "g"
+      },
+      {
+        "name": "Ajo",
+        "quantity": 10,
+        "unit": "g"
+      },
+      {
+        "name": "Jamón serrano",
+        "quantity": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Huevo",
+        "quantity": 1,
+        "unit": "ud"
+      },
+      {
+        "name": "Pimentón dulce",
+        "quantity": 2,
+        "unit": "g"
+      },
+      {
+        "name": "Caldo de verduras",
+        "quantity": 350,
+        "unit": "ml"
+      },
+      {
+        "name": "Aceite de oliva",
+        "quantity": 10,
+        "unit": "ml"
+      }
+    ],
+    "preparation": "Corta el pan del día anterior en láminas y el ajo pelado en rodajas. Dora el ajo en el aceite a fuego suave sin que se queme. Añade el jamón troceado y el pan y remueve durante 2 minutos. Aparta la cazuela del fuego, incorpora el pimentón y vierte el caldo. Cocina a fuego lento durante 12 minutos. Casca el huevo dentro de la sopa, tapa y cocina hasta que clara y yema estén cuajadas. Sirve muy caliente."
+  },
+  {
+    "id": "r-2d7a4c26ec7a1d79cc62",
+    "title": "Arroz al horno valenciano",
+    "category": "Comida",
+    "cuisine": "España",
+    "minutes": 65,
+    "ingredients": [
+      {
+        "name": "Arroz",
+        "quantity": 85,
+        "unit": "g"
+      },
+      {
+        "name": "Costilla de cerdo",
+        "quantity": 110,
+        "unit": "g"
+      },
+      {
+        "name": "Morcilla",
+        "quantity": 50,
+        "unit": "g"
+      },
+      {
+        "name": "Garbanzo cocido",
+        "quantity": 60,
+        "unit": "g"
+      },
+      {
+        "name": "Patata",
+        "quantity": 100,
+        "unit": "g"
+      },
+      {
+        "name": "Tomate",
+        "quantity": 70,
+        "unit": "g"
+      },
+      {
+        "name": "Ajo",
+        "quantity": 10,
+        "unit": "g"
+      },
+      {
+        "name": "Caldo de carne",
+        "quantity": 210,
+        "unit": "ml"
+      },
+      {
+        "name": "Aceite de oliva",
+        "quantity": 12,
+        "unit": "ml"
+      },
+      {
+        "name": "Pimentón dulce",
+        "quantity": 1,
+        "unit": "g"
+      }
+    ],
+    "preparation": "Precalienta el horno a 200 °C. Pela la patata, corta en rodajas y dórala en parte del aceite; reserva. Dora las costillas por todos lados y después la morcilla en la cazuela. Añade el arroz y el pimentón, remueve unos segundos y cubre con caldo caliente. Incorpora los garbanzos escurridos y coloca encima patata, tomate en rodajas, morcilla y ajo. Hornea unos 30 minutos hasta que el arroz esté tierno y la carne completamente cocinada. Deja reposar 5 minutos antes de servir."
+  },
+  {
+    "id": "r-f4351a1b8efd98276341",
+    "title": "Carcamusas toledanas",
+    "category": "Comida",
+    "cuisine": "España",
+    "minutes": 85,
+    "ingredients": [
+      {
+        "name": "Carne de cerdo",
+        "quantity": 180,
+        "unit": "g"
+      },
+      {
+        "name": "Tomate triturado",
+        "quantity": 170,
+        "unit": "g"
+      },
+      {
+        "name": "Cebolla",
+        "quantity": 70,
+        "unit": "g"
+      },
+      {
+        "name": "Guisante",
+        "quantity": 50,
+        "unit": "g"
+      },
+      {
+        "name": "Jamón serrano",
+        "quantity": 25,
+        "unit": "g"
+      },
+      {
+        "name": "Vino blanco",
+        "quantity": 40,
+        "unit": "ml"
+      },
+      {
+        "name": "Aceite de oliva",
+        "quantity": 12,
+        "unit": "ml"
+      },
+      {
+        "name": "Ajo",
+        "quantity": 5,
+        "unit": "g"
+      },
+      {
+        "name": "Caldo de carne",
+        "quantity": 100,
+        "unit": "ml"
+      }
+    ],
+    "preparation": "Corta el cerdo en dados de 2–3 cm, pela y pica cebolla y ajo. Dora el cerdo en el aceite en tandas, retira y pocha la cebolla y el ajo durante 8 minutos. Añade el jamón picado y el vino; deja reducir varios minutos. Incorpora el tomate, el caldo y el cerdo. Tapa y cocina a fuego suave unos 50 minutos hasta que la carne esté tierna y completamente cocinada. Añade los guisantes los últimos 8 minutos y reduce destapado si la salsa está líquida. Sirve caliente."
+  },
+  {
+    "id": "r-430ee9cfca77c6450927",
+    "title": "Pericana alicantina",
+    "category": "Entrante",
+    "cuisine": "España",
+    "minutes": 30,
+    "ingredients": [
+      {
+        "name": "Pimiento seco",
+        "quantity": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Bacalao desalado",
+        "quantity": 60,
+        "unit": "g"
+      },
+      {
+        "name": "Ajo",
+        "quantity": 5,
+        "unit": "g"
+      },
+      {
+        "name": "Aceite de oliva",
+        "quantity": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Pan",
+        "quantity": 60,
+        "unit": "g"
+      }
+    ],
+    "preparation": "Retira pedúnculos y semillas de los pimientos secos y tuéstalos brevemente en una sartén seca a fuego bajo hasta que estén crujientes, sin quemarlos. Cocina el bacalao desalado a la plancha hasta que se separe en lascas y esté hecho; retira piel y espinas. Desmenuza el pimiento frío y el bacalao. Pela y pica el ajo, mezcla con el aceite y los demás ingredientes. Deja reposar 10 minutos y sirve sobre pan tostado."
+  },
+  {
+    "id": "r-f62276845c9a7476dad4",
+    "title": "Leche frita",
+    "category": "Postre",
+    "cuisine": "España",
+    "minutes": 225,
+    "ingredients": [
+      {
+        "name": "Leche",
+        "quantity": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Maicena",
+        "quantity": 22,
+        "unit": "g"
+      },
+      {
+        "name": "Azúcar",
+        "quantity": 24,
+        "unit": "g"
+      },
+      {
+        "name": "Canela",
+        "quantity": 1,
+        "unit": "g"
+      },
+      {
+        "name": "Limón",
+        "quantity": 10,
+        "unit": "g"
+      },
+      {
+        "name": "Huevo",
+        "quantity": 0.5,
+        "unit": "ud"
+      },
+      {
+        "name": "Harina de trigo",
+        "quantity": 15,
+        "unit": "g"
+      },
+      {
+        "name": "Aceite de oliva",
+        "quantity": 20,
+        "unit": "ml"
+      }
+    ],
+    "preparation": "Reserva parte de la leche fría y disuelve en ella la maicena. Calienta el resto con una tira de piel de limón y la canela; retira la piel y añade parte del azúcar. Incorpora la mezcla de maicena y remueve a fuego bajo hasta espesar y hervir suavemente durante 2 minutos. Vierte en un molde bajo, enfría y refrigera al menos 3 horas. Corta en cuadrados, pasa por harina y huevo batido y fríe por tandas hasta dorar y cocinar el rebozado. Escurre y espolvorea con el azúcar restante."
+  },
+  {
+    "id": "r-930e2cec0eb7f4e9dc38",
+    "title": "Quesada pasiega casera",
+    "category": "Postre",
+    "cuisine": "España",
+    "minutes": 55,
+    "ingredients": [
+      {
+        "name": "Queso fresco",
+        "quantity": 125,
+        "unit": "g"
+      },
+      {
+        "name": "Huevo",
+        "quantity": 1,
+        "unit": "ud"
+      },
+      {
+        "name": "Harina de trigo",
+        "quantity": 25,
+        "unit": "g"
+      },
+      {
+        "name": "Azúcar",
+        "quantity": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Mantequilla",
+        "quantity": 12,
+        "unit": "g"
+      },
+      {
+        "name": "Limón",
+        "quantity": 10,
+        "unit": "g"
+      },
+      {
+        "name": "Canela",
+        "quantity": 1,
+        "unit": "g"
+      }
+    ],
+    "preparation": "Precalienta el horno a 180 °C y engrasa una fuente baja con parte de la mantequilla. Desmenuza el queso fresco en un bol. Bate el huevo con el azúcar y mezcla con la mantequilla fundida templada, la ralladura del limón y la canela. Incorpora el queso y la harina tamizada sin batir en exceso. Vierte en la fuente formando una capa de unos 2–3 cm. Hornea 30–40 minutos hasta que el centro esté firme y la superficie dorada. Deja enfriar antes de cortar."
+  },
+  {
+    "id": "r-48a67738cead22bf4e29",
+    "title": "Frixuelos asturianos",
+    "category": "Merienda",
+    "cuisine": "España",
+    "minutes": 35,
+    "ingredients": [
+      {
+        "name": "Harina de trigo",
+        "quantity": 70,
+        "unit": "g"
+      },
+      {
+        "name": "Leche",
+        "quantity": 120,
+        "unit": "ml"
+      },
+      {
+        "name": "Huevo",
+        "quantity": 1,
+        "unit": "ud"
+      },
+      {
+        "name": "Azúcar",
+        "quantity": 12,
+        "unit": "g"
+      },
+      {
+        "name": "Limón",
+        "quantity": 8,
+        "unit": "g"
+      },
+      {
+        "name": "Aceite de oliva",
+        "quantity": 5,
+        "unit": "ml"
+      },
+      {
+        "name": "Sal",
+        "quantity": 0.5,
+        "unit": "g"
+      }
+    ],
+    "preparation": "Bate el huevo con la leche, la sal y la ralladura de limón. Incorpora la harina poco a poco hasta obtener una masa fluida sin grumos y déjala reposar 10 minutos. Pincela una sartén antiadherente con aceite y caliéntala a fuego medio. Vierte una pequeña cantidad de masa y gira la sartén para extenderla fina. Cocina hasta que los bordes se despeguen, gira y cocina el otro lado hasta que esté hecho. Repite con el resto y espolvorea con azúcar al servir."
+  },
+  {
+    "id": "r-65b9e1fffc04063b04ba",
+    "title": "Coca de verduras mallorquina",
+    "category": "Cena",
+    "cuisine": "España",
+    "minutes": 75,
+    "ingredients": [
+      {
+        "name": "Harina de trigo",
+        "quantity": 100,
+        "unit": "g"
+      },
+      {
+        "name": "Agua",
+        "quantity": 55,
+        "unit": "ml"
+      },
+      {
+        "name": "Aceite de oliva",
+        "quantity": 20,
+        "unit": "ml"
+      },
+      {
+        "name": "Levadura seca",
+        "quantity": 2,
+        "unit": "g"
+      },
+      {
+        "name": "Acelga",
+        "quantity": 100,
+        "unit": "g"
+      },
+      {
+        "name": "Cebolla",
+        "quantity": 70,
+        "unit": "g"
+      },
+      {
+        "name": "Tomate",
+        "quantity": 90,
+        "unit": "g"
+      },
+      {
+        "name": "Pimiento rojo",
+        "quantity": 50,
+        "unit": "g"
+      },
+      {
+        "name": "Pimentón dulce",
+        "quantity": 1,
+        "unit": "g"
+      },
+      {
+        "name": "Sal",
+        "quantity": 2,
+        "unit": "g"
+      }
+    ],
+    "preparation": "Mezcla harina, agua templada, levadura, parte del aceite y la mitad de la sal; amasa 5 minutos y deja reposar 30 minutos. Lava las verduras, pica las acelgas y corta cebolla, pimiento y tomate en tiras o dados pequeños. Mezcla con el aceite restante, pimentón y sal y escurre el exceso de líquido. Precalienta el horno a 200 °C. Estira la masa fina sobre una bandeja y distribuye las verduras sin amontonarlas. Hornea 25–30 minutos hasta que la base esté firme y dorada y las verduras tiernas. Deja templar antes de cortar."
   }
 ]
