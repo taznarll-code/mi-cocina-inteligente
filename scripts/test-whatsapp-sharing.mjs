@@ -17,7 +17,7 @@ const check=(markup,expected,title)=>{
 };
 const access=html.match(/<section class="access-share" aria-label="Compartir Mi Cocina Inteligente"[\s\S]*?<\/section>/)[0];
 check(access,'https://mi-cocina-inteligente.taznarll.workers.dev/','Mi Cocina Inteligente');
-assert.equal(ctx.rows.length,317);
+assert.equal(ctx.rows.length,330);
 const verified=JSON.parse(fs.readFileSync('data/recipe-social-photos.json','utf8')).files;
 const valid=p=>p&&/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//.test(p.image)&&/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(p.source)&&/^https:\/\/(?:creativecommons\.org|commons\.wikimedia\.org)\//.test(p.licenseUrl)&&/^image\/(?:jpeg|png)$/.test(p.mime)&&Number.isInteger(p.width)&&Number.isInteger(p.height)&&Math.min(p.width,p.height)>=200&&/^(?:CC BY(?:-SA)? (?:[1-4]\.0|2\.5)|CC0(?: 1\.0)?|Public domain)$/.test(p.license)&&(!/^CC BY/.test(p.license)||p.author);
 const expectedCatalog=Object.fromEntries(Object.entries(verified).filter(([file,p])=>valid(p)).map(([file,p])=>[file,[p.image,p.author||'',p.license,p.source,p.licenseUrl]]));
@@ -45,6 +45,6 @@ assert.equal(pinterestCount,107);
 assert.equal(ctx.recipePinterestLink({name:'No existe'}),'');
 assert.equal((html.match(/\+recipeSocialLinks\(r\)\+/g)||[]).length,4);
 assert.equal((html.match(/\+recipeFacebookLink\(r\)\+/g)||[]).length,1);
-console.log('PASS WhatsApp and Facebook links for login and all 317 recipes, including four in-app placements');
+console.log('PASS WhatsApp and Facebook links for login and all 330 recipes, including four in-app placements');
 
 console.log('PASS Pinterest links for 107 recipes with verified Wikimedia photos; no link for unverified recipes');
