@@ -3,18 +3,18 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mci-public-recipe-'));
 try{
  execFileSync(process.execPath,['scripts/build-share-recipes.mjs',dir],{stdio:'inherit'});
  const files=fs.readdirSync(path.join(dir,'recetas-publicas'));
- assert.equal(files.length,330);
+ assert.equal(files.length,340);
  const host='https://mi-cocina-inteligente.taznarll.workers.dev';
  const sitemap=fs.readFileSync(path.join(dir,'sitemap.xml'),'utf8');
  const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
- assert.equal(urls.length,332);assert.equal(new Set(urls).size,332);
+ assert.equal(urls.length,342);assert.equal(new Set(urls).size,342);
  assert.ok(urls.includes(host+'/')&&urls.includes(host+'/recetario'));
  const robots=fs.readFileSync(path.join(dir,'robots.txt'),'utf8');assert.ok(robots.includes('Sitemap: '+host+'/sitemap.xml'));
  const catalog=fs.readFileSync(path.join(dir,'recetario.html'),'utf8');
- assert.equal((catalog.match(/href="https:\/\/mi-cocina-inteligente\.taznarll\.workers\.dev\/recetas-publicas\//g)||[]).length,330);
+ assert.equal((catalog.match(/href="https:\/\/mi-cocina-inteligente\.taznarll\.workers\.dev\/recetas-publicas\//g)||[]).length,340);
  const feed=fs.readFileSync(path.join(dir,'recetario.xml'),'utf8');
- assert.equal((feed.match(/<item>/g)||[]).length,330);
- assert.equal(new Set([...feed.matchAll(/<guid isPermaLink="true">([^<]+)<\/guid>/g)].map(m=>m[1])).size,330);
+ assert.equal((feed.match(/<item>/g)||[]).length,340);
+ assert.equal(new Set([...feed.matchAll(/<guid isPermaLink="true">([^<]+)<\/guid>/g)].map(m=>m[1])).size,340);
  assert.ok(catalog.includes('href="'+host+'/recetario.xml"'));
  let withPhoto=0,withLogo=0;
  for(const f of files){
@@ -47,7 +47,7 @@ try{
    assert.match(h,/Foto orientativa:/);
   }
  }
- assert.equal(withPhoto,107);assert.equal(withLogo,223);
+ assert.equal(withPhoto,107);assert.equal(withLogo,233);
  const chicken=fs.readFileSync(path.join(dir,'recetas-publicas','pollo-guisado-con-patatas.html'),'utf8');
  assert.match(chicken,/og:image" content="https:\/\/thumb\.wikimedia\.org\/[^"]*Chicken_stew_/);
  assert.match(chicken,/E4024 · CC BY-SA 4\.0/);assert.match(chicken,/https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0/);
