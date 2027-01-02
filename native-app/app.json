@@ -2,7 +2,7 @@
   "expo": {
     "name": "Mi Cocina Inteligente LAB",
     "slug": "mi-cocina-native-lab",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "scheme": "micocinalab",
     "orientation": "default",
     "userInterfaceStyle": "light",
